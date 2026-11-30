@@ -971,6 +971,124 @@
       transform: translateY(-1px);
       opacity: 0.94;
     }
+
+    /* Responsive Searchable Lesson Archive Table (modern-web-guidance) */
+    .vs-table-wrap {
+      container-type: inline-size;
+      overflow-x: auto;
+      max-height: 680px;
+      overflow-y: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      background: var(--surface-card);
+    }
+
+    .vs-table-wrap:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .vs-log-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+    }
+
+    .vs-log-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--ink-500);
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody td {
+      padding: 10px 12px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody tr.vs-log-row:last-child td {
+      border-bottom: none;
+    }
+
+    .vs-log-table tbody tr.vs-log-row:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .vs-log-date {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--navy-800);
+      white-space: nowrap;
+      width: 112px;
+    }
+
+    .vs-log-topic {
+      color: var(--ink-800);
+      line-height: 1.5;
+    }
+
+    .vs-log-links {
+      width: 260px;
+    }
+
+    @container (width < 600px) {
+      .vs-log-table,
+      .vs-log-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .vs-log-table tbody {
+        padding: 10px;
+      }
+      .vs-log-table thead {
+        display: none;
+      }
+      .vs-log-table tbody tr.vs-log-row {
+        display: block;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .vs-log-table tbody tr.vs-log-row:last-child {
+        margin-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border-hairline);
+        white-space: normal;
+        width: auto;
+      }
+      .vs-log-table tbody tr.vs-log-row td:first-child {
+        padding-top: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td::before {
+        content: attr(data-label);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-500);
+      }
+    }
 /* VISUAL-STUDIO-GLOWUP-END */
   </style>
   <script>
@@ -1942,105 +2060,240 @@
 <!-- HABIT-TRACKER-END -->
   <!-- STUDENT-RECENT-WORK-START -->
     <section id="vs-log-section" style="background:var(--surface-card); border:1.5px solid var(--border-hairline); border-radius:18px; padding:24px 26px; margin-bottom:30px; box-shadow:var(--shadow-card);">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div>
-          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Lesson Log &amp; Recent Work Covered</span>
-          <h3 style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
-            Work Covered in Lessons &amp; Materials Used
+          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Complete Lesson Archive &bull; 32 Sessions (Oct 2022 &ndash; Nov 2026)</span>
+          <h3 id="vs-log-heading" style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
+            All Work Covered in Lessons &amp; Materials Used
           </h3>
           <p style="font-size:0.86rem; color:var(--ink-500); margin-top:2px;">
-            Chronological record of recent session topics, grammar workouts, and study links.
+            Complete chronological record of every Cambridge C1/C2 exam session, practice paper, writing mark-up, and speaking deck since October 2022.
           </p>
         </div>
       </div>
-      <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-size:0.88rem; margin-top:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="vs-year-pills" role="group" aria-label="Filter lessons by year">
+          <button type="button" class="vs-dock-tab active" data-yr="all" aria-pressed="true" onclick="filterLogByYear('all', this)">All (32)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2026" aria-pressed="false" onclick="filterLogByYear('2026', this)">2026 (9)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2025" aria-pressed="false" onclick="filterLogByYear('2025', this)">2025 (4)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2024" aria-pressed="false" onclick="filterLogByYear('2024', this)">2024 (2)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2023" aria-pressed="false" onclick="filterLogByYear('2023', this)">2023 (11)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2022" aria-pressed="false" onclick="filterLogByYear('2022', this)">2022 (6)</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex:1; max-width:340px; min-width:200px;">
+          <input type="text" id="vs-log-inline-search" class="vs-search-input" style="padding:7px 12px; font-size:0.84rem;" aria-label="Search lesson archive" placeholder="Search all 32 lessons..." oninput="applyLogFilters()" />
+          <span id="vs-log-count" aria-live="polite" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--ink-500); white-space:nowrap;">32 / 32</span>
+        </div>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="vs-log-heading" class="vs-table-wrap">
+        <table class="vs-log-table">
           <thead>
-            <tr style="background:var(--surface-subtle); font-size:0.75rem; text-transform:uppercase; color:var(--ink-500); letter-spacing:0.04em;">
-              <th style="padding:8px 12px; text-align:left; width:110px;">Date</th>
-              <th style="padding:8px 12px; text-align:left;">Topic &amp; Focus Area</th>
-              <th style="padding:8px 12px; text-align:left; width:220px;">Resource Material</th>
+            <tr>
+              <th scope="col" style="width:112px;">Date</th>
+              <th scope="col">Topic &amp; Focus Area</th>
+              <th scope="col" style="width:260px;">Resource Material</th>
             </tr>
           </thead>
-          <tbody>
-            
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">18/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Red-Pen Speed-Run · 90-Second C1 Error vs Spoken Slip vs Natural Style Triage Game</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="../../red-pen-speedrun.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Red-Pen Speed-Run
-              </a>
-            </td>
+          <tbody id="vs-log-tbody">
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">18/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Red-Pen Speed-Run · 90-Second C1/C2 Error vs Spoken Slip vs Natural Style Clinic</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="../../red-pen-speedrun.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Red-Pen Speed-Run</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">09/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Politecnico di Milano · C2 Academic & Technical English Bridge (Part 4 Deconstruction & Research Register)</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="gaia-politecnico-c2-academic-bridge.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Politecnico C2 Academic Bridge
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">09/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Politecnico di Milano · C2 Academic &amp; Quantitative Bridge (Part 4 Deconstruction &amp; Research Register)</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="gaia-politecnico-c2-academic-bridge.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Politecnico C2 Academic Bridge</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">30/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">C2 Speaking Practice · Part 3 Long Turn, Part 2 collaborative task & C2 sentence structures</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="gaia-c2-speaking-mastery.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Speaking Practice Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">30/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">C2 Proficiency Final Pre-Exam Session &amp; Speaking Mastery · 3-Part Speaking Simulation, Discourse Signposts &amp; Part 4 Drills</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="gaia-c2-speaking-mastery.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; C2 Speaking Mastery Deck</a><br/><a href="gaia-cpe-final-session.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; CPE Final Session Deck</a><br/><a href="gaia-cpe-speaking-walkthrough.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; CPE Speaking Walkthrough</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">28/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Ambrosiana Library CPE Report Mark-Up · Vocabulary notes & word count check</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="gaia-cpe-report-feedback.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Report Feedback Mark-Up
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">28/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">CPE Full Practice Writing Test Mark-Up (Advertising Essay &amp; Letter to the Editor) &amp; Ambrosiana Library Report Mark-Up</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="gaia-cpe-final-writing-markup.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; CPE Writing Test Mark-Up</a><br/><a href="gaia-cpe-report-feedback.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Ambrosiana Report Mark-Up</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">23/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">C2 Speaking Simulation & 6 Structures · Part 2 pictures, Part 3 Long Turn, clefts & inversion</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="gaia-cambridge-c2-speaking-and-structures.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Speaking & Structures Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">23/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge C2 Proficiency Speaking &amp; 6 Core Structures · Part 2 Collaborative Task, Part 3 Long Turn, Clefts &amp; Inversion</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="gaia-cambridge-c2-speaking-and-structures.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; C2 Speaking &amp; Structures Deck</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">23/09/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">C2 Proficiency Unit 8 · Report writing & study facilities reference guide</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="gaia-cpe-final-writing-markup.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Writing Test Mark-Up
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">23/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Proficiency Masterclass Unit 8 · C2 Report Writing &amp; Study Facilities Guide</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">03/09/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">C2 Proficiency Unit 7 · Essay writing & linking words</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="gaia-cpe-final-session.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; CPE Final Session Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">03/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Proficiency Masterclass Unit 7 · C2 Essay Writing &amp; Evaluative Language</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">19/08/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">C2 Proficiency Unit 6 · Article writing & Reading and Use of English Test 1</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="gaia-cpe-part4-top10.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Part 4 Past Papers
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">19/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Proficiency Masterclass Unit 6 · Article Writing &amp; Reading and Use of English Test 1</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="gaia-cpe-part4-top10.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; CPE Part 4 Past Papers</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">29/07/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Proficiency Masterclass Unit 5 · Letter of Opinion &amp; Speaking Practice Test 1</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">28/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">C2 Speaking Part 3 · Balance, Discourse Management &amp; Exemplification</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">28/09/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Proficiency Masterclass · Chapter 1 Reading &amp; C2 Essay Writing (Zoos)</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">21/09/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Speaking Lesson on Communities · C2 Proficiency Preparation Launch</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/speaking-lesson-on-communities/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Speaking Lesson on Communities</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">07/01/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">University Application Essay Review (4 Drafts) &amp; Duolingo Writing Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">23/12/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Exactly Where Are We Now? · University Application Essays &amp; Duolingo Writing</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/exactly-where-are-we-now/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Exactly Where Are We Now?</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">25/06/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge C2 Proficiency Sample Test 1 · Reading &amp; Use of English</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2023">
+            <td class="vs-log-date" data-label="Date">24/09/2023</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge C2 Proficiency Practice Papers · Test 1 Parts 2-3 &amp; Proficiency Masterclass</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2023">
+            <td class="vs-log-date" data-label="Date">07/09/2023</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Objective Proficiency (2nd Ed.) · Unit 1 &amp; CPE Practice Papers</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2023">
+            <td class="vs-log-date" data-label="Date">16/04/2023</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge C2 Proficiency (CPE) · Test 1 Reading &amp; Use of English</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2023">
+            <td class="vs-log-date" data-label="Date">24/03/2023</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Advanced Practice Tests Plus 2 · Test 7 Reading &amp; Use of English</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2023">
+            <td class="vs-log-date" data-label="Date">19/03/2023</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Advanced Practice Tests Plus 2 · Test 4 RUOE &amp; C1 Review Writing Handbook</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://engxam.com/handbook/15-example-review-topics-writing-cae/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; EngXam: CAE Review Writing Guide</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2023">
+            <td class="vs-log-date" data-label="Date">12/03/2023</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Advanced Practice Tests Plus 2 · Speaking Test 3 &amp; Test 4 Part 1</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2023">
+            <td class="vs-log-date" data-label="Date">05/03/2023</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Advanced Practice Tests Plus 2 · Test 3 RUOE, Environment Vocabulary &amp; Inversion</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2023">
+            <td class="vs-log-date" data-label="Date">26/02/2023</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge English Scale Score Conversion &amp; Advanced Practice Tests Plus 2</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://www.cambridgeenglish.org/images/210434-converting-practice-test-scores-to-cambridge-english-scale-scores.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Cambridge Scale Score Converter</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2023">
+            <td class="vs-log-date" data-label="Date">19/02/2023</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge Advanced Practice Tests Plus 2 · Test 1 Use of English &amp; Speaking</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2023">
+            <td class="vs-log-date" data-label="Date">29/01/2023</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge C1 Advanced Practice Tests · Speaking Test 2 &amp; Test 3 Parts 1-2</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2023">
+            <td class="vs-log-date" data-label="Date">06/01/2023</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge C1 Advanced Practice Tests · Test 2 Use of English &amp; Writing</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2022">
+            <td class="vs-log-date" data-label="Date">30/12/2022</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge C1 Advanced Practice Tests · Test 2 Reading &amp; Speaking</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2022">
+            <td class="vs-log-date" data-label="Date">04/12/2022</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge C1 Advanced Practice Tests · Test 1 Reading, Use of English &amp; Speaking</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2022">
+            <td class="vs-log-date" data-label="Date">11/11/2022</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge C1 Advanced 3 · Speaking Test 4</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2022">
+            <td class="vs-log-date" data-label="Date">06/11/2022</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge C1 Advanced 3 · Speaking Test 3 &amp; Writing Test 3</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2022">
+            <td class="vs-log-date" data-label="Date">23/10/2022</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge C1 Advanced 3 · Speaking Test 2, Phrasal Verbs &amp; Writing Test 2</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2022">
+            <td class="vs-log-date" data-label="Date">09/10/2022</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge C1 Advanced 3 · Test 1 Reading &amp; Use of English + Trainer Speaking</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
           </tr>
           </tbody>
         </table>
       </div>
-      
-      
+      <script>
+        (function() {
+          var activeYear = 'all';
+          window.filterLogByYear = function(yr, btn) {
+            activeYear = yr;
+            document.querySelectorAll('#vs-year-pills .vs-dock-tab').forEach(function(b) {
+              var isSel = (b === btn);
+              b.classList.toggle('active', isSel);
+              b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            });
+            window.applyLogFilters();
+          };
+          window.applyLogFilters = function() {
+            var q1 = (document.getElementById('vs-log-inline-search') ? document.getElementById('vs-log-inline-search').value : '').toLowerCase().trim();
+            var q2 = (document.getElementById('vs-portal-search') ? document.getElementById('vs-portal-search').value : '').toLowerCase().trim();
+            var term = q1 || q2;
+            var rows = document.querySelectorAll('#vs-log-tbody .vs-log-row');
+            var shown = 0;
+            rows.forEach(function(row) {
+              var yrOk = (activeYear === 'all') || (row.getAttribute('data-year') === activeYear);
+              var txtOk = !term || row.innerText.toLowerCase().indexOf(term) !== -1;
+              var vis = yrOk && txtOk;
+              row.style.display = vis ? '' : 'none';
+              if (vis) shown++;
+            });
+            var cnt = document.getElementById('vs-log-count');
+            if (cnt) cnt.textContent = shown + ' / ' + rows.length;
+          };
+          var topSearch = document.getElementById('vs-portal-search');
+          if (topSearch) {
+            topSearch.addEventListener('input', function() {
+              setTimeout(window.applyLogFilters, 0);
+            });
+          }
+        })();
+      </script>
     </section>
 <!-- STUDENT-RECENT-WORK-END -->
   </main>

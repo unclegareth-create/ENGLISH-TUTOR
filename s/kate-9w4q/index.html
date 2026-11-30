@@ -1151,6 +1151,124 @@
       transform: translateY(-1px);
       opacity: 0.94;
     }
+
+    /* Responsive Searchable Lesson Archive Table (modern-web-guidance) */
+    .vs-table-wrap {
+      container-type: inline-size;
+      overflow-x: auto;
+      max-height: 680px;
+      overflow-y: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      background: var(--surface-card);
+    }
+
+    .vs-table-wrap:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .vs-log-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+    }
+
+    .vs-log-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--ink-500);
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody td {
+      padding: 10px 12px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody tr.vs-log-row:last-child td {
+      border-bottom: none;
+    }
+
+    .vs-log-table tbody tr.vs-log-row:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .vs-log-date {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--navy-800);
+      white-space: nowrap;
+      width: 112px;
+    }
+
+    .vs-log-topic {
+      color: var(--ink-800);
+      line-height: 1.5;
+    }
+
+    .vs-log-links {
+      width: 260px;
+    }
+
+    @container (width < 600px) {
+      .vs-log-table,
+      .vs-log-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .vs-log-table tbody {
+        padding: 10px;
+      }
+      .vs-log-table thead {
+        display: none;
+      }
+      .vs-log-table tbody tr.vs-log-row {
+        display: block;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .vs-log-table tbody tr.vs-log-row:last-child {
+        margin-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border-hairline);
+        white-space: normal;
+        width: auto;
+      }
+      .vs-log-table tbody tr.vs-log-row td:first-child {
+        padding-top: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td::before {
+        content: attr(data-label);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-500);
+      }
+    }
 /* VISUAL-STUDIO-GLOWUP-END */
   </style>
   <script id="env-guard">if (window.location.protocol !== 'file:') { document.documentElement.setAttribute('data-env', 'web'); }</script>
@@ -1661,78 +1779,627 @@
     </div>
     <!-- STUDENT-RECENT-WORK-START -->
     <section id="vs-log-section" style="background:var(--surface-card); border:1.5px solid var(--border-hairline); border-radius:18px; padding:24px 26px; margin-bottom:30px; box-shadow:var(--shadow-card);">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div>
-          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Lesson Log &amp; Recent Work Covered</span>
-          <h3 style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
-            Work Covered in Lessons &amp; Materials Used
+          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Complete Lesson Archive &bull; 110 Sessions (Mar 2025 &ndash; Nov 2026)</span>
+          <h3 id="vs-log-heading" style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
+            All Work Covered in Lessons &amp; Materials Used
           </h3>
           <p style="font-size:0.86rem; color:var(--ink-500); margin-top:2px;">
-            Chronological record of recent session topics, grammar workouts, and study links.
+            Complete chronological record of every session, diplomatic English deck, media discussion, and idioms workout since March 2025.
           </p>
         </div>
       </div>
-      <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-size:0.88rem; margin-top:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="vs-year-pills" role="group" aria-label="Filter lessons by year">
+          <button type="button" class="vs-dock-tab active" data-yr="all" aria-pressed="true" onclick="filterLogByYear('all', this)">All (110)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2026" aria-pressed="false" onclick="filterLogByYear('2026', this)">2026 (34)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2025" aria-pressed="false" onclick="filterLogByYear('2025', this)">2025 (76)</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex:1; max-width:340px; min-width:200px;">
+          <input type="text" id="vs-log-inline-search" class="vs-search-input" style="padding:7px 12px; font-size:0.84rem;" aria-label="Search lesson archive" placeholder="Search all 110 lessons..." oninput="applyLogFilters()" />
+          <span id="vs-log-count" aria-live="polite" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--ink-500); white-space:nowrap;">110 / 110</span>
+        </div>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="vs-log-heading" class="vs-table-wrap">
+        <table class="vs-log-table">
           <thead>
-            <tr style="background:var(--surface-subtle); font-size:0.75rem; text-transform:uppercase; color:var(--ink-500); letter-spacing:0.04em;">
-              <th style="padding:8px 12px; text-align:left; width:110px;">Date</th>
-              <th style="padding:8px 12px; text-align:left;">Topic &amp; Focus Area</th>
-              <th style="padding:8px 12px; text-align:left; width:220px;">Resource Material</th>
+            <tr>
+              <th scope="col" style="width:112px;">Date</th>
+              <th scope="col">Topic &amp; Focus Area</th>
+              <th scope="col" style="width:260px;">Resource Material</th>
             </tr>
           </thead>
-          <tbody>
-            
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">24/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">The Velvet Rope: Scarcity, Taste & the Art of Saying Less · Bespoke Visual Salon, Diplomatic Register Dial, Contrastive It-Clefts & Inverted Conditionals</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="the-velvet-rope.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; The Velvet Rope (Salon)
-              </a>
-            </td>
+          <tbody id="vs-log-tbody">
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">26/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talk About Glimmers · Workplace Diplomacy, Resignation vs Acceptance Idioms &amp; Live Class Scratchpad</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talk-about-glimmers/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talk About Glimmers</a><br/><a href="#scratchpad-bank-head" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Live Class Scratchpad (26 Nov)</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">09/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Self-Running C1/C2 Diplomatic Pushback & Idioms Workout · KotlinConf Negotiation & Part 4 Deconstruction</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="kate-self-running-c1-workout.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Self-Running C1 Workout
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">24/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">The Velvet Rope: Scarcity, Taste &amp; the Art of Saying Less · Diplomatic Register Dial, Contrastive It-Clefts &amp; Inverted Conditionals</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="the-velvet-rope.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; The Velvet Rope (Salon)</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">29/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">ESL Brains: Diplomatic Language · Polite disagreement, softening opinions & negotiation</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="https://eslbrains.com/diplomatic-language/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; ESL Brains Diplomatic Language
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">09/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Self-Running C1/C2 Diplomatic Pushback &amp; Idioms Workout · Event Negotiation &amp; Part 4 Deconstruction</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="kate-self-running-c1-workout.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Self-Running C1 Workout</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">27/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">BBC News: GTA6 Cheating Lawsuit · Gaming news, idioms & collocations</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="gta6-cheating-bbc-lesson.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; BBC GTA6 Lesson
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">29/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Diplomatic Language · Polite Disagreement, Softening Opinions &amp; Negotiation</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/diplomatic-language/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Diplomatic Language</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">22/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Ecclefechan Village Study · Community projects & discussion vocabulary</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="ecclefechan-rural-development.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Ecclefechan Lesson
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">27/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">BBC News: Can You Cheat With a Video Game? (GTA 6 Case Study) · Gaming News, Idioms &amp; Collocations</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="gta6-cheating-bbc-lesson.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; BBC GTA 6 Lesson</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">22/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">The Ecclefechan Inquiry · Community Projects, Media Rhetoric &amp; Planning Debate</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="ecclefechan-rural-development.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Ecclefechan Lesson</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">15/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talk About Swearing</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talk-about-swearing/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talk About Swearing</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">06/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Hack Your Life But Should You</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/hack-your-life-but-should-you/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Hack Your Life But Should You</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">02/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Speaking Lesson on Curiosity</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/speaking-lesson-on-curiosity/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Speaking Lesson on Curiosity</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">01/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">BBC News Discussion &amp; English4Tutors: Would You Eat This?</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://www.bbc.co.uk/news/articles/cm4gjy9lr551o" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; BBC News Article</a><br/><a href="https://english4tutors.com/lessons/would-you-eat-this/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Would You Eat This?</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">22/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Sensory Overload at Work &amp; IBM Think: Hidden Costs of Vibe Coding</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/sensory-overload-at-work/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Sensory Overload at Work</a><br/><a href="https://www.ibm.com/think/insights/navigating-the-hidden-cost-cognitive-cost-vibe-coding" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; IBM Think: Vibe Coding Article</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">15/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">BBC News AI Discussion &amp; English4Tutors: Can Europe Compete with China?</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://www.bbc.co.uk/news/articles/cw980n0nd0qjo" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; BBC News: AI Article</a><br/><a href="https://english4tutors.com/lessons/can-europe-compete-with-china/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Can Europe Compete with China?</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">10/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Greek-English Language Comparison &amp; Co-operatives Discussion</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">07/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Using Articles</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/using-articles/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Using Articles</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">04/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Questions No One Knows the Answers to</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/questions-no-one-knows-the-answers-to/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Questions No One Knows the Answers to</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">31/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talk About Sleep Habits</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talk-about-sleep-habits/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talk About Sleep Habits</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">28/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Practise Conditional Sentences</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/practise-conditional-sentences/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Practise Conditional Sentences</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">26/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Past Predictions</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/past-predictions/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Past Predictions</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">19/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Reading Worksheet About Extreme Tourism</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/reading-worksheet-about-extreme-tourism/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Reading Worksheet About Extreme Tourism</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">17/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Corporate Jargon</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/corporate-jargon/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Corporate Jargon</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">14/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talking About Delivery · ESL Brains: Talking About Delivery (Part 3) · Review &amp; Speaking</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talking-about-delivery/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talking About Delivery</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">12/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talking About Delivery</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talking-about-delivery/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talking About Delivery</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">10/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talking About Delivery</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talking-about-delivery/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talking About Delivery</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">07/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Web Design &amp; Visual Culture · Discussion &amp; Vocabulary</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">05/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Trends, Fads &amp; Web Design Presentation</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://docs.google.com/presentation/d/1jVtCqz0DSEPmcoNexW2yhWNM3_ZY3HYKAQOhK3tOjoE/edit?slide=id.g15553f1e973_0_0#slide=id.g15553f1e973_0_0" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Web Design Slides</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">03/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Business Trends and Fads in 2017</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/business-trends-and-fads-in-2017/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Business Trends and Fads in 2017</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">31/07/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Workplace Gossip &amp; Communication Dynamics · Discussion</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">29/07/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Workplace Gossip &amp; Communication Dynamics · Discussion</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">27/07/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Google Slides Presentation · Speaking &amp; Vocabulary Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://docs.google.com/presentation/d/1UXFhg9K6HZF_LRBnH78QRKCpet0RxZBw2E37mGVFsfo/edit?slide=id.g11e517dd7fe_0_23#slide=id.g11e517dd7fe_0_23" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Google Slides Presentation</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">14/01/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Advanced Lesson on Tourism</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/advanced-lesson-on-tourism/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Advanced Lesson on Tourism</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">12/01/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Regulating Big Tech</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/regulating-big-tech/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Regulating Big Tech</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">09/01/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Advanced Lesson on AI</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/advanced-lesson-on-ai/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Advanced Lesson on AI</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">07/01/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Advanced Lesson on AI</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/advanced-lesson-on-ai/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Advanced Lesson on AI</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">02/01/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talking About Resolutions</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talking-about-resolutions/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talking About Resolutions</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">29/12/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Apple&#39;s Legendary Keynotes</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/apples-legendary-keynotes/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Apple&#39;s Legendary Keynotes</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">26/12/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: ESL Lesson on Sarcasm</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/esl-lesson-on-sarcasm/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: ESL Lesson on Sarcasm</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">24/12/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: ESL Lesson on Sarcasm</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/esl-lesson-on-sarcasm/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: ESL Lesson on Sarcasm</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">19/12/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talking About Skills</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talking-about-skills/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talking About Skills</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">17/12/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talking About Skills</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talking-about-skills/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talking About Skills</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">15/12/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">BBC Business Discussion: Workplace Email Communication</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">12/12/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Tying the Knot</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/tying-the-knot/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Tying the Knot</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">10/12/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Event Marketing &amp; Presentation Language Clinic</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">03/12/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: How to Use Technology to Manage People Better</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/how-to-use-technology-to-manage-people-better/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: How to Use Technology to Manage People Better</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">28/11/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Vegan Economy</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/vegan-economy/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Vegan Economy</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">26/11/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Vegan Economy</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/vegan-economy/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Vegan Economy</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">19/11/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Business English Flipped Lesson</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/business-english-flipped-lesson/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Business English Flipped Lesson</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">17/11/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Business English Flipped Lesson</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/business-english-flipped-lesson/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Business English Flipped Lesson</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">12/11/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: ESL Lesson on Cleft Sentences</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/esl-lesson-on-cleft-sentences/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: ESL Lesson on Cleft Sentences</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">10/11/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: ESL Lesson on Cleft Sentences</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/esl-lesson-on-cleft-sentences/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: ESL Lesson on Cleft Sentences</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">07/11/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: ESL Lesson on Business Competition</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/esl-lesson-on-business-competition/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: ESL Lesson on Business Competition</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">05/11/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Start Up Vocabulary</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/start-up-vocabulary/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Start Up Vocabulary</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">03/11/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Start Up Vocabulary</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/start-up-vocabulary/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Start Up Vocabulary</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">31/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Advanced Vocabulary for Discussing Luxury</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/advanced-vocabulary-for-discussing-luxury/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Advanced Vocabulary for Discussing Luxury</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">29/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Advanced Vocabulary for Discussing Luxury</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/advanced-vocabulary-for-discussing-luxury/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Advanced Vocabulary for Discussing Luxury</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">27/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: How Brands Influence Our Thinking</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/how-brands-influence-our-thinking/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: How Brands Influence Our Thinking</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">22/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Adorable by Design the Business of Cuteness</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/adorable-by-design-the-business-of-cuteness/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Adorable by Design the Business of Cuteness</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">20/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Can You Elaborate on Your Thinking Here Polite Language</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/can-you-elaborate-on-your-thinking-here-polite-language/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Can You Elaborate on Your Thinking Here Polite Language</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">17/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Influencers</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/influencers/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Influencers</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">01/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Job Hugging</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/job-hugging/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Job Hugging</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">29/09/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Job Hugging</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/job-hugging/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Job Hugging</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">17/09/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Discussing Time Off and Leave Policies</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/discussing-time-off-and-leave-policies/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Discussing Time Off and Leave Policies</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">15/09/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Discussing Time Off and Leave Policies</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/discussing-time-off-and-leave-policies/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Discussing Time Off and Leave Policies</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">10/09/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Everyday Idioms &amp; Natural Conversation Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">22/08/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: That&#39;s a Bit Over the Top</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/thats-a-bit-over-the-top/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: That&#39;s a Bit Over the Top</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">18/08/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: That&#39;s a Bit Over the Top</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/thats-a-bit-over-the-top/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: That&#39;s a Bit Over the Top</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">15/08/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: We Can Work Through It Together</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/we-can-work-through-it-together/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: We Can Work Through It Together</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">13/08/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: We Can Work Through It Together</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/we-can-work-through-it-together/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: We Can Work Through It Together</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">11/08/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: We Can Work Through It Together</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/we-can-work-through-it-together/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: We Can Work Through It Together</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">08/08/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Speaking Lesson on Meetings</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/speaking-lesson-on-meetings/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Speaking Lesson on Meetings</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">06/08/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Speaking Lesson on Meetings</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/speaking-lesson-on-meetings/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Speaking Lesson on Meetings</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">04/08/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Advanced Lesson on Pricing</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/advanced-lesson-on-pricing/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Advanced Lesson on Pricing</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">01/08/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: What Causes an Economic Recession</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/what-causes-an-economic-recession/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: What Causes an Economic Recession</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">30/07/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: What Causes an Economic Recession</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/what-causes-an-economic-recession/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: What Causes an Economic Recession</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">23/07/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: From Coins to Code the Cashless Future</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/from-coins-to-code-the-cashless-future/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: From Coins to Code the Cashless Future</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">18/07/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Why Not Just Print More Money</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/why-not-just-print-more-money/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Why Not Just Print More Money</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">16/07/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Why Not Just Print More Money</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/why-not-just-print-more-money/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Why Not Just Print More Money</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">09/07/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Bond Yields &amp; Macroeconomics Discussion (Continued)</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">07/07/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Why Bond Yields Matter</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/why-bond-yields-matter/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Why Bond Yields Matter</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">02/07/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Why Many People Can&#39;t Afford a House Anymore</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/why-many-people-cant-afford-a-house-anymore/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Why Many People Can&#39;t Afford a House Anymore</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">27/06/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Modern Day Nomads</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/modern-day-nomads/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Modern Day Nomads</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">25/06/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Modern Day Nomads</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/modern-day-nomads/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Modern Day Nomads</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">23/06/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: ESL Lesson on Food Trends</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/esl-lesson-on-food-trends/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: ESL Lesson on Food Trends</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">19/06/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: ESL Lesson on Food Trends</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/esl-lesson-on-food-trends/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: ESL Lesson on Food Trends</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">16/06/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Busy Bragging and Other Pet Hates</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/busy-bragging-and-other-pet-hates/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Busy Bragging and Other Pet Hates</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">13/06/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Reimagining the Workweek</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/reimagining-the-workweek/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Reimagining the Workweek</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">11/06/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Reimagining the Workweek</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/reimagining-the-workweek/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Reimagining the Workweek</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">30/05/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Speaking Lesson on AI Partners</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/speaking-lesson-on-ai-partners/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Speaking Lesson on AI Partners</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">28/05/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Speaking Lesson on AI Partners · Vowel Pronunciation Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/speaking-lesson-on-ai-partners/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Speaking Lesson on AI Partners</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">26/05/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Not Everyone Drinks Coffee the Same</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/not-everyone-drinks-coffee-the-same" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Not Everyone Drinks Coffee the Same</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">14/05/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talk About the Impact of Nature</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talk-about-the-impact-of-nature/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talk About the Impact of Nature</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">13/05/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Presentation practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">07/05/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Don&#39;t Try to Convince Others · /v/ &amp; /w/ Pronunciation Drills</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/dont-try-to-convince-others/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Don&#39;t Try to Convince Others</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">05/05/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Don&#39;t Try to Convince Others · Corporatisation of Society</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/dont-try-to-convince-others/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Don&#39;t Try to Convince Others</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">28/04/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Avoiding Culture Clashes</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/avoiding-culture-clashes/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Avoiding Culture Clashes</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">25/04/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Products That Fail</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/products-that-fail/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Products That Fail</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">23/04/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Products That Fail</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/products-that-fail/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Products That Fail</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">14/04/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Event Management</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/event-management/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Event Management</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">04/04/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: When Crisis Strikes C2</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/when-crisis-strikes-c2/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: When Crisis Strikes C2</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">02/04/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: When Crisis Strikes C2</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/when-crisis-strikes-c2/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: When Crisis Strikes C2</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">01/04/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Advanced Phrasal Verbs &amp; Opening Presentations</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/advanced-lesson-on-phrasal-verbs/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Advanced Lesson on Phrasal Verbs</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">31/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Overcoming Procrastination · Vocabulary &amp; Discussion</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">27/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: What Is Branding</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/what-is-branding/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: What Is Branding</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">25/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: What Is Branding</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/what-is-branding/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: What Is Branding</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">21/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: What the Stoics Got Right and Wrong</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/what-the-stoics-got-right-and-wrong/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: What the Stoics Got Right and Wrong</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">19/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Advanced Lesson on Phrasal Verbs</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/advanced-lesson-on-phrasal-verbs/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Advanced Lesson on Phrasal Verbs</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">17/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Advanced Lesson on Phrasal Verbs</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/advanced-lesson-on-phrasal-verbs/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Advanced Lesson on Phrasal Verbs</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">12/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Preparing a presentation on conscious capitalism</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">10/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Conscious Capitalism</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/conscious-capitalism/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Conscious Capitalism</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">07/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Uncertain Times in Business</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/uncertain-times-in-business/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Uncertain Times in Business</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">05/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">First Lesson · Business English C1/C2 Speaking &amp; Presentation Goals</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
           </tr>
           </tbody>
         </table>
       </div>
-      
-      
+      <script>
+        (function() {
+          var activeYear = 'all';
+          window.filterLogByYear = function(yr, btn) {
+            activeYear = yr;
+            document.querySelectorAll('#vs-year-pills .vs-dock-tab').forEach(function(b) {
+              var isSel = (b === btn);
+              b.classList.toggle('active', isSel);
+              b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            });
+            window.applyLogFilters();
+          };
+          window.applyLogFilters = function() {
+            var q1 = (document.getElementById('vs-log-inline-search') ? document.getElementById('vs-log-inline-search').value : '').toLowerCase().trim();
+            var q2 = (document.getElementById('vs-portal-search') ? document.getElementById('vs-portal-search').value : '').toLowerCase().trim();
+            var term = q1 || q2;
+            var rows = document.querySelectorAll('#vs-log-tbody .vs-log-row');
+            var shown = 0;
+            rows.forEach(function(row) {
+              var yrOk = (activeYear === 'all') || (row.getAttribute('data-year') === activeYear);
+              var txtOk = !term || row.innerText.toLowerCase().indexOf(term) !== -1;
+              var vis = yrOk && txtOk;
+              row.style.display = vis ? '' : 'none';
+              if (vis) shown++;
+            });
+            var cnt = document.getElementById('vs-log-count');
+            if (cnt) cnt.textContent = shown + ' / ' + rows.length;
+          };
+          var topSearch = document.getElementById('vs-portal-search');
+          if (topSearch) {
+            topSearch.addEventListener('input', function() {
+              setTimeout(window.applyLogFilters, 0);
+            });
+          }
+        })();
+      </script>
     </section>
 <!-- STUDENT-RECENT-WORK-END -->
     <!-- Section: Living Writing Portfolio -->

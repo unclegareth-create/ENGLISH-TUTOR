@@ -1151,6 +1151,124 @@
       transform: translateY(-1px);
       opacity: 0.94;
     }
+
+    /* Responsive Searchable Lesson Archive Table (modern-web-guidance) */
+    .vs-table-wrap {
+      container-type: inline-size;
+      overflow-x: auto;
+      max-height: 680px;
+      overflow-y: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      background: var(--surface-card);
+    }
+
+    .vs-table-wrap:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .vs-log-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+    }
+
+    .vs-log-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--ink-500);
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody td {
+      padding: 10px 12px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody tr.vs-log-row:last-child td {
+      border-bottom: none;
+    }
+
+    .vs-log-table tbody tr.vs-log-row:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .vs-log-date {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--navy-800);
+      white-space: nowrap;
+      width: 112px;
+    }
+
+    .vs-log-topic {
+      color: var(--ink-800);
+      line-height: 1.5;
+    }
+
+    .vs-log-links {
+      width: 260px;
+    }
+
+    @container (width < 600px) {
+      .vs-log-table,
+      .vs-log-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .vs-log-table tbody {
+        padding: 10px;
+      }
+      .vs-log-table thead {
+        display: none;
+      }
+      .vs-log-table tbody tr.vs-log-row {
+        display: block;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .vs-log-table tbody tr.vs-log-row:last-child {
+        margin-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border-hairline);
+        white-space: normal;
+        width: auto;
+      }
+      .vs-log-table tbody tr.vs-log-row td:first-child {
+        padding-top: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td::before {
+        content: attr(data-label);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-500);
+      }
+    }
 /* VISUAL-STUDIO-GLOWUP-END */
   </style>
   <script id="env-guard">if (window.location.protocol !== 'file:') { document.documentElement.setAttribute('data-env', 'web'); }</script>
@@ -1783,96 +1901,311 @@
     </div>
     <!-- STUDENT-RECENT-WORK-START -->
     <section id="vs-log-section" style="background:var(--surface-card); border:1.5px solid var(--border-hairline); border-radius:18px; padding:24px 26px; margin-bottom:30px; box-shadow:var(--shadow-card);">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div>
-          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Lesson Log &amp; Recent Work Covered</span>
-          <h3 style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
-            Work Covered in Lessons &amp; Materials Used
+          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Complete Lesson Archive &bull; 47 Sessions (May 2026 &ndash; Nov 2026)</span>
+          <h3 id="vs-log-heading" style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
+            All Work Covered in Lessons &amp; Materials Used
           </h3>
           <p style="font-size:0.86rem; color:var(--ink-500); margin-top:2px;">
-            Chronological record of recent session topics, grammar workouts, and study links.
+            Complete chronological record of every lesson, interactive mission deck, grammar game, and study link since May 2026.
           </p>
         </div>
       </div>
-      <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-size:0.88rem; margin-top:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="vs-year-pills" role="group" aria-label="Filter lessons by year">
+          <button type="button" class="vs-dock-tab active" data-yr="all" aria-pressed="true" onclick="filterLogByYear('all', this)">All (47)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2026" aria-pressed="false" onclick="filterLogByYear('2026', this)">2026 (47)</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex:1; max-width:340px; min-width:200px;">
+          <input type="text" id="vs-log-inline-search" class="vs-search-input" style="padding:7px 12px; font-size:0.84rem;" aria-label="Search lesson archive" placeholder="Search all 47 lessons..." oninput="applyLogFilters()" />
+          <span id="vs-log-count" aria-live="polite" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--ink-500); white-space:nowrap;">47 / 47</span>
+        </div>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="vs-log-heading" class="vs-table-wrap">
+        <table class="vs-log-table">
           <thead>
-            <tr style="background:var(--surface-subtle); font-size:0.75rem; text-transform:uppercase; color:var(--ink-500); letter-spacing:0.04em;">
-              <th style="padding:8px 12px; text-align:left; width:110px;">Date</th>
-              <th style="padding:8px 12px; text-align:left;">Topic &amp; Focus Area</th>
-              <th style="padding:8px 12px; text-align:left; width:220px;">Resource Material</th>
+            <tr>
+              <th scope="col" style="width:112px;">Date</th>
+              <th scope="col">Topic &amp; Focus Area</th>
+              <th scope="col" style="width:260px;">Resource Material</th>
             </tr>
           </thead>
-          <tbody>
-            
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">17/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Operation: Prototype Zero · Past Modals of Deduction (must / might / can't / could have + V3), 2nd Conditional & Irregular Verbs Live Scratchpad</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="prototype-zero-gadget-mystery.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Operation: Prototype Zero
-              </a>
-            </td>
+          <tbody id="vs-log-tbody">
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">30/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Voyage of the Black Compass (Voyage VT-09) · Irregular Past Simple Traps, Subject Questions &amp; Past Continuous Interruptions</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="vitaly-pirate-past-voyage.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Voyage of the Black Compass</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">16/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Pineapple Pizza Isn't My Thing · Phrases for Likes & Dislikes (ESL Brains B1/B2)</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="pineapple-pizza-isnt-my-thing.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Pineapple Pizza Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">24/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Expedition Vitaly: Travel Adjectives (Flight VT-08) · World Atlas Challenges, Destination Desk &amp; Live Class Scratchpad</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="vitaly-world-atlas-travel-adjectives.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Expedition Vitaly (Flight VT-08)</a><br/><a href="#scratchpad-bank-head" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Live Class Scratchpad (24 Nov)</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">10/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Are People Fed Up with E-Scooters? · CNBC Video, Modal Verbs (mustn't vs don't have to), CityRide Gap-Fill, 6 Pick-a-Card Rules & Injury Data</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="are-people-fed-up-with-e-scooters.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; E-Scooters & Modals Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">23/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Travel Adjectives (Part 1) · Core Travel Vocabulary (Overrated, Overcrowded, Tranquil, Picturesque, Vibrant) &amp; Speaking Warm-Up</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">09/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Post-Vacation Return Mission · Indefinite Pronouns, Passive Processes & Second Conditional Game</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="vitaly-post-vacation-return-workout.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Post-Vacation Return Workout
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">17/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Operation: Prototype Zero · Past Modals of Deduction (must / might / can&#39;t have + V3), 2nd Conditional &amp; Irregular Verbs</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="prototype-zero-gadget-mystery.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Operation: Prototype Zero</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">27/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Operation Nobody: Indefinite Pronouns Mission · Spy grammar game & speaking challenges</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="vitaly-indefinite-pronouns-mission.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Indefinite Pronouns Mission
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">16/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Pineapple Pizza Isn&#39;t My Thing · Phrases for Likes &amp; Dislikes (ESL Brains B1/B2)</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="pineapple-pizza-isnt-my-thing.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Pineapple Pizza Deck</a><br/><a href="https://eslbrains.com/phrases-for-likes-and-dislikes/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Likes &amp; Dislikes</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">26/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">ESL Brains: How is Bubble Gum Made? · Passive voice & describing processes</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="https://eslbrains.com/how-is-bubble-gum-made/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; ESL Brains Bubble Gum
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">10/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Are People Fed Up with E-Scooters? · Modal Verbs (mustn&#39;t vs don&#39;t have to), CNBC Video &amp; CityRide Challenge</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="are-people-fed-up-with-e-scooters.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; E-Scooters &amp; Modals Deck</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">19/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Gadgets & Dancing Grannies · Inventions, funny news & descriptive adjectives</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="vitaly-gadgets-dancing-grannies.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Dancing Grannies Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">09/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Wearable Technology &amp; Post-Vacation Return Mission · Word Formation, Syllable Stress &amp; Passive Processes</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="vitaly-post-vacation-return-workout.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Post-Vacation Return Workout</a><br/><a href="https://eslbrains.com/wearable-technology/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Wearable Technology</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">27/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Operation Nobody · Indefinite Pronouns Spy Mission &amp; Speaking Challenges</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="vitaly-indefinite-pronouns-mission.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Operation Nobody Mission</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">26/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: How Is Bubble Gum Made? · Passive Voice &amp; Describing Processes</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/how-is-bubble-gum-made/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: How Is Bubble Gum Made?</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">20/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Present Perfect Activities · Speaking &amp; Timeline Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/present-perfect-activities/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Present Perfect Activities</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">19/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Secret Gadgets, Loud Music &amp; Dancing Grannies · Inventions &amp; Descriptive Adjectives</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="vitaly-gadgets-dancing-grannies.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Dancing Grannies Deck</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">13/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Making Generalisations</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/making-generalisations/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Making Generalisations</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">12/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talk About Autumn</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talk-about-autumn/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talk About Autumn</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">06/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: ESL Lesson on Be Going to</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/esl-lesson-on-be-going-to/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: ESL Lesson on Be Going to</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">05/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talk About Halloween</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talk-about-halloween/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talk About Halloween</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">29/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Gradable and Ungradable Adjectives</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/gradable-and-ungradable-adjectives/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Gradable and Ungradable Adjectives</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">28/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Robots B1 Technology Lesson Plan</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/robots-b1-technology-lesson-plan/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Robots B1 Technology Lesson Plan</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">22/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: The Battle of Tenses Past Simple vs Past Continuous</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/the-battle-of-tenses-past-simple-vs-past-continuous/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: The Battle of Tenses Past Simple vs Past Continuous</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">21/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Past Simple and Past Continuous</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/past-simple-and-past-continuous/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Past Simple and Past Continuous</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">15/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: An Apple a Day</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/an-apple-a-day/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: An Apple a Day</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">14/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Asking &amp; Answering Questions (Present &amp; Past Simple)</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/lesson-set/asking-and-answering-questions-present-and-past-simple/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Asking &amp; Answering Questions</a><br/><a href="https://docs.google.com/presentation/d/1nLlb1wpyypzxusqL0cJOPJYkGOP7u9Z2py5fh9j93rw/edit?slide=id.g21b8075e01c_0_41#slide=id.g21b8075e01c_0_41" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Question Forms Slides</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">08/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Adjectives to Describe Rooms</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/adjectives-to-describe-rooms/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Adjectives to Describe Rooms</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">04/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Present Perfect and Past Simple</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/present-perfect-and-past-simple/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Present Perfect and Past Simple</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">01/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Questions No One Knows the Answers to</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/questions-no-one-knows-the-answers-to/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Questions No One Knows the Answers to</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">28/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Third Conditional Grammar &amp; Speaking Slides</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://docs.google.com/presentation/d/1Q8J_JT-xTYT-dXYE_otMy_-XWhDw2FFT22VA-USXXHk/edit?slide=id.gf461834e4a_0_236#slide=id.gf461834e4a_0_236" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Third Conditional Slides</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">27/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Practise Conditional Sentences</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/practise-conditional-sentences/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Practise Conditional Sentences</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">18/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Have Get Something Done</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/have-get-something-done/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Have Get Something Done</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">14/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Passive Voice</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/passive-voice/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Passive Voice</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">11/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: What Is Your City Like</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/what-is-your-city-like/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: What Is Your City Like</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">07/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: I Got I Made I Went</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/lesson-set/i-got-i-made-i-went/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: I Got I Made I Went</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">04/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: I Got I Made I Went</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/lesson-set/i-got-i-made-i-went/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: I Got I Made I Went</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">31/07/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: I Got, I Made, I Went (Part 1) · Irregular Past Simple Verbs</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/lesson-set/i-got-i-made-i-went/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: I Got, I Made, I Went</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">28/07/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">British Council B1 Graded Reading: Dreams · Past Tense Verbs</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://learnenglishteens.britishcouncil.org/study-break/reading-zone/b1-graded-reading/dreams-b1" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; British Council: Dreams (B1)</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">09/06/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">British Council Teens: The FA Cup Reading &amp; Comprehension</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://learnenglishteens.britishcouncil.org/sites/teens/files/fa_cup_-_text_6.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; British Council: The FA Cup</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">05/06/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Football &amp; Discussion: World Cup 2022</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">02/06/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: ESL Lesson on Body Parts</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/esl-lesson-on-body-parts/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: ESL Lesson on Body Parts</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">29/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: The Future of Space Exploration · world cup questions</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/the-future-of-space-exploration/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: The Future of Space Exploration</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">27/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Revision Task Results</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/revision-task-results/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Revision Task Results</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">26/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Sense Verbs and Adjectives</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/sense-verbs-and-adjectives/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Sense Verbs and Adjectives</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">20/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Narrative Tenses · Past Simple &amp; Past Perfect</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">19/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Be a Better Storyteller</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/be-a-better-storyteller/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Be a Better Storyteller</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">15/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Is E Sport a Sport</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/is-e-sport-a-sport/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Is E Sport a Sport</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">12/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Changing Sports · Reading &amp; Discussion</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">08/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talking About Transport</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talking-about-transport/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talking About Transport</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">06/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge B2 First for Schools · Reading Part 6</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">05/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Cambridge B2 First for Schools · Adjectives to Describe Personality</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">01/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Hobbies More Than Just Free Time</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/hobbies-more-than-just-free-time/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Hobbies More Than Just Free Time</a></td>
           </tr>
           </tbody>
         </table>
       </div>
-      
-      
+      <script>
+        (function() {
+          var activeYear = 'all';
+          window.filterLogByYear = function(yr, btn) {
+            activeYear = yr;
+            document.querySelectorAll('#vs-year-pills .vs-dock-tab').forEach(function(b) {
+              var isSel = (b === btn);
+              b.classList.toggle('active', isSel);
+              b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            });
+            window.applyLogFilters();
+          };
+          window.applyLogFilters = function() {
+            var q1 = (document.getElementById('vs-log-inline-search') ? document.getElementById('vs-log-inline-search').value : '').toLowerCase().trim();
+            var q2 = (document.getElementById('vs-portal-search') ? document.getElementById('vs-portal-search').value : '').toLowerCase().trim();
+            var term = q1 || q2;
+            var rows = document.querySelectorAll('#vs-log-tbody .vs-log-row');
+            var shown = 0;
+            rows.forEach(function(row) {
+              var yrOk = (activeYear === 'all') || (row.getAttribute('data-year') === activeYear);
+              var txtOk = !term || row.innerText.toLowerCase().indexOf(term) !== -1;
+              var vis = yrOk && txtOk;
+              row.style.display = vis ? '' : 'none';
+              if (vis) shown++;
+            });
+            var cnt = document.getElementById('vs-log-count');
+            if (cnt) cnt.textContent = shown + ' / ' + rows.length;
+          };
+          var topSearch = document.getElementById('vs-portal-search');
+          if (topSearch) {
+            topSearch.addEventListener('input', function() {
+              setTimeout(window.applyLogFilters, 0);
+            });
+          }
+        })();
+      </script>
     </section>
 <!-- STUDENT-RECENT-WORK-END -->
     <!-- Section: Living Writing Portfolio -->

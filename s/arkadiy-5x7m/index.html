@@ -1153,6 +1153,124 @@
       transform: translateY(-1px);
       opacity: 0.94;
     }
+
+    /* Responsive Searchable Lesson Archive Table (modern-web-guidance) */
+    .vs-table-wrap {
+      container-type: inline-size;
+      overflow-x: auto;
+      max-height: 680px;
+      overflow-y: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      background: var(--surface-card);
+    }
+
+    .vs-table-wrap:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .vs-log-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+    }
+
+    .vs-log-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--ink-500);
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody td {
+      padding: 10px 12px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody tr.vs-log-row:last-child td {
+      border-bottom: none;
+    }
+
+    .vs-log-table tbody tr.vs-log-row:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .vs-log-date {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--navy-800);
+      white-space: nowrap;
+      width: 112px;
+    }
+
+    .vs-log-topic {
+      color: var(--ink-800);
+      line-height: 1.5;
+    }
+
+    .vs-log-links {
+      width: 260px;
+    }
+
+    @container (width < 600px) {
+      .vs-log-table,
+      .vs-log-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .vs-log-table tbody {
+        padding: 10px;
+      }
+      .vs-log-table thead {
+        display: none;
+      }
+      .vs-log-table tbody tr.vs-log-row {
+        display: block;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .vs-log-table tbody tr.vs-log-row:last-child {
+        margin-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border-hairline);
+        white-space: normal;
+        width: auto;
+      }
+      .vs-log-table tbody tr.vs-log-row td:first-child {
+        padding-top: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td::before {
+        content: attr(data-label);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-500);
+      }
+    }
 /* VISUAL-STUDIO-GLOWUP-END */
   </style>
   <script id="env-guard">if (window.location.protocol !== 'file:') { document.documentElement.setAttribute('data-env', 'web'); }</script>
@@ -1632,470 +1750,493 @@
     </div>
     <!-- STUDENT-RECENT-WORK-START -->
     <section id="vs-log-section" style="background:var(--surface-card); border:1.5px solid var(--border-hairline); border-radius:18px; padding:24px 26px; margin-bottom:30px; box-shadow:var(--shadow-card);">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div>
-          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Lesson Log &amp; Recent Work Covered</span>
-          <h3 style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
-            Work Covered in Lessons &amp; Materials Used
+          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Complete Lesson Archive &bull; 83 Sessions (Apr 2024 &ndash; Nov 2026)</span>
+          <h3 id="vs-log-heading" style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
+            All Work Covered in Lessons &amp; Materials Used
           </h3>
           <p style="font-size:0.86rem; color:var(--ink-500); margin-top:2px;">
-            Chronological record of recent session topics, grammar workouts, and study links.
+            Complete chronological record of every session, speaking discussion, bespoke deck, and grammar workout since April 2024.
           </p>
         </div>
       </div>
-      <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-size:0.88rem; margin-top:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="vs-year-pills" role="group" aria-label="Filter lessons by year">
+          <button type="button" class="vs-dock-tab active" data-yr="all" aria-pressed="true" onclick="filterLogByYear('all', this)">All (83)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2026" aria-pressed="false" onclick="filterLogByYear('2026', this)">2026 (20)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2025" aria-pressed="false" onclick="filterLogByYear('2025', this)">2025 (37)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2024" aria-pressed="false" onclick="filterLogByYear('2024', this)">2024 (26)</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex:1; max-width:340px; min-width:200px;">
+          <input type="text" id="vs-log-inline-search" class="vs-search-input" style="padding:7px 12px; font-size:0.84rem;" aria-label="Search lesson archive" placeholder="Search all 83 lessons..." oninput="applyLogFilters()" />
+          <span id="vs-log-count" aria-live="polite" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--ink-500); white-space:nowrap;">83 / 83</span>
+        </div>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="vs-log-heading" class="vs-table-wrap">
+        <table class="vs-log-table">
           <thead>
-            <tr style="background:var(--surface-subtle); font-size:0.75rem; text-transform:uppercase; color:var(--ink-500); letter-spacing:0.04em;">
-              <th style="padding:8px 12px; text-align:left; width:110px;">Date</th>
-              <th style="padding:8px 12px; text-align:left;">Topic &amp; Focus Area</th>
-              <th style="padding:8px 12px; text-align:left; width:220px;">Resource Material</th>
+            <tr>
+              <th scope="col" style="width:112px;">Date</th>
+              <th scope="col">Topic &amp; Focus Area</th>
+              <th scope="col" style="width:260px;">Resource Material</th>
             </tr>
           </thead>
-          <tbody>
-            
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">18/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Red-Pen Speed-Run · 90-Second C1 Error vs Spoken Slip vs Natural Style Triage Game</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="../../red-pen-speedrun.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Red-Pen Speed-Run
-              </a>
-            </td>
+          <tbody id="vs-log-tbody">
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">26/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; C1 Speaking Fluency Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">12/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">The Satirical Arcade: Physical Computing, Automata & The Charm of Imperfection · Tim Hunkin, physical state machines vs microservices, car design backlash & C1 Wh- & It- Cleft Sentences</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="the-satirical-arcade.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; The Satirical Arcade Lesson Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">18/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Red-Pen Speed-Run · 90-Second C1 Error vs Spoken Slip vs Natural Style Clinic</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="../../red-pen-speedrun.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Red-Pen Speed-Run</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">10/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Self-Running C1 Speaking, Architecture & Part 4 Workout · Sensory Overload, Workplace Idioms & Key Word Transformations</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="arkadiy-self-running-c1-workout.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Self-Running C1 Workout
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">12/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">The Satirical Arcade: Physical Computing, Automata &amp; The Charm of Imperfection · Tim Hunkin, C1 Wh- &amp; It- Clefts (+ Live Class Scratchpad)</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="the-satirical-arcade.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; The Satirical Arcade Deck</a><br/><a href="#scratchpad-bank-head" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Live Class Scratchpad (12 Nov)</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">29/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">ESL Brains: Sensory Overload at Work · Open-plan offices, noise & focus</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="https://eslbrains.com/sensory-overload-at-work/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; ESL Brains Sensory Overload
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">10/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Self-Running C1 Speaking, Syntax &amp; Part 4 Workout · Sensory Overload, Workplace Idioms &amp; Key Word Transformations</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="arkadiy-self-running-c1-workout.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Self-Running C1 Workout</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">23/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Presentation Practice · Reviewing slides & clear speaking</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="https://docs.google.com/presentation/d/1Uqt-zcMgJnBzRLY0YurPkOFnvGhAP7g9luD7BZGrWiw/edit" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Google Slides Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">29/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Sensory Overload at Work · Open-Plan Offices, Workplace Focus &amp; Idioms</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/sensory-overload-at-work/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Sensory Overload at Work</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">15/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">English4Tutors: Who is Watching the Watchers? · Privacy & technology discussion</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="https://english4tutors.com/lessons/who-is-watching-the-watchers/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; English4Tutors Lesson
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">23/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Presentation Practice · Reviewing Slides &amp; Clear Delivery</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://docs.google.com/presentation/d/1Uqt-zcMgJnBzRLY0YurPkOFnvGhAP7g9luD7BZGrWiw/edit?slide=id.h1a53962d128e1366_0_314#slide=id.h1a53962d128e1366_0_314" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Google Slides Presentation</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">15/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Who Is Watching the Watchers</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/who-is-watching-the-watchers/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Who Is Watching the Watchers</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">08/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talk About Swearing · ESL Brains: Talk About Swearing · Discussion &amp; Register</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talk-about-swearing/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talk About Swearing</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">03/06/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">27/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">06/05/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: ESL Lesson on Gen Z Slang</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/esl-lesson-on-gen-z-slang/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: ESL Lesson on Gen Z Slang</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">29/04/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">It&#39;s Just a Hobby · Leisure &amp; Idioms Discussion</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">24/04/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Raising a Robot</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/raising-a-robot/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Raising a Robot</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">08/04/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Are We Becoming Less Intelligent</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/are-we-becoming-less-intelligent/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Are We Becoming Less Intelligent</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">01/04/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Solving Mysteries Modal Verbs in the Past</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/lesson-set/solving-mysteries-modal-verbs-in-the-past/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Solving Mysteries Modal Verbs in the Past</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">25/03/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">18/03/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">04/03/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">25/02/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">19/02/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">19/12/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Sounds People Make</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/sounds-people-make/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Sounds People Make</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">10/12/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">03/12/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">26/11/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">19/11/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Speaking Lesson on Pop Culture</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/speaking-lesson-on-pop-culture/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Speaking Lesson on Pop Culture</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">12/11/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: When Questions Go Too Far</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/when-questions-go-too-far/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: When Questions Go Too Far</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">29/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">22/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Engineering Vocabulary</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/engineering-vocabulary/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Engineering Vocabulary</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">15/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Conversation Practice: Discussing AI &amp; Language Models</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">09/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">02/10/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; C1 Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">24/09/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Fluentize: Finland Happiness</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://app.fluentize.com/lesson/finland-happiness" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Fluentize: Finland Happiness</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">10/09/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Poetry &amp; Literary Analysis: Ozymandias (Percy Bysshe Shelley)</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">25/08/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">20/08/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Why Is English So Confusing</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/why-is-english-so-confusing/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Why Is English So Confusing</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">30/07/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">23/07/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">16/07/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">02/07/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Speaking Lesson on Adulthood</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/speaking-lesson-on-adulthood/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Speaking Lesson on Adulthood</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">25/06/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">18/06/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Google Doc Handout</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://docs.google.com/document/d/1dqqYIs655pyP2rr1tN9LB5Cs7d9fAesbKnbcq74Vs-Q/edit?tab=t.0#heading=h.u1oedoaiaypd" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Google Doc Handout</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">11/06/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Civil Unrest</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/civil-unrest/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Civil Unrest</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">06/06/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">21/05/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">14/05/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Perfect Participle vs Perfect Infinitive</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/perfect-participle-vs-perfect-infinitive/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Perfect Participle vs Perfect Infinitive</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">23/04/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Start-Up Pitch Practice &amp; Persuasive Speaking</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">16/04/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">CPE Speaking Part 4 &amp; Adverb-Adjective Collocations of Opinion</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://wordwall.net/resource/17152233/cpe-speaking-part-4" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Wordwall: CPE Speaking Part 4</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">02/04/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Everyday Idioms &amp; Conversation Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">26/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Bucket List Wish Structures</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/bucket-list-wish-structures/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Bucket List Wish Structures</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">12/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Getting Unstuck</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/getting-unstuck/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Getting Unstuck</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">05/03/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Google Slides Discussion · Workplace Competence &amp; Professional Standards</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://docs.google.com/presentation/d/1Pv_nwfE8PhhYNjOeHxbyv86RH4XoboeFZ1zlYTQtL3M/edit#slide=id.g3078b95cdc7_0_210" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Google Slides Presentation</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">26/02/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Conscious Capitalism</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/conscious-capitalism/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Conscious Capitalism</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">19/02/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: The Forces Behind Economic Struggles</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/the-forces-behind-economic-struggles/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: The Forces Behind Economic Struggles</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">12/02/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: What If a Snake Bit You</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/what-if-a-snake-bit-you/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: What If a Snake Bit You</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">22/01/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: What If It Had Never Been Invented</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/what-if-it-had-never-been-invented/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: What If It Had Never Been Invented</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">15/01/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Should You Trust Your First Impressions</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/should-you-trust-your-first-impressions/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Should You Trust Your First Impressions</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2025">
+            <td class="vs-log-date" data-label="Date">08/01/2025</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: New Year Worksheet</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/new-year-worksheet/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: New Year Worksheet</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">18/12/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: The Ticking of the Clock</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/the-ticking-of-the-clock/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: The Ticking of the Clock</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">11/12/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Free Conversation &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">13/11/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Conversation Topics &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">23/10/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Open Culture: An Introduction to Jean Baudrillard</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://www.openculture.com/2020/07/an-introduction-to-jean-baudrillard.html" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Open Culture: An Introduction to Jean Baudrillard</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">18/10/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">LanguageCert Mastery C2 Speaking Questions &amp; Discussion</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">09/10/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Diamonds Are Forever</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/diamonds-are-forever/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Diamonds Are Forever</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">25/09/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: The Fire Lookout</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/the-fire-lookout/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: The Fire Lookout</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">13/09/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Video Games C2 Lesson Plan</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/video-games-c2-lesson-plan/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Video Games C2 Lesson Plan</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">04/09/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Avoiding Culture Clashes</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/avoiding-culture-clashes/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Avoiding Culture Clashes</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">30/08/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Curious Questions About Curiosity</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/curious-questions-about-curiosity/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Curious Questions About Curiosity</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">21/08/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Advanced Prepositions</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/advanced-prepositions/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Advanced Prepositions</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">15/08/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Happiness Is</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/happiness-is/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Happiness Is</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">25/07/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Fighting Crime with Technology · Discussion &amp; Vocabulary</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">15/07/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Is Free Speech Hate Speech</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/is-free-speech-hate-speech/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Is Free Speech Hate Speech</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">04/07/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talk About Life Balance</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talk-about-life-balance/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talk About Life Balance</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">26/06/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: When Crowds Fund Your Project</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/when-crowds-fund-your-project/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: When Crowds Fund Your Project</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">19/06/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Healthcare Innovation</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/healthcare-innovation/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Healthcare Innovation</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">05/06/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Talk About Accents</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/talk-about-accents/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talk About Accents</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">04/06/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: 7000 Ways of Seeing the World</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/7000-ways-of-seeing-the-world/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: 7000 Ways of Seeing the World</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">22/05/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Has Cancel Culture Gone Too Far</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/has-cancel-culture-gone-too-far/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Has Cancel Culture Gone Too Far</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">15/05/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Corporate Jargon</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/corporate-jargon/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Corporate Jargon</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">30/04/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: A Cleanse Won&#39;t Detox Your Body</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/a-cleanse-wont-detox-your-body/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: A Cleanse Won&#39;t Detox Your Body</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">23/04/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: What Is Narcissism</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/what-is-narcissism/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: What Is Narcissism</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">17/04/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Fulfilling Job Relationships Can We Have It All with No Regrets</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/fulfilling-job-relationships-can-we-have-it-all-with-no-regrets/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Fulfilling Job Relationships Can We Have It All with No Regrets</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">10/04/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: What the Stoics Got Right and Wrong</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/what-the-stoics-got-right-and-wrong/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: What the Stoics Got Right and Wrong</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">02/04/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">First Lesson · Conversation Practice: Everyday Annoyances &amp; Speaking Baseline</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
           </tr>
           </tbody>
         </table>
       </div>
-      
-            <details class="archive-drawer" open style="margin-top:16px; border:1px solid var(--border-hairline); border-radius:12px; background:var(--surface-subtle); padding:10px 14px; transition:all 0.2s ease;">
-        <summary style="cursor:pointer; font-weight:700; font-size:0.86rem; color:var(--navy-800); display:flex; align-items:center; justify-content:space-between; user-select:none; padding:4px 0;">
-          <span>&#128218; View Complete Historical Archive (73 Total Lessons Taught)</span>
-          <span style="font-size:0.75rem; background:var(--navy-100); color:var(--navy-800); padding:2px 8px; border-radius:999px;">Click to Collapse / Expand &darr;</span>
-        </summary>
-        <div tabindex="0" role="region" aria-label="Complete historical lesson archive" style="margin-top:12px; max-height:480px; overflow-x:auto; overflow-y:auto; border-top:1px solid var(--border-hairline); padding-top:10px;">
-          <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
-            <thead>
-              <tr style="font-size:0.72rem; text-transform:uppercase; color:var(--ink-500); letter-spacing:0.04em; background:var(--surface-card);">
-                <th style="padding:6px 12px; text-align:left; width:110px;">Date</th>
-                <th style="padding:6px 12px; text-align:left;">Topic &amp; Material</th>
-                <th style="padding:6px 12px; text-align:left; width:180px;">Link</th>
-              </tr>
-            </thead>
-            <tbody>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">12/11/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">The Satirical Arcade: Physical Computing, Automata &amp; The Charm of Imperfection &bull; Tim Hunkin, physical state machines vs microservices, car design backlash &amp; C1 Wh- &amp; It- Cleft Sentences</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="the-satirical-arcade.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; &#9889; The Satirical Arcade Lesson Deck</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">10/11/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">Self-Running C1 Speaking, Architecture &amp; Part 4 Workout &bull; Sensory Overload, Workplace Idioms &amp; Key Word Transformations</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="arkadiy-self-running-c1-workout.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; &#9889; Self-Running C1 Workout</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">29/10/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/sensory-overload-at-work/ - next wants to do medical symptoms and treatments for doc visits</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/sensory-overload-at-work/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: sensory overload at work</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">23/10/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://docs.google.com/presentation/d/1Uqt-zcMgJnBzRLY0YurPkOFnvGhAP7g9luD7BZGrWiw/edit?slide=id.h1a53962d128e1366_0_314#slide=id.h1a53962d128e1366_0_314</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://docs.google.com/presentation/d/1Uqt-zcMgJnBzRLY0YurPkOFnvGhAP7g9luD7BZGrWiw/edit?slide=id.h1a53962d128e1366_0_314#slide=id.h1a53962d128e1366_0_314" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; Google Slides Presentation</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">22/10/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">RESCHEDULED</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">15/10/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/who-is-watching-the-watchers/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/who-is-watching-the-watchers/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: who is watching the watchers</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">08/10/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">swearing</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">15/10/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/who-is-watching-the-watchers/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/who-is-watching-the-watchers/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: who is watching the watchers</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">08/10/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">swearing</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">03/06/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">27/05/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">06/05/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/esl-lesson-on-gen-z-slang/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/esl-lesson-on-gen-z-slang/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: esl lesson on gen z slang</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">29/04/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">it’s just a hobby</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">24/04/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/raising-a-robot/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/raising-a-robot/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: raising a robot</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">08/04/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/are-we-becoming-less-intelligent/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/are-we-becoming-less-intelligent/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: are we becoming less intelligent</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">01/04/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/lesson-set/solving-mysteries-modal-verbs-in-the-past/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/lesson-set/solving-mysteries-modal-verbs-in-the-past/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: lesson set</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">25/03/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">18/03/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">CHATTING</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">04/03/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">25/02/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">19/02/2026</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">just chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">19/12/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/sounds-people-make/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/sounds-people-make/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: sounds people make</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">10/12/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">03/12/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">26/11/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">CHATTING</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">19/11/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/speaking-lesson-on-pop-culture/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/speaking-lesson-on-pop-culture/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: speaking lesson on pop culture</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">12/11/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/when-questions-go-too-far/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/when-questions-go-too-far/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: when questions go too far</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">29/10/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">22/10/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/engineering-vocabulary/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/engineering-vocabulary/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: engineering vocabulary</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">15/10/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">conversation with gemini</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">09/10/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chat</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">02/10/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">I don’t understand What he wants from me.</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">24/09/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://app.fluentize.com/lesson/finland-happiness</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://app.fluentize.com/lesson/finland-happiness" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; app.fluentize.com/lesson/finland-happiness</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">10/09/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">oxymandias</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">25/08/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chat</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">20/08/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/why-is-english-so-confusing/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/why-is-english-so-confusing/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: why is english so confusing</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">30/07/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">23/07/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">16/07/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">02/07/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/speaking-lesson-on-adulthood/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/speaking-lesson-on-adulthood/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: speaking lesson on adulthood</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">25/06/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">18/06/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://docs.google.com/document/d/1dqqYIs655pyP2rr1tN9LB5Cs7d9fAesbKnbcq74Vs-Q/edit?tab=t.0#heading=h.u1oedoaiaypd</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://docs.google.com/document/d/1dqqYIs655pyP2rr1tN9LB5Cs7d9fAesbKnbcq74Vs-Q/edit?tab=t.0#heading=h.u1oedoaiaypd" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; Google Doc</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">11/06/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/civil-unrest/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/civil-unrest/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: civil unrest</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">06/06/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">just chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">21/05/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">SPEAKING</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">14/05/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/perfect-participle-vs-perfect-infinitive/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/perfect-participle-vs-perfect-infinitive/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: perfect participle vs perfect infinitive</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">23/04/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">START-UP PITCH PRACTICE</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">16/04/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://wordwall.net/resource/17152233/cpe-speaking-part-4 + ADVERB ADJECTIVE COLLOCATIONS OF OPINION</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://wordwall.net/resource/17152233/cpe-speaking-part-4" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; wordwall.net/resource/17152233/cpe-speaking-part-4</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">02/04/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">foot hygiene</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">26/03/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/bucket-list-wish-structures/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/bucket-list-wish-structures/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: bucket list wish structures</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">12/03/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/getting-unstuck/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/getting-unstuck/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: getting unstuck</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">05/03/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://docs.google.com/presentation/d/1Pv_nwfE8PhhYNjOeHxbyv86RH4XoboeFZ1zlYTQtL3M/edit#slide=id.g3078b95cdc7_0_210 – INCOMPETENT PEOPLE</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://docs.google.com/presentation/d/1Pv_nwfE8PhhYNjOeHxbyv86RH4XoboeFZ1zlYTQtL3M/edit#slide=id.g3078b95cdc7_0_210" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; Google Slides Presentation</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">26/02/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/conscious-capitalism/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/conscious-capitalism/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: conscious capitalism</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">19/02/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/the-forces-behind-economic-struggles/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/the-forces-behind-economic-struggles/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: the forces behind economic struggles</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">12/02/2025</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/what-if-a-snake-bit-you/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/what-if-a-snake-bit-you/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: what if a snake bit you</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">18/12/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/the-ticking-of-the-clock/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/the-ticking-of-the-clock/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: the ticking of the clock</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">11/12/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">chatting</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">23/10/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://www.openculture.com/2020/07/an-introduction-to-jean-baudrillard.html</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://www.openculture.com/2020/07/an-introduction-to-jean-baudrillard.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; File: an-introduction-to-jean-baudrillard.html</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">18/10/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">langcert mastery speaking q’s</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">09/10/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/diamonds-are-forever/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/diamonds-are-forever/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: diamonds are forever</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">25/09/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/the-fire-lookout/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/the-fire-lookout/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: the fire lookout</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">13/09/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/video-games-c2-lesson-plan/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/video-games-c2-lesson-plan/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: video games c2 lesson plan</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">04/09/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/avoiding-culture-clashes/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/avoiding-culture-clashes/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: avoiding culture clashes</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">21/08/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/advanced-prepositions/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/advanced-prepositions/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: advanced prepositions</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">15/08/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/happiness-is/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/happiness-is/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: happiness is</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">25/07/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">FIGHTING CRIME WITH TECH</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">15/07/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/is-free-speech-hate-speech/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/is-free-speech-hate-speech/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: is free speech hate speech</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">22/05/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://eslbrains.com/has-cancel-culture-gone-too-far/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://eslbrains.com/has-cancel-culture-gone-too-far/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; ESL Brains: has cancel culture gone too far</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">30/04/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/a-cleanse-wont-detox-your-body/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/a-cleanse-wont-detox-your-body/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: a cleanse wont detox your body</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">23/04/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/what-is-narcissism/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/what-is-narcissism/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: what is narcissism</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">17/04/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/fulfilling-job-relationships-can-we-have-it-all-with-no-regrets/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/fulfilling-job-relationships-can-we-have-it-all-with-no-regrets/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: fulfilling job relationships can we have it all with no regrets</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">10/04/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">https://english4tutors.com/lessons/what-the-stoics-got-right-and-wrong/</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><a href="https://english4tutors.com/lessons/what-the-stoics-got-right-and-wrong/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">&#128279; English4Tutors: what the stoics got right and wrong</a></td>
-          </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:8px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top; font-size:0.82rem;">02/04/2024</td>
-            <td style="padding:8px 12px; color:var(--ink-800); line-height:1.45; vertical-align:top; font-size:0.84rem;">50-conversation-classes-sample.pdf – annoyances – lovely guy, can talk about any topic.</td>
-            <td style="padding:8px 12px; vertical-align:top; white-space:nowrap; font-size:0.82rem;"><span style="color:var(--ink-400); font-size:0.8rem; font-style:italic;">Speaking &amp; Live Notes</span></td>
-          </tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
+      <script>
+        (function() {
+          var activeYear = 'all';
+          window.filterLogByYear = function(yr, btn) {
+            activeYear = yr;
+            document.querySelectorAll('#vs-year-pills .vs-dock-tab').forEach(function(b) {
+              var isSel = (b === btn);
+              b.classList.toggle('active', isSel);
+              b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            });
+            window.applyLogFilters();
+          };
+          window.applyLogFilters = function() {
+            var q1 = (document.getElementById('vs-log-inline-search') ? document.getElementById('vs-log-inline-search').value : '').toLowerCase().trim();
+            var q2 = (document.getElementById('vs-portal-search') ? document.getElementById('vs-portal-search').value : '').toLowerCase().trim();
+            var term = q1 || q2;
+            var rows = document.querySelectorAll('#vs-log-tbody .vs-log-row');
+            var shown = 0;
+            rows.forEach(function(row) {
+              var yrOk = (activeYear === 'all') || (row.getAttribute('data-year') === activeYear);
+              var txtOk = !term || row.innerText.toLowerCase().indexOf(term) !== -1;
+              var vis = yrOk && txtOk;
+              row.style.display = vis ? '' : 'none';
+              if (vis) shown++;
+            });
+            var cnt = document.getElementById('vs-log-count');
+            if (cnt) cnt.textContent = shown + ' / ' + rows.length;
+          };
+          var topSearch = document.getElementById('vs-portal-search');
+          if (topSearch) {
+            topSearch.addEventListener('input', function() {
+              setTimeout(window.applyLogFilters, 0);
+            });
+          }
+        })();
+      </script>
     </section>
 <!-- STUDENT-RECENT-WORK-END -->
     <!-- Section: Living Writing Portfolio -->

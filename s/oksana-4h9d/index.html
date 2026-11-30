@@ -1151,6 +1151,124 @@
       transform: translateY(-1px);
       opacity: 0.94;
     }
+
+    /* Responsive Searchable Lesson Archive Table (modern-web-guidance) */
+    .vs-table-wrap {
+      container-type: inline-size;
+      overflow-x: auto;
+      max-height: 680px;
+      overflow-y: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      background: var(--surface-card);
+    }
+
+    .vs-table-wrap:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .vs-log-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+    }
+
+    .vs-log-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--ink-500);
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody td {
+      padding: 10px 12px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody tr.vs-log-row:last-child td {
+      border-bottom: none;
+    }
+
+    .vs-log-table tbody tr.vs-log-row:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .vs-log-date {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--navy-800);
+      white-space: nowrap;
+      width: 112px;
+    }
+
+    .vs-log-topic {
+      color: var(--ink-800);
+      line-height: 1.5;
+    }
+
+    .vs-log-links {
+      width: 260px;
+    }
+
+    @container (width < 600px) {
+      .vs-log-table,
+      .vs-log-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .vs-log-table tbody {
+        padding: 10px;
+      }
+      .vs-log-table thead {
+        display: none;
+      }
+      .vs-log-table tbody tr.vs-log-row {
+        display: block;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .vs-log-table tbody tr.vs-log-row:last-child {
+        margin-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border-hairline);
+        white-space: normal;
+        width: auto;
+      }
+      .vs-log-table tbody tr.vs-log-row td:first-child {
+        padding-top: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td::before {
+        content: attr(data-label);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-500);
+      }
+    }
 /* VISUAL-STUDIO-GLOWUP-END */
   </style>
   <script id="env-guard">if (window.location.protocol !== 'file:') { document.documentElement.setAttribute('data-env', 'web'); }</script>
@@ -2071,96 +2189,116 @@
     </div>
     <!-- STUDENT-RECENT-WORK-START -->
     <section id="vs-log-section" style="background:var(--surface-card); border:1.5px solid var(--border-hairline); border-radius:18px; padding:24px 26px; margin-bottom:30px; box-shadow:var(--shadow-card);">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div>
-          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Lesson Log &amp; Recent Work Covered</span>
-          <h3 style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
-            Work Covered in Lessons &amp; Materials Used
+          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Complete Lesson Archive &bull; 8 Sessions (Oct 2026 &ndash; Nov 2026)</span>
+          <h3 id="vs-log-heading" style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
+            All Work Covered in Lessons &amp; Materials Used
           </h3>
           <p style="font-size:0.86rem; color:var(--ink-500); margin-top:2px;">
-            Chronological record of recent session topics, grammar workouts, and study links.
+            Complete chronological record of every lesson, writing homework mark-up, grammar clinic, and study link since October 2026.
           </p>
         </div>
       </div>
-      <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-size:0.88rem; margin-top:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="vs-year-pills" role="group" aria-label="Filter lessons by year">
+          <button type="button" class="vs-dock-tab active" data-yr="all" aria-pressed="true" onclick="filterLogByYear('all', this)">All (8)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2026" aria-pressed="false" onclick="filterLogByYear('2026', this)">2026 (8)</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex:1; max-width:340px; min-width:200px;">
+          <input type="text" id="vs-log-inline-search" class="vs-search-input" style="padding:7px 12px; font-size:0.84rem;" aria-label="Search lesson archive" placeholder="Search all 8 lessons..." oninput="applyLogFilters()" />
+          <span id="vs-log-count" aria-live="polite" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--ink-500); white-space:nowrap;">8 / 8</span>
+        </div>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="vs-log-heading" class="vs-table-wrap">
+        <table class="vs-log-table">
           <thead>
-            <tr style="background:var(--surface-subtle); font-size:0.75rem; text-transform:uppercase; color:var(--ink-500); letter-spacing:0.04em;">
-              <th style="padding:8px 12px; text-align:left; width:110px;">Date</th>
-              <th style="padding:8px 12px; text-align:left;">Topic &amp; Focus Area</th>
-              <th style="padding:8px 12px; text-align:left; width:220px;">Resource Material</th>
+            <tr>
+              <th scope="col" style="width:112px;">Date</th>
+              <th scope="col">Topic &amp; Focus Area</th>
+              <th scope="col" style="width:260px;">Resource Material</th>
             </tr>
           </thead>
-          <tbody>
-            
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">18/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Lesson 4: Verb Patterns & Gerund Maze ("Falling for Autumn" Ex. 3) · Passive Gerunds, "Used To" vs "Be Used To", Cooking Lamb & Live Scratchpad</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="oksana-lesson-4-falling-for-autumn.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Lesson 4: Falling for Autumn
-              </a>
-            </td>
+          <tbody id="vs-log-tbody">
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">30/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Writing Homework #3 Mark-Up · &quot;Slow down and smell the roses!&quot; (298 Words, Gerund Subjects, Articles &amp; Lesson 5 Vocabulary Sweep)</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="oksana-writing-homework-3-feedback.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Homework #3 Mark-Up</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">17/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Writing Homework 2 Mark-Up · "A Weekend Getaway in Normandy" (486 Words, 16-Item Repair Challenge & Clean Draft)</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="oksana-writing-homework-2-feedback.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Homework 2 Mark-Up (Normandy)
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">25/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Lesson 5 · ESL Brains: Talk About Glimmers · Daily Triggers, Optimism Vocabulary, C1 Article Studio &amp; Live Class Scratchpad</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="oksana-lesson-5-glimmers-and-c1-article.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 5: Glimmers &amp; C1 Article</a><br/><a href="https://eslbrains.com/talk-about-glimmers/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talk About Glimmers</a><br/><a href="#scratchpad-bank-head" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Live Class Scratchpad (25 Nov)</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">11/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Lesson 3 Fluency & Grammar Clinic · Normandy Holiday Review, Chemo Pronunciation, Indirect Questions & British/US Lexis</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="oksana-lesson-3-curiosity-and-wonder.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Lesson 3 Notes & Normandy Review
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">18/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Lesson 4 · ESL Brains: Falling for Autumn · Verb Patterns, Gerund Maze, Passive Gerunds &amp; Live Class Scratchpad</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="oksana-lesson-4-falling-for-autumn.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 4: Falling for Autumn</a><br/><a href="https://eslbrains.com/talk-about-autumn/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talk About Autumn</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">09/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Lesson 2 Dental & General Fluency Clinic · Reassuring Patients, Articles & Past Tenses</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="oksana-lesson-2-fluency-clinic.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Lesson 2 Fluency Clinic
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">17/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Writing Homework #2 Mark-Up · &quot;A Weekend Getaway in Normandy&quot; (486 Words, 16-Item Repair Challenge &amp; Clean Draft)</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="oksana-writing-homework-2-feedback.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Homework #2 Mark-Up (Normandy)</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">26/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">ESL Brains: First Lesson · Speaking practice, learning habits & dental clinic roleplay</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="https://eslbrains.com/learning-english-first-lesson-with-new-students/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; ESL Brains First Lesson
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">11/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Lesson 3 · What Are You Curious About? · Indirect Questions (&quot;I wonder...&quot;), Pronunciation &amp; British/US Vocabulary</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="oksana-lesson-3-curiosity-and-wonder.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 3: Curiosity &amp; Wonder</a><br/><a href="https://eslbrains.com/what-are-you-curious-about/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: What Are You Curious About?</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">26/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Writing Homework 1 Feedback · Corrections on articles, prepositions & tenses</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="oksana-writing-homework-1-feedback.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Homework 1 Mark-Up
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">09/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Lesson 2 · Dental &amp; General Fluency Clinic · Reassuring Patients, Articles &amp; Past Tenses</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="oksana-lesson-2-fluency-clinic.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 2 Fluency Clinic</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">22/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Trial Lesson · Talking about work in Bochum, articles & everyday tenses</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="https://eslbrains.com/first-lesson-with-new-b2-c1-students/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; ESL Brains B2/C1
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">26/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Lesson 1 · ESL Brains: Learning English (First Lesson) &amp; Writing Homework #1 Mark-Up (Articles, Prepositions &amp; Tenses)</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="oksana-writing-homework-1-feedback.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Homework #1 Mark-Up</a><br/><a href="https://eslbrains.com/learning-english-first-lesson-with-new-students/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: First Lesson</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">22/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Trial Lesson · Spoken Fluency Baseline, Articles &amp; Everyday Tenses</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/first-lesson-with-new-b2-c1-students/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: First Lesson (B2/C1)</a></td>
           </tr>
           </tbody>
         </table>
       </div>
-      
-      
+      <script>
+        (function() {
+          var activeYear = 'all';
+          window.filterLogByYear = function(yr, btn) {
+            activeYear = yr;
+            document.querySelectorAll('#vs-year-pills .vs-dock-tab').forEach(function(b) {
+              var isSel = (b === btn);
+              b.classList.toggle('active', isSel);
+              b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            });
+            window.applyLogFilters();
+          };
+          window.applyLogFilters = function() {
+            var q1 = (document.getElementById('vs-log-inline-search') ? document.getElementById('vs-log-inline-search').value : '').toLowerCase().trim();
+            var q2 = (document.getElementById('vs-portal-search') ? document.getElementById('vs-portal-search').value : '').toLowerCase().trim();
+            var term = q1 || q2;
+            var rows = document.querySelectorAll('#vs-log-tbody .vs-log-row');
+            var shown = 0;
+            rows.forEach(function(row) {
+              var yrOk = (activeYear === 'all') || (row.getAttribute('data-year') === activeYear);
+              var txtOk = !term || row.innerText.toLowerCase().indexOf(term) !== -1;
+              var vis = yrOk && txtOk;
+              row.style.display = vis ? '' : 'none';
+              if (vis) shown++;
+            });
+            var cnt = document.getElementById('vs-log-count');
+            if (cnt) cnt.textContent = shown + ' / ' + rows.length;
+          };
+          var topSearch = document.getElementById('vs-portal-search');
+          if (topSearch) {
+            topSearch.addEventListener('input', function() {
+              setTimeout(window.applyLogFilters, 0);
+            });
+          }
+        })();
+      </script>
     </section>
 <!-- STUDENT-RECENT-WORK-END -->
     <!-- Section: Living Writing Portfolio -->

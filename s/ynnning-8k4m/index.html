@@ -1224,6 +1224,124 @@
       transform: translateY(-1px);
       opacity: 0.94;
     }
+
+    /* Responsive Searchable Lesson Archive Table (modern-web-guidance) */
+    .vs-table-wrap {
+      container-type: inline-size;
+      overflow-x: auto;
+      max-height: 680px;
+      overflow-y: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      background: var(--surface-card);
+    }
+
+    .vs-table-wrap:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .vs-log-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+    }
+
+    .vs-log-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--ink-500);
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody td {
+      padding: 10px 12px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody tr.vs-log-row:last-child td {
+      border-bottom: none;
+    }
+
+    .vs-log-table tbody tr.vs-log-row:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .vs-log-date {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--navy-800);
+      white-space: nowrap;
+      width: 112px;
+    }
+
+    .vs-log-topic {
+      color: var(--ink-800);
+      line-height: 1.5;
+    }
+
+    .vs-log-links {
+      width: 260px;
+    }
+
+    @container (width < 600px) {
+      .vs-log-table,
+      .vs-log-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .vs-log-table tbody {
+        padding: 10px;
+      }
+      .vs-log-table thead {
+        display: none;
+      }
+      .vs-log-table tbody tr.vs-log-row {
+        display: block;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .vs-log-table tbody tr.vs-log-row:last-child {
+        margin-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border-hairline);
+        white-space: normal;
+        width: auto;
+      }
+      .vs-log-table tbody tr.vs-log-row td:first-child {
+        padding-top: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td::before {
+        content: attr(data-label);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-500);
+      }
+    }
 /* VISUAL-STUDIO-GLOWUP-END */
   </style>
   <script id="env-guard">if (window.location.protocol !== 'file:') { document.documentElement.setAttribute('data-env', 'web'); }</script>
@@ -2822,123 +2940,161 @@
 <!-- HABIT-TRACKER-END -->
     <!-- STUDENT-RECENT-WORK-START -->
     <section id="vs-log-section" style="background:var(--surface-card); border:1.5px solid var(--border-hairline); border-radius:18px; padding:24px 26px; margin-bottom:30px; box-shadow:var(--shadow-card);">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div>
-          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Lesson Log &amp; Recent Work Covered</span>
-          <h3 style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
-            Work Covered in Lessons &amp; Materials Used
+          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Complete Lesson Archive &bull; 17 Sessions (Oct 2026 &ndash; Nov 2026)</span>
+          <h3 id="vs-log-heading" style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
+            All Work Covered in Lessons &amp; Materials Used
           </h3>
           <p style="font-size:0.86rem; color:var(--ink-500); margin-top:2px;">
-            Chronological record of recent session topics, grammar workouts, and study links.
+            Complete chronological record of every IELTS Academic speaking mock, workshop deck, timed exam simulator, and writing mark-up since October 2026.
           </p>
         </div>
       </div>
-      <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-size:0.88rem; margin-top:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="vs-year-pills" role="group" aria-label="Filter lessons by year">
+          <button type="button" class="vs-dock-tab active" data-yr="all" aria-pressed="true" onclick="filterLogByYear('all', this)">All (17)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2026" aria-pressed="false" onclick="filterLogByYear('2026', this)">2026 (17)</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex:1; max-width:340px; min-width:200px;">
+          <input type="text" id="vs-log-inline-search" class="vs-search-input" style="padding:7px 12px; font-size:0.84rem;" aria-label="Search lesson archive" placeholder="Search all 17 lessons..." oninput="applyLogFilters()" />
+          <span id="vs-log-count" aria-live="polite" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--ink-500); white-space:nowrap;">17 / 17</span>
+        </div>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="vs-log-heading" class="vs-table-wrap">
+        <table class="vs-log-table">
           <thead>
-            <tr style="background:var(--surface-subtle); font-size:0.75rem; text-transform:uppercase; color:var(--ink-500); letter-spacing:0.04em;">
-              <th style="padding:8px 12px; text-align:left; width:110px;">Date</th>
-              <th style="padding:8px 12px; text-align:left;">Topic &amp; Focus Area</th>
-              <th style="padding:8px 12px; text-align:left; width:220px;">Resource Material</th>
+            <tr>
+              <th scope="col" style="width:112px;">Date</th>
+              <th scope="col">Topic &amp; Focus Area</th>
+              <th scope="col" style="width:260px;">Resource Material</th>
             </tr>
           </thead>
-          <tbody>
-            
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">18/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Red-Pen Speed-Run · 90-Second C1 Error vs Spoken Slip vs Natural Style Triage Game</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="../../red-pen-speedrun.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Red-Pen Speed-Run
-              </a>
-            </td>
+          <tbody id="vs-log-tbody">
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">27/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Exam-Eve Dress Rehearsal &amp; Final Pre-Exam Writing Mark-Up · Tourism Mixed Chart (221w) &amp; Groups vs Alone Essay (260w, Band 7.0, 8/14 Clean)</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="36-Lesson-Exam-Eve-Dress-Rehearsal-and-Calm-Playbook.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Exam-Eve Dress Rehearsal</a><br/><a href="37-Final-Pre-Exam-Writing-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Final Pre-Exam Writing Mark-Up</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">12/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">IELTS Task 1 Homework Studio Assigned: Radio & Television Audiences in the UK (1992) + Further Education Diagnostic Mark-Up</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="17-Task-1-Further-Education-Mark-Up.html#tab-homework" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Homework Studio (Radio & TV 1992)
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">26/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Final Countdown Lesson · Full IELTS Speaking Mock &amp; Rapid-Fire Writing Tactics</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="35-Lesson-Final-Countdown-Full-Mock-and-Rapid-Fire.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 35: Final Countdown</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">12/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">IELTS Lesson 5 · Speaking Arena (Family & Friendship) & Tables / Quantifiers / Cause-and-Effect Workshop</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="18-Lesson-5-Workshop-Tables-Quantifiers-Cause-Effect.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Lesson 5 Workshop
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">24/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Final-Week Lesson 1 &amp; Timed Exam Mark-Up · Grange Park Maps (219w), Self-Employment Essay (220w) &amp; Past-Simple Launch Sprint</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="34-Lesson-Final-Week-1-Speaking-Launch-and-Writing-Upgrade.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Final-Week Lesson 1 Deck</a><br/><a href="33-Final-Week-Timed-Exam-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Final-Week Timed Exam Mark-Up</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">08/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">IELTS Writing Task 2: Essay #5 Mark-Up (Protect the Environment) · 9/15 Error-Free Sentences, a/an Habit & Band 7.0–7.5 Clinic</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="16-Essay-5-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Essay 5 Mark-Up
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">23/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">IELTS Speaking Test, Maps &amp; Comparisons · Weekend Timed Mock Mark-Ups (Options A &amp; B) &amp; 2-Minute Proofread Sniper</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="30-Lesson-Speaking-Maps-Comparisons.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Speaking, Maps &amp; Comparisons Deck</a><br/><a href="29-Timed-Writing-Task1-Task2-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Weekend Timed Mock 1 Mark-Up</a><br/><a href="32-Weekend-HW2-Water-Railways-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Weekend Timed Mock 2 Mark-Up</a><br/><a href="25-Two-Minute-Proofread-Sniper.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; 2-Minute Proofread Sniper</a><br/><a href="31-Homework-Grange-Park-and-Self-Employed.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Grange Park &amp; Self-Employment HW</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">09/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">IELTS Band 7.5 Safety-Cushion Self-Running Workout · C1 Structural Shifts, Part 4 & Task 2 Clinic</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="ynnning-self-running-band75-cushion-workout.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Band 7.5 Safety-Cushion Workout
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">20/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Active Speaking Warm-Up (3 Full Tests), Task 1C Hydroelectric Mark-Up (Band 7.0, 6/8 Clean) &amp; Weekend 60-Min Exam Simulator</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="27-Active-Speaking-WarmUp-Three-Full-Tests.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Active Speaking Warm-Up (3 Tests)</a><br/><a href="26-Task-1C-Hydroelectric-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Task 1C Hydroelectric Mark-Up</a><br/><a href="28-Weekend-Timed-Writing-Exam-Simulator.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Weekend Timed Writing Simulator</a><br/><a href="Task-1-All-6-Types-Model-Answers-Reference.pdf" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Task 1 All 6 Types Reference (PDF)</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">06/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">IELTS Task 2 Transport Draft Mark-Up · Depersonalisation, C1 Clefts & Band 7.5 Upgrades</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="ynnning-c1-transport-draft-markup.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Transport Draft Mark-Up
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">19/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Lesson 7 · IELTS Speaking Practice, Essay #6 Mark-Up (Nuclear Energy) &amp; Process Diagrams / Passives Workshop</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="22-Lesson-7-Workshop-Process-Diagrams-Passives.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 7: Process Diagrams</a><br/><a href="24-Essay-6-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Essay #6 Mark-Up (Nuclear Energy)</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">28/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">IELTS Writing Task 2: Essay 4 Mark-Up · Paragraph structure & grammar corrections</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="14-Essay-4-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Essay 4 Mark-Up
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">18/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Red-Pen Speed-Run · 90-Second C1 Error vs Spoken Slip vs Natural Style Clinic</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="../../red-pen-speedrun.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Red-Pen Speed-Run</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">21/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">IELTS Lesson 3 · Balanced arguments & Task 1 overview sentences</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="12-Lesson-3-Slide-Deck.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Lesson 3 Slide Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">17/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Practice Speaking Test (Hotel &amp; Email), Task 1B Radio &amp; TV (1992) Mark-Up &amp; Lesson 6 Dynamic Charts Workshop (+ Live Scratchpad)</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="23-Today-Speaking-Hotel-and-Bar-Chart-HW.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Speaking Test &amp; Bar Chart HW</a><br/><a href="21-Task-1B-Radio-TV-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Task 1B Radio &amp; TV Mark-Up</a><br/><a href="19-Lesson-6-Workshop-Dynamic-Charts-Prepositions-Passive-Reporting.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 6: Dynamic Charts</a><br/><a href="#scratchpad-bank-head" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Live Class Scratchpad (17 Nov)</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">19/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">IELTS Lesson 2 · Writing introductions & cleft sentences</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="09-Lesson-2-Slide-Deck.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Lesson 2 Slide Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">12/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Lesson 5 · Speaking Arena (Family &amp; Friendship), Task 1A Further Education Mark-Up &amp; Tables / Cause-and-Effect Workshop</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="18-Lesson-5-Workshop-Tables-Quantifiers-Cause-Effect.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 5 Workshop</a><br/><a href="20-Lesson-5-Speaking-Arena-Family-Friendship.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 5 Speaking Arena</a><br/><a href="17-Task-1-Further-Education-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Task 1A Further Education Mark-Up</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">19/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Essay 2 Mark-Up · Detailed feedback & band score breakdown</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="05-Essay-2-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Essay 2 Mark-Up
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">09/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">IELTS Writing &amp; Speaking Debrief · Band 7.5 Safety-Cushion Workout &amp; Task 1 Overview Intro</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="ynnning-self-running-band75-cushion-workout.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Band 7.5 Safety-Cushion Workout</a><br/><a href="ielts-task1-academic-band75-workout.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Task 1 Academic Band 7.5 Workout</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">08/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">IELTS Task 2 Essay #5 Mark-Up (Protect the Environment · 291w, 9/15 Error-Free Sentences, Negative Inversion &amp; Participle Clauses)</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="16-Essay-5-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Essay #5 Mark-Up</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">06/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">IELTS Task 2 Transport Draft Mark-Up · Depersonalisation, C1 Clefts &amp; Band 7.5 Upgrades</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="ynnning-c1-transport-draft-markup.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Transport Draft Mark-Up</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">28/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Lesson 4 · Essay #4 Mark-Up (Public Cultural Institutions), Sentence Accuracy Audit &amp; Speaking Arena</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="13-Lesson-4-Slide-Deck.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 4 Slide Deck</a><br/><a href="14-Essay-4-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Essay #4 Mark-Up</a><br/><a href="15-Lesson-4-Speaking-Arena-Deck.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 4 Speaking Arena</a><br/><a href="Official-British-Council-Task-1-Writing-The-Overview.pdf" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; British Council Task 1 Overview (PDF)</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">21/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Lesson 3 · Balanced Arguments, C1 Precision Audit &amp; Reading/Listening Band Tracker</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="12-Lesson-3-Slide-Deck.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 3 Slide Deck</a><br/><a href="11-IELTS-Reading-Listening-Band-Tracker.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Reading &amp; Listening Band Tracker</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">19/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Lesson 2 · C1 Structural Toolkit, Essay #2 Mark-Up (Urban Migration) &amp; Homework</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="09-Lesson-2-Slide-Deck.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 2 Slide Deck</a><br/><a href="05-Essay-2-Mark-Up.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Essay #2 Mark-Up</a><br/><a href="07-Lesson-2-Homework-Assignment.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Lesson 2 Homework</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">16/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Lesson 1 · IELTS Academic Writing Foundations &amp; Living Writing Portfolio</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="03-Living-Writing-Portfolio.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Living Writing Portfolio</a><br/><a href="Official-IELTS-Academic-Writing-Sample-Tasks-2023.pdf" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Official IELTS Writing Sample Tasks (PDF)</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">13/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">IELTS Academic Trial Lesson · Speaking Diagnostic, Past vs Present Perfect Tenses &amp; Baseline Writing Task</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
           </tr>
           </tbody>
         </table>
       </div>
-      
-      
+      <script>
+        (function() {
+          var activeYear = 'all';
+          window.filterLogByYear = function(yr, btn) {
+            activeYear = yr;
+            document.querySelectorAll('#vs-year-pills .vs-dock-tab').forEach(function(b) {
+              var isSel = (b === btn);
+              b.classList.toggle('active', isSel);
+              b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            });
+            window.applyLogFilters();
+          };
+          window.applyLogFilters = function() {
+            var q1 = (document.getElementById('vs-log-inline-search') ? document.getElementById('vs-log-inline-search').value : '').toLowerCase().trim();
+            var q2 = (document.getElementById('vs-portal-search') ? document.getElementById('vs-portal-search').value : '').toLowerCase().trim();
+            var term = q1 || q2;
+            var rows = document.querySelectorAll('#vs-log-tbody .vs-log-row');
+            var shown = 0;
+            rows.forEach(function(row) {
+              var yrOk = (activeYear === 'all') || (row.getAttribute('data-year') === activeYear);
+              var txtOk = !term || row.innerText.toLowerCase().indexOf(term) !== -1;
+              var vis = yrOk && txtOk;
+              row.style.display = vis ? '' : 'none';
+              if (vis) shown++;
+            });
+            var cnt = document.getElementById('vs-log-count');
+            if (cnt) cnt.textContent = shown + ' / ' + rows.length;
+          };
+          var topSearch = document.getElementById('vs-portal-search');
+          if (topSearch) {
+            topSearch.addEventListener('input', function() {
+              setTimeout(window.applyLogFilters, 0);
+            });
+          }
+        })();
+      </script>
     </section>
 <!-- STUDENT-RECENT-WORK-END -->
     <!-- Section: Living Writing Portfolio -->

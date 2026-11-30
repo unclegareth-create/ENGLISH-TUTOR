@@ -1153,6 +1153,124 @@
       transform: translateY(-1px);
       opacity: 0.94;
     }
+
+    /* Responsive Searchable Lesson Archive Table (modern-web-guidance) */
+    .vs-table-wrap {
+      container-type: inline-size;
+      overflow-x: auto;
+      max-height: 680px;
+      overflow-y: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      background: var(--surface-card);
+    }
+
+    .vs-table-wrap:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .vs-log-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+    }
+
+    .vs-log-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--ink-500);
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody td {
+      padding: 10px 12px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .vs-log-table tbody tr.vs-log-row:last-child td {
+      border-bottom: none;
+    }
+
+    .vs-log-table tbody tr.vs-log-row:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .vs-log-date {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--navy-800);
+      white-space: nowrap;
+      width: 112px;
+    }
+
+    .vs-log-topic {
+      color: var(--ink-800);
+      line-height: 1.5;
+    }
+
+    .vs-log-links {
+      width: 260px;
+    }
+
+    @container (width < 600px) {
+      .vs-log-table,
+      .vs-log-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .vs-log-table tbody {
+        padding: 10px;
+      }
+      .vs-log-table thead {
+        display: none;
+      }
+      .vs-log-table tbody tr.vs-log-row {
+        display: block;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .vs-log-table tbody tr.vs-log-row:last-child {
+        margin-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border-hairline);
+        white-space: normal;
+        width: auto;
+      }
+      .vs-log-table tbody tr.vs-log-row td:first-child {
+        padding-top: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .vs-log-table tbody tr.vs-log-row td::before {
+        content: attr(data-label);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-500);
+      }
+    }
 /* VISUAL-STUDIO-GLOWUP-END */
   </style>
   <script id="env-guard">if (window.location.protocol !== 'file:') { document.documentElement.setAttribute('data-env', 'web'); }</script>
@@ -1703,87 +1821,202 @@
     </div>
     <!-- STUDENT-RECENT-WORK-START -->
     <section id="vs-log-section" style="background:var(--surface-card); border:1.5px solid var(--border-hairline); border-radius:18px; padding:24px 26px; margin-bottom:30px; box-shadow:var(--shadow-card);">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div>
-          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Lesson Log &amp; Recent Work Covered</span>
-          <h3 style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
-            Work Covered in Lessons &amp; Materials Used
+          <span class="badge-pill badge-purple" style="margin-bottom:6px;">&#128197; Complete Lesson Archive &bull; 25 Sessions (Apr 2024 &ndash; Nov 2026)</span>
+          <h3 id="vs-log-heading" style="font-family:var(--font-display); font-size:1.3rem; color:var(--ink-950); margin-top:2px;">
+            All Work Covered in Lessons &amp; Materials Used
           </h3>
           <p style="font-size:0.86rem; color:var(--ink-500); margin-top:2px;">
-            Chronological record of recent session topics, grammar workouts, and study links.
+            Complete chronological record of every session, conditionals workshop, systems discussion deck, and study link since April 2024.
           </p>
         </div>
       </div>
-      <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-size:0.88rem; margin-top:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="vs-year-pills" role="group" aria-label="Filter lessons by year">
+          <button type="button" class="vs-dock-tab active" data-yr="all" aria-pressed="true" onclick="filterLogByYear('all', this)">All (25)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2026" aria-pressed="false" onclick="filterLogByYear('2026', this)">2026 (14)</button>
+          <button type="button" class="vs-dock-tab" data-yr="2024" aria-pressed="false" onclick="filterLogByYear('2024', this)">2024 (11)</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex:1; max-width:340px; min-width:200px;">
+          <input type="text" id="vs-log-inline-search" class="vs-search-input" style="padding:7px 12px; font-size:0.84rem;" aria-label="Search lesson archive" placeholder="Search all 25 lessons..." oninput="applyLogFilters()" />
+          <span id="vs-log-count" aria-live="polite" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--ink-500); white-space:nowrap;">25 / 25</span>
+        </div>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="vs-log-heading" class="vs-table-wrap">
+        <table class="vs-log-table">
           <thead>
-            <tr style="background:var(--surface-subtle); font-size:0.75rem; text-transform:uppercase; color:var(--ink-500); letter-spacing:0.04em;">
-              <th style="padding:8px 12px; text-align:left; width:110px;">Date</th>
-              <th style="padding:8px 12px; text-align:left;">Topic &amp; Focus Area</th>
-              <th style="padding:8px 12px; text-align:left; width:220px;">Resource Material</th>
+            <tr>
+              <th scope="col" style="width:112px;">Date</th>
+              <th scope="col">Topic &amp; Focus Area</th>
+              <th scope="col" style="width:260px;">Resource Material</th>
             </tr>
           </thead>
-          <tbody>
-            
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">12/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">ESL Brains Curiosity: The Satirical Arcade · Physical Computing, Mechanical State Machines, British Satire & Inverted Conditionals</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="the-satirical-arcade.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; The Satirical Arcade Deck
-              </a>
-            </td>
+          <tbody id="vs-log-tbody">
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">12/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">The Satirical Arcade: Physical Computing, Automata &amp; The Charm of Imperfection · Tim Hunkin, C1 Cleft Sentences &amp; Live Class Scratchpad</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="the-satirical-arcade.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; The Satirical Arcade Deck</a><br/><a href="#scratchpad-bank-head" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Live Class Scratchpad (12 Nov)</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">10/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">ESL Brains: What Are the Odds? (Talk About Coincidences · C1) · Probability vs intuition, Birthday Paradox combinatorics & 8 coincidence idioms</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="what-are-the-odds.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; What Are the Odds? Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">10/11/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: What Are the Odds? (Talk About Coincidences · C1) · Birthday Paradox Combinatorics, 8 Idioms &amp; 3rd Conditionals</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="what-are-the-odds.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; What Are the Odds? Deck</a><br/><a href="https://eslbrains.com/talk-about-coincidences/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Talk About Coincidences</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">03/11/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">ESL Brains: What Are the Odds? (C1) · Lesson prep (The Birthday Paradox & coincidence idioms)</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="what-are-the-odds.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; What Are the Odds? Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">27/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">One Year Closer (If Anyone Builds It) · AI Discussion, Idioms &amp; Phrasal Verbs</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="if-anyone-builds-it-lesson.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; If Anyone Builds It Lesson</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">27/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">If Anyone Builds It · AI discussion, idioms & phrasal verbs</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="if-anyone-builds-it-lesson.html#idioms" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; If Anyone Builds It Lesson
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">20/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Present Perfect Activities · Speaking Practice &amp; Timeline Review</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/present-perfect-activities/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Present Perfect Activities</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">20/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">ESL Brains: Present Perfect Activities · Speaking practice & timeline review</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="https://eslbrains.com/present-perfect-activities/" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; ESL Brains Present Perfect
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">15/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Unit 3: Past Simple vs Present Perfect &amp; Systems Architecture Discussion</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="michael-g-systems-architecture.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Systems Architecture Deck</a></td>
           </tr>
-          <tr class="vs-log-row" style="border-bottom:1px solid var(--border-hairline);">
-            <td style="padding:10px 12px; font-family:var(--font-mono); font-weight:700; color:var(--navy-800); white-space:nowrap; vertical-align:top;">15/10/2026</td>
-            <td style="padding:10px 12px; color:var(--ink-800); line-height:1.5; vertical-align:top;">Systems & Tech Discussion · Vocabulary & speaking practice</td>
-            <td style="padding:10px 12px; vertical-align:top; white-space:nowrap;">
-              <a href="michael-g-systems-architecture.html" target="_blank" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-                &#128279; Systems Discussion Deck
-              </a>
-            </td>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">13/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Who Is Watching the Watchers? · Modal Verbs &amp; Ought To</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/who-is-watching-the-watchers/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Who Is Watching the Watchers?</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">06/10/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: Hack Your Life But Should You</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/hack-your-life-but-should-you/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: Hack Your Life But Should You</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">29/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Discussing English Grammar</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/discussing-english-grammar/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Discussing English Grammar</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">24/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Advanced Conditionals · Google Slides Grammar &amp; Speaking Workshop</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://docs.google.com/presentation/d/1RGvWheBnb6irfZnryNYcf_XG8O6QHNm9KnFgnN8l0TU/edit?slide=id.h26c946f9ad968235_19_0#slide=id.h26c946f9ad968235_19_0" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Advanced Conditionals Slides</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">15/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Speaking &amp; Grammar Practice · Google Slides Workshop</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://docs.google.com/presentation/d/171GncQoV59Tq3F4CJTKCL_X6yxhHIGJneyJFLyXnK9E/edit?slide=id.g33bfcf4d2fd_0_265#slide=id.g33bfcf4d2fd_0_265" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; Google Slides Presentation</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">08/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Third &amp; Mixed Conditionals for Business English</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">03/09/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Practise Conditional Sentences · 2nd &amp; 3rd Conditionals</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/practise-conditional-sentences/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Practise Conditional Sentences</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">27/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Diplomatic Language · ESL Brains: Diplomatic Language · Polite Disagreement &amp; Negotiation</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/diplomatic-language/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Diplomatic Language</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2026">
+            <td class="vs-log-date" data-label="Date">25/08/2026</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Past Predictions</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/past-predictions/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Past Predictions</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">26/07/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Question Forms &amp; Modals of Deduction · Grammar &amp; Speaking Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">19/07/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">Outcomes Advanced Unit 1A · Tense Review &amp; Relative Clauses</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">05/07/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Communication Is Not That Easy</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/communication-is-not-that-easy/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Communication Is Not That Easy</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">28/06/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Modern Workplace Amenities Business English Speaking Class</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/modern-workplace-amenities-business-english-speaking-class/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Modern Workplace Amenities Business English Speaking Class</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">07/06/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Survival Skills We Need to Know</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/survival-skills-we-need-to-know/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Survival Skills We Need to Know</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">24/05/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Millennials in the Workplace</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/millennials-in-the-workplace/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: Millennials in the Workplace</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">17/05/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">ESL Brains: Leadership Qualities</td>
+            <td class="vs-log-links" data-label="Resource Material"><span style="color:var(--ink-400); font-size:0.82rem;">In-lesson / PDF</span></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">10/05/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: What Did Copernicus Achieve? · British English Pronunciation Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/what-did-copernicus-achieve/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: What Did Copernicus Achieve?</a><br/><a href="https://www.britishaccentacademy.com/most-common-english-pronunciation-mistakes/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; British Accent Academy: Pronunciation Guide</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">03/05/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: What the Stoics Got Right. And Wrong. · /v/ Pronunciation Practice</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/what-the-stoics-got-right-and-wrong/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: What the Stoics Got Right and Wrong</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">19/04/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">English4Tutors: The Problem with Travel</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://english4tutors.com/lessons/the-problem-with-travel/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; English4Tutors: The Problem with Travel</a></td>
+          </tr>
+          <tr class="vs-log-row" data-year="2024">
+            <td class="vs-log-date" data-label="Date">12/04/2024</td>
+            <td class="vs-log-topic" data-label="Topic &amp; Focus Area">First Lesson · Speaking Diagnostic, Discussion &amp; Study Goals</td>
+            <td class="vs-log-links" data-label="Resource Material"><a href="https://eslbrains.com/first-lesson-with-new-b2-c1-students/" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-bottom:3px;">&#128279; ESL Brains: First Lesson (B2/C1)</a></td>
           </tr>
           </tbody>
         </table>
       </div>
-      
-      
+      <script>
+        (function() {
+          var activeYear = 'all';
+          window.filterLogByYear = function(yr, btn) {
+            activeYear = yr;
+            document.querySelectorAll('#vs-year-pills .vs-dock-tab').forEach(function(b) {
+              var isSel = (b === btn);
+              b.classList.toggle('active', isSel);
+              b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            });
+            window.applyLogFilters();
+          };
+          window.applyLogFilters = function() {
+            var q1 = (document.getElementById('vs-log-inline-search') ? document.getElementById('vs-log-inline-search').value : '').toLowerCase().trim();
+            var q2 = (document.getElementById('vs-portal-search') ? document.getElementById('vs-portal-search').value : '').toLowerCase().trim();
+            var term = q1 || q2;
+            var rows = document.querySelectorAll('#vs-log-tbody .vs-log-row');
+            var shown = 0;
+            rows.forEach(function(row) {
+              var yrOk = (activeYear === 'all') || (row.getAttribute('data-year') === activeYear);
+              var txtOk = !term || row.innerText.toLowerCase().indexOf(term) !== -1;
+              var vis = yrOk && txtOk;
+              row.style.display = vis ? '' : 'none';
+              if (vis) shown++;
+            });
+            var cnt = document.getElementById('vs-log-count');
+            if (cnt) cnt.textContent = shown + ' / ' + rows.length;
+          };
+          var topSearch = document.getElementById('vs-portal-search');
+          if (topSearch) {
+            topSearch.addEventListener('input', function() {
+              setTimeout(window.applyLogFilters, 0);
+            });
+          }
+        })();
+      </script>
     </section>
 <!-- STUDENT-RECENT-WORK-END -->
     <!-- Section: Living Writing Portfolio -->
