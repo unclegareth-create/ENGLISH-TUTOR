@@ -11,18 +11,30 @@
       document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') ?? 'light dark';
     } catch (e) {}
   </script>
-  <title>Geometry Vocabulary &amp; Hard Proofs: Cambridge Interview Prep | Igor S. &middot; GarethEnglish</title>
+  <title>Geometry Language, Maths Interview &amp; C1 Speaking Studio | Igor S. &middot; GarethEnglish</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
     :root {
       color-scheme: light dark;
       --bg-base: light-dark(#f6f3ec, #0b101b);
       --bg-grid: light-dark(rgba(18, 38, 79, 0.04), rgba(148, 163, 184, 0.05));
       --surface-card: light-dark(#ffffff, #131b2b);
       --surface-subtle: light-dark(#faf8f3, #192338);
-      --surface-elevated: light-dark(rgba(246, 243, 236, 0.92), rgba(11, 16, 27, 0.92));
+      --surface-elevated: light-dark(rgba(246, 243, 236, 0.94), rgba(11, 16, 27, 0.94));
       --ink-950: light-dark(#0c1527, #f8fafc);
       --ink-800: light-dark(#1e293b, #e2e8f0);
       --ink-700: light-dark(#334155, #cbd5e1);
@@ -75,11 +87,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
-    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
     .back-link {
       font-size: 0.84rem;
@@ -95,16 +112,52 @@
 
     .brand-tag {
       font-family: var(--font-mono);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
       color: var(--ink-500);
       letter-spacing: 0.05em;
       text-transform: uppercase;
     }
 
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-950);
+    }
+    .timer-pill.done {
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+
+    .mini-btn {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink-800);
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--navy); color: var(--navy); }
+    .mini-btn.active {
+      background: var(--navy-solid);
+      color: #ffffff;
+      border-color: var(--navy-solid);
+    }
+
     .theme-btn {
       font-family: var(--font-sans);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       padding: 6px 12px;
       border-radius: 999px;
@@ -115,15 +168,15 @@
     }
     .theme-btn:hover { border-color: var(--navy); color: var(--navy); }
 
-    .container { max-width: 1120px; margin: 26px auto 0; padding: 0 20px; }
+    .container { max-width: 1120px; margin: 24px auto 0; padding: 0 20px; }
 
     .hero {
       background: var(--surface-card);
       border: 1px solid var(--border-hairline);
       border-top: 4px solid var(--navy-solid);
       border-radius: 16px;
-      padding: 28px 32px;
-      margin-bottom: 22px;
+      padding: 26px 30px;
+      margin-bottom: 20px;
       box-shadow: var(--shadow-card);
     }
 
@@ -149,15 +202,15 @@
 
     h1 {
       font-family: var(--font-serif);
-      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      font-size: clamp(1.65rem, 3vw, 2.25rem);
       color: var(--ink-950);
       line-height: 1.2;
       margin-bottom: 8px;
     }
 
-    .hero-sub { font-size: 0.96rem; color: var(--ink-700); max-width: 78ch; }
+    .hero-sub { font-size: 0.96rem; color: var(--ink-700); max-width: 82ch; }
 
-    /* Single-row accessible tablist */
+    /* Single-row accessible tablist with edge fade */
     .stage-tablist {
       display: flex;
       overflow-x: auto;
@@ -166,8 +219,30 @@
       margin-bottom: 22px;
       scrollbar-width: none;
       scroll-snap-type: inline proximity;
+      --fade-size: 2.5rem;
+      --fade-dir: right;
+      --fade-start-pos: 0;
+      --fade-end-pos: 100%;
+      scroll-padding-inline: var(--fade-size);
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+        linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+      animation: reveal-fade-start linear both, hide-fade-end linear both;
+      animation-timeline: scroll(self inline);
+      animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      transition: --fade-start 0.2s, --fade-end 0.2s;
     }
     .stage-tablist::-webkit-scrollbar { display: none; }
+    .stage-tablist.more-start { --fade-start: var(--fade-size); }
+    .stage-tablist.more-end { --fade-end: var(--fade-size); }
+
+    @keyframes reveal-fade-start {
+      to { --fade-start: var(--fade-size); }
+    }
+    @keyframes hide-fade-end {
+      from { --fade-end: var(--fade-size); }
+    }
 
     .stage-tab {
       flex: none;
@@ -175,9 +250,9 @@
       position: relative;
       background: transparent;
       border: 0;
-      padding: 12px 18px;
+      padding: 12px 16px;
       font-family: var(--font-sans);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--ink-500);
       cursor: pointer;
@@ -192,7 +267,7 @@
       border-block-end: 3px solid var(--navy);
     }
 
-    /* Inner wrapper inside tabpanel so hidden="until-found" renders no empty strip */
+    /* Keep tabpanel bare so hidden="until-found" renders zero empty strip */
     .panel-inner { display: grid; gap: 20px; }
 
     .card {
@@ -214,12 +289,24 @@
 
     .card h2 {
       font-family: var(--font-serif);
-      font-size: 1.4rem;
+      font-size: 1.38rem;
       color: var(--ink-950);
       line-height: 1.25;
     }
 
-    .card-subtitle { font-size: 0.9rem; color: var(--ink-500); margin-top: 4px; }
+    .card h3 {
+      font-size: 1rem;
+      color: var(--ink-950);
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle { font-size: 0.9rem; color: var(--ink-500); margin-top: 4px; max-width: 78ch; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
 
     .controls-bar {
       display: flex;
@@ -264,10 +351,201 @@
       border-color: var(--amber);
     }
 
+    /* Highlight Boxes & Prompt Cards */
+    .prompt-banner {
+      background: var(--navy-soft);
+      border: 1.5px solid light-dark(rgba(22, 58, 112, 0.22), rgba(124, 179, 255, 0.25));
+      border-left: 4px solid var(--navy-solid);
+      border-radius: 14px;
+      padding: 18px 22px;
+      font-size: 1.04rem;
+      font-weight: 600;
+      color: var(--ink-950);
+      margin-bottom: 16px;
+    }
+
+    .info-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .info-box.teal { border-top: 3px solid var(--teal); }
+    .info-box.amber { border-top: 3px solid var(--amber); }
+    .info-box.navy { border-top: 3px solid var(--navy); }
+    .info-box.emerald { border-top: 3px solid var(--emerald); }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-500);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Responsive Two-Room Comparison Table */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 80vh);
+      container-type: inline-size;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      background: var(--surface-card);
+    }
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--navy);
+      outline-offset: 2px;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.89rem;
+      --label-1: "Dimension";
+      --label-2: "Room A: Cambridge Maths Interview";
+      --label-3: "Room B: C1 Speaking (Parts 3 & 4)";
+    }
+    .compare-table caption {
+      text-align: left;
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-500);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .compare-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+    .compare-table thead th {
+      background: var(--surface-subtle);
+      color: var(--ink-950);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1.5px solid var(--border-strong);
+    }
+    .compare-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface-card);
+      color: var(--navy);
+      font-weight: 800;
+      text-align: left;
+      vertical-align: top;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      min-width: 165px;
+    }
+    .compare-table tbody td {
+      padding: 13px 16px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--ink-800);
+    }
+    .compare-table tbody tr:last-child th,
+    .compare-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    @container (width < 620px) {
+      .compare-table,
+      .compare-table thead,
+      .compare-table tbody,
+      .compare-table tr,
+      .compare-table th,
+      .compare-table td {
+        display: block;
+      }
+      .compare-table thead { display: none; }
+      .compare-table tr {
+        margin: 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--surface-card);
+      }
+      .compare-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--surface-subtle);
+        border-bottom: 1px solid var(--border-hairline);
+        min-width: 0;
+      }
+      .compare-table tbody td {
+        padding: 10px 14px;
+      }
+      .compare-table td:nth-child(2)::before {
+        content: var(--label-2) ": ";
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--teal);
+        margin-bottom: 3px;
+      }
+      .compare-table td:nth-child(3)::before {
+        content: var(--label-3) ": ";
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--amber);
+        margin-bottom: 3px;
+      }
+    }
+
+    /* Click-to-Stamp Spoken Phrase Chips */
+    .phrase-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .phrase-chip {
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-strong);
+      color: var(--ink-800);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+    .phrase-chip:hover { border-color: var(--teal); }
+    .phrase-chip[aria-pressed="true"] {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--ink-950);
+      font-weight: 700;
+    }
+    .phrase-chip[aria-pressed="true"]::before {
+      content: "Used: ";
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--emerald);
+      text-transform: uppercase;
+    }
+
     /* Geometry Vocabulary Grid */
     .vocab-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
       gap: 14px;
     }
 
@@ -292,8 +570,8 @@
     }
 
     .geo-svg {
-      width: 78px;
-      height: 78px;
+      width: 82px;
+      height: 82px;
       flex-shrink: 0;
       border-radius: 10px;
       background: var(--surface-card);
@@ -332,10 +610,17 @@
       align-items: baseline;
       gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .term-word { font-size: 0.98rem; font-weight: 800; color: var(--navy); }
+    .term-say {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--teal);
       margin-bottom: 4px;
     }
-    .term-word { font-size: 1rem; font-weight: 800; color: var(--navy); }
-    .term-ipa { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-500); }
+    .term-ipa { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-500); }
     .term-example { color: var(--ink-700); font-style: italic; font-size: 0.82rem; }
 
     .vocab-actions {
@@ -346,7 +631,204 @@
       margin-top: auto;
     }
 
-    /* Problem Layout */
+    /* Formula Strip & Live Upgrade Drills */
+    .formula-strip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-left: 4px solid var(--teal);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    .formula-line strong { color: var(--navy); }
+
+    .drill-list {
+      display: grid;
+      gap: 12px;
+    }
+    .drill-item {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .drill-informal {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink-950);
+      margin-bottom: 6px;
+    }
+    .drill-clue {
+      font-size: 0.82rem;
+      color: var(--ink-500);
+      margin-bottom: 10px;
+    }
+    .reveal-btn {
+      background: var(--surface-card);
+      border: 1.5px solid var(--navy);
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .reveal-btn:hover {
+      background: var(--navy-solid);
+      color: #ffffff;
+    }
+    .reveal-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--emerald-soft);
+      border: 1px solid light-dark(rgba(4, 120, 87, 0.25), rgba(52, 211, 153, 0.3));
+      color: var(--ink-950);
+      font-size: 0.9rem;
+    }
+    .reveal-box.open { display: block; }
+
+    /* Stage 3: School Problems Supervision Desk */
+    .problem-slots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) {
+      .problem-slots { grid-template-columns: 1fr; }
+    }
+    .slot-card {
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .slot-card.active-slot {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+    }
+    .slot-input {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-card);
+      color: var(--ink-950);
+    }
+    .check-list {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--ink-800);
+      cursor: pointer;
+    }
+    .check-item input {
+      margin-top: 3px;
+      accent-color: var(--emerald);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .stress-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .stress-card {
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      color: var(--ink-800);
+    }
+    .stress-card:hover { border-color: var(--navy); }
+    .stress-card[aria-pressed="true"] {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--ink-950);
+    }
+    .stress-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .stress-quote {
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    /* Stage 4: C1 Spider Diagram & Part 4 Prompts */
+    .spider-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .spider-svg {
+      width: 100%;
+      max-width: 680px;
+      height: auto;
+      color: var(--ink-950);
+    }
+
+    .c1-q-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-left: 4px solid var(--amber);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: grid;
+      gap: 10px;
+    }
+    .c1-q-text {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink-950);
+      line-height: 1.4;
+    }
+    .c1-pushback {
+      font-size: 0.86rem;
+      color: var(--ink-700);
+      background: var(--surface-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    /* Stage 5: Bonus Proof Layout */
     .problem-layout {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
@@ -366,7 +848,6 @@
       font-size: 0.96rem;
       color: var(--ink-950);
     }
-
     .math-statement ol { padding-left: 20px; margin-top: 8px; display: grid; gap: 8px; }
 
     .section-label {
@@ -388,15 +869,13 @@
     }
 
     /* Modern Accordion (details/summary) */
-    .accordion { display: grid; gap: 10px; margin-top: 18px; }
-
+    .accordion { display: grid; gap: 10px; margin-top: 16px; }
     .accordion details {
       border: 1px solid var(--border-hairline);
       border-radius: 10px;
       background: var(--surface-subtle);
       overflow: hidden;
     }
-
     .accordion summary {
       list-style: none;
       display: flex;
@@ -411,8 +890,8 @@
     .accordion summary::-webkit-details-marker { display: none; }
     .accordion summary::before {
       content: "";
-      inline-size: 0.9em;
-      block-size: 0.9em;
+      inline-size: 0.85em;
+      block-size: 0.85em;
       flex-shrink: 0;
       border-right: 2px solid currentColor;
       border-bottom: 2px solid currentColor;
@@ -437,15 +916,13 @@
     .accordion details:not([open])::details-content { block-size: 0; }
 
     .details-body {
-      padding: 0 16px 14px;
+      padding: 12px 16px 14px;
       font-size: 0.89rem;
       color: var(--ink-800);
       line-height: 1.6;
       border-top: 1px solid var(--border-hairline);
-      padding-top: 12px;
     }
 
-    /* Visual Stage */
     .visual-stage {
       background: var(--surface-subtle);
       border: 1px solid var(--border-hairline);
@@ -480,26 +957,14 @@
       border-radius: 4px;
     }
 
-    /* Mod-4 Lab */
-    .mod-grid {
-      width: 100%;
-      display: grid;
-      gap: 12px;
-    }
-
+    .mod-grid { width: 100%; display: grid; gap: 12px; }
     .mod-box {
       background: var(--surface-card);
       border: 1px solid var(--border-hairline);
       border-radius: 10px;
       padding: 14px;
     }
-
-    .mod-box h3 {
-      font-size: 0.9rem;
-      color: var(--ink-950);
-      margin-bottom: 8px;
-    }
-
+    .mod-box h3 { font-size: 0.9rem; color: var(--ink-950); margin-bottom: 8px; }
     .prime-toggles { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 
     .footer-nav {
@@ -516,17 +981,29 @@
   <header class="topbar">
     <div class="topbar-left">
       <a class="back-link" href="index.html">&larr; Back to Igor&rsquo;s Portal</a>
-      <span class="brand-tag">Cambridge Maths Interview Prep &middot; Session 3</span>
+      <span class="brand-tag">Cambridge Interview &amp; C1 Studio &middot; 2 Dec 2026</span>
     </div>
-    <button type="button" class="theme-btn" id="theme-toggle">Toggle Light / Dark</button>
+    <div class="topbar-right">
+      <div class="timer-pill" id="timer-pill">
+        <span id="timer-display">02:00</span>
+        <button type="button" class="mini-btn" data-set-sec="60">1m</button>
+        <button type="button" class="mini-btn active" data-set-sec="120">2m</button>
+        <button type="button" class="mini-btn" data-set-sec="180">3m</button>
+        <button type="button" class="mini-btn active" id="timer-toggle">Start</button>
+        <button type="button" class="mini-btn" id="timer-reset">Reset</button>
+      </div>
+      <button type="button" class="theme-btn" id="sound-toggle" aria-pressed="true">Sound: On</button>
+      <button type="button" class="theme-btn" id="theme-toggle">Light / Dark</button>
+    </div>
   </header>
 
   <main class="container">
     <section class="hero">
       <div class="pill-row">
-        <span class="pill pill-navy">Cambridge Mathematics Interview</span>
-        <span class="pill pill-teal">24 Geometry Terms</span>
-        <span class="pill pill-amber">2 Upgraded Olympiad-Style Proofs</span>
+        <span class="pill pill-navy">Interview Window: 7 to 15 Dec</span>
+        <span class="pill pill-teal">24 Visual Geometry Terms + Action Verbs</span>
+        <span class="pill pill-amber">School Problems Supervision</span>
+        <span class="pill pill-emerald">C1 Speaking Parts 3 &amp; 4</span>
       </div>
       <!-- STUDENT-PIXEL-BADGE-START -->
 <div class="student-pixel-badge-bar" style="display:inline-flex; align-items:center; gap:10px; padding:5px 13px 5px 6px; border-radius:999px; background:rgba(15,23,42,0.12); border:1px solid rgba(148,163,184,0.32); margin-bottom:10px; font-family:'Plus Jakarta Sans',-apple-system,sans-serif; font-size:0.78rem; font-weight:700; line-height:1.2;">
@@ -534,34 +1011,153 @@
   <span>Igor S. (C1 Prep) &bull; Cambridge C1 Advanced (CAE)</span>
 </div>
 <!-- STUDENT-PIXEL-BADGE-END -->
-<h1>Geometry Vocabulary Recall &amp; Hard Proof Clinic</h1>
+      <h1>Geometry Language, Supervision Thinking &amp; C1 Speaking</h1>
       <p class="hero-sub">
-        Start with rapid-fire English geometry recall from visual diagrams, then talk through two genuine Cambridge interview problems: Gomory&rsquo;s chessboard theorem and primes of the form <code>4k + 3</code> versus <code>4k + 1</code>.
+        Open with a 2-minute live speaking warm-up, compare the Cambridge Maths supervision with C1 Speaking, lock down plain-English geometry vocabulary and proof verbs, then talk through 2 to 3 problems from school under real interruption checks.
       </p>
     </section>
 
-    <div class="stage-tablist" focusgroup="tablist nomemory" role="tablist" aria-label="Lesson stages">
-      <button type="button" class="stage-tab" id="tab-geo" role="tab" aria-selected="true" focusgroupstart data-panel="panel-geo">
-        1. Geometry Vocabulary Studio (24 Terms)
+    <div class="stage-tablist" id="stage-tablist" focusgroup="tablist nomemory" role="tablist" aria-label="Lesson stages">
+      <button type="button" class="stage-tab" id="tab-rooms" role="tab" aria-selected="true" focusgroupstart data-panel="panel-rooms">
+        1. Warm-Up &amp; Two Rooms
       </button>
-      <button type="button" class="stage-tab" id="tab-gomory" role="tab" aria-selected="false" data-panel="panel-gomory">
-        2. Chessboard Upgrade: Gomory&rsquo;s Theorem
+      <button type="button" class="stage-tab" id="tab-geo" role="tab" aria-selected="false" data-panel="panel-geo">
+        2. Geometry Studio (24 Terms + Verbs)
       </button>
-      <button type="button" class="stage-tab" id="tab-primes" role="tab" aria-selected="false" data-panel="panel-primes">
-        3. Integers Upgrade: 4k + 3 vs 4k + 1 Primes
+      <button type="button" class="stage-tab" id="tab-school" role="tab" aria-selected="false" data-panel="panel-school">
+        3. School Problems Lab
+      </button>
+      <button type="button" class="stage-tab" id="tab-c1" role="tab" aria-selected="false" data-panel="panel-c1">
+        4. C1 Speaking Arena
+      </button>
+      <button type="button" class="stage-tab" id="tab-bonus" role="tab" aria-selected="false" data-panel="panel-bonus">
+        5. Bonus Proofs (Gomory &amp; Primes)
       </button>
     </div>
 
-    <!-- STAGE 1: GEOMETRY VOCABULARY STUDIO -->
-    <section id="panel-geo" role="tabpanel" aria-labelledby="tab-geo">
+    <!-- STAGE 1: ACTIVE WARM-UP & TWO-ROOM SWITCH -->
+    <section id="panel-rooms" role="tabpanel" aria-labelledby="tab-rooms">
       <div class="panel-inner">
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>Visual Geometry Vocabulary Recall</h2>
-              <p class="card-subtitle">Look at the diagram and plain-English clue, say the exact English term aloud, then click to verify.</p>
+              <h2>Opening 2-Minute Speaking Warm-Up: Handle Live Interruptions</h2>
+              <p class="card-subtitle">Start the 2-minute timer above and answer directly. Expect two mid-turn challenges while you speak.</p>
             </div>
-            <span class="pill pill-emerald" id="mastery-counter">Mastered: 0 / 24</span>
+            <span class="pill pill-teal">Active Voice First &middot; 2:00</span>
+          </div>
+
+          <div class="prompt-banner">
+            &ldquo;Are live admissions interviews a fairer way to assess students than written exams, or do they simply reward confident speakers?&rdquo;
+          </div>
+
+          <div class="grid-2">
+            <div class="info-box amber">
+              <span class="kicker">Mid-Turn Challenge 1 &middot; Fairness</span>
+              <h3>The Quiet Thinker Objection</h3>
+              <p style="font-size:0.88rem; color:var(--ink-700);">&ldquo;Hold on: what about a brilliant student who gets nervous speaking in a second language? Doesn&rsquo;t an interview punish them unfairly?&rdquo;</p>
+            </div>
+            <div class="info-box navy">
+              <span class="kicker">Mid-Turn Challenge 2 &middot; Angle Shift</span>
+              <h3>The University&rsquo;s Perspective</h3>
+              <p style="font-size:0.88rem; color:var(--ink-700);">&ldquo;Look at it from the tutors&rsquo; side instead: if thousands of applicants already have top grades, what can a 25-minute conversation reveal that a paper cannot?&rdquo;</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>The Two-Room Switch: Maths Interview vs. C1 Speaking</h2>
+              <p class="card-subtitle">Both rooms reward thinking aloud clearly and staying calm when interrupted. Knowing where the two rooms differ stops diplomatic C1 filler from blurring your maths.</p>
+            </div>
+            <span class="pill pill-navy">Overlap vs. Switch</span>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="two-room-caption" class="table-wrapper">
+            <table class="compare-table">
+              <caption id="two-room-caption">Comparison of Cambridge Maths Supervision Interview and Cambridge C1 Advanced Speaking</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Skill Area</th>
+                  <th scope="col">Room A: Cambridge Maths Interview</th>
+                  <th scope="col">Room B: C1 Speaking (Parts 3 &amp; 4)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">What is being tested</th>
+                  <td><strong>Mathematical agility, rigour, and teachability.</strong> Tutors want to see how you reason through unfamiliar problems, not polish or charm.</td>
+                  <td><strong>Interactive communication, discourse, and language range.</strong> Examiners score grammar, vocabulary, cohesion, pronunciation, and two-way dialogue.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Thinking aloud (Shared)</th>
+                  <td>Essential: never calculate silently for 30 seconds. Narrate small cases, dead ends, and each step clearly.</td>
+                  <td>Essential: sustain extended, well-linked turns rather than short isolated sentences.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Interruptions &amp; hints</th>
+                  <td><strong>Stop fast, drop ego, test the hint.</strong> An interruption is usually a lifeline, an error catch, or a time call. Keep replies crisp and direct.</td>
+                  <td><strong>Acknowledge, weigh, and keep the dialogue moving.</strong> Politely bridge from the other person&rsquo;s point and invite them back in.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Critical thinking</th>
+                  <td><strong>Rigour:</strong> test boundary cases (<code>x = 0</code>, obtuse angles), check hidden assumptions, and separate a guess from a proof.</td>
+                  <td><strong>Nuance:</strong> weigh competing trade-offs, short-term vs. long-term impact, and balanced opinions where there is no single right answer.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Spoken register</th>
+                  <td>Plain, exact verbs and geometry nouns. Zero waffle, zero apologetic hedging over proven steps.</td>
+                  <td>Diplomatic hedging (<em>&ldquo;Up to a point...&rdquo;</em>), idiomatic phrasing, and varied C1 syntax.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid-2" style="margin-top:18px;">
+            <div class="info-box teal">
+              <span class="kicker">Room A &middot; Click as You Say Aloud</span>
+              <h3>Maths Interview Interruption Phrases</h3>
+              <div class="phrase-grid">
+                <button type="button" class="phrase-chip" aria-pressed="false">&ldquo;Good catch, that breaks at the boundary case.&rdquo;</button>
+                <button type="button" class="phrase-chip" aria-pressed="false">&ldquo;Right, let me test that suggestion straight away.&rdquo;</button>
+                <button type="button" class="phrase-chip" aria-pressed="false">&ldquo;I see why that looks tempting, though it fails here because...&rdquo;</button>
+                <button type="button" class="phrase-chip" aria-pressed="false">&ldquo;Let me pause for two seconds to check that assumption.&rdquo;</button>
+              </div>
+            </div>
+            <div class="info-box amber">
+              <span class="kicker">Room B &middot; Click as You Say Aloud</span>
+              <h3>C1 Speaking Negotiation Phrases</h3>
+              <div class="phrase-grid">
+                <button type="button" class="phrase-chip" aria-pressed="false">&ldquo;I take your point, though from another angle...&rdquo;</button>
+                <button type="button" class="phrase-chip" aria-pressed="false">&ldquo;Up to a point, yes, whereas in practice...&rdquo;</button>
+                <button type="button" class="phrase-chip" aria-pressed="false">&ldquo;To be fair, that only holds if...&rdquo;</button>
+                <button type="button" class="phrase-chip" aria-pressed="false">&ldquo;Shall we narrow it down to the two strongest factors?&rdquo;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-nav">
+            <span></span>
+            <button type="button" class="ctrl-btn primary" data-go-tab="tab-geo">Next: Stage 2 &middot; Geometry Studio &rarr;</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- STAGE 2: GEOMETRY VOCABULARY & ACTION VERBS STUDIO -->
+    <section id="panel-geo" role="tabpanel" aria-labelledby="tab-geo" hidden="until-found">
+      <div class="panel-inner">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Part A: Plain-English Visual Geometry Recall (24 Terms)</h2>
+              <p class="card-subtitle">Each card pairs a clean labelled picture with an everyday English description and easy pronunciation. Use Recall Mode to test speed before explaining your proofs.</p>
+            </div>
+            <div class="filter-group">
+              <span class="pill pill-emerald" id="mastery-counter">Mastered: 0 / 24</span>
+              <a href="#geo-verbs-drill" class="ctrl-btn" style="text-decoration:none;">Jump to Action Verbs &darr;</a>
+            </div>
           </div>
 
           <div class="controls-bar">
@@ -579,22 +1175,306 @@
           </div>
 
           <div class="vocab-grid" id="vocab-grid"></div>
+        </article>
+
+        <article class="card" id="geo-verbs-drill">
+          <div class="card-header">
+            <div>
+              <h2>Part B: Geometry Action Verbs &amp; Prepositions (Narrating Proofs Aloud)</h2>
+              <p class="card-subtitle">Knowing a noun is half the job. Practise the exact English verbs and prepositions that describe drawing, moving, and comparing shapes live.</p>
+            </div>
+            <span class="pill pill-teal">8 Live Upgrades</span>
+          </div>
+
+          <div class="formula-strip">
+            <div class="formula-line"><strong>1. Drawing &amp; Constructing:</strong> <code>drop a perpendicular from A to BC</code> &middot; <code>extend segment AB past B to meet...</code> &middot; <code>bisect angle ABC</code> &middot; <code>construct a circle centred at O</code></div>
+            <div class="formula-line"><strong>2. Moving &amp; Transforming:</strong> <code>reflect point P across line l</code> &middot; <code>rotate triangle ABC by 60&deg; clockwise about A</code></div>
+            <div class="formula-line"><strong>3. Positioning &amp; Touching:</strong> <code>is tangent to the circle at T</code> &middot; <code>lies on the circumcircle</code> &middot; <code>is equidistant from A and B</code> &middot; <code>intersects line l at P</code></div>
+            <div class="formula-line"><strong>4. Comparing &amp; Proving:</strong> <code>is congruent to (by SSS / SAS / ASA)</code> &middot; <code>is similar to (by AA)</code> &middot; <code>subtends an angle of ... at the circumference</code></div>
+          </div>
+
+          <div class="drill-list">
+            <div class="drill-item">
+              <div class="drill-informal">1. &ldquo;Put a 90-degree line straight down from corner A to the bottom side BC, hitting at point H.&rdquo;</div>
+              <div class="drill-clue">Picture: a straight-down height dropping from the top point A onto base BC at a square 90&deg; corner.</div>
+              <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+              <div class="reveal-box"><strong>Cambridge Model:</strong> &ldquo;Drop a perpendicular from vertex A to side BC, and let H be the foot of the perpendicular.&rdquo;</div>
+            </div>
+
+            <div class="drill-item">
+              <div class="drill-informal">2. &ldquo;Make line AB longer past B until it hits the circle again at D.&rdquo;</div>
+              <div class="drill-clue">Picture: keep drawing side AB straight on in the same direction until the line crosses the circle edge at D.</div>
+              <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+              <div class="reveal-box"><strong>Cambridge Model:</strong> &ldquo;Extend segment AB past B so that it meets the circle again at D.&rdquo;</div>
+            </div>
+
+            <div class="drill-item">
+              <div class="drill-informal">3. &ldquo;Flip point P over line l like a mirror.&rdquo;</div>
+              <div class="drill-clue">Picture: fold the paper along line l; point P lands at its mirror image on the opposite side.</div>
+              <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+              <div class="reveal-box"><strong>Cambridge Model:</strong> &ldquo;Reflect point P across line l to obtain its image P&prime;.&rdquo;</div>
+            </div>
+
+            <div class="drill-item">
+              <div class="drill-informal">4. &ldquo;Turn triangle ABC 60 degrees clockwise around point A.&rdquo;</div>
+              <div class="drill-clue">Picture: pin corner A down with a thumbtack and spin the whole triangle 60&deg; like a clock hand.</div>
+              <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+              <div class="reveal-box"><strong>Cambridge Model:</strong> &ldquo;Rotate triangle ABC by 60 degrees clockwise about A.&rdquo;</div>
+            </div>
+
+            <div class="drill-item">
+              <div class="drill-informal">5. &ldquo;The straight line touches the outside of the circle on point T without crossing inside.&rdquo;</div>
+              <div class="drill-clue">Picture: a wheel sitting on flat ground; the ground only kisses the rim at one bottom point T.</div>
+              <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+              <div class="reveal-box"><strong>Cambridge Model:</strong> &ldquo;The line is tangent to the circle at T, so radius OT is perpendicular to the tangent.&rdquo;</div>
+            </div>
+
+            <div class="drill-item">
+              <div class="drill-informal">6. &ldquo;Because all four corners sit on one circle, the opposite angles add up to 180.&rdquo;</div>
+              <div class="drill-clue">Picture: a four-sided shape fitted inside a circle so every corner touches the ring.</div>
+              <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+              <div class="reveal-box"><strong>Cambridge Model:</strong> &ldquo;Since ABCD is a cyclic quadrilateral, opposite angles are supplementary and sum to 180 degrees.&rdquo;</div>
+            </div>
+
+            <div class="drill-item">
+              <div class="drill-informal">7. &ldquo;Look at the angle formed across from chord AB on the edge of the circle.&rdquo;</div>
+              <div class="drill-clue">Picture: stand on the circle rim at C and look across at endpoints A and B; your two lines of sight form the angle.</div>
+              <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+              <div class="reveal-box"><strong>Cambridge Model:</strong> &ldquo;Consider the angle subtended by chord AB at the circumference.&rdquo;</div>
+            </div>
+
+            <div class="drill-item">
+              <div class="drill-informal">8. &ldquo;These two triangles have the exact same angles, so one is just a zoomed copy of the other.&rdquo;</div>
+              <div class="drill-clue">Picture: a small triangle and a larger copy with identical corner angles and sides scaled by the same ratio.</div>
+              <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+              <div class="reveal-box"><strong>Cambridge Model:</strong> &ldquo;Triangles ABE and CDE are similar by AA, so their corresponding sides are in proportion.&rdquo;</div>
+            </div>
+          </div>
 
           <div class="footer-nav">
-            <span></span>
-            <button type="button" class="ctrl-btn primary" data-go-tab="tab-gomory">Next: Gomory&rsquo;s Theorem &rarr;</button>
+            <button type="button" class="ctrl-btn" data-go-tab="tab-rooms">&larr; Stage 1: Warm-Up &amp; Two Rooms</button>
+            <button type="button" class="ctrl-btn primary" data-go-tab="tab-school">Next: Stage 3 &middot; School Problems Lab &rarr;</button>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- STAGE 2: GOMORY'S THEOREM -->
-    <section id="panel-gomory" role="tabpanel" aria-labelledby="tab-gomory" hidden="until-found">
+    <!-- STAGE 3: SCHOOL PROBLEMS SUPERVISION LAB -->
+    <section id="panel-school" role="tabpanel" aria-labelledby="tab-school" hidden="until-found">
       <div class="panel-inner">
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>Problem 1: Gomory&rsquo;s Theorem (Combinatorics &amp; Graph Theory)</h2>
+              <h2>Live Supervision Lab: Talk Through 2 to 3 School Problems</h2>
+              <p class="card-subtitle">Walk through problems you have been working on at school as if explaining them to a Cambridge tutor. Label each slot and tick off the five communication standards as you go.</p>
+            </div>
+            <span class="pill pill-navy">20 Min Core Lab</span>
+          </div>
+
+          <div class="problem-slots">
+            <div class="slot-card active-slot">
+              <span class="kicker">Walkthrough Slot 1</span>
+              <input type="text" class="slot-input" aria-label="Problem 1 topic" placeholder="e.g. Geometry: Circle / Triangle proof" />
+              <ul class="check-list">
+                <li><label class="check-item"><input type="checkbox" /> Plain-English setup before symbols</label></li>
+                <li><label class="check-item"><input type="checkbox" /> Exact verbs &amp; prepositions</label></li>
+                <li><label class="check-item"><input type="checkbox" /> No 10-second silent freeze</label></li>
+                <li><label class="check-item"><input type="checkbox" /> Checked a boundary / special case</label></li>
+                <li><label class="check-item"><input type="checkbox" /> Handled interruption calmly</label></li>
+              </ul>
+            </div>
+
+            <div class="slot-card">
+              <span class="kicker">Walkthrough Slot 2</span>
+              <input type="text" class="slot-input" aria-label="Problem 2 topic" placeholder="e.g. School problem 2 topic" />
+              <ul class="check-list">
+                <li><label class="check-item"><input type="checkbox" /> Plain-English setup before symbols</label></li>
+                <li><label class="check-item"><input type="checkbox" /> Exact verbs &amp; prepositions</label></li>
+                <li><label class="check-item"><input type="checkbox" /> No 10-second silent freeze</label></li>
+                <li><label class="check-item"><input type="checkbox" /> Checked a boundary / special case</label></li>
+                <li><label class="check-item"><input type="checkbox" /> Handled interruption calmly</label></li>
+              </ul>
+            </div>
+
+            <div class="slot-card">
+              <span class="kicker">Walkthrough Slot 3 (Optional)</span>
+              <input type="text" class="slot-input" aria-label="Problem 3 topic" placeholder="e.g. School problem 3 topic" />
+              <ul class="check-list">
+                <li><label class="check-item"><input type="checkbox" /> Plain-English setup before symbols</label></li>
+                <li><label class="check-item"><input type="checkbox" /> Exact verbs &amp; prepositions</label></li>
+                <li><label class="check-item"><input type="checkbox" /> No 10-second silent freeze</label></li>
+                <li><label class="check-item"><input type="checkbox" /> Checked a boundary / special case</label></li>
+                <li><label class="check-item"><input type="checkbox" /> Handled interruption calmly</label></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="section-label">Live Supervision Stress-Test Interruptions (Click to Activate One Mid-Proof)</div>
+          <div class="stress-grid" id="stress-grid">
+            <button type="button" class="stress-card" aria-pressed="false">
+              <span class="stress-title">1. Plain-English Summary</span>
+              <div class="stress-quote">&ldquo;Pause there. Forget the symbols for 10 seconds: what simple geometric or logical fact makes that step true?&rdquo;</div>
+            </button>
+            <button type="button" class="stress-card" aria-pressed="false">
+              <span class="stress-title">2. Boundary &amp; Special Case</span>
+              <div class="stress-quote">&ldquo;Wait: does your diagram or formula still work if the angle is obtuse, if the point lies outside, or if x = 0?&rdquo;</div>
+            </button>
+            <button type="button" class="stress-card" aria-pressed="false">
+              <span class="stress-title">3. Vocabulary Precision</span>
+              <div class="stress-quote">&ldquo;Stop and repeat that construction cleanly using the exact English geometry verb and preposition.&rdquo;</div>
+            </button>
+            <button type="button" class="stress-card" aria-pressed="false">
+              <span class="stress-title">4. Hidden Assumption</span>
+              <div class="stress-quote">&ldquo;You jumped a step there. Why must those two lengths, angles, or lines actually match?&rdquo;</div>
+            </button>
+            <button type="button" class="stress-card" aria-pressed="false">
+              <span class="stress-title">5. Alternative Route Nudge</span>
+              <div class="stress-quote">&ldquo;What happens if you work backwards from the target, or test a smaller, simpler picture first?&rdquo;</div>
+            </button>
+            <button type="button" class="stress-card" aria-pressed="false">
+              <span class="stress-title">6. Time Call &amp; Clean Reset</span>
+              <div class="stress-quote">&ldquo;Good, I can see how the rest finishes. Let&rsquo;s stop this one here and move straight to the next problem.&rdquo;</div>
+            </button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Two Supervision Response Blueprints (Room A Precision)</h2>
+              <p class="card-subtitle">Practise saying both moves cleanly: accepting a real catch without panic, and politely pushing back when a suggested detour does not work.</p>
+            </div>
+            <span class="pill pill-teal">2 Response Drills</span>
+          </div>
+
+          <div class="drill-list">
+            <div class="drill-item">
+              <div class="drill-informal">Scenario A: The interviewer spots a missing case or sign slip in your proof.</div>
+              <div class="drill-clue">Formula: Acknowledge in 2 words + name the gap + state your immediate check.</div>
+              <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+              <div class="reveal-box"><strong>Cambridge Model:</strong> &ldquo;Good catch, I only drew the acute case. If angle ABC is obtuse, the orthocentre lies outside the triangle, so let me check whether the angle sum still gives 180 degrees.&rdquo;</div>
+            </div>
+
+            <div class="drill-item">
+              <div class="drill-informal">Scenario B: The interviewer suggests a detour that you suspect hits a dead end.</div>
+              <div class="drill-clue">Formula: Show you heard the suggestion + give one concrete reason it breaks + ask to test your route.</div>
+              <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+              <div class="reveal-box"><strong>Cambridge Model:</strong> &ldquo;I see why coordinates look tempting there, though expanding the distances gets messy quickly. Would it be alright if I check for a cyclic quadrilateral first to keep the angles clean?&rdquo;</div>
+            </div>
+          </div>
+
+          <div class="footer-nav">
+            <button type="button" class="ctrl-btn" data-go-tab="tab-geo">&larr; Stage 2: Geometry Studio</button>
+            <button type="button" class="ctrl-btn primary" data-go-tab="tab-c1">Next: Stage 4 &middot; C1 Speaking Arena &rarr;</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- STAGE 4: C1 SPEAKING PARTS 3 & 4 ARENA -->
+    <section id="panel-c1" role="tabpanel" aria-labelledby="tab-c1" hidden="until-found">
+      <div class="panel-inner">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Room B Switch: C1 Speaking Part 3 (Collaborative Negotiation)</h2>
+              <p class="card-subtitle">Step away from the whiteboard into C1 diplomacy. Discuss the five options for 2 minutes, respond politely to pushback, then agree on the strongest pair in 1 minute.</p>
+            </div>
+            <span class="pill pill-amber">Part 3 &middot; 2m + 1m</span>
+          </div>
+
+          <div class="spider-wrap">
+            <svg class="spider-svg" viewBox="0 0 680 300" role="img" aria-label="C1 Part 3 mind map: How effective are these ways of helping students become strong independent thinkers?">
+              <line x1="340" y1="150" x2="120" y2="52" stroke="currentColor" stroke-opacity="0.32" stroke-width="2" />
+              <line x1="340" y1="150" x2="560" y2="52" stroke="currentColor" stroke-opacity="0.32" stroke-width="2" />
+              <line x1="340" y1="150" x2="108" y2="236" stroke="currentColor" stroke-opacity="0.32" stroke-width="2" />
+              <line x1="340" y1="150" x2="572" y2="236" stroke="currentColor" stroke-opacity="0.32" stroke-width="2" />
+              <line x1="340" y1="150" x2="340" y2="262" stroke="currentColor" stroke-opacity="0.32" stroke-width="2" />
+
+              <rect x="200" y="106" width="280" height="88" rx="14" fill="#12264f" />
+              <text x="340" y="138" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="700">How effective are these ways of</text>
+              <text x="340" y="158" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="700">helping students become strong</text>
+              <text x="340" y="178" text-anchor="middle" fill="#fde68a" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="800">independent thinkers?</text>
+
+              <rect x="18" y="24" width="204" height="52" rx="10" fill="var(--surface-card)" stroke="var(--navy)" stroke-width="1.8" />
+              <text x="120" y="55" text-anchor="middle" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">Timed written exams</text>
+
+              <rect x="458" y="24" width="204" height="52" rx="10" fill="var(--surface-card)" stroke="var(--teal)" stroke-width="1.8" />
+              <text x="560" y="55" text-anchor="middle" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">Unsolved open problems</text>
+
+              <rect x="18" y="210" width="180" height="52" rx="10" fill="var(--surface-card)" stroke="var(--amber)" stroke-width="1.8" />
+              <text x="108" y="241" text-anchor="middle" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">Classroom debates</text>
+
+              <rect x="482" y="210" width="180" height="52" rx="10" fill="var(--surface-card)" stroke="var(--emerald)" stroke-width="1.8" />
+              <text x="572" y="241" text-anchor="middle" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">One-to-one tutoring</text>
+
+              <rect x="242" y="236" width="196" height="50" rx="10" fill="var(--surface-card)" stroke="var(--rose)" stroke-width="1.8" />
+              <text x="340" y="266" text-anchor="middle" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">Independent reading</text>
+            </svg>
+          </div>
+
+          <div class="info-box navy">
+            <span class="kicker">1-Minute Decision Phase</span>
+            <p style="font-size:0.92rem; color:var(--ink-950); font-weight:600;">&ldquo;Now decide which <strong>two approaches</strong> complement each other best for preparing students for university.&rdquo;</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>C1 Speaking Part 4: Extended Discussion &amp; Pushback</h2>
+              <p class="card-subtitle">Pick two prompts. Build a 90-second nuanced answer, handle the follow-up pushback calmly, then inspect the Cambridge C1 model opener.</p>
+            </div>
+            <span class="pill pill-emerald">3 Fresh Topics</span>
+          </div>
+
+          <div class="drill-list">
+            <div class="c1-q-card">
+              <span class="kicker">Topic 1 &middot; Evidence &amp; Judgement</span>
+              <div class="c1-q-text">1. When two qualified experts completely disagree on a public issue, how should ordinary people decide whom to trust?</div>
+              <div class="c1-pushback"><strong>Follow-up pushback:</strong> &ldquo;In practice, don&rsquo;t most people simply trust whoever sounds most confident rather than whoever has the strongest evidence?&rdquo;</div>
+              <div>
+                <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+                <div class="reveal-box"><strong>Cambridge C1 Opener:</strong> &ldquo;That is genuinely tricky, because laypeople rarely have the background to verify technical claims directly. What tends to be more reliable is looking at whether an expert explains the limits of their evidence, rather than speaking in absolutes.&rdquo;</div>
+              </div>
+            </div>
+
+            <div class="c1-q-card">
+              <span class="kicker">Topic 2 &middot; Algorithms vs. Accountability</span>
+              <div class="c1-q-text">2. Are there important decisions (in medicine, justice, or admissions) that should always stay in human hands, even if an algorithm is statistically more accurate?</div>
+              <div class="c1-pushback"><strong>Follow-up pushback:</strong> &ldquo;If a human makes more errors overall than the model, isn&rsquo;t insisting on human judgement actually unfair to the people affected?&rdquo;</div>
+              <div>
+                <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+                <div class="reveal-box"><strong>Cambridge C1 Opener:</strong> &ldquo;Up to a point, higher statistical accuracy is a compelling argument. However, where life-changing outcomes are involved, people need accountability and a transparent reason they can challenge, which a black-box model struggles to provide on its own.&rdquo;</div>
+              </div>
+            </div>
+
+            <div class="c1-q-card">
+              <span class="kicker">Topic 3 &middot; Competition &amp; Motivation</span>
+              <div class="c1-q-text">3. Does intense academic competition bring out the best in young people, or does it distort why they learn?</div>
+              <div class="c1-pushback"><strong>Follow-up pushback:</strong> &ldquo;Without competitive benchmarks, wouldn&rsquo;t many capable students simply coast well below their potential?&rdquo;</div>
+              <div>
+                <button type="button" class="reveal-btn" data-reveal-next>&#128065;&#65039; Reveal Cambridge Model</button>
+                <div class="reveal-box"><strong>Cambridge C1 Opener:</strong> &ldquo;It is a bit of a double-edged sword. Healthy competition can sharpen discipline and expose students to harder ideas, yet once rankings become the sole objective, curiosity tends to be replaced by short-term box-ticking.&rdquo;</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-nav">
+            <button type="button" class="ctrl-btn" data-go-tab="tab-school">&larr; Stage 3: School Problems Lab</button>
+            <button type="button" class="ctrl-btn primary" data-go-tab="tab-bonus">Bonus: Gomory &amp; Primes Proof Bank &rarr;</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- STAGE 5: BONUS PROOF BANK (GOMORY & PRIMES) -->
+    <section id="panel-bonus" role="tabpanel" aria-labelledby="tab-bonus" hidden="until-found">
+      <div class="panel-inner">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Bonus Proof 1: Gomory&rsquo;s Theorem (Combinatorics &amp; Graph Theory)</h2>
               <p class="card-subtitle">Upgrading the mutilated chessboard from a parity check to a universal constructive proof.</p>
             </div>
             <span class="pill pill-teal">Interactive 8 &times; 8 Board</span>
@@ -614,7 +1494,7 @@
                 <li>&ldquo;What if we remove <strong>two black</strong> and <strong>two white</strong> squares instead? Does a tiling still always exist?&rdquo;</li>
               </ul>
 
-              <div class="accordion" aria-label="Gomory's theorem hints and proof">
+              <section class="accordion" aria-label="Gomory's theorem hints and proof">
                 <details>
                   <summary>Checkpoint Hint (Small Nudge)</summary>
                   <div class="details-body">
@@ -635,16 +1515,16 @@
                 <details>
                   <summary>Follow-Up: Why 2 Black + 2 White Fails</summary>
                   <div class="details-body">
-                    <strong>Counterexample:</strong> Remove the two white squares directly adjacent to the top-left black corner (<code>a7</code> and <code>b8</code>), plus any two other black squares elsewhere on the board. The corner square <code>a8</code> is now completely isolated with zero available neighbours, so no domino can cover it.
+                    <strong>Counterexample:</strong> Remove the two dark squares directly adjacent to the top-left light corner (<code>a7</code> and <code>b8</code>), plus any two light squares elsewhere on the board. The corner square <code>a8</code> is now completely isolated with zero available neighbours, so no domino can cover it.
                   </div>
                 </details>
-              </div>
+              </section>
             </div>
 
             <div class="visual-stage">
               <svg id="gomory-svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Interactive 8 by 8 chessboard for Gomory's theorem"></svg>
               <div class="board-readout" id="gomory-readout">
-                Click any <strong>1 black</strong> and <strong>1 white</strong> square to remove them.
+                Click any <strong>1 dark</strong> and <strong>1 light</strong> square to remove them.
               </div>
               <div class="btn-row">
                 <button type="button" class="ctrl-btn primary" id="btn-cycle">Show Hamiltonian Cycle</button>
@@ -654,22 +1534,12 @@
               </div>
             </div>
           </div>
-
-          <div class="footer-nav">
-            <button type="button" class="ctrl-btn" data-go-tab="tab-geo">&larr; Stage 1: Geometry Vocab</button>
-            <button type="button" class="ctrl-btn primary" data-go-tab="tab-primes">Next: 4k + 3 vs 4k + 1 Primes &rarr;</button>
-          </div>
         </article>
-      </div>
-    </section>
 
-    <!-- STAGE 3: PRIMES 4K+3 VS 4K+1 -->
-    <section id="panel-primes" role="tabpanel" aria-labelledby="tab-primes" hidden="until-found">
-      <div class="panel-inner">
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>Problem 2: Primes of the Form 4k + 3 vs 4k + 1 (Number Theory)</h2>
+              <h2>Bonus Proof 2: Primes of the Form 4k + 3 vs 4k + 1 (Number Theory)</h2>
               <p class="card-subtitle">Testing whether you understand why Euclid&rsquo;s proof works, and where it breaks.</p>
             </div>
             <span class="pill pill-amber">Proof &amp; Failure Diagnosis</span>
@@ -692,7 +1562,7 @@
                 <li>&ldquo;In Part 3, which theorem forces every odd prime divisor of <code>x<sup>2</sup> + 1</code> to be congruent to <code>1 (mod 4)</code>?&rdquo;</li>
               </ul>
 
-              <div class="accordion" aria-label="Primes mod 4 hints and proofs">
+              <section class="accordion" aria-label="Primes mod 4 hints and proofs">
                 <details>
                   <summary>Checkpoint Hint (Part 1 &amp; Part 2)</summary>
                   <div class="details-body">
@@ -719,7 +1589,7 @@
                     None of <code>p<sub>1</sub>, &hellip;, p<sub>r</sub></code> divides <code>N</code> (remainder 1), so <code>q</code> is a new prime of the form <code>4k + 1</code>. Contradiction.
                   </div>
                 </details>
-              </div>
+              </section>
             </div>
 
             <div class="visual-stage">
@@ -752,7 +1622,7 @@
           </div>
 
           <div class="footer-nav">
-            <button type="button" class="ctrl-btn" data-go-tab="tab-gomory">&larr; Stage 2: Gomory&rsquo;s Theorem</button>
+            <button type="button" class="ctrl-btn" data-go-tab="tab-c1">&larr; Stage 4: C1 Speaking Arena</button>
             <a class="ctrl-btn primary" href="index.html" style="text-decoration:none;">Return to Portal &rarr;</a>
           </div>
         </article>
@@ -769,8 +1639,96 @@
       try { localStorage.setItem('color-scheme', next); } catch (e) {}
     });
 
-    /* Accessible Tabs with hidden="until-found", beforematch, and arrow-key fallback */
-    const tabs = Array.from(document.querySelectorAll('.stage-tab'));
+    /* Subtle muteable Web Audio micro-clicks and timer bell */
+    let soundOn = true;
+    let audioCtx = null;
+    function playTone(freq, dur, vol = 0.04) {
+      if (!soundOn) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    document.getElementById('sound-toggle').addEventListener('click', e => {
+      soundOn = !soundOn;
+      e.currentTarget.setAttribute('aria-pressed', String(soundOn));
+      e.currentTarget.textContent = soundOn ? 'Sound: On' : 'Sound: Off';
+    });
+
+    /* Speaking Timer */
+    let timerDefault = 120;
+    let timerLeft = 120;
+    let timerHandle = null;
+    const timerDisplay = document.getElementById('timer-display');
+    const timerPill = document.getElementById('timer-pill');
+    const timerToggle = document.getElementById('timer-toggle');
+
+    function renderTimer() {
+      const m = String(Math.floor(timerLeft / 60)).padStart(2, '0');
+      const s = String(timerLeft % 60).padStart(2, '0');
+      timerDisplay.textContent = `${m}:${s}`;
+      timerPill.classList.toggle('done', timerLeft === 0);
+    }
+
+    function stopTimer() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+      timerToggle.textContent = 'Start';
+    }
+
+    document.querySelectorAll('[data-set-sec]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopTimer();
+        timerDefault = Number(btn.dataset.setSec);
+        timerLeft = timerDefault;
+        document.querySelectorAll('[data-set-sec]').forEach(b => b.classList.toggle('active', b === btn));
+        renderTimer();
+        playTone(520, 0.05);
+      });
+    });
+
+    timerToggle.addEventListener('click', () => {
+      if (timerHandle) {
+        stopTimer();
+        return;
+      }
+      if (timerLeft === 0) timerLeft = timerDefault;
+      timerToggle.textContent = 'Pause';
+      playTone(640, 0.06);
+      timerHandle = setInterval(() => {
+        timerLeft = Math.max(0, timerLeft - 1);
+        renderTimer();
+        if (timerLeft === 0) {
+          stopTimer();
+          playTone(880, 0.28, 0.06);
+        }
+      }, 1000);
+    });
+
+    document.getElementById('timer-reset').addEventListener('click', () => {
+      stopTimer();
+      timerLeft = timerDefault;
+      renderTimer();
+    });
+    renderTimer();
+
+    /* Accessible Tabs with hidden="until-found", beforematch, focusgroup fallback, and edge fade fallback */
+    const tablist = document.getElementById('stage-tablist');
+    const tabs = Array.from(tablist.querySelectorAll('.stage-tab'));
     const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
 
     function selectTab(targetTab, focusTab = false) {
@@ -787,12 +1745,15 @@
           }
         }
       });
-      targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
       if (focusTab) targetTab.focus();
     }
 
     tabs.forEach((tab, idx) => {
-      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('click', () => {
+        selectTab(tab);
+        playTone(460, 0.04);
+      });
       tab.addEventListener('keydown', e => {
         if (e.key === 'ArrowRight') {
           e.preventDefault();
@@ -811,6 +1772,18 @@
       });
     });
 
+    if (!CSS.supports('animation-timeline', 'scroll()') && tabs.length >= 2) {
+      const first = tabs[0];
+      const last = tabs[tabs.length - 1];
+      const edgeObs = new IntersectionObserver(entries => {
+        for (const { target, intersectionRatio } of entries) {
+          tablist.classList.toggle(target === first ? 'more-start' : 'more-end', intersectionRatio < 1);
+        }
+      }, { root: tablist, threshold: 1, rootMargin: '1px' });
+      edgeObs.observe(first);
+      edgeObs.observe(last);
+    }
+
     document.querySelectorAll('[data-go-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = document.getElementById(btn.dataset.goTab);
@@ -821,175 +1794,203 @@
       });
     });
 
-    /* STAGE 1: 24 Geometry Vocabulary Terms with custom SVG diagrams */
+    /* Click-to-stamp phrase chips and stress-test cards */
+    document.querySelectorAll('.phrase-chip, .stress-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('aria-pressed') !== 'true';
+        btn.setAttribute('aria-pressed', String(next));
+        playTone(next ? 580 : 380, 0.05);
+      });
+    });
+
+    /* Reveal Cambridge Model buttons */
+    document.querySelectorAll('[data-reveal-next]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const box = btn.nextElementSibling;
+        if (!box) return;
+        const isOpen = box.classList.toggle('open');
+        btn.textContent = isOpen ? 'Hide Cambridge Model' : '👁️ Reveal Cambridge Model';
+        playTone(isOpen ? 540 : 400, 0.05);
+      });
+    });
+
+    /* Active problem slot highlight */
+    document.querySelectorAll('.slot-card').forEach(slot => {
+      slot.addEventListener('click', () => {
+        document.querySelectorAll('.slot-card').forEach(s => s.classList.remove('active-slot'));
+        slot.classList.add('active-slot');
+      });
+    });
+
+    /* STAGE 2: 24 Plain-English Geometry Vocabulary Terms with clear labelled SVG diagrams */
     const GEO_TERMS = [
       {
         id: 'vertex', cat: 'triangles', catLabel: 'Triangles',
-        prompt: 'A corner point where two edges or rays meet (give both singular and plural).',
-        term: 'vertex (pl. vertices)', ipa: '/ˈvɜː.teks/ · /ˈvɜː.tɪ.siːz/',
-        example: 'Drop a perpendicular from vertex A to the opposite side BC.',
-        svg: '<polygon points="39,14 14,64 64,64" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="39" cy="14" r="5" fill="#e11d48"/>'
+        prompt: 'A corner point where two straight sides or lines meet (give singular and plural).',
+        term: 'vertex (pl. vertices)', say: 'VUR-teks / VUR-tih-seez', ipa: '/ˈvɜː.teks/ · /ˈvɜː.tɪ.siːz/',
+        example: 'Drop a perpendicular from vertex A straight down to side BC.',
+        svg: '<polygon points="41,16 14,66 68,66" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="41" cy="16" r="5" fill="#e11d48"/><text x="50" y="18" font-size="10" font-weight="700" fill="#e11d48">A</text>'
       },
       {
         id: 'altitude', cat: 'triangles', catLabel: 'Triangles',
-        prompt: 'A segment from a vertex dropped at 90 degrees to the opposite side (or its extension).',
-        term: 'altitude', ipa: '/ˈæl.tɪ.tjuːd/',
-        example: 'The three altitudes of any triangle are concurrent at the orthocentre.',
-        svg: '<polygon points="48,14 12,64 66,64" fill="none" stroke="currentColor" stroke-width="2"/><line x1="48" y1="14" x2="48" y2="64" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="4 2"/><rect x="48" y="56" width="8" height="8" fill="none" stroke="#0f766e" stroke-width="1.6"/>'
+        prompt: 'The straight-down height of a triangle from one corner, hitting the opposite base at a 90° corner.',
+        term: 'altitude', say: 'AL-tih-tyood', ipa: '/ˈæl.tɪ.tjuːd/',
+        example: 'The three altitudes of a triangle all cross at one point.',
+        svg: '<polygon points="50,14 12,66 68,66" fill="none" stroke="currentColor" stroke-width="2"/><line x1="50" y1="14" x2="50" y2="66" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="4 2"/><rect x="50" y="57" width="8" height="9" fill="none" stroke="#0f766e" stroke-width="1.6"/><text x="56" y="42" font-size="9" font-weight="700" fill="#0f766e">90°</text>'
       },
       {
         id: 'median', cat: 'triangles', catLabel: 'Triangles',
-        prompt: 'A segment joining a vertex of a triangle to the midpoint of the opposite side.',
-        term: 'median', ipa: '/ˈmiː.di.ən/',
-        example: 'Each median splits the triangle into two regions of equal area.',
-        svg: '<polygon points="52,14 12,64 66,64" fill="none" stroke="currentColor" stroke-width="2"/><line x1="52" y1="14" x2="39" y2="64" stroke="#2563eb" stroke-width="2.5"/><circle cx="39" cy="64" r="3.5" fill="#2563eb"/>'
+        prompt: 'A straight line from a corner to the exact halfway point of the opposite side.',
+        term: 'median', say: 'MEE-dee-un', ipa: '/ˈmiː.di.ən/',
+        example: 'Each median splits the triangle into two halves of equal area.',
+        svg: '<polygon points="54,14 12,66 68,66" fill="none" stroke="currentColor" stroke-width="2"/><line x1="54" y1="14" x2="40" y2="66" stroke="#2563eb" stroke-width="2.5"/><circle cx="40" cy="66" r="4" fill="#2563eb"/><text x="22" y="76" font-size="9" font-weight="700" fill="#2563eb">half</text><text x="48" y="76" font-size="9" font-weight="700" fill="#2563eb">half</text>'
       },
       {
         id: 'angle-bisector', cat: 'triangles', catLabel: 'Triangles',
-        prompt: 'A line or ray that cuts an angle into two equal halves.',
-        term: 'angle bisector', ipa: '/ˈæŋ.ɡəl baɪˈsek.tər/',
-        example: 'By the angle bisector theorem, the opposite side is split in the ratio of the adjacent sides.',
-        svg: '<line x1="14" y1="62" x2="66" y2="62" stroke="currentColor" stroke-width="2"/><line x1="14" y1="62" x2="46" y2="14" stroke="currentColor" stroke-width="2"/><line x1="14" y1="62" x2="64" y2="31" stroke="#d97706" stroke-width="2.4"/><path d="M26,44 A22,22 0 0,1 35,51" fill="none" stroke="#d97706" stroke-width="1.8"/><path d="M35,51 A22,22 0 0,1 36,62" fill="none" stroke="#d97706" stroke-width="1.8"/>'
+        prompt: 'A line that cuts a corner angle cleanly into two equal smaller angles.',
+        term: 'angle bisector', say: 'ANG-gul by-SEK-ter', ipa: '/ˈæŋ.ɡəl baɪˈsek.tər/',
+        example: 'Draw the angle bisector of corner A to split it into two equal halves.',
+        svg: '<line x1="14" y1="64" x2="68" y2="64" stroke="currentColor" stroke-width="2"/><line x1="14" y1="64" x2="46" y2="14" stroke="currentColor" stroke-width="2"/><line x1="14" y1="64" x2="66" y2="31" stroke="#d97706" stroke-width="2.5"/><path d="M26,45 A22,22 0 0,1 35,52" fill="none" stroke="#d97706" stroke-width="2"/><path d="M35,52 A22,22 0 0,1 36,64" fill="none" stroke="#d97706" stroke-width="2"/>'
       },
       {
         id: 'perp-bisector', cat: 'triangles', catLabel: 'Triangles',
-        prompt: 'The line at 90 degrees to a segment passing through its exact midpoint.',
-        term: 'perpendicular bisector', ipa: '/ˌpɜː.pənˈdɪk.jʊ.lər baɪˈsek.tər/',
-        example: 'Every point on the perpendicular bisector of AB is equidistant from A and B.',
-        svg: '<line x1="12" y1="44" x2="66" y2="44" stroke="currentColor" stroke-width="2.2"/><line x1="39" y1="10" x2="39" y2="68" stroke="#0f766e" stroke-width="2.4"/><rect x="39" y="36" width="8" height="8" fill="none" stroke="#0f766e" stroke-width="1.6"/>'
+        prompt: 'Cut a straight segment in half, then draw a 90° cross straight through the exact middle.',
+        term: 'perpendicular bisector', say: 'per-pen-DIK-yoo-ler by-SEK-ter', ipa: '/ˌpɜː.pənˈdɪk.jʊ.lər baɪˈsek.tər/',
+        example: 'Every point on the perpendicular bisector of AB is the same distance from A and B.',
+        svg: '<line x1="12" y1="45" x2="70" y2="45" stroke="currentColor" stroke-width="2.2"/><line x1="41" y1="10" x2="41" y2="72" stroke="#0f766e" stroke-width="2.5"/><rect x="41" y="37" width="8" height="8" fill="none" stroke="#0f766e" stroke-width="1.6"/><text x="14" y="38" font-size="9" font-weight="700" fill="currentColor">A</text><text x="62" y="38" font-size="9" font-weight="700" fill="currentColor">B</text>'
       },
       {
         id: 'centroid', cat: 'triangles', catLabel: 'Triangles',
-        prompt: 'The intersection point of a triangle\'s three medians (its centre of mass, dividing each median 2:1).',
-        term: 'centroid', ipa: '/ˈsen.trɔɪd/',
-        example: 'The centroid divides every median in the ratio 2 to 1 from the vertex.',
-        svg: '<polygon points="39,12 12,64 66,64" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="39" y1="12" x2="39" y2="64" stroke="#64748b" stroke-width="1.4"/><line x1="12" y1="64" x2="52.5" y2="38" stroke="#64748b" stroke-width="1.4"/><line x1="66" y1="64" x2="25.5" y2="38" stroke="#64748b" stroke-width="1.4"/><circle cx="39" cy="46.6" r="4.5" fill="#2563eb"/>'
+        prompt: 'The balance point (centre of mass) where a triangle&rsquo;s three halfway-lines (medians) meet.',
+        term: 'centroid', say: 'SEN-troyd', ipa: '/ˈsen.trɔɪd/',
+        example: 'The centroid sits two-thirds of the way down each median from the corner.',
+        svg: '<polygon points="41,12 12,66 70,66" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="41" y1="12" x2="41" y2="66" stroke="#64748b" stroke-width="1.4"/><line x1="12" y1="66" x2="55.5" y2="39" stroke="#64748b" stroke-width="1.4"/><line x1="70" y1="66" x2="26.5" y2="39" stroke="#64748b" stroke-width="1.4"/><circle cx="41" cy="48" r="5" fill="#2563eb"/>'
       },
       {
         id: 'orthocentre', cat: 'triangles', catLabel: 'Triangles',
-        prompt: 'The common intersection point of the three altitudes of a triangle.',
-        term: 'orthocentre', ipa: '/ˈɔː.θəʊˌsen.tər/',
-        example: 'In an obtuse triangle, the orthocentre lies outside the triangle.',
-        svg: '<polygon points="48,14 14,64 66,64" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="48" y1="14" x2="48" y2="64" stroke="#0f766e" stroke-width="1.5"/><line x1="14" y1="64" x2="58" y2="41" stroke="#0f766e" stroke-width="1.5"/><circle cx="48" cy="46" r="4.5" fill="#e11d48"/>'
+        prompt: 'The single crossing point where a triangle&rsquo;s three straight-down heights (altitudes) meet.',
+        term: 'orthocentre', say: 'OR-thoh-sen-ter', ipa: '/ˈɔː.θəʊˌsen.tər/',
+        example: 'In a wide obtuse triangle, the orthocentre actually lies outside the triangle.',
+        svg: '<polygon points="50,14 14,66 68,66" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="50" y1="14" x2="50" y2="66" stroke="#0f766e" stroke-width="1.6"/><line x1="14" y1="66" x2="60" y2="42" stroke="#0f766e" stroke-width="1.6"/><circle cx="50" cy="47" r="4.8" fill="#e11d48"/>'
       },
       {
         id: 'isosceles', cat: 'triangles', catLabel: 'Triangles',
-        prompt: 'A triangle with at least two sides of equal length (contrast with equilateral and scalene).',
-        term: 'isosceles / equilateral / scalene', ipa: '/aɪˈsɒs.ə.liːz/',
-        example: 'Since OA and OB are radii, triangle OAB is isosceles.',
-        svg: '<polygon points="39,12 18,64 60,64" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="25" y1="36" x2="32" y2="39" stroke="#d97706" stroke-width="2"/><line x1="53" y1="36" x2="46" y2="39" stroke="#d97706" stroke-width="2"/>'
+        prompt: 'Triangle side types: two equal sides vs. all three equal vs. all three different.',
+        term: 'isosceles / equilateral / scalene', say: 'eye-SOS-uh-leez / ee-kwih-LAT-er-ul / SKAY-leen', ipa: '/aɪˈsɒs.ə.liːz/',
+        example: 'Since OA and OB are both radii of the same circle, triangle OAB is isosceles.',
+        svg: '<polygon points="41,12 18,66 64,66" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="25" y1="38" x2="33" y2="41" stroke="#d97706" stroke-width="2.2"/><line x1="57" y1="38" x2="49" y2="41" stroke="#d97706" stroke-width="2.2"/>'
       },
       {
         id: 'chord', cat: 'circles', catLabel: 'Circles',
-        prompt: 'A straight line segment whose two endpoints both lie on the circumference of a circle.',
-        term: 'chord', ipa: '/kɔːd/',
-        example: 'The perpendicular from the centre to a chord bisects the chord.',
-        svg: '<circle cx="39" cy="39" r="27" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16" y1="53" x2="62" y2="53" stroke="#2563eb" stroke-width="2.8"/>'
+        prompt: 'A straight line drawn across the inside of a circle, touching the edge at both ends.',
+        term: 'chord', say: 'KORD', ipa: '/kɔːd/',
+        example: 'A 90-degree line from the centre to a chord always cuts the chord in half.',
+        svg: '<circle cx="41" cy="41" r="28" fill="none" stroke="currentColor" stroke-width="2"/><line x1="17" y1="55" x2="65" y2="55" stroke="#2563eb" stroke-width="3"/><circle cx="17" cy="55" r="3" fill="#2563eb"/><circle cx="65" cy="55" r="3" fill="#2563eb"/>'
       },
       {
         id: 'secant', cat: 'circles', catLabel: 'Circles',
-        prompt: 'An extended straight line that cuts through a circle at two distinct points.',
-        term: 'secant', ipa: '/ˈsiː.kənt/',
-        example: 'By power of a point, the product of the secant segments is constant.',
-        svg: '<circle cx="39" cy="39" r="24" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="56" x2="72" y2="24" stroke="#d97706" stroke-width="2.4"/><circle cx="20" cy="50" r="3" fill="#d97706"/><circle cx="60" cy="30" r="3" fill="#d97706"/>'
+        prompt: 'Like a chord, except the straight line keeps going right out through both sides of the circle.',
+        term: 'secant', say: 'SEE-kunt', ipa: '/ˈsiː.kənt/',
+        example: 'The secant cuts straight through the circle at two distinct points, P and Q.',
+        svg: '<circle cx="41" cy="41" r="24" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="58" x2="74" y2="24" stroke="#d97706" stroke-width="2.5"/><circle cx="20" cy="52" r="3.2" fill="#d97706"/><circle cx="62" cy="30" r="3.2" fill="#d97706"/>'
       },
       {
         id: 'tangent', cat: 'circles', catLabel: 'Circles',
-        prompt: 'A line that touches a circle (or curve) at exactly one point without crossing it.',
-        term: 'tangent (tangent to ... at P)', ipa: '/ˈtæn.dʒənt/',
-        example: 'The radius to the point of contact is perpendicular to the tangent.',
-        svg: '<circle cx="39" cy="39" r="22" fill="none" stroke="currentColor" stroke-width="2"/><line x1="12" y1="61" x2="66" y2="61" stroke="#0f766e" stroke-width="2.5"/><circle cx="39" cy="61" r="3.5" fill="#e11d48"/>'
+        prompt: 'A straight line that just kisses the outside of a circle at one single point without cutting inside.',
+        term: 'tangent (tangent to ... at T)', say: 'TAN-junt', ipa: '/ˈtæn.dʒənt/',
+        example: 'The radius to point T meets the tangent at an exact 90-degree angle.',
+        svg: '<circle cx="41" cy="39" r="23" fill="none" stroke="currentColor" stroke-width="2"/><line x1="10" y1="62" x2="72" y2="62" stroke="#0f766e" stroke-width="2.6"/><circle cx="41" cy="62" r="3.8" fill="#e11d48"/><text x="45" y="75" font-size="9" font-weight="700" fill="#e11d48">T</text>'
       },
       {
         id: 'circumcircle', cat: 'circles', catLabel: 'Circles',
-        prompt: 'The unique circle passing through all three vertices of a triangle (and its centre).',
-        term: 'circumcircle / circumcentre', ipa: '/ˈsɜː.kəm.sɜː.kəl/',
-        example: 'The circumcentre is the intersection of the perpendicular bisectors.',
-        svg: '<circle cx="39" cy="39" r="27" fill="none" stroke="#2563eb" stroke-width="2"/><polygon points="39,12 16,53 62,53" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="39" cy="39" r="3" fill="#2563eb"/>'
+        prompt: 'The one outer circle that wraps around a triangle and passes through all three corners.',
+        term: 'circumcircle / circumcentre', say: 'SUR-kum-sur-kul', ipa: '/ˈsɜː.kəm.sɜː.kəl/',
+        example: 'The circumcentre is the exact same distance from all three vertices A, B, and C.',
+        svg: '<circle cx="41" cy="41" r="28" fill="none" stroke="#2563eb" stroke-width="2.2"/><polygon points="41,13 17,55 65,55" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="41" cy="41" r="3.2" fill="#2563eb"/>'
       },
       {
         id: 'incircle', cat: 'circles', catLabel: 'Circles',
-        prompt: 'The largest circle fitting inside a triangle, tangent to all three sides (and its centre).',
-        term: 'incircle / incentre', ipa: '/ˈɪn.sɜː.kəl/',
-        example: 'The incentre lies where the three internal angle bisectors meet.',
-        svg: '<polygon points="39,10 10,64 68,64" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="39" cy="48" r="16" fill="none" stroke="#0f766e" stroke-width="2.2"/><circle cx="39" cy="48" r="3" fill="#0f766e"/>'
+        prompt: 'The biggest inner circle that fits snugly inside a triangle, touching all three sides.',
+        term: 'incircle / incentre', say: 'IN-sur-kul', ipa: '/ˈɪn.sɜː.kəl/',
+        example: 'The incentre lies where the three corner angle bisectors cross.',
+        svg: '<polygon points="41,10 10,66 72,66" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="41" cy="49" r="17" fill="none" stroke="#0f766e" stroke-width="2.2"/><circle cx="41" cy="49" r="3.2" fill="#0f766e"/>'
       },
       {
         id: 'cyclic-quad', cat: 'circles', catLabel: 'Circles',
-        prompt: 'A four-sided polygon whose four vertices all lie on a single circle.',
-        term: 'cyclic quadrilateral', ipa: '/ˈsaɪ.klɪk ˌkwɒd.rɪˈlæt.ər.əl/',
-        example: 'Opposite angles in a cyclic quadrilateral are supplementary, summing to 180 degrees.',
-        svg: '<circle cx="39" cy="39" r="27" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="24,16 61,24 56,60 17,54" fill="none" stroke="#2563eb" stroke-width="2.2"/>'
+        prompt: 'Any four-sided shape whose four corners all sit neatly on the edge of one circle.',
+        term: 'cyclic quadrilateral', say: 'SY-klik kwod-ri-LAT-er-ul', ipa: '/ˈsaɪ.klɪk ˌkwɒd.rɪˈlæt.ər.əl/',
+        example: 'Because ABCD is a cyclic quadrilateral, its opposite angles add up to 180 degrees.',
+        svg: '<circle cx="41" cy="41" r="28" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="24,17 64,25 58,63 18,56" fill="none" stroke="#2563eb" stroke-width="2.2"/>'
       },
       {
         id: 'subtended', cat: 'angles', catLabel: 'Angles & Relations',
-        prompt: 'The verb describing an angle formed opposite an arc or chord (e.g. "the angle ___ by AB at the centre").',
-        term: 'subtended (to subtend)', ipa: '/səbˈten.dɪd/',
-        example: 'The angle subtended by a diameter at the circumference is always 90 degrees.',
-        svg: '<circle cx="39" cy="39" r="27" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="18" y1="56" x2="60" y2="56" stroke="#d97706" stroke-width="2.5"/><polyline points="18,56 39,12 60,56" fill="none" stroke="#2563eb" stroke-width="2"/><path d="M33,24 A13,13 0 0,0 45,24" fill="none" stroke="#e11d48" stroke-width="2"/>'
+        prompt: 'Formed across from: stand at a point and look across at a chord or arc; the angle between your lines of sight is "___" by it.',
+        term: 'subtended (to subtend)', say: 'sub-TEN-did', ipa: '/səbˈten.dɪd/',
+        example: 'The angle subtended by a diameter on the circle rim is always 90 degrees.',
+        svg: '<circle cx="41" cy="41" r="28" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="19" y1="58" x2="63" y2="58" stroke="#d97706" stroke-width="2.6"/><polyline points="19,58 41,13 63,58" fill="none" stroke="#2563eb" stroke-width="2"/><path d="M35,26 A13,13 0 0,0 47,26" fill="none" stroke="#e11d48" stroke-width="2.2"/>'
       },
       {
         id: 'collinear', cat: 'angles', catLabel: 'Angles & Relations',
-        prompt: 'Adjective for three or more points that all lie on the exact same straight line.',
-        term: 'collinear', ipa: '/kəʊˈlɪn.i.ər/',
-        example: 'By Menelaus\'s theorem, the three intersection points are collinear.',
-        svg: '<line x1="10" y1="62" x2="68" y2="16" stroke="#0f766e" stroke-width="2"/><circle cx="20" cy="54" r="4" fill="#0f766e"/><circle cx="39" cy="39" r="4" fill="#0f766e"/><circle cx="58" cy="24" r="4" fill="#0f766e"/>'
+        prompt: 'Three or more dots lined up perfectly along one straight ruler.',
+        term: 'collinear', say: 'kuh-LIN-ee-er', ipa: '/kəʊˈlɪn.i.ər/',
+        example: 'We want to prove that points P, Q, and R are collinear.',
+        svg: '<line x1="10" y1="64" x2="72" y2="16" stroke="#0f766e" stroke-width="2.2"/><circle cx="21" cy="55" r="4.2" fill="#0f766e"/><circle cx="41" cy="40" r="4.2" fill="#0f766e"/><circle cx="61" cy="25" r="4.2" fill="#0f766e"/>'
       },
       {
         id: 'concurrent', cat: 'angles', catLabel: 'Angles & Relations',
-        prompt: 'Adjective for three or more lines that all pass through a single common point.',
-        term: 'concurrent', ipa: '/kənˈkʌr.ənt/',
-        example: 'We want to prove that the three lines AD, BE, and CF are concurrent.',
-        svg: '<line x1="12" y1="20" x2="66" y2="58" stroke="currentColor" stroke-width="1.8"/><line x1="14" y1="60" x2="64" y2="18" stroke="currentColor" stroke-width="1.8"/><line x1="39" y1="10" x2="39" y2="68" stroke="currentColor" stroke-width="1.8"/><circle cx="39" cy="39" r="4.5" fill="#e11d48"/>'
+        prompt: 'Three or more straight lines that all cross through one exact shared dot.',
+        term: 'concurrent', say: 'kun-KUR-unt', ipa: '/kənˈkʌr.ənt/',
+        example: 'Our goal is to show that lines AD, BE, and CF are concurrent.',
+        svg: '<line x1="12" y1="20" x2="70" y2="62" stroke="currentColor" stroke-width="1.8"/><line x1="14" y1="62" x2="68" y2="18" stroke="currentColor" stroke-width="1.8"/><line x1="41" y1="10" x2="41" y2="72" stroke="currentColor" stroke-width="1.8"/><circle cx="41" cy="41" r="4.8" fill="#e11d48"/>'
       },
       {
         id: 'congruent-similar', cat: 'angles', catLabel: 'Angles & Relations',
-        prompt: 'Exact same shape and size versus same shape with proportional sides (give both terms).',
-        term: 'congruent vs similar', ipa: '/ˈkɒŋ.ɡru.ənt/ · /ˈsɪm.ɪ.lər/',
-        example: 'Triangles ABE and CDE are similar by AA, so their corresponding sides are proportional.',
-        svg: '<polygon points="12,58 26,24 38,58" fill="none" stroke="#2563eb" stroke-width="2"/><polygon points="44,58 53,36 62,58" fill="none" stroke="#0f766e" stroke-width="2"/>'
+        prompt: 'Identical clones (same shape AND same size) vs. zoomed copies (same shape, scaled sides).',
+        term: 'congruent vs. similar', say: 'KONG-groo-unt / SIM-ih-ler', ipa: '/ˈkɒŋ.ɡru.ənt/ · /ˈsɪm.ɪ.lər/',
+        example: 'Triangles ABE and CDE are similar by AA, so their matching sides are in proportion.',
+        svg: '<polygon points="12,62 27,24 40,62" fill="none" stroke="#2563eb" stroke-width="2"/><polygon points="46,62 56,38 66,62" fill="none" stroke="#0f766e" stroke-width="2"/>'
       },
       {
         id: 'comp-supp', cat: 'angles', catLabel: 'Angles & Relations',
-        prompt: 'Two angles that sum to 90 degrees versus two angles that sum to 180 degrees.',
-        term: 'complementary (90°) / supplementary (180°)', ipa: '/ˌkɒm.plɪˈmen.tər.i/',
-        example: 'Because the lines are parallel, these interior angles are supplementary.',
-        svg: '<line x1="10" y1="54" x2="68" y2="54" stroke="currentColor" stroke-width="2"/><line x1="39" y1="54" x2="54" y2="18" stroke="#2563eb" stroke-width="2"/><path d="M26,54 A13,13 0 0,1 44,42" fill="none" stroke="#d97706" stroke-width="2"/><path d="M44,42 A13,13 0 0,1 52,54" fill="none" stroke="#0f766e" stroke-width="2"/>'
+        prompt: 'Two angles that add up to a 90° corner vs. two angles that add up to a 180° straight line.',
+        term: 'complementary (90°) / supplementary (180°)', say: 'kom-plih-MEN-ter-ee / sup-lih-MEN-ter-ee', ipa: '/ˌkɒm.plɪˈmen.tər.i/',
+        example: 'Because the lines are parallel, these two interior angles are supplementary.',
+        svg: '<line x1="10" y1="56" x2="72" y2="56" stroke="currentColor" stroke-width="2"/><line x1="41" y1="56" x2="57" y2="18" stroke="#2563eb" stroke-width="2.2"/><path d="M27,56 A14,14 0 0,1 46,43" fill="none" stroke="#d97706" stroke-width="2.2"/><path d="M46,43 A14,14 0 0,1 55,56" fill="none" stroke="#0f766e" stroke-width="2.2"/>'
       },
       {
         id: 'acute-obtuse-reflex', cat: 'angles', catLabel: 'Angles & Relations',
-        prompt: 'The three names for angles: under 90 degrees, between 90 and 180 degrees, and over 180 degrees.',
-        term: 'acute / obtuse / reflex', ipa: '/əˈkjuːt/ · /əbˈtjuːs/ · /ˈriː.fleks/',
-        example: 'Consider the case where angle ABC is obtuse rather than acute.',
-        svg: '<line x1="39" y1="52" x2="66" y2="52" stroke="currentColor" stroke-width="2"/><line x1="39" y1="52" x2="18" y2="24" stroke="#e11d48" stroke-width="2"/><path d="M51,52 A12,12 0 0,0 32,42" fill="none" stroke="#e11d48" stroke-width="2"/>'
+        prompt: 'Names for angles: sharp (under 90°), wide (between 90° and 180°), and bend-back (over 180°).',
+        term: 'acute / obtuse / reflex', say: 'uh-KYOOT / ob-TYOOS / REE-fleks', ipa: '/əˈkjuːt/ · /əbˈtjuːs/ · /ˈriː.fleks/',
+        example: 'Let us also check the case where angle ABC is obtuse rather than acute.',
+        svg: '<line x1="41" y1="54" x2="70" y2="54" stroke="currentColor" stroke-width="2"/><line x1="41" y1="54" x2="18" y2="24" stroke="#e11d48" stroke-width="2.2"/><path d="M54,54 A13,13 0 0,0 33,43" fill="none" stroke="#e11d48" stroke-width="2.2"/>'
       },
       {
         id: 'locus', cat: 'loci', catLabel: 'Loci & Transforms',
-        prompt: 'The set of all points satisfying a given geometric condition (give singular and plural).',
-        term: 'locus (pl. loci)', ipa: '/ˈləʊ.kəs/ · /ˈləʊ.saɪ/',
-        example: 'The locus of points at constant distance r from O is a circle of radius r.',
-        svg: '<circle cx="39" cy="39" r="24" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/><circle cx="39" cy="39" r="3" fill="currentColor"/><line x1="39" y1="39" x2="60" y2="28" stroke="#64748b" stroke-width="1.5"/>'
+        prompt: 'The path or trail of every single point that obeys a distance or angle rule (singular and plural).',
+        term: 'locus (pl. loci)', say: 'LOH-kus / LOH-sy', ipa: '/ˈləʊ.kəs/ · /ˈləʊ.saɪ/',
+        example: 'The locus of all points at fixed distance r from O is a circle of radius r.',
+        svg: '<circle cx="41" cy="41" r="25" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5 3"/><circle cx="41" cy="41" r="3.2" fill="currentColor"/><line x1="41" y1="41" x2="62" y2="29" stroke="#64748b" stroke-width="1.6"/><text x="48" y="33" font-size="10" font-weight="700" fill="#2563eb">r</text>'
       },
       {
         id: 'foot-perp', cat: 'loci', catLabel: 'Loci & Transforms',
-        prompt: 'The exact point where a perpendicular dropped from P meets a line l.',
-        term: 'foot of the perpendicular', ipa: '/fʊt əv ðə ˌpɜː.pənˈdɪk.jʊ.lər/',
-        example: 'Let H be the foot of the perpendicular from P to line AB.',
-        svg: '<line x1="10" y1="56" x2="68" y2="56" stroke="currentColor" stroke-width="2"/><circle cx="39" cy="18" r="3.5" fill="#2563eb"/><line x1="39" y1="18" x2="39" y2="56" stroke="#2563eb" stroke-width="2" stroke-dasharray="3 2"/><circle cx="39" cy="56" r="4.5" fill="#e11d48"/>'
+        prompt: 'The exact landing spot where a 90° drop from point P hits a line.',
+        term: 'foot of the perpendicular', say: 'FOOT uv thuh per-pen-DIK-yoo-ler', ipa: '/fʊt əv ðə ˌpɜː.pənˈdɪk.jʊ.lər/',
+        example: 'Let H be the foot of the perpendicular dropped from P to line AB.',
+        svg: '<line x1="10" y1="58" x2="72" y2="58" stroke="currentColor" stroke-width="2"/><circle cx="41" cy="18" r="3.5" fill="#2563eb"/><line x1="41" y1="18" x2="41" y2="58" stroke="#2563eb" stroke-width="2" stroke-dasharray="3 2"/><circle cx="41" cy="58" r="4.8" fill="#e11d48"/><text x="48" y="72" font-size="9" font-weight="700" fill="#e11d48">H</text>'
       },
       {
         id: 'homothety', cat: 'loci', catLabel: 'Loci & Transforms',
-        prompt: 'Scaling a figure radially from a fixed centre O by a factor k (UK school term + Olympiad term).',
-        term: 'enlargement / homothety', ipa: '/həˈmɒθ.ə.ti/',
-        example: 'Apply a homothety centred at A with scale factor 2 to map the small circle to the large one.',
-        svg: '<circle cx="14" cy="60" r="3" fill="#e11d48"/><line x1="14" y1="60" x2="66" y2="16" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2"/><line x1="14" y1="60" x2="68" y2="54" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2"/><polygon points="30,46 38,44 36,57" fill="none" stroke="#0f766e" stroke-width="1.8"/><polygon points="46,33 62,29 58,55" fill="none" stroke="#2563eb" stroke-width="2"/>'
+        prompt: 'Zooming a shape bigger or smaller from one fixed anchor dot, like a projector beam.',
+        term: 'enlargement / homothety', say: 'hoh-MOTH-uh-tee', ipa: '/həˈmɒθ.ə.ti/',
+        example: 'Apply a homothety centred at A with scale factor 2 to map the small triangle onto the big one.',
+        svg: '<circle cx="14" cy="62" r="3.5" fill="#e11d48"/><line x1="14" y1="62" x2="68" y2="16" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3 2"/><line x1="14" y1="62" x2="70" y2="56" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3 2"/><polygon points="31,47 39,45 37,59" fill="none" stroke="#0f766e" stroke-width="2"/><polygon points="48,33 64,29 60,57" fill="none" stroke="#2563eb" stroke-width="2.2"/>'
       },
       {
         id: 'inscribed-circumscribed', cat: 'loci', catLabel: 'Loci & Transforms',
-        prompt: 'Drawn tightly inside a figure touching its sides versus drawn tightly around the outside touching its vertices.',
-        term: 'inscribed / circumscribed', ipa: '/ɪnˈskraɪbd/ · /ˈsɜː.kəm.skraɪbd/',
-        example: 'Consider a regular hexagon inscribed in a unit circle.',
-        svg: '<circle cx="39" cy="39" r="26" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="20.6" y="20.6" width="36.8" height="36.8" fill="none" stroke="#0f766e" stroke-width="2"/>'
+        prompt: 'Fitted tightly inside another shape (touching the inner walls) vs. wrapped tightly around the outside corners.',
+        term: 'inscribed in / circumscribed about', say: 'in-SKRYBD / SUR-kum-skrybd', ipa: '/ɪnˈskraɪbd/ · /ˈsɜː.kəm.skraɪbd/',
+        example: 'Consider a square inscribed in a circle of radius 1.',
+        svg: '<circle cx="41" cy="41" r="27" fill="none" stroke="#2563eb" stroke-width="2.2"/><rect x="22" y="22" width="38" height="38" fill="none" stroke="#0f766e" stroke-width="2.2"/>'
       }
     ];
 
@@ -1008,7 +2009,7 @@
         card.className = 'vocab-card' + (isMastered ? ' mastered' : '');
         card.innerHTML = `
           <div class="vocab-top">
-            <svg class="geo-svg" viewBox="0 0 78 78" aria-hidden="true">${item.svg}</svg>
+            <svg class="geo-svg" viewBox="0 0 82 82" aria-hidden="true">${item.svg}</svg>
             <div>
               <div class="vocab-cat">${item.catLabel}</div>
               <div class="vocab-prompt">${item.prompt}</div>
@@ -1019,6 +2020,7 @@
               <span class="term-word">${item.term}</span>
               <span class="term-ipa">${item.ipa}</span>
             </div>
+            <div class="term-say">Say: ${item.say}</div>
             <div class="term-example">&ldquo;${item.example}&rdquo;</div>
           </div>
           <div class="vocab-actions">
@@ -1041,6 +2043,7 @@
           else masteredSet.add(item.id);
           updateMastery();
           renderVocab();
+          playTone(620, 0.05);
         });
 
         grid.appendChild(card);
@@ -1073,7 +2076,7 @@
 
     renderVocab();
 
-    /* STAGE 2: Gomory's Theorem Interactive 8x8 Board + Hamiltonian Cycle */
+    /* STAGE 5A: Gomory's Theorem Interactive 8x8 Board + Hamiltonian Cycle */
     const CYCLE = [];
     for (let r = 0; r < 8; r++) CYCLE.push([r, 0]);
     for (let r = 7; r >= 0; r--) {
@@ -1085,8 +2088,8 @@
     }
     const cycleIndex = new Map(CYCLE.map(([r, c], i) => [`${r},${c}`, i]));
 
-    let removedBlack = '2,1'; /* b6 -> (2+1)=3 odd (black) */
-    let removedWhite = '5,5'; /* f3 -> (5+5)=10 even (white) */
+    let removedBlack = '2,1';
+    let removedWhite = '5,5';
     let counterMode = false;
     let showCycle = false;
     let showTiling = false;
@@ -1102,11 +2105,6 @@
       const readout = document.getElementById('gomory-readout');
       const cell = 40;
       let html = '';
-
-      const counterRemoved = new Set(['0,1', '1,0', '3,2', '5,4']); /* 2 white next to a8 (0,0 is white? wait: (0+0)=0 white, so (0,1) & (1,0) are black -> isolates white corner a8!) */
-      /* Let's verify colours cleanly: (r+c)%2 === 0 -> Light (white), (r+c)%2 === 1 -> Dark (black).
-         a8 is (0,0) = Light (white). Its two neighbours are (0,1)=b8 (black) and (1,0)=a7 (black).
-         Removing 2 black neighbours (0,1) & (1,0) plus 2 white squares (3,3)=d5 & (5,5)=f3 isolates white corner a8! */
       const counterSet = new Set(['0,1', '1,0', '3,3', '5,5']);
 
       for (let r = 0; r < 8; r++) {
@@ -1222,7 +2220,7 @@
     });
     renderGomory();
 
-    /* STAGE 3: Mod-4 Product Trap & Euclid Builder */
+    /* STAGE 5B: Mod-4 Product Trap & Euclid Builder */
     document.querySelectorAll('[data-pair]').forEach(btn => {
       btn.addEventListener('click', () => {
         const [a, b] = btn.dataset.pair.split(',').map(Number);
