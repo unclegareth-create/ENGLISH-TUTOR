@@ -89,7 +89,8 @@
         '#interactive-tools': '#services',
         '#cal-booking': '#cal-booking-box',
         '#cal-embed': '#contact',
-        '#booking': '#contact'
+        '#booking': '#contact',
+        '#book': '#contact'
     };
 
     const resolveLegacyHash = (hash) => {
@@ -710,7 +711,7 @@
             } catch (err) {
                 if (formStatus) {
                     formStatus.className = 'mt-3 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold';
-                    formStatus.innerHTML = 'Your message was not sent yet, and your text above is still saved. Please try again in a moment, or email me directly at <a href="mailto:gareth@garethenglish.com?subject=Website%20Enquiry" class="underline font-bold">gareth@garethenglish.com</a>.';
+                    formStatus.innerHTML = 'Your message was not sent yet, and your text above is still saved. Please try again in a moment, or email me directly at <a href="mailto:contact@garethenglish.com?subject=Website%20Enquiry" class="underline font-bold">contact@garethenglish.com</a>.';
                 }
             } finally {
                 delete contactForm.dataset.submitting;

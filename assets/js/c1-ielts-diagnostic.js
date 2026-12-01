@@ -318,6 +318,20 @@
       tag: 'IELTS Task 1',
       summary: 'Build clean, data-free overviews and exact verb collocations for charts, tables, and trend comparisons.'
     },
+    'red-pen-challenge': {
+      key: 'red-pen-challenge',
+      title: 'The 2-Minute Red-Pen Editing Challenge',
+      url: 'red-pen-challenge.html',
+      tag: 'Red-Pen Accuracy',
+      summary: 'Timed proofreading clinic drawn from Study 07 (372 real classroom sentences): spot real exam slips without over-editing clean C1 prose.'
+    },
+    'part4-workbench': {
+      key: 'part4-workbench',
+      title: '4-Step Part 4 Elimination Workbench (24 Items)',
+      url: 'part4-elimination-workbench.html',
+      tag: 'Use of English Part 4',
+      summary: 'Strike out echoed words, check tense harmony and voice shifts, and practise Cambridge 1 + 1 split marking across 12 C1 and 12 C2 items.'
+    },
     'common-mistakes': {
       key: 'common-mistakes',
       title: '10 Common C1/C2 Mistakes (and How to Fix Them)',
@@ -1289,9 +1303,9 @@
     }
 
     const trackFallbacks = {
-      ielts: ['structural-shifts', 'proofread-sniper', 'templates-backfire', 'spoken-slips', 'task1-verbs'],
-      cae: ['red-pen-checklist', 'structural-shifts', 'common-mistakes', 'spoken-slips'],
-      cpe: ['templates-backfire', 'red-pen-checklist', 'spoken-slips', 'common-mistakes'],
+      ielts: ['red-pen-challenge', 'structural-shifts', 'proofread-sniper', 'templates-backfire', 'spoken-slips', 'task1-verbs'],
+      cae: ['part4-workbench', 'red-pen-challenge', 'red-pen-checklist', 'structural-shifts', 'common-mistakes', 'spoken-slips'],
+      cpe: ['part4-workbench', 'templates-backfire', 'red-pen-checklist', 'spoken-slips', 'common-mistakes'],
       exec: ['spoken-slips', 'common-mistakes', 'templates-backfire', 'red-pen-checklist']
     };
     (trackFallbacks[track.id] || trackFallbacks.ielts).forEach(pushDrill);

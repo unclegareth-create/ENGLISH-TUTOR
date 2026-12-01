@@ -773,7 +773,7 @@ class DarkAcademiaEngine {
             <div style="font-size:0.8rem; font-weight:700; color:#34d399; text-transform:uppercase; letter-spacing:0.04em;">
               🎙️ Band 8.5 Spoken Long Turn (~235 words • ~1m50s at natural pace):
             </div>
-            <audio controls preload="none" src="assets/audio/tts/speaking_${this.unitId}.mp3?v=3" style="height:32px; max-width:260px;" aria-label="Piper British Neural audio for Band 8.5 Spoken Long Turn"></audio>
+            <audio controls loading="lazy" preload="none" src="assets/audio/tts/speaking_${this.unitId}.mp3?v=3" style="height:32px; max-width:260px;" aria-label="Piper British Neural audio for Band 8.5 Spoken Long Turn"></audio>
           </div>
           <p id="speaking-model-text" style="font-size:0.9rem; color:#e2e8f0; line-height:1.65; margin:0;">
             ${sp.modelHtml}
@@ -3013,7 +3013,31 @@ const DarkAcademiaAtmosphere = (() => {
     'stuff and nonsense': 'assets/audio/tts/vocab_stuff_and_nonsense.mp3',
     'unsubstantiated': 'assets/audio/tts/vocab_unsubstantiated.mp3',
     'preposterous': 'assets/audio/tts/vocab_preposterous.mp3',
-    'intimidate': 'assets/audio/tts/vocab_intimidate.mp3'
+    'intimidate': 'assets/audio/tts/vocab_intimidate.mp3',
+    'acute': 'assets/audio/tts/vocab_acute.mp3',
+    'conceive': 'assets/audio/tts/vocab_conceive.mp3',
+    'dissimulation': 'assets/audio/tts/vocab_dissimulation.mp3',
+    'audacity': 'assets/audio/tts/vocab_audacity.mp3',
+    'stifled': 'assets/audio/tts/vocab_stifled.mp3',
+    'vehement': 'assets/audio/tts/vocab_vehement.mp3',
+    'derision': 'assets/audio/tts/vocab_derision.mp3',
+    'hypocrisy': 'assets/audio/tts/vocab_hypocrisy.mp3',
+    'sinister': 'assets/audio/tts/vocab_sinister.mp3',
+    'formidable': 'assets/audio/tts/vocab_formidable.mp3',
+    'trepidation': 'assets/audio/tts/vocab_trepidation.mp3',
+    'unaccountably': 'assets/audio/tts/vocab_unaccountably.mp3',
+    'unquenchable': 'assets/audio/tts/vocab_unquenchable.mp3',
+    'delineate': 'assets/audio/tts/vocab_delineate.mp3',
+    'inexorable': 'assets/audio/tts/vocab_inexorable.mp3',
+    'ostracise': 'assets/audio/tts/vocab_ostracise.mp3',
+    'callous': 'assets/audio/tts/vocab_callous.mp3',
+    'detestable': 'assets/audio/tts/vocab_detestable.mp3',
+    'duplicity': 'assets/audio/tts/vocab_duplicity.mp3',
+    'pernicious': 'assets/audio/tts/vocab_pernicious.mp3',
+    'plausible': 'assets/audio/tts/vocab_plausible.mp3',
+    'circumstantial': 'assets/audio/tts/vocab_circumstantial.mp3',
+    'treacherous': 'assets/audio/tts/vocab_treacherous.mp3',
+    'corroborate': 'assets/audio/tts/vocab_corroborate.mp3'
   };
 
   function playPiperAudio(mp3Src, btnEl, defaultLabel) {

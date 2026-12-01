@@ -352,14 +352,18 @@
         </div>
         <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
           <button type="button" class="kwt-mini-btn" aria-expanded="false" onclick="toggleRevealBox('poe13-spoken-model', this, '👁️ Reveal Cambridge Model', '▲ Hide Spoken Model')">👁️ Reveal Cambridge Model</button>
+          <button type="button" class="kwt-mini-btn da-reveal-btn" onclick="DarkAcademiaAtmosphere.playPiperAudio('assets/audio/tts/speaking_poe_unit13.mp3', this, '🎧 Listen (Piper British Neural)')">🎧 Listen (Piper British Neural)</button>
         </div>
       </div>
     </div>
 
     <div id="poe13-spoken-model" class="da-spoken-model-box">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.6rem;">
-        <strong>🎙️ Band 8.5 / C2 Spoken Long Turn (~235 words • Natural Spoken Restraint):</strong>
-        <span class="badge badge-verbatim">3-Act Story Arc Exemplar</span>
+        <strong id="poe13-spoken-model-heading">🎙️ Band 8.5 / C2 Spoken Long Turn (~235 words • Natural Spoken Restraint):</strong>
+        <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+          <audio id="poe13-speaking-audio" controls loading="lazy" preload="none" src="assets/audio/tts/speaking_poe_unit13.mp3" style="height:32px; max-width:260px;" aria-labelledby="poe13-spoken-model-heading" aria-details="poe13-spoken-model-text"></audio>
+          <span class="badge badge-verbatim">3-Act Story Arc Exemplar</span>
+        </div>
       </div>
       <div id="poe13-spoken-model-text">
         "I'd like to tell you about a nerve-wracking ten minutes I experienced three winters ago while catching the final evening ferry across to a small island off the west coast of Scotland. The afternoon had been completely calm, so I had lingered in a harbour bookshop with a mug of tea. <strong>Little did I suspect</strong> that an Atlantic squall was blowing in fast and that the harbourmaster had moved the final sailing forward by twenty minutes.
@@ -382,9 +386,9 @@
     </p>
 
     <!-- Offline British Neural MP3 Player Bar -->
-    <div class="poe-audio-showcase" role="region" aria-label="British English Studio Audio Narration">
+    <div class="poe-audio-showcase" role="region" aria-labelledby="poe-main-audio-label">
       <div>
-        <div style="font-size:0.76rem; text-transform:uppercase; letter-spacing:0.1em; color:#fda4af; font-weight:700;">
+        <div id="poe-main-audio-label" style="font-size:0.76rem; text-transform:uppercase; letter-spacing:0.1em; color:#fda4af; font-weight:700;">
           🎧 Studio British English Dramatic Reading (Piper Neural • EBU R128 Mastered)
         </div>
         <div style="font-size:0.82rem; color:#cbd5e1; margin-top:0.15rem;">
@@ -392,7 +396,7 @@
         </div>
       </div>
       <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-        <audio id="poe-main-audio" controls preload="metadata" src="assets/audio/gothic/poe-tell-tale-heart-narration.mp3"></audio>
+        <audio id="poe-main-audio" controls loading="lazy" preload="none" src="assets/audio/gothic/poe-tell-tale-heart-narration.mp3" aria-labelledby="poe-main-audio-label" aria-details="poe-reading-frame"></audio>
         <button type="button" class="kwt-mini-btn" id="poe-sync-play-btn" onclick="togglePoeSyncedNarration(this)">▶ Illuminate Clauses Live</button>
       </div>
     </div>
@@ -1387,6 +1391,58 @@
       }, 300);
     }).catch(() => {});
   }
+
+  // Lazy-loading progressive enhancement fallback + single-track audio coordination
+  (function initPoeAudioControls() {
+    const pageAudios = Array.from(document.querySelectorAll('audio'));
+    pageAudios.forEach((audioEl) => {
+      audioEl.addEventListener('play', () => {
+        if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.stopVoice === 'function') {
+          window.DarkAcademiaAtmosphere.stopVoice();
+        }
+        pageAudios.forEach((other) => {
+          if (other !== audioEl && !other.paused) {
+            other.pause();
+          }
+        });
+      });
+    });
+
+    const supportsLazyMedia = typeof HTMLMediaElement !== 'undefined' &&
+      Object.hasOwn(HTMLMediaElement.prototype, 'loading');
+    if (!supportsLazyMedia && 'IntersectionObserver' in window) {
+      const lazyMedia = document.querySelectorAll('audio[loading="lazy"][controls]');
+      const observer = new IntersectionObserver((entries, obs) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const media = entry.target;
+          let changed = false;
+          if (media.dataset.preload) {
+            media.preload = media.dataset.preload;
+            delete media.dataset.preload;
+            changed = true;
+          }
+          if (media.dataset.src) {
+            media.src = media.dataset.src;
+            delete media.dataset.src;
+            changed = true;
+          }
+          if (changed && media.paused) {
+            media.load();
+          }
+          obs.unobserve(media);
+        }
+      }, { rootMargin: '200px 0px' });
+
+      lazyMedia.forEach((media) => {
+        if (media.hasAttribute('preload') && media.getAttribute('preload') !== 'none') {
+          media.dataset.preload = media.getAttribute('preload');
+        }
+        media.preload = 'none';
+        observer.observe(media);
+      });
+    }
+  })();
 
   function filterExtractClauses(lens) {
     document.querySelectorAll('#poe-reading-frame .highlight-clause').forEach((el) => {
