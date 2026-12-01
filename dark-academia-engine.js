@@ -3037,7 +3037,31 @@ const DarkAcademiaAtmosphere = (() => {
     'plausible': 'assets/audio/tts/vocab_plausible.mp3',
     'circumstantial': 'assets/audio/tts/vocab_circumstantial.mp3',
     'treacherous': 'assets/audio/tts/vocab_treacherous.mp3',
-    'corroborate': 'assets/audio/tts/vocab_corroborate.mp3'
+    'corroborate': 'assets/audio/tts/vocab_corroborate.mp3',
+    'hearken': 'assets/audio/tts/vocab_hearken.mp3',
+    'bade': 'assets/audio/tts/vocab_bade.mp3',
+    'suavity': 'assets/audio/tts/vocab_suavity.mp3',
+    'gesticulations': 'assets/audio/tts/vocab_gesticulations.mp3',
+    'scion': 'assets/audio/tts/vocab_scion.mp3',
+    'quagmire': 'assets/audio/tts/vocab_quagmire.mp3',
+    'melancholy': 'assets/audio/tts/vocab_melancholy.mp3',
+    'fallacy': 'assets/audio/tts/vocab_fallacy.mp3',
+    'audacious': 'assets/audio/tts/vocab_audacious.mp3',
+    'wicket-gate': 'assets/audio/tts/vocab_wicket_gate.mp3',
+    'perforce': 'assets/audio/tts/vocab_perforce.mp3',
+    'countenance': 'assets/audio/tts/vocab_countenance.mp3',
+    'derelict': 'assets/audio/tts/vocab_derelict.mp3',
+    'disclose': 'assets/audio/tts/vocab_disclose.mp3',
+    'catastrophe': 'assets/audio/tts/vocab_catastrophe.mp3',
+    'abhorrence': 'assets/audio/tts/vocab_abhorrence.mp3',
+    'succour': 'assets/audio/tts/vocab_succour.mp3',
+    'repudiate': 'assets/audio/tts/vocab_repudiate.mp3',
+    'hovel': 'assets/audio/tts/vocab_hovel.mp3',
+    'juggernaut': 'assets/audio/tts/vocab_juggernaut.mp3',
+    'facade': 'assets/audio/tts/vocab_facade.mp3',
+    'extricate': 'assets/audio/tts/vocab_extricate.mp3',
+    'imperious': 'assets/audio/tts/vocab_imperious.mp3',
+    'brougham': 'assets/audio/tts/vocab_brougham.mp3'
   };
 
   function playPiperAudio(mp3Src, btnEl, defaultLabel) {
