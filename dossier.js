@@ -696,11 +696,6 @@
           display: none !important;
         }
       }
-      @media (max-width: 767px) {
-        body:has(#sticky-mobile-cta) #gm-dossier-pill {
-          bottom: 84px;
-        }
-      }
       @media (max-width: 600px) {
         #gm-dossier-pill {
           left: 10px;
@@ -714,6 +709,11 @@
         #gm-dossier-drawer {
           padding: 16px;
           max-height: 92vh;
+        }
+      }
+      @media (max-width: 767px) {
+        body:has(#sticky-mobile-cta) #gm-dossier-pill {
+          bottom: 84px;
         }
       }
     `;
