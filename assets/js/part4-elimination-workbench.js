@@ -2444,7 +2444,9 @@
         els.summaryPre.textContent = summaryText;
       }
       if (els.emailLink) {
-        els.emailLink.href = '/#enquiry-card';
+        els.emailLink.href = 'mailto:gareth@garethenglish.com?subject=' +
+          encodeURIComponent('Part 4 Elimination Workbench Summary (' + totalMarks + '/48)') +
+          '&body=' + encodeURIComponent(summaryText);
       }
     }
 

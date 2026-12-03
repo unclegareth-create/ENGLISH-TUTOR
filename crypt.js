@@ -2889,7 +2889,7 @@
                 } catch (_) {
                     if (statusBox) {
                         statusBox.className = 'crypt-desk-status is-error';
-                        statusBox.innerHTML = 'Something stopped the form from sending. Please try again, or use <a href="/#enquiry-card" style="color:inherit;text-decoration:underline;font-weight:700;">the main contact form</a>.';
+                        statusBox.innerHTML = 'Something stopped the form from sending. Please try again, or email me at <a href="mailto:gareth@garethenglish.com?subject=Grammar%20Crypt%20Sentence%20Check" style="color:inherit;text-decoration:underline;font-weight:700;">gareth@garethenglish.com</a>.';
                     }
                     if (submitBtn) {
                         submitBtn.disabled = false;

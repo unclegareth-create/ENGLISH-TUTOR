@@ -1372,8 +1372,8 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
               Sent to my desk. Watch your inbox within 24 hours for my written notes on your paragraph.
             </div>
             <div id="gm-desk-error" role="alert" class="gm-desk-status gm-desk-status-err hidden">
-              That submission did not go through, and your draft is still safe above. Please try again, or send it via
-              <a href="/#enquiry-card" class="underline font-bold text-white">the main contact form</a>.
+              That submission did not go through, and your draft is still safe above. Please email it directly to
+              <a href="mailto:gareth@garethenglish.com?subject=Free%201-Paragraph%20Red-Pen%20Check" class="underline font-bold text-white">gareth@garethenglish.com</a>.
             </div>
           </form>
         </div>

@@ -2730,7 +2730,7 @@
         } catch (_) {
           if (statusEl) {
             statusEl.className = 'desk-form-status is-error';
-            statusEl.innerHTML = 'Something stopped the form from sending. Please try again, or use <a href="/#enquiry-card" style="color:inherit;text-decoration:underline;font-weight:700;">the main contact form</a>.';
+            statusEl.innerHTML = 'Something stopped the form from sending. Please try again, or email me at <a href="mailto:gareth@garethenglish.com?subject=Connected%20Speech%20Lab%20Question" style="color:inherit;text-decoration:underline;font-weight:700;">gareth@garethenglish.com</a>.';
           }
           if (submitBtn) {
             submitBtn.disabled = false;
