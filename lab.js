@@ -677,7 +677,7 @@ const LabStudio = (() => {
         if (statusEl) {
           statusEl.className = 'desk-status desk-status--error';
           statusEl.innerHTML =
-            'Your message was not sent yet (your text above is still saved). Please try again in a moment, or email me directly at <a href="mailto:gareth_montgomery@hotmail.com?subject=Lab%20Free%2024h%20Red-Pen%20Note">gareth_montgomery@hotmail.com</a>.';
+            'Your message was not sent yet (your text above is still saved). Please try again in a moment, or use <a href="/#enquiry-card">the main contact form</a>.';
         }
       } finally {
         delete deskForm.dataset.submitting;

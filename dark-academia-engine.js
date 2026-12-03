@@ -1587,7 +1587,7 @@ class DarkAcademiaEngine {
           } catch (_) {
             if (statusEl) {
               statusEl.style.color = '#fca5a5';
-              statusEl.innerHTML = 'Something stopped the form from sending. Please email me directly at <a href="mailto:gareth_montgomery@hotmail.com?subject=Dark%20Academia%20Paragraph%20Check" style="color:#fde68a;text-decoration:underline;font-weight:700;">gareth_montgomery@hotmail.com</a>.';
+              statusEl.innerHTML = 'Something stopped the form from sending. Please try again, or use <a href="/#enquiry-card" style="color:#fde68a;text-decoration:underline;font-weight:700;">the main contact form</a>.';
             }
             if (submitBtn) {
               submitBtn.disabled = false;

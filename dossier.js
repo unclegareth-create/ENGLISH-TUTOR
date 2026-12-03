@@ -1020,7 +1020,7 @@
             const mailSubject = encodeURIComponent(`Candidate Dossier ${summary.code} (${summary.cefrShort})`);
             statusEl.style.color = '#fca5a5';
             statusEl.style.display = 'block';
-            statusEl.innerHTML = `Could not send automatically — your email is still in the box above. Please try again, email <a href="mailto:gareth_montgomery@hotmail.com?subject=${mailSubject}" style="color:#fca5a5;text-decoration:underline;">gareth_montgomery@hotmail.com</a>, or <a href="cpe-inversion.html" style="color:#fbbf24;text-decoration:underline;">open the C1/C2 Inversion Pack &rarr;</a>`;
+            statusEl.innerHTML = `Could not send automatically: your email is still in the box above. Please try again, use <a href="/#enquiry-card" style="color:#fca5a5;text-decoration:underline;">the main contact form</a>, or <a href="cpe-inversion.html" style="color:#fbbf24;text-decoration:underline;">open the C1/C2 Inversion Pack &rarr;</a>`;
           }
         } finally {
           delete emailForm.dataset.submitting;

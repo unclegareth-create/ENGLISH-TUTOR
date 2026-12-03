@@ -711,7 +711,7 @@
             } catch (err) {
                 if (formStatus) {
                     formStatus.className = 'mt-3 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold';
-                    formStatus.innerHTML = 'Your message was not sent yet, and your text above is still saved. Please try again in a moment, or email me directly at <a href="mailto:gareth_montgomery@hotmail.com?subject=Website%20Enquiry" class="underline font-bold">gareth_montgomery@hotmail.com</a>.';
+                    formStatus.innerHTML = 'Your message was not sent yet, and your text above is still saved. Please try again in a moment, or <a href="https://cal.com/gareth-montgomery-jgaefz/30min" target="_blank" rel="noopener noreferrer" class="underline font-bold">book a 30-minute trial directly</a>.';
                 }
             } finally {
                 delete contactForm.dataset.submitting;

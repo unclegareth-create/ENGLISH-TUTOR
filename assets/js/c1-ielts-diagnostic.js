@@ -1521,13 +1521,7 @@
 
     const emailLink = document.getElementById('summary-email-link');
     if (emailLink) {
-      const subject = encodeURIComponent('5-Minute Diagnostic Summary (' + data.track.shortLabel + ')');
-      const body = encodeURIComponent(
-        'Hi Gareth,\n\nHere is my 5-minute diagnostic summary from GarethEnglish.com:\n\n' +
-          plainText +
-          '\n\nI would like to ask about booking a starter session or written essay feedback.'
-      );
-      emailLink.setAttribute('href', 'mailto:gareth_montgomery@hotmail.com?subject=' + subject + '&body=' + body);
+      emailLink.setAttribute('href', '/#enquiry-card');
     }
   }
 

@@ -813,7 +813,7 @@
             } catch (_) {
                 if (statusEl) {
                     statusEl.className = 'desk-form-status is-error';
-                    statusEl.innerHTML = 'Something stopped the form from sending. Please email me directly at <a href="mailto:gareth_montgomery@hotmail.com?subject=Boardroom%20Pitch%20C1%20Message%20Check" style="color:inherit;text-decoration:underline;font-weight:700;">gareth_montgomery@hotmail.com</a>.';
+                    statusEl.innerHTML = 'Something stopped the form from sending. Please try again, or use <a href="/#enquiry-card" style="color:inherit;text-decoration:underline;font-weight:700;">the main contact form</a>.';
                 }
                 if (submitBtn) {
                     submitBtn.disabled = false;
