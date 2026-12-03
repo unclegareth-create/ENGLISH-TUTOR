@@ -111,7 +111,7 @@
             </div>
           </div>
           <p style="font-size:0.94rem; color:var(--text-muted); margin-bottom:1rem;">${reading.intro}</p>
-          <div class="reading-frame ${theme}-frame">
+          <div class="reading-frame ${theme}-frame" data-nosnippet>
             <div style="margin-bottom:0.75rem;">
               <span class="badge badge-verbatim">${reading.extractBadge || 'Novel Extract &amp; Study Adaptation (1865)'}</span>
             </div>

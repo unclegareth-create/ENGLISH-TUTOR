@@ -263,7 +263,7 @@
             const aiSrc = getAiSource();
             const aiLanding = getAiLandingPage();
             const lastTool = getLastFreeTool();
-            const forms = document.querySelectorAll('#contact-form, #lead-form, #belfast-desk-dropbox-form');
+            const forms = document.querySelectorAll('#contact-form, #lead-form, #belfast-desk-dropbox-form, #c1-50-desk-form');
             forms.forEach((form) => {
                 if (aiSrc && !form.querySelector('input[name="ai_referrer"]')) {
                     const inp = document.createElement('input');
@@ -396,7 +396,7 @@
             if (form.closest('#cheat-sheet') || form.closest('#arcade-signup')) {
                 setLastFreeTool('cheat-sheet-study-pack');
                 send('lead-magnet: cheat-sheet-download');
-            } else if (form.id === 'contact-form' || form.id === 'lead-form' || form.id === 'belfast-desk-dropbox-form') {
+            } else if (form.id === 'contact-form' || form.id === 'lead-form' || form.id === 'belfast-desk-dropbox-form' || form.id === 'c1-50-desk-form') {
                 send(`contact-form: enquiry-sent (from=${getLastFreeTool()})`);
                 if (typeof window.gtag === 'function') {
                     const aiSrc = getAiSource();
@@ -759,7 +759,7 @@
                         if (errorEl) {
                             const mailSubject = encodeURIComponent(`Diagnostic Report & Cheat Sheet (${rawGameName})`);
                             errorEl.style.display = 'block';
-                            errorEl.innerHTML = `Your email could not be sent automatically, and it is still in the box above. Please try again, email <a href="mailto:contact@garethenglish.com?subject=${mailSubject}" style="color:#fca5a5;text-decoration:underline;">contact@garethenglish.com</a>, or <a href="cpe-inversion.html" style="color:#fbbf24;text-decoration:underline;">open the C1/C2 Cheat Sheet anyway &rarr;</a>`;
+                            errorEl.innerHTML = `Your email could not be sent automatically, and it is still in the box above. Please try again, email <a href="mailto:gareth_montgomery@hotmail.com?subject=${mailSubject}" style="color:#fca5a5;text-decoration:underline;">gareth_montgomery@hotmail.com</a>, or <a href="cpe-inversion.html" style="color:#fbbf24;text-decoration:underline;">open the C1/C2 Cheat Sheet anyway &rarr;</a>`;
                         }
                     } finally {
                         delete emailForm.dataset.submitting;

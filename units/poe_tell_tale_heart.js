@@ -1,5 +1,4 @@
 window.POE_UNIT13_MANIFEST = {
-  "$schema": "./dare-schema.json",
   "meta": {
     "unitId": "poe_unit13",
     "lessonNumber": 13,

@@ -55,9 +55,9 @@ const LabStudio = (() => {
       track: 'cae',
       trackLabel: 'Open Cambridge C1 (CAE) track',
       tag: 'CAE Part 4: Key Word Transformation (WORD: CHANCE)',
-      toolTitle: 'C1 Part 4 Deconstructor (40 Items)',
+      toolTitle: '4-Step Part 4 Elimination Workbench',
       toolSummary: 'Practise my 4-Step Strike Out the Echoes method with strict 3 to 6 word guardrails and instant error hints.',
-      toolUrl: 'c1-part4-deconstructor.html',
+      toolUrl: 'part4-elimination-workbench.html',
       prompt: '"I happened to meet my old lecturer on the train." -> "I met my old lecturer _______ on the train." (Use CHANCE, unchanged)',
       options: [
         {
@@ -677,7 +677,7 @@ const LabStudio = (() => {
         if (statusEl) {
           statusEl.className = 'desk-status desk-status--error';
           statusEl.innerHTML =
-            'Your message was not sent yet (your text above is still saved). Please try again in a moment, or email me directly at <a href="mailto:gareth@garethenglish.com?subject=Lab%20Free%2024h%20Red-Pen%20Note">gareth@garethenglish.com</a>.';
+            'Your message was not sent yet (your text above is still saved). Please try again in a moment, or email me directly at <a href="mailto:gareth_montgomery@hotmail.com?subject=Lab%20Free%2024h%20Red-Pen%20Note">gareth_montgomery@hotmail.com</a>.';
         }
       } finally {
         delete deskForm.dataset.submitting;
@@ -747,11 +747,13 @@ const LabStudio = (() => {
 
   /* ---------- Global Click Delegations ---------- */
   function initInteractions() {
-    // 4 Entry Door Buttons
+    // 4 Entry Door Links (progressive enhancement over crawlable ?track= links)
     document.querySelectorAll('.lab-door[data-door]').forEach((door) => {
-      door.addEventListener('click', () => {
+      door.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         const target = door.dataset.door;
         if (!target) return;
+        e.preventDefault();
         selectTrack(target, { updateHistory: true, scrollToPanels: true });
       });
     });

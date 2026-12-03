@@ -445,7 +445,7 @@
             if (errorEl) {
               const mailSubject = encodeURIComponent(`Diagnostic Report & Cheat Sheet (${rawGameName})`);
               errorEl.style.display = 'block';
-              errorEl.innerHTML = `Your email could not be sent automatically, and it is still in the box above. Please try again, email <a href="mailto:contact@garethenglish.com?subject=${mailSubject}" style="color:#fca5a5;text-decoration:underline;">contact@garethenglish.com</a>, or <a href="cpe-inversion.html" style="color:#fbbf24;text-decoration:underline;">open the C1/C2 Cheat Sheet anyway &rarr;</a>`;
+              errorEl.innerHTML = `Your email could not be sent automatically, and it is still in the box above. Please try again, email <a href="mailto:gareth_montgomery@hotmail.com?subject=${mailSubject}" style="color:#fca5a5;text-decoration:underline;">gareth_montgomery@hotmail.com</a>, or <a href="cpe-inversion.html" style="color:#fbbf24;text-decoration:underline;">open the C1/C2 Cheat Sheet anyway &rarr;</a>`;
             }
           } finally {
             delete emailForm.dataset.submitting;

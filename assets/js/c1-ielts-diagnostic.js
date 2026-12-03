@@ -1527,7 +1527,7 @@
           plainText +
           '\n\nI would like to ask about booking a starter session or written essay feedback.'
       );
-      emailLink.setAttribute('href', 'mailto:contact@garethenglish.com?subject=' + subject + '&body=' + body);
+      emailLink.setAttribute('href', 'mailto:gareth_montgomery@hotmail.com?subject=' + subject + '&body=' + body);
     }
   }
 

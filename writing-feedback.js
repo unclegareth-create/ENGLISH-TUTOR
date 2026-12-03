@@ -14,11 +14,11 @@
 
     const WRITING_SAMPLES = {
       "c1": {
-        "title": "Cambridge C1 Advanced (CAE) — Part 1 Essay",
+        "title": "Cambridge C1 Advanced (CAE): Part 1 Essay",
         "prompt": "Write an essay discussing two of the methods in your notes (subsidising fares, improving rail links, congestion charges). Explain which is more effective, giving reasons.",
-        "draftBadge": "Student Draft (Solid B2 — 172/210)",
+        "draftBadge": "Student Draft (Solid B2, 172/210)",
         "markupBadge": "Gareth's Line-by-Line Markup",
-        "polishedBadge": "Polished C1 Pass (194/210 — Strong C1)",
+        "polishedBadge": "Polished C1 Pass (194/210, Strong C1)",
         "cefrShift": "CEFR B2 → Strong C1",
         "splitBeforeBadge": "CEFR B2 (172/210)",
         "splitAfterBadge": "Strong C1 (194/210)",
@@ -73,7 +73,7 @@
         ]
       },
       "ielts": {
-        "title": "IELTS Academic Writing Task 2 — Opinion Essay",
+        "title": "IELTS Academic Writing Task 2: Opinion Essay",
         "prompt": "Some people believe universities should only offer places to students with high academic marks, while others think people of all ages and abilities should be admitted. Discuss both views and give your opinion.",
         "draftBadge": "Student Draft (Stuck at Band 6.5)",
         "markupBadge": "Gareth's Band 7.5+ Upgrade",

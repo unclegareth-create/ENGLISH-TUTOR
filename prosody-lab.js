@@ -1618,7 +1618,7 @@
           if (okEl) okEl.classList.add('visible');
         } catch (_) {
           if (errEl) {
-            errEl.innerHTML = 'Your note was not sent yet &mdash; your sentence above is still saved. Please try again, or email me at <a href="mailto:gareth@garethenglish.com?subject=Free%2024h%20Desk%20Note%20(Speaking%20Prosody%20Lab)" style="color:inherit;text-decoration:underline;">gareth@garethenglish.com</a>.';
+            errEl.innerHTML = 'Your note was not sent yet &mdash; your sentence above is still saved. Please try again, or email me at <a href="mailto:gareth_montgomery@hotmail.com?subject=Free%2024h%20Desk%20Note%20(Speaking%20Prosody%20Lab)" style="color:inherit;text-decoration:underline;">gareth_montgomery@hotmail.com</a>.';
             errEl.classList.add('visible');
           }
         } finally {
