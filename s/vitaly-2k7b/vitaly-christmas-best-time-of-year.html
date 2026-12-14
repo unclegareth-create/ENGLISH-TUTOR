@@ -329,6 +329,21 @@
       background: linear-gradient(180deg, rgba(8, 18, 15, 0.25) 0%, rgba(8, 18, 15, 0.74) 58%, rgba(8, 18, 15, 0.94) 100%);
     }
 
+    .hero-snow {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.85;
+      transition: opacity 0.25s ease;
+    }
+
+    .hero-snow.is-off {
+      opacity: 0;
+    }
+
     .hero-content {
       position: relative;
       z-index: 2;
@@ -388,22 +403,34 @@
       backdrop-filter: blur(6px);
     }
 
-    /* Stage Quick Nav */
+    /* Stage Quick Nav (Sticky Progress Track) */
     .stage-nav {
+      position: sticky;
+      top: 55px;
+      z-index: 110;
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 4px 2px 14px;
-      margin-bottom: 18px;
+      padding: 10px 12px;
+      margin: 0 0 22px;
+      border-radius: 16px;
+      background: var(--hud-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.25);
       scrollbar-width: thin;
     }
 
     .stage-nav a {
       flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       text-decoration: none;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 700;
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--line-strong);
@@ -417,6 +444,40 @@
       transform: translateY(-1px);
     }
 
+    .stage-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface2);
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      line-height: 1;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .stage-nav a.is-started .stage-dot {
+      border-color: var(--gold);
+      background: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+
+    .stage-nav a.is-done {
+      border-color: var(--pine);
+      background: var(--pine-soft);
+    }
+
+    .stage-nav a.is-done .stage-dot {
+      border-color: var(--pine);
+      background: var(--pine);
+      color: #fff;
+      box-shadow: 0 0 0 3px var(--pine-soft);
+    }
+
     /* Stage Sections */
     .stage {
       background: var(--surface);
@@ -425,7 +486,7 @@
       padding: 28px;
       margin-bottom: 26px;
       box-shadow: var(--shadow);
-      scroll-margin-top: 78px;
+      scroll-margin-top: 128px;
     }
 
     .stage-head {
@@ -1232,8 +1293,8 @@
     }
 
     .speaker-avatar {
-      width: 38px;
-      height: 38px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       background: var(--pine);
       color: #fff;
@@ -1241,8 +1302,34 @@
       font-weight: 800;
       display: grid;
       place-items: center;
-      font-size: 1rem;
+      font-size: 1.05rem;
       flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid var(--line-strong);
+      position: relative;
+    }
+
+    .speaker-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+
+    .speaker-avatar-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+    }
+
+    .speaker-avatar.is-fallback img {
+      display: none;
+    }
+
+    .speaker-avatar.is-fallback .speaker-avatar-fallback {
+      display: grid;
     }
 
     .speaker-quote {
@@ -1408,6 +1495,488 @@
       font-size: 0.84rem;
     }
 
+    /* Picture Round Zoom & Native Dialog Lightbox */
+    .pic-zoom-btn {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+
+    .pic-zoom-btn img {
+      transition: transform 0.28s ease;
+    }
+
+    .pic-zoom-btn:hover img,
+    .pic-zoom-btn:focus-visible img {
+      transform: scale(1.03);
+    }
+
+    .pic-zoom-pill {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(10, 20, 18, 0.78);
+      color: #f8f3e8;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+
+    .photo-lightbox {
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--ink);
+      width: min(940px, calc(100vw - 32px));
+      max-height: calc(100vh - 36px);
+      overflow: hidden;
+      box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.65);
+    }
+
+    .photo-lightbox::backdrop {
+      background: rgba(8, 16, 14, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
+    .lightbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface2);
+    }
+
+    .lightbox-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .lightbox-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      max-height: calc(100vh - 110px);
+    }
+
+    .lightbox-body img {
+      width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #0a1412;
+      display: block;
+    }
+
+    .lightbox-caption {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Stage 01: Love vs Hate Balance Bar & Top Pills */
+    .vibe-stats {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .balance-track {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .balance-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .balance-seg.seg-love { background: var(--pine); }
+    .balance-seg.seg-mid { background: var(--gold); }
+    .balance-seg.seg-hate { background: var(--crimson); }
+
+    .balance-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .leg-love { color: var(--pine); }
+    .leg-mid { color: var(--gold); }
+    .leg-hate { color: var(--crimson); }
+
+    .top-picks-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pick-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .pick-pill.is-love {
+      border-color: var(--pine);
+      color: var(--pine);
+      background: var(--pine-soft);
+    }
+
+    .pick-pill.is-hate {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background: var(--crimson-soft);
+    }
+
+    /* Stage 02: Interactive Tense Cards, SVG Timeline & Combo Streak */
+    .tense-card {
+      text-align: left;
+      width: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tense-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .tense-card[aria-pressed="true"] {
+      border-color: var(--pine);
+      border-top-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--pine-soft);
+      background: var(--surface);
+    }
+
+    .timeline-box {
+      background: var(--surface2);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+
+    .timeline-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .timeline-label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .timeline-active-pill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--pine-soft);
+      color: var(--pine);
+      border: 1px solid var(--pine);
+    }
+
+    .timeline-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .tl-marker {
+      opacity: 0.18;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .tl-marker.is-active {
+      opacity: 1;
+    }
+
+    .timeline-caption {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .subhead-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 26px 0 12px;
+    }
+
+    .subhead-row h3.subhead {
+      margin: 0;
+    }
+
+    .streak-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface2);
+      border: 1px solid var(--line-strong);
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .streak-badge.is-hot {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Stage 03: Last Year vs This Year Comparison Card */
+    .compare-box {
+      margin-top: 18px;
+      background: var(--surface2);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .compare-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .compare-col {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .compare-col.is-disaster {
+      border-top: 3px solid var(--crimson);
+    }
+
+    .compare-col.is-plan {
+      border-top: 3px solid var(--pine);
+    }
+
+    .compare-col h4 {
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      margin-bottom: 8px;
+    }
+
+    .compare-col ul {
+      padding-left: 18px;
+      font-size: 0.89rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Stage 04: Chelsea Custom Audio Deck */
+    .audio-deck {
+      background: var(--surface2);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .audio-deck-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .audio-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .audio-meta {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .audio-seek-wrap {
+      flex: 1 1 220px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .audio-seek {
+      width: 100%;
+      cursor: pointer;
+      accent-color: var(--pine);
+    }
+
+    .audio-time {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .transcript-box p + p {
+      margin-top: 10px;
+    }
+
+    /* Stage 07: Final Verdict Snapshot Card */
+    .verdict-card {
+      margin-top: 24px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--pine-soft) 0%, var(--surface2) 55%, var(--gold-soft) 100%);
+      border: 1.5px solid var(--pine);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .verdict-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .verdict-head h3 {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .verdict-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .verdict-tile {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .verdict-tile-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .verdict-tile-val {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .verdict-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .verdict-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface2);
+      border: 1px solid var(--line);
+    }
+
+    .verdict-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1428,6 +1997,7 @@
         <span class="hud-rank" id="hudRank">WINTER SCOUT</span>
       </div>
       <div class="hud-right">
+        <button type="button" class="hud-btn" id="snowBtn" aria-pressed="true">&#10052;&#65039; Snow ON</button>
         <button type="button" class="hud-btn" id="soundBtn" aria-pressed="true">&#128266; Sound ON</button>
         <button type="button" class="hud-btn" id="themeBtn" aria-label="Switch colour theme">
           <span class="theme-opt-dark">&#127769; Fireside Dark</span>
@@ -1448,6 +2018,7 @@
         fetchpriority="high"
       >
       <div class="hero-scrim" aria-hidden="true"></div>
+      <canvas id="snowCanvas" class="hero-snow" aria-hidden="true"></canvas>
       <div class="hero-content">
         <div class="hero-kicker">ISSUE VT-10 &middot; WINTER DISPATCH &middot; GENERAL ENGLISH</div>
         <!-- STUDENT-PIXEL-BADGE-START -->
@@ -1468,15 +2039,15 @@
     </section>
 
     <nav class="stage-nav" aria-label="Lesson stages">
-      <a href="#s0">00 Picture Round</a>
-      <a href="#s1">01 Love It or Hate It</a>
-      <a href="#s2">02 Mixed Tenses Lab</a>
-      <a href="#s3">03 Why I Don't Like Christmas</a>
-      <a href="#s4">04 Why I Love Christmas</a>
-      <a href="#s5">05 What Would You Do?</a>
-      <a href="#s6">06 Discussion &amp; Debate</a>
-      <a href="#s7">07 This or That</a>
-      <a href="#s8">08 Homework</a>
+      <a href="#s0" data-stage="s0"><span class="stage-dot" aria-hidden="true"></span>00 Picture Round</a>
+      <a href="#s1" data-stage="s1"><span class="stage-dot" aria-hidden="true"></span>01 Love It or Hate It</a>
+      <a href="#s2" data-stage="s2"><span class="stage-dot" aria-hidden="true"></span>02 Mixed Tenses Lab</a>
+      <a href="#s3" data-stage="s3"><span class="stage-dot" aria-hidden="true"></span>03 Why I Don't Like Christmas</a>
+      <a href="#s4" data-stage="s4"><span class="stage-dot" aria-hidden="true"></span>04 Why I Love Christmas</a>
+      <a href="#s5" data-stage="s5"><span class="stage-dot" aria-hidden="true"></span>05 What Would You Do?</a>
+      <a href="#s6" data-stage="s6"><span class="stage-dot" aria-hidden="true"></span>06 Discussion &amp; Debate</a>
+      <a href="#s7" data-stage="s7"><span class="stage-dot" aria-hidden="true"></span>07 This or That</a>
+      <a href="#s8" data-stage="s8"><span class="stage-dot" aria-hidden="true"></span>08 Homework</a>
     </nav>
 
     <!-- STAGE 00: PICTURE ROUND -->
@@ -1508,7 +2079,10 @@
 
       <div class="pic-grid">
         <article class="pic-card">
-          <img src="xmas-living-room.jpg" alt="Cosy living room with a glowing Christmas tree, stone fireplace, stockings, and snowy window view" width="800" height="600" loading="lazy">
+          <button type="button" class="pic-zoom-btn" data-scene="Scene 1: Cosy Living Room" data-src="xmas-living-room.jpg" data-alt="Cosy living room with a glowing Christmas tree, stone fireplace, stockings, and snowy window view" aria-label="Zoom in on Scene 1 photo">
+            <img src="xmas-living-room.jpg" alt="Cosy living room with a glowing Christmas tree, stone fireplace, stockings, and snowy window view" width="800" height="600" loading="lazy">
+            <span class="pic-zoom-pill" aria-hidden="true">Zoom</span>
+          </button>
           <div class="pic-body">
             <div class="pic-title-row">
               <label for="picTitle1">Scene 1 Title</label>
@@ -1524,7 +2098,10 @@
         </article>
 
         <article class="pic-card">
-          <img src="xmas-hero-market.jpg" alt="European Christmas market square glowing with wooden stalls and golden lights at dusk" width="800" height="600" loading="lazy">
+          <button type="button" class="pic-zoom-btn" data-scene="Scene 2: Christmas Market Square" data-src="xmas-market-square.jpg" data-alt="Bustling winter Christmas market square with timber stalls, warm lights, and shoppers browsing festive crafts" aria-label="Zoom in on Scene 2 photo">
+            <img src="xmas-market-square.jpg" alt="Bustling winter Christmas market square with timber stalls, warm lights, and shoppers browsing festive crafts" width="800" height="600" loading="lazy">
+            <span class="pic-zoom-pill" aria-hidden="true">Zoom</span>
+          </button>
           <div class="pic-body">
             <div class="pic-title-row">
               <label for="picTitle2">Scene 2 Title</label>
@@ -1540,7 +2117,10 @@
         </article>
 
         <article class="pic-card">
-          <img src="xmas-dinner.jpg" alt="Family and friends laughing around a festive Christmas dinner table with roast turkey and candles" width="800" height="600" loading="lazy">
+          <button type="button" class="pic-zoom-btn" data-scene="Scene 3: Christmas Dinner Table" data-src="xmas-dinner.jpg" data-alt="Family and friends laughing around a festive Christmas dinner table with roast turkey and candles" aria-label="Zoom in on Scene 3 photo">
+            <img src="xmas-dinner.jpg" alt="Family and friends laughing around a festive Christmas dinner table with roast turkey and candles" width="800" height="600" loading="lazy">
+            <span class="pic-zoom-pill" aria-hidden="true">Zoom</span>
+          </button>
           <div class="pic-body">
             <div class="pic-title-row">
               <label for="picTitle3">Scene 3 Title</label>
@@ -1556,7 +2136,10 @@
         </article>
 
         <article class="pic-card">
-          <img src="xmas-shopping.jpg" alt="Two smiling friends carrying wrapped Christmas gifts and shopping bags on a lit winter street" width="800" height="600" loading="lazy">
+          <button type="button" class="pic-zoom-btn" data-scene="Scene 4: Festive Shopping Street" data-src="xmas-shopping.jpg" data-alt="Two smiling friends carrying wrapped Christmas gifts and shopping bags on a lit winter street" aria-label="Zoom in on Scene 4 photo">
+            <img src="xmas-shopping.jpg" alt="Two smiling friends carrying wrapped Christmas gifts and shopping bags on a lit winter street" width="800" height="600" loading="lazy">
+            <span class="pic-zoom-pill" aria-hidden="true">Zoom</span>
+          </button>
           <div class="pic-body">
             <div class="pic-title-row">
               <label for="picTitle4">Scene 4 Title</label>
@@ -1590,6 +2173,19 @@
           <div style="font-size:0.86rem; color:var(--muted);" id="vibeSub">Click 1 (hate it) to 5 (love it) across the 20 festive activities and explain your picks.</div>
         </div>
         <button type="button" class="btn" id="clearRatingsBtn">Reset Ratings</button>
+        <div class="vibe-stats">
+          <div class="balance-track" aria-hidden="true">
+            <div class="balance-seg seg-love" id="barLove" style="width:0%"></div>
+            <div class="balance-seg seg-mid" id="barMid" style="width:0%"></div>
+            <div class="balance-seg seg-hate" id="barHate" style="width:0%"></div>
+          </div>
+          <div class="balance-legend">
+            <span class="leg-love" id="legLove">Love (4-5): 0</span>
+            <span class="leg-mid" id="legMid">Neutral (3): 0</span>
+            <span class="leg-hate" id="legHate">Hate (1-2): 0</span>
+          </div>
+          <div class="top-picks-row" id="topPicksRow"></div>
+        </div>
       </div>
 
       <div class="rate-grid" id="rateGrid"></div>
@@ -1628,45 +2224,128 @@
         <span class="stage-counter" id="s2Count">0 / 20 solved</span>
       </div>
 
-      <div class="tense-grid">
-        <article class="tense-card">
+      <div class="tense-grid" role="group" aria-label="Select a tense to highlight on the timeline">
+        <button type="button" class="tense-card" data-tense-key="pres-simple" aria-pressed="true">
           <h3>Present Simple</h3>
           <p class="tense-use">Habits and traditions.</p>
           <p class="tense-ex">We visit our grandparents every Christmas.</p>
-        </article>
-        <article class="tense-card">
+        </button>
+        <button type="button" class="tense-card" data-tense-key="past-simple" aria-pressed="false">
           <h3>Past Simple</h3>
           <p class="tense-use">Finished past events.</p>
           <p class="tense-ex">Last year, we spent Christmas abroad.</p>
-        </article>
-        <article class="tense-card">
+        </button>
+        <button type="button" class="tense-card" data-tense-key="pres-cont" aria-pressed="false">
           <h3>Present Continuous</h3>
           <p class="tense-use">Actions happening now or future arrangements.</p>
           <p class="tense-ex">We're visiting family this Christmas.</p>
-        </article>
-        <article class="tense-card">
+        </button>
+        <button type="button" class="tense-card" data-tense-key="pres-perf" aria-pressed="false">
           <h3>Present Perfect</h3>
           <p class="tense-use">Past experiences or actions connected to now.</p>
           <p class="tense-ex">I've already bought my presents.</p>
-        </article>
-        <article class="tense-card">
+        </button>
+        <button type="button" class="tense-card" data-tense-key="past-cont" aria-pressed="false">
           <h3>Past Continuous</h3>
           <p class="tense-use">Actions in progress in the past.</p>
           <p class="tense-ex">I was cooking when the guests arrived.</p>
-        </article>
-        <article class="tense-card">
+        </button>
+        <button type="button" class="tense-card" data-tense-key="past-perf" aria-pressed="false">
           <h3>Past Perfect</h3>
           <p class="tense-use">Actions completed before another past event.</p>
           <p class="tense-ex">We had finished dinner before they arrived.</p>
-        </article>
-        <article class="tense-card">
+        </button>
+        <button type="button" class="tense-card" data-tense-key="future" aria-pressed="false">
           <h3>Future Forms</h3>
           <p class="tense-use">Predictions (will) and plans (going to).</p>
           <p class="tense-ex">I think it will snow. / We're going to travel abroad.</p>
-        </article>
+        </button>
       </div>
 
-      <h3 class="subhead">Task 2: Choose the Correct Tense</h3>
+      <div class="timeline-box">
+        <div class="timeline-top">
+          <span class="timeline-label">Interactive Mixed Tenses Timeline (Click any tense card above)</span>
+          <span class="timeline-active-pill" id="timelineActivePill">Present Simple</span>
+        </div>
+        <svg class="timeline-svg" viewBox="0 0 840 148" role="img" aria-labelledby="timelineSvgTitle timelineSvgDesc">
+          <title id="timelineSvgTitle">Mixed Tenses Timeline from Past Perfect through Past and Now to Future</title>
+          <desc id="timelineSvgDesc">A horizontal timeline showing four time anchors: Past Perfect, Past, Now, and Future, with highlighted markers for the selected English tense.</desc>
+          <line x1="50" y1="88" x2="790" y2="88" stroke="currentColor" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="790,88 776,81 776,95" fill="currentColor" fill-opacity="0.38"/>
+
+          <line x1="115" y1="76" x2="115" y2="100" stroke="currentColor" stroke-opacity="0.35" stroke-width="2"/>
+          <line x1="315" y1="76" x2="315" y2="100" stroke="currentColor" stroke-opacity="0.35" stroke-width="2"/>
+          <line x1="515" y1="72" x2="515" y2="104" stroke="var(--gold)" stroke-width="3"/>
+          <line x1="715" y1="76" x2="715" y2="100" stroke="currentColor" stroke-opacity="0.35" stroke-width="2"/>
+
+          <text x="115" y="124" text-anchor="middle" fill="currentColor" fill-opacity="0.72" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">PAST PERFECT</text>
+          <text x="315" y="124" text-anchor="middle" fill="currentColor" fill-opacity="0.72" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">PAST</text>
+          <text x="515" y="124" text-anchor="middle" fill="var(--gold)" font-size="13" font-weight="800" font-family="JetBrains Mono, monospace">NOW</text>
+          <text x="715" y="124" text-anchor="middle" fill="currentColor" fill-opacity="0.72" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">FUTURE</text>
+
+          <!-- Present Simple: recurring dots across past, now, future -->
+          <g class="tl-marker is-active" data-tl="pres-simple">
+            <circle cx="385" cy="88" r="8" fill="var(--pine)"/>
+            <circle cx="450" cy="88" r="8" fill="var(--pine)"/>
+            <circle cx="515" cy="88" r="10" fill="var(--pine)" stroke="var(--surface)" stroke-width="2.5"/>
+            <circle cx="580" cy="88" r="8" fill="var(--pine)"/>
+            <circle cx="645" cy="88" r="8" fill="var(--pine)"/>
+            <text x="515" y="42" text-anchor="middle" fill="var(--pine)" font-size="13" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Repeated traditions (every year)</text>
+          </g>
+
+          <!-- Past Simple: crisp point in Past -->
+          <g class="tl-marker" data-tl="past-simple">
+            <circle cx="315" cy="88" r="12" fill="var(--crimson)" stroke="var(--surface)" stroke-width="3"/>
+            <text x="315" y="42" text-anchor="middle" fill="var(--crimson)" font-size="13" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Finished event (last Christmas)</text>
+          </g>
+
+          <!-- Present Continuous: pulse at Now + dashed arc to near Future -->
+          <g class="tl-marker" data-tl="pres-cont">
+            <circle cx="515" cy="88" r="14" fill="var(--frost)" fill-opacity="0.22"/>
+            <circle cx="515" cy="88" r="9" fill="var(--frost)" stroke="var(--surface)" stroke-width="2.5"/>
+            <path d="M 524 80 Q 600 34 665 80" fill="none" stroke="var(--frost)" stroke-width="3" stroke-dasharray="6 5"/>
+            <circle cx="668" cy="88" r="7" fill="var(--frost)"/>
+            <text x="590" y="34" text-anchor="middle" fill="var(--frost)" font-size="13" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Happening now / fixed arrangement</text>
+          </g>
+
+          <!-- Present Perfect: bridge from Past to Now -->
+          <g class="tl-marker" data-tl="pres-perf">
+            <path d="M 325 82 Q 420 26 510 82" fill="none" stroke="var(--pine)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="325" cy="88" r="7" fill="var(--pine)"/>
+            <circle cx="515" cy="88" r="10" fill="var(--pine)" stroke="var(--surface)" stroke-width="2.5"/>
+            <text x="420" y="34" text-anchor="middle" fill="var(--pine)" font-size="13" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Past action connected to NOW</text>
+          </g>
+
+          <!-- Past Continuous: wave in Past interrupted by Past Simple -->
+          <g class="tl-marker" data-tl="past-cont">
+            <path d="M 220 88 Q 240 68 260 88 T 300 88 T 340 88" fill="none" stroke="var(--frost)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="315" y1="62" x2="315" y2="102" stroke="var(--crimson)" stroke-width="3"/>
+            <circle cx="315" cy="88" r="7" fill="var(--crimson)"/>
+            <text x="285" y="42" text-anchor="middle" fill="var(--frost)" font-size="13" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">In progress in the past (interrupted)</text>
+          </g>
+
+          <!-- Past Perfect: earlier past dot -> past dot -->
+          <g class="tl-marker" data-tl="past-perf">
+            <circle cx="115" cy="88" r="11" fill="var(--gold)" stroke="var(--surface)" stroke-width="2.5"/>
+            <path d="M 128 82 Q 215 36 303 82" fill="none" stroke="var(--gold)" stroke-width="3.5" stroke-dasharray="6 4"/>
+            <circle cx="315" cy="88" r="8" fill="var(--crimson)"/>
+            <text x="215" y="38" text-anchor="middle" fill="var(--gold)" font-size="13" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Completed BEFORE another past event</text>
+          </g>
+
+          <!-- Future Forms: arrow from Now to Future -->
+          <g class="tl-marker" data-tl="future">
+            <path d="M 526 84 Q 620 34 708 82" fill="none" stroke="var(--pine)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="715" cy="88" r="11" fill="var(--pine)" stroke="var(--surface)" stroke-width="2.5"/>
+            <text x="625" y="38" text-anchor="middle" fill="var(--pine)" font-size="13" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">Plans (going to) &amp; predictions (will)</text>
+          </g>
+        </svg>
+        <div class="timeline-caption" id="timelineCaption" aria-live="polite"><strong>Present Simple:</strong> Habits and repeated traditions across time. Example: "We visit our grandparents every Christmas."</div>
+      </div>
+
+      <div class="subhead-row">
+        <h3 class="subhead">Task 2: Choose the Correct Tense</h3>
+        <span class="streak-badge" id="tenseComboBadge" aria-live="polite">Combo Streak: 0</span>
+      </div>
       <div class="drill-list" id="tenseChoiceList"></div>
 
       <h3 class="subhead">Task 3: Complete the Sentences with the Verb in Brackets</h3>
@@ -1720,6 +2399,34 @@
         <p><span class="hl" data-tense="pres-simple">I don't hate everything about Christmas.</span> I like the food when it's good, and I enjoy spending time with people I love. But I don't need expensive presents, a huge dinner or Christmas songs playing everywhere. <span class="hl" data-tense="going-to">This year, I'm going to relax, eat chocolate and watch films in my pyjamas.</span> If anyone asks where I am, just tell them I'm enjoying the most wonderful time of the year.</p>
       </article>
 
+      <div class="compare-box">
+        <div class="compare-head">
+          <div>
+            <div class="stage-kicker" style="margin-bottom:2px;">READING NOTES CHECK</div>
+            <strong style="font-family:var(--font-display); font-size:1.08rem;">Last Year's Disaster vs This Year's Plan</strong>
+          </div>
+          <button type="button" class="btn btn-reveal" id="toggleCompareBtn" aria-expanded="false" aria-controls="compareGrid">&#128065;&#65039; Reveal Comparison Notes</button>
+        </div>
+        <div class="compare-grid" id="compareGrid" hidden>
+          <div class="compare-col is-disaster">
+            <h4>Last Year's Disaster</h4>
+            <ul>
+              <li><strong>Shopping chaos:</strong> Left it until Christmas Eve, long queues, best presents had gone, spent $65 on perfume her aunt hid in a cupboard.</li>
+              <li><strong>Dinner flop:</strong> Family cooked for hours, but the turkey was dry, potatoes were burnt, gravy vanished, and she washed dishes for an hour while everyone watched TV.</li>
+              <li><strong>Awkward relatives:</strong> Uncle asked why she was single, aunt asked about her salary, cousins argued about football, and she took out the garbage just to escape.</li>
+            </ul>
+          </div>
+          <div class="compare-col is-plan">
+            <h4>This Year's Plan</h4>
+            <ul>
+              <li><strong>Smarter gifts:</strong> Already bought some presents early and refuses to spend a fortune on gifts nobody wants.</li>
+              <li><strong>Shared dinner:</strong> Going to ask everyone to bring food (and plans to bring paper plates so she avoids washing up).</li>
+              <li><strong>Peaceful boundaries:</strong> Spending less time with relatives (hasn't told them yet!), relaxing with chocolate, and watching films in her pyjamas.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       <h3 class="subhead">Task 2: Tense Hunter</h3>
       <div class="q-grid" id="tenseHunterGrid"></div>
 
@@ -1739,6 +2446,33 @@
           <p class="stage-lead">Click a word from the bank, then click a blank in Chelsea's quotes to snap it into place. Then check the tense used in each quote.</p>
         </div>
         <span class="stage-counter" id="s4Count">0 / 8 snapped</span>
+      </div>
+
+      <div class="audio-deck">
+        <div class="audio-deck-top">
+          <div>
+            <div class="audio-title">&#127911; Listen to Chelsea: "Why I Love Christmas"</div>
+            <div class="audio-meta">British English Studio Recording &middot; 01:06</div>
+          </div>
+          <span class="audio-time" id="audioTimeReadout">00:00 / 01:06</span>
+        </div>
+        <audio id="chelseaAudio" src="vitaly-chelsea-why-i-love-christmas.mp3" preload="metadata"></audio>
+        <div class="audio-controls">
+          <button type="button" class="btn btn-primary" id="audioPlayBtn">&#9654;&#65039; Play Audio</button>
+          <button type="button" class="btn" id="audioRewindBtn">&#8634; -5s</button>
+          <button type="button" class="btn" id="audioSpeedBtn" aria-pressed="false">Speed: 1.0x</button>
+          <div class="audio-seek-wrap">
+            <label for="audioSeek" class="visually-hidden">Audio playback position</label>
+            <input type="range" id="audioSeek" class="audio-seek" min="0" max="100" value="0" step="0.1">
+          </div>
+        </div>
+        <details class="details-box transcript-box">
+          <summary>&#128220; Full Verbatim Transcript</summary>
+          <p>Hi, I'm Chelsea, and Christmas has always been my favourite time of year. I used to wake up really early on Christmas morning and run downstairs to see what Santa had bought me. I loved opening presents, eating a huge Christmas dinner and spending the whole day playing with my new toys.</p>
+          <p>Last Christmas was one of the best I can remember. It had been years since we'd all celebrated Christmas together, so it was lovely to catch up. My mum cooked an amazing dinner, my dad told his usual terrible jokes, and we spent the afternoon eating, chatting and laughing.</p>
+          <p>This year, I'm really looking forward to seeing my sister because she's coming home from Canada. We've already got loads of plans. We're going to visit a Christmas market, bake our favourite chocolate cake and exchange presents on Christmas morning.</p>
+          <p>For me, it's the whole atmosphere that makes December so special. The lights, the music, the food and having time off work all make it feel different from the rest of the year. Of course, it can be expensive and a bit stressful, but spending time with family and making happy memories makes all the stress worth it!</p>
+        </details>
       </div>
 
       <div class="word-bank" id="chelseaBank" role="group" aria-label="Word bank for Chelsea's quotes"></div>
@@ -1777,6 +2511,14 @@
       <div class="q-grid" id="bigDiscussGrid"></div>
 
       <h3 class="subhead">Part B: Four Bold Opinions</h3>
+      <div class="speak-bar">
+        <div class="timer-box">
+          <span class="timer-readout" id="debateTimerReadout" aria-live="off">01:30</span>
+          <button type="button" class="btn btn-primary" id="debateTimerStartBtn">Start 90s Debate</button>
+          <button type="button" class="btn" id="debateTimerResetBtn">Reset</button>
+        </div>
+        <span style="font-size:0.86rem; color:var(--muted);">Pick a speaker below, stamp AGREE or DISAGREE, and defend your stance for 90 seconds using the phrase bank.</span>
+      </div>
       <div class="debate-grid" id="debateGrid"></div>
 
       <h3 class="subhead">Debate Phrase Tracker (Tap as You Speak)</h3>
@@ -1795,6 +2537,38 @@
       </div>
 
       <div class="vs-list" id="vsList"></div>
+
+      <section class="verdict-card" id="verdictCard" aria-live="polite">
+        <div class="verdict-head">
+          <div>
+            <div class="stage-kicker" style="margin-bottom:2px;">END-OF-LESSON SNAPSHOT</div>
+            <h3>Vitaly's Christmas Verdict</h3>
+          </div>
+          <span class="hud-rank" id="verdictRankPill">WINTER SCOUT &middot; 0 pts</span>
+        </div>
+        <div class="verdict-grid">
+          <div class="verdict-tile">
+            <span class="verdict-tile-label">Christmas Vibe (Stage 01)</span>
+            <div class="verdict-tile-val" id="verdictVibe">Not rated yet</div>
+          </div>
+          <div class="verdict-tile">
+            <span class="verdict-tile-label">Case File Calls (Stage 05)</span>
+            <div class="verdict-pills" id="verdictCases"><span class="verdict-pill">No verdicts stamped yet</span></div>
+          </div>
+          <div class="verdict-tile">
+            <span class="verdict-tile-label">Debate Stances (Stage 06)</span>
+            <div class="verdict-pills" id="verdictDebate"><span class="verdict-pill">No stances stamped yet</span></div>
+          </div>
+          <div class="verdict-tile">
+            <span class="verdict-tile-label">This or That Picks (Stage 07)</span>
+            <div class="verdict-pills" id="verdictVs"><span class="verdict-pill">No picks locked in yet</span></div>
+          </div>
+        </div>
+        <div class="verdict-footer">
+          <span style="font-size:0.84rem; color:var(--muted);" id="verdictCopyStatus">Updates live as you complete Stages 01, 05, 06, and 07.</span>
+          <button type="button" class="btn btn-primary" id="copyVerdictBtn">Copy Verdict Snapshot</button>
+        </div>
+      </section>
     </section>
 
     <!-- STAGE 08: HOMEWORK -->
@@ -1829,6 +2603,17 @@
     </section>
   </main>
 
+  <dialog id="photoLightbox" class="photo-lightbox" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="lightbox-head">
+      <h3 class="lightbox-title" id="lightboxTitle">Scene Preview</h3>
+      <button type="button" class="btn" id="lightboxCloseBtn" aria-label="Close photo preview">Close &#10005;</button>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightboxImg" src="" alt="">
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </dialog>
+
   <footer class="footer">
     GarethEnglish Studio &middot; Bespoke Interactive Lesson for Vitaly (Issue VT-10)
   </footer>
@@ -1862,20 +2647,105 @@
       // ---------- Score & Rank HUD ----------
       const earnedKeys = new Set();
       let points = 0;
+      let currentRank = 'WINTER SCOUT';
       const hudScore = document.getElementById('hudScore');
       const hudRank = document.getElementById('hudRank');
+      const verdictRankPill = document.getElementById('verdictRankPill');
       const award = (key, amt = 10) => {
         if (earnedKeys.has(key)) return;
         earnedKeys.add(key);
         points += amt;
         hudScore.innerHTML = '&#11088; ' + points + ' pts';
-        const rank =
+        currentRank =
           points >= 320 ? 'CHRISTMAS LEGEND' :
           points >= 220 ? 'HOLIDAY STRATEGIST' :
           points >= 130 ? 'TENSE MASTER' :
           points >= 60 ? 'MARKET REGULAR' : 'WINTER SCOUT';
-        hudRank.textContent = rank;
+        hudRank.textContent = currentRank;
+        if (verdictRankPill) verdictRankPill.innerHTML = `${currentRank} &middot; ${points} pts`;
       };
+
+      // ---------- Stage Progress Track Helper ----------
+      const setStageState = (stageId, state) => {
+        const link = document.querySelector(`.stage-nav a[data-stage="${stageId}"]`);
+        if (!link) return;
+        const dot = link.querySelector('.stage-dot');
+        link.classList.remove('is-started', 'is-done');
+        if (state === 'done') {
+          link.classList.add('is-done');
+          if (dot) dot.textContent = '\u2713';
+        } else if (state === 'started') {
+          link.classList.add('is-started');
+          if (dot) dot.textContent = '';
+        } else if (dot) {
+          dot.textContent = '';
+        }
+      };
+
+      // ---------- Hero Falling Snow Canvas ----------
+      const snowCanvas = document.getElementById('snowCanvas');
+      const snowBtn = document.getElementById('snowBtn');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let snowOn = !prefersReducedMotion;
+      let snowRaf = null;
+      const flakes = Array.from({ length: 46 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.1 + Math.random() * 2.4,
+        vy: 0.0007 + Math.random() * 0.0014,
+        vx: (Math.random() - 0.5) * 0.0005,
+        a: 0.35 + Math.random() * 0.5
+      }));
+
+      const sizeSnowCanvas = () => {
+        if (!snowCanvas) return;
+        const rect = snowCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        snowCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      };
+
+      const renderSnow = () => {
+        if (!snowOn || !snowCanvas) return;
+        const ctx = snowCanvas.getContext('2d');
+        if (!ctx) return;
+        const w = snowCanvas.width;
+        const h = snowCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 8) * 0.00018;
+          if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); }
+          if (f.x < -0.02) f.x = 1.02;
+          if (f.x > 1.02) f.x = -0.02;
+          ctx.beginPath();
+          ctx.arc(f.x * w, f.y * h, f.r * (w / 1000 + 0.7), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 250, 240, ${f.a})`;
+          ctx.fill();
+        }
+        snowRaf = requestAnimationFrame(renderSnow);
+      };
+
+      const syncSnowUI = () => {
+        snowBtn.setAttribute('aria-pressed', String(snowOn));
+        snowBtn.innerHTML = snowOn ? '&#10052;&#65039; Snow ON' : '&#10052;&#65039; Snow OFF';
+        snowCanvas.classList.toggle('is-off', !snowOn);
+        if (snowRaf) { cancelAnimationFrame(snowRaf); snowRaf = null; }
+        if (snowOn) {
+          sizeSnowCanvas();
+          snowRaf = requestAnimationFrame(renderSnow);
+        }
+      };
+
+      sizeSnowCanvas();
+      window.addEventListener('resize', sizeSnowCanvas);
+      syncSnowUI();
+
+      snowBtn.addEventListener('click', () => {
+        snowOn = !snowOn;
+        syncSnowUI();
+        sfxClick();
+      });
 
       // ---------- HUD Controls ----------
       const soundBtn = document.getElementById('soundBtn');
@@ -1960,7 +2830,45 @@
           if (next) { sfxGood(); award('radar-' + idx, 5); } else { sfxClick(); }
           const active = [...radarBtns].filter(b => b.getAttribute('aria-pressed') === 'true').length;
           s0Count.textContent = `${active} / ${radarBtns.length} phrases dropped`;
+          setStageState('s0', active >= 4 ? 'done' : active > 0 ? 'started' : 'idle');
         });
+      });
+
+      // ---------- Stage 00: Native Dialog Photo Lightbox ----------
+      const photoLightbox = document.getElementById('photoLightbox');
+      const lightboxTitle = document.getElementById('lightboxTitle');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+
+      document.querySelectorAll('.pic-zoom-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          lightboxTitle.textContent = btn.dataset.scene || 'Scene Preview';
+          lightboxImg.src = btn.dataset.src || '';
+          lightboxImg.alt = btn.dataset.alt || '';
+          lightboxCaption.textContent = btn.dataset.alt || '';
+          sfxClick();
+          if (typeof photoLightbox.showModal === 'function') {
+            photoLightbox.showModal();
+          } else {
+            photoLightbox.setAttribute('open', '');
+          }
+        });
+      });
+
+      lightboxCloseBtn.addEventListener('click', () => {
+        sfxClick();
+        if (typeof photoLightbox.close === 'function') {
+          photoLightbox.close();
+        } else {
+          photoLightbox.removeAttribute('open');
+        }
+      });
+
+      photoLightbox.addEventListener('click', (e) => {
+        if (e.target === photoLightbox && typeof photoLightbox.close === 'function') {
+          photoLightbox.close();
+        }
       });
 
       // ---------- Stage 01: Love It or Hate It (20 items) ----------
@@ -1987,17 +2895,37 @@
         'Taking down Christmas decorations'
       ];
       const ratings = {};
+      let vibeSummaryText = 'Not rated yet';
       const rateGrid = document.getElementById('rateGrid');
       const s1Count = document.getElementById('s1Count');
       const vibeTitle = document.getElementById('vibeTitle');
       const vibeSub = document.getElementById('vibeSub');
+      const barLove = document.getElementById('barLove');
+      const barMid = document.getElementById('barMid');
+      const barHate = document.getElementById('barHate');
+      const legLove = document.getElementById('legLove');
+      const legMid = document.getElementById('legMid');
+      const legHate = document.getElementById('legHate');
+      const topPicksRow = document.getElementById('topPicksRow');
 
       const updateVibe = () => {
-        const vals = Object.values(ratings);
+        const entries = Object.entries(ratings).map(([k, v]) => ({ idx: Number(k), val: v, label: activities[Number(k)] }));
+        const vals = entries.map(e => e.val);
         s1Count.textContent = `${vals.length} / 20 rated`;
+        setStageState('s1', vals.length >= 12 ? 'done' : vals.length > 0 ? 'started' : 'idle');
+
         if (!vals.length) {
+          vibeSummaryText = 'Not rated yet';
           vibeTitle.textContent = 'Your Christmas Vibe: Ready to Rate';
           vibeSub.textContent = 'Click 1 (hate it) to 5 (love it) across the 20 festive activities and explain your picks.';
+          barLove.style.width = '0%';
+          barMid.style.width = '0%';
+          barHate.style.width = '0%';
+          legLove.textContent = 'Love (4-5): 0';
+          legMid.textContent = 'Neutral (3): 0';
+          legHate.textContent = 'Hate (1-2): 0';
+          topPicksRow.innerHTML = '';
+          if (typeof updateVerdict === 'function') updateVerdict();
           return;
         }
         const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
@@ -2005,8 +2933,36 @@
           avg >= 4.0 ? 'Full Festive Enthusiast' :
           avg >= 3.2 ? 'Cosy Christmas Realist' :
           avg >= 2.4 ? 'Selective Holiday Critic' : 'Certified Festive Grinch';
+        vibeSummaryText = `${label} (${avg} / 5 avg across ${vals.length} items)`;
         vibeTitle.textContent = `Your Christmas Vibe: ${label} (${avg} / 5 avg)`;
         vibeSub.textContent = `Based on ${vals.length} rated activities. Which ones gave you the strongest reaction?`;
+
+        const loveItems = entries.filter(e => e.val >= 4).sort((a, b) => b.val - a.val);
+        const midItems = entries.filter(e => e.val === 3);
+        const hateItems = entries.filter(e => e.val <= 2).sort((a, b) => a.val - b.val);
+        const total = entries.length;
+
+        barLove.style.width = `${(loveItems.length / total) * 100}%`;
+        barMid.style.width = `${(midItems.length / total) * 100}%`;
+        barHate.style.width = `${(hateItems.length / total) * 100}%`;
+        legLove.textContent = `Love (4-5): ${loveItems.length}`;
+        legMid.textContent = `Neutral (3): ${midItems.length}`;
+        legHate.textContent = `Hate (1-2): ${hateItems.length}`;
+
+        topPicksRow.innerHTML = '';
+        loveItems.slice(0, 2).forEach(item => {
+          const pill = document.createElement('span');
+          pill.className = 'pick-pill is-love';
+          pill.textContent = `Top Loved (${item.val}/5): ${item.label}`;
+          topPicksRow.appendChild(pill);
+        });
+        hateItems.slice(0, 2).forEach(item => {
+          const pill = document.createElement('span');
+          pill.className = 'pick-pill is-hate';
+          pill.textContent = `Top Hated (${item.val}/5): ${item.label}`;
+          topPicksRow.appendChild(pill);
+        });
+        if (typeof updateVerdict === 'function') updateVerdict();
       };
 
       activities.forEach((act, idx) => {
@@ -2153,11 +3109,47 @@
       });
 
       // ---------- Stage 02: Mixed Tenses Lab ----------
+      const tenseMeta = {
+        'pres-simple': { label: 'Present Simple', desc: 'Habits and repeated traditions across time. Example: "We visit our grandparents every Christmas."' },
+        'past-simple': { label: 'Past Simple', desc: 'Finished events anchored at a specific time in the past. Example: "Last year, we spent Christmas abroad."' },
+        'pres-cont': { label: 'Present Continuous', desc: 'Actions happening right now or fixed future arrangements. Example: "We\'re visiting family this Christmas."' },
+        'pres-perf': { label: 'Present Perfect', desc: 'Past experiences or recent actions bridged directly to NOW. Example: "I\'ve already bought my presents."' },
+        'past-cont': { label: 'Past Continuous', desc: 'Background actions in progress in the past, often interrupted. Example: "I was cooking when the guests arrived."' },
+        'past-perf': { label: 'Past Perfect', desc: 'Earlier past actions completed BEFORE another past event. Example: "We had finished dinner before they arrived."' },
+        'future': { label: 'Future Forms', desc: 'Predictions (will) and prior plans (going to) ahead of NOW. Example: "I think it will snow. / We\'re going to travel abroad."' }
+      };
+      const tenseCards = document.querySelectorAll('.tense-card[data-tense-key]');
+      const tlMarkers = document.querySelectorAll('.tl-marker[data-tl]');
+      const timelineActivePill = document.getElementById('timelineActivePill');
+      const timelineCaption = document.getElementById('timelineCaption');
+
+      tenseCards.forEach(card => {
+        card.addEventListener('click', () => {
+          const key = card.dataset.tenseKey;
+          tenseCards.forEach(c => c.setAttribute('aria-pressed', String(c === card)));
+          tlMarkers.forEach(m => m.classList.toggle('is-active', m.dataset.tl === key));
+          const info = tenseMeta[key];
+          if (info) {
+            timelineActivePill.textContent = info.label;
+            timelineCaption.innerHTML = `<strong>${info.label}:</strong> ${info.desc}`;
+          }
+          sfxClick();
+        });
+      });
+
       const s2Solved = new Set();
       const s2Count = document.getElementById('s2Count');
       const updateS2 = (key) => {
         s2Solved.add(key);
         s2Count.textContent = `${s2Solved.size} / 20 solved`;
+        setStageState('s2', s2Solved.size >= 15 ? 'done' : s2Solved.size > 0 ? 'started' : 'idle');
+      };
+
+      let tenseCombo = 0;
+      const tenseComboBadge = document.getElementById('tenseComboBadge');
+      const renderCombo = () => {
+        tenseComboBadge.textContent = tenseCombo >= 3 ? `Combo Streak: ${tenseCombo} in a row!` : `Combo Streak: ${tenseCombo}`;
+        tenseComboBadge.classList.toggle('is-hot', tenseCombo >= 3);
       };
 
       const choiceDrills = [
@@ -2195,11 +3187,17 @@
               b.classList.add('is-right');
               fb.className = 'drill-fb ok';
               fb.textContent = 'Correct!';
+              if (!s2Solved.has('tc-' + i)) {
+                tenseCombo++;
+                renderCombo();
+              }
               sfxGood(); award('tc-' + i, 10); updateS2('tc-' + i);
             } else {
               b.classList.add('is-wrong');
               fb.className = 'drill-fb err';
               fb.textContent = 'Not quite. Check the time signal.';
+              tenseCombo = 0;
+              renderCombo();
               sfxBad();
             }
           });
@@ -2351,11 +3349,29 @@
         tenseHunterGrid.appendChild(c);
       });
 
+      // Stage 03: Last Year vs This Year Comparison Toggle
+      const toggleCompareBtn = document.getElementById('toggleCompareBtn');
+      const compareGrid = document.getElementById('compareGrid');
+      toggleCompareBtn.addEventListener('click', () => {
+        const show = compareGrid.hasAttribute('hidden');
+        if (show) {
+          compareGrid.removeAttribute('hidden');
+          toggleCompareBtn.setAttribute('aria-expanded', 'true');
+          toggleCompareBtn.textContent = 'Hide Comparison Notes';
+        } else {
+          compareGrid.setAttribute('hidden', '');
+          toggleCompareBtn.setAttribute('aria-expanded', 'false');
+          toggleCompareBtn.innerHTML = '&#128065;&#65039; Reveal Comparison Notes';
+        }
+        sfxClick();
+      });
+
       const s3Solved = new Set();
       const s3Count = document.getElementById('s3Count');
       const updateS3 = (key) => {
         s3Solved.add(key);
         s3Count.textContent = `${s3Solved.size} / 8 gaps solved`;
+        setStageState('s3', s3Solved.size >= 6 ? 'done' : s3Solved.size > 0 ? 'started' : 'idle');
       };
 
       const articleGaps = [
@@ -2386,6 +3402,56 @@
         c.className = 'q-card';
         c.innerHTML = `<span class="q-num">Question ${i + 1}</span><div>${q}</div>`;
         articleQGrid.appendChild(c);
+      });
+
+      // ---------- Stage 04: Chelsea's Studio Audio Deck ----------
+      const chelseaAudio = document.getElementById('chelseaAudio');
+      const audioPlayBtn = document.getElementById('audioPlayBtn');
+      const audioRewindBtn = document.getElementById('audioRewindBtn');
+      const audioSpeedBtn = document.getElementById('audioSpeedBtn');
+      const audioSeek = document.getElementById('audioSeek');
+      const audioTimeReadout = document.getElementById('audioTimeReadout');
+      const fmtAudioTime = (secs) => {
+        const s = Math.max(0, Math.floor(Number.isFinite(secs) ? secs : 0));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      };
+      const syncAudioProgress = () => {
+        const dur = Number.isFinite(chelseaAudio.duration) && chelseaAudio.duration > 0 ? chelseaAudio.duration : 66;
+        const cur = chelseaAudio.currentTime || 0;
+        audioSeek.value = String((cur / dur) * 100);
+        audioTimeReadout.textContent = `${fmtAudioTime(cur)} / ${fmtAudioTime(dur)}`;
+      };
+      audioPlayBtn.addEventListener('click', () => {
+        if (chelseaAudio.paused) {
+          chelseaAudio.play().catch(() => {});
+        } else {
+          chelseaAudio.pause();
+        }
+      });
+      chelseaAudio.addEventListener('play', () => { audioPlayBtn.innerHTML = '&#9208;&#65039; Pause Audio'; });
+      chelseaAudio.addEventListener('pause', () => { audioPlayBtn.innerHTML = '&#9654;&#65039; Play Audio'; });
+      chelseaAudio.addEventListener('ended', () => {
+        audioPlayBtn.innerHTML = '&#9654;&#65039; Replay Audio';
+        syncAudioProgress();
+      });
+      chelseaAudio.addEventListener('loadedmetadata', syncAudioProgress);
+      chelseaAudio.addEventListener('timeupdate', syncAudioProgress);
+      audioRewindBtn.addEventListener('click', () => {
+        chelseaAudio.currentTime = Math.max(0, (chelseaAudio.currentTime || 0) - 5);
+        syncAudioProgress();
+        sfxClick();
+      });
+      audioSpeedBtn.addEventListener('click', () => {
+        const slow = chelseaAudio.playbackRate === 1;
+        chelseaAudio.playbackRate = slow ? 0.85 : 1;
+        audioSpeedBtn.setAttribute('aria-pressed', String(slow));
+        audioSpeedBtn.textContent = slow ? 'Speed: 0.85x' : 'Speed: 1.0x';
+        sfxClick();
+      });
+      audioSeek.addEventListener('input', () => {
+        const dur = Number.isFinite(chelseaAudio.duration) && chelseaAudio.duration > 0 ? chelseaAudio.duration : 66;
+        chelseaAudio.currentTime = (Number(audioSeek.value) / 100) * dur;
+        syncAudioProgress();
       });
 
       // ---------- Stage 04: Chelsea's Audio Quotes (Word Bank Snap) ----------
@@ -2478,6 +3544,7 @@
             selectedWord = null;
             s4Solved.add(i);
             s4Count.textContent = `${s4Solved.size} / 8 snapped`;
+            setStageState('s4', s4Solved.size >= 8 ? 'done' : s4Solved.size > 0 ? 'started' : 'idle');
             sfxGood(); award('chelsea-' + i, 10);
           } else {
             slot.textContent = `${selectedWord} (try another)`;
@@ -2546,6 +3613,7 @@
 
       const caseGrid = document.getElementById('caseGrid');
       const s5Verdicts = new Set();
+      const caseCalls = {};
       const s5Count = document.getElementById('s5Count');
 
       cases.forEach((cs, i) => {
@@ -2570,8 +3638,11 @@
           b1.setAttribute('aria-pressed', String(first));
           b2.setAttribute('aria-pressed', String(!first));
           s5Verdicts.add(i);
+          caseCalls[i] = `${cs.title}: ${first ? cs.stamps[0] : cs.stamps[1]}`;
           s5Count.textContent = `${s5Verdicts.size} / 5 verdicts`;
+          setStageState('s5', s5Verdicts.size >= 5 ? 'done' : 'started');
           sfxClick(); award('case-' + i, 10);
+          if (typeof updateVerdict === 'function') updateVerdict();
         };
         b1.addEventListener('click', () => pick(true));
         b2.addEventListener('click', () => pick(false));
@@ -2599,14 +3670,56 @@
         bigDiscussGrid.appendChild(c);
       });
 
+      // Stage 06: 90-Second Debate Timer
+      let debateTimeLeft = 90;
+      let debateTimerId = null;
+      const debateTimerReadout = document.getElementById('debateTimerReadout');
+      const debateTimerStartBtn = document.getElementById('debateTimerStartBtn');
+      const debateTimerResetBtn = document.getElementById('debateTimerResetBtn');
+      const renderDebateTimer = () => {
+        const m = String(Math.floor(debateTimeLeft / 60)).padStart(2, '0');
+        const s = String(debateTimeLeft % 60).padStart(2, '0');
+        debateTimerReadout.textContent = `${m}:${s}`;
+      };
+      debateTimerStartBtn.addEventListener('click', () => {
+        sfxClick();
+        if (debateTimerId) {
+          clearInterval(debateTimerId);
+          debateTimerId = null;
+          debateTimerStartBtn.textContent = 'Resume 90s';
+          return;
+        }
+        if (debateTimeLeft <= 0) debateTimeLeft = 90;
+        debateTimerStartBtn.textContent = 'Pause';
+        debateTimerId = setInterval(() => {
+          debateTimeLeft--;
+          renderDebateTimer();
+          if (debateTimeLeft <= 0) {
+            clearInterval(debateTimerId);
+            debateTimerId = null;
+            debateTimerStartBtn.textContent = 'Start 90s Debate';
+            sfxGood();
+          }
+        }, 1000);
+      });
+      debateTimerResetBtn.addEventListener('click', () => {
+        sfxClick();
+        clearInterval(debateTimerId);
+        debateTimerId = null;
+        debateTimeLeft = 90;
+        debateTimerStartBtn.textContent = 'Start 90s Debate';
+        renderDebateTimer();
+      });
+
       const debaters = [
-        { name: 'John', init: 'J', quote: '"In my opinion, Christmas has become nothing more than a money-making business, so people should stop buying presents and focus on spending time together."' },
-        { name: 'Kate', init: 'K', quote: '"It\'s clear to me that Christmas decorations shouldn\'t go up before December because putting them up in November completely ruins the excitement."' },
-        { name: 'Liam', init: 'L', quote: '"I firmly believe that people who work on Christmas Day should earn triple pay because they have to work while everyone else is celebrating."' },
-        { name: 'Jack', init: 'J', quote: '"I think travelling abroad for Christmas is selfish because families should make time for each other instead of choosing a holiday."' }
+        { name: 'John', init: 'J', img: 'xmas-debater-john.jpg', quote: '"In my opinion, Christmas has become nothing more than a money-making business, so people should stop buying presents and focus on spending time together."' },
+        { name: 'Kate', init: 'K', img: 'xmas-debater-kate.jpg', quote: '"It\'s clear to me that Christmas decorations shouldn\'t go up before December because putting them up in November completely ruins the excitement."' },
+        { name: 'Liam', init: 'L', img: 'xmas-debater-liam.jpg', quote: '"I firmly believe that people who work on Christmas Day should earn triple pay because they have to work while everyone else is celebrating."' },
+        { name: 'Jack', init: 'J', img: 'xmas-debater-jack.jpg', quote: '"I think travelling abroad for Christmas is selfish because families should make time for each other instead of choosing a holiday."' }
       ];
       const debateGrid = document.getElementById('debateGrid');
       const s6Stances = new Set();
+      const debateCalls = {};
       const s6Count = document.getElementById('s6Count');
 
       debaters.forEach((d, i) => {
@@ -2615,7 +3728,10 @@
         card.innerHTML = `
           <div>
             <div class="speaker-head">
-              <div class="speaker-avatar" aria-hidden="true">${d.init}</div>
+              <div class="speaker-avatar">
+                <img src="${d.img}" alt="Portrait of ${d.name}" width="52" height="52" loading="lazy">
+                <span class="speaker-avatar-fallback" aria-hidden="true">${d.init}</span>
+              </div>
               <strong>${d.name}</strong>
             </div>
             <p class="speaker-quote">${d.quote}</p>
@@ -2625,13 +3741,21 @@
             <button type="button" class="stamp-btn stamp-no" aria-pressed="false">DISAGREE</button>
           </div>
         `;
+        const avatarWrap = card.querySelector('.speaker-avatar');
+        const avatarImg = card.querySelector('.speaker-avatar img');
+        avatarImg.addEventListener('error', () => {
+          avatarWrap.classList.add('is-fallback');
+        });
         const [bA, bD] = card.querySelectorAll('button');
         const pick = (agree) => {
           bA.setAttribute('aria-pressed', String(agree));
           bD.setAttribute('aria-pressed', String(!agree));
           s6Stances.add(i);
+          debateCalls[i] = `${d.name}: ${agree ? 'AGREE' : 'DISAGREE'}`;
           s6Count.textContent = `${s6Stances.size} / 4 stances`;
+          setStageState('s6', s6Stances.size >= 4 ? 'done' : 'started');
           sfxClick(); award('deb-' + i, 10);
+          if (typeof updateVerdict === 'function') updateVerdict();
         };
         bA.addEventListener('click', () => pick(true));
         bD.addEventListener('click', () => pick(false));
@@ -2668,38 +3792,92 @@
         phraseGrid.appendChild(col);
       });
 
-      // ---------- Stage 07: This or That ----------
+      // ---------- Stage 07: This or That + Final Verdict Card ----------
       const vsPairs = [
-        ['&#10052;&#65039; Snowy Christmas', '&#9728;&#65039; Sunny Christmas'],
-        ['&#127859; Cook Christmas dinner', '&#129532; Wash up after'],
-        ['&#127876; A real Christmas tree', '&#10024; An artificial Christmas tree'],
-        ['&#127873; Give presents', '&#127881; Receive presents'],
-        ['&#127869;&#65039; Christmas dinner with family', '&#127926; Christmas party with friends']
+        { left: '&#10052;&#65039; Snowy Christmas', right: '&#9728;&#65039; Sunny Christmas', lText: 'Snowy Christmas', rText: 'Sunny Christmas' },
+        { left: '&#127859; Cook Christmas dinner', right: '&#129532; Wash up after', lText: 'Cook dinner', rText: 'Wash up' },
+        { left: '&#127876; A real Christmas tree', right: '&#10024; An artificial Christmas tree', lText: 'Real tree', rText: 'Artificial tree' },
+        { left: '&#127873; Give presents', right: '&#127881; Receive presents', lText: 'Give presents', rText: 'Receive presents' },
+        { left: '&#127869;&#65039; Christmas dinner with family', right: '&#127926; Christmas party with friends', lText: 'Family dinner', rText: 'Friends party' }
       ];
       const vsList = document.getElementById('vsList');
       const s7Picked = new Set();
+      const vsCalls = {};
       const s7Count = document.getElementById('s7Count');
 
-      vsPairs.forEach(([left, right], i) => {
+      const verdictVibe = document.getElementById('verdictVibe');
+      const verdictCases = document.getElementById('verdictCases');
+      const verdictDebate = document.getElementById('verdictDebate');
+      const verdictVs = document.getElementById('verdictVs');
+      const verdictCopyStatus = document.getElementById('verdictCopyStatus');
+
+      const renderPillList = (container, items, emptyText) => {
+        container.innerHTML = '';
+        if (!items.length) {
+          const p = document.createElement('span');
+          p.className = 'verdict-pill';
+          p.textContent = emptyText;
+          container.appendChild(p);
+          return;
+        }
+        items.forEach(text => {
+          const p = document.createElement('span');
+          p.className = 'verdict-pill';
+          p.textContent = text;
+          container.appendChild(p);
+        });
+      };
+
+      function updateVerdict() {
+        verdictVibe.textContent = vibeSummaryText;
+        renderPillList(verdictCases, Object.values(caseCalls), 'No verdicts stamped yet');
+        renderPillList(verdictDebate, Object.values(debateCalls), 'No stances stamped yet');
+        renderPillList(verdictVs, Object.values(vsCalls), 'No picks locked in yet');
+        if (verdictRankPill) verdictRankPill.innerHTML = `${currentRank} &middot; ${points} pts`;
+      }
+
+      vsPairs.forEach((pair, i) => {
         const row = document.createElement('div');
         row.className = 'vs-row';
         row.innerHTML = `
-          <button type="button" class="vs-btn" aria-pressed="false">${left}</button>
+          <button type="button" class="vs-btn" aria-pressed="false">${pair.left}</button>
           <span class="vs-mid">OR</span>
-          <button type="button" class="vs-btn" aria-pressed="false">${right}</button>
+          <button type="button" class="vs-btn" aria-pressed="false">${pair.right}</button>
         `;
         const [bL, bR] = row.querySelectorAll('button');
         const pick = (isLeft) => {
           bL.setAttribute('aria-pressed', String(isLeft));
           bR.setAttribute('aria-pressed', String(!isLeft));
           s7Picked.add(i);
+          vsCalls[i] = isLeft ? pair.lText : pair.rText;
           s7Count.textContent = `${s7Picked.size} / 5 picked`;
+          setStageState('s7', s7Picked.size >= 5 ? 'done' : 'started');
           sfxGood(); award('vs-' + i, 8);
+          updateVerdict();
         };
         bL.addEventListener('click', () => pick(true));
         bR.addEventListener('click', () => pick(false));
         vsList.appendChild(row);
       });
+
+      document.getElementById('copyVerdictBtn').addEventListener('click', async () => {
+        const snapshot = [
+          `Vitaly's Christmas Verdict (VT-10)`,
+          `Rank: ${currentRank} (${points} pts)`,
+          `Christmas Vibe: ${vibeSummaryText}`,
+          `Case File Calls: ${Object.values(caseCalls).join(' | ') || 'None yet'}`,
+          `Debate Stances: ${Object.values(debateCalls).join(' | ') || 'None yet'}`,
+          `This or That: ${Object.values(vsCalls).join(' | ') || 'None yet'}`
+        ].join('\n');
+        try {
+          await navigator.clipboard.writeText(snapshot);
+          verdictCopyStatus.textContent = 'Copied Vitaly\'s Christmas Verdict snapshot to clipboard!';
+          sfxGood();
+        } catch {
+          verdictCopyStatus.textContent = 'Snapshot ready above for screen sharing.';
+        }
+      });
+      updateVerdict();
 
       // ---------- Stage 08: Homework ----------
       const hwQuestions = [
@@ -2720,6 +3898,7 @@
           return sum + words;
         }, 0);
         s8Count.textContent = `${total} words written`;
+        setStageState('s8', total >= 25 ? 'done' : total > 0 ? 'started' : 'idle');
       };
 
       hwQuestions.forEach((q, i) => {
