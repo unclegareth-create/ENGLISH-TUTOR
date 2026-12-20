@@ -258,35 +258,37 @@
             });
         }
 
-        // Attach AI referral & attribution trail into contact/booking/dropbox forms automatically
-        const enrichFormsWithAttribution = () => {
+        // Attach AI referral & attribution trail into all Formspree contact/booking/dropbox forms automatically
+        const enrichSingleForm = (form) => {
+            if (!form) return;
             const aiSrc = getAiSource();
             const aiLanding = getAiLandingPage();
             const lastTool = getLastFreeTool();
-            const forms = document.querySelectorAll('#contact-form, #lead-form, #belfast-desk-dropbox-form, #c1-50-desk-form');
-            forms.forEach((form) => {
-                if (aiSrc && !form.querySelector('input[name="ai_referrer"]')) {
-                    const inp = document.createElement('input');
-                    inp.type = 'hidden';
-                    inp.name = 'ai_referrer';
-                    inp.value = aiSrc;
-                    form.appendChild(inp);
-                }
-                if (aiLanding && !form.querySelector('input[name="ai_landing_page"]')) {
-                    const inp = document.createElement('input');
-                    inp.type = 'hidden';
-                    inp.name = 'ai_landing_page';
-                    inp.value = aiLanding;
-                    form.appendChild(inp);
-                }
-                if (lastTool && !form.querySelector('input[name="last_free_tool"]')) {
-                    const inp = document.createElement('input');
-                    inp.type = 'hidden';
-                    inp.name = 'last_free_tool';
-                    inp.value = lastTool;
-                    form.appendChild(inp);
-                }
-            });
+            if (aiSrc && !form.querySelector('input[name="ai_referrer"]')) {
+                const inp = document.createElement('input');
+                inp.type = 'hidden';
+                inp.name = 'ai_referrer';
+                inp.value = aiSrc;
+                form.appendChild(inp);
+            }
+            if (aiLanding && !form.querySelector('input[name="ai_landing_page"]')) {
+                const inp = document.createElement('input');
+                inp.type = 'hidden';
+                inp.name = 'ai_landing_page';
+                inp.value = aiLanding;
+                form.appendChild(inp);
+            }
+            if (lastTool && !form.querySelector('input[name="last_free_tool"]')) {
+                const inp = document.createElement('input');
+                inp.type = 'hidden';
+                inp.name = 'last_free_tool';
+                inp.value = lastTool;
+                form.appendChild(inp);
+            }
+        };
+        const enrichFormsWithAttribution = () => {
+            const forms = document.querySelectorAll('form[action*="formspree.io"], #contact-form, #lead-form, #diagnostic-call-form, #belfast-desk-dropbox-form, #c1-50-desk-form');
+            forms.forEach(enrichSingleForm);
         };
         if (!isStudentPortal) {
             if (document.readyState === 'loading') {
@@ -294,6 +296,11 @@
             } else {
                 enrichFormsWithAttribution();
             }
+            // Also catch dynamically mounted Formspree forms (e.g. writing-stress-tester.js) on interaction
+            document.addEventListener('focusin', (e) => {
+                const f = e.target && e.target.closest ? e.target.closest('form[action*="formspree.io"]') : null;
+                if (f) enrichSingleForm(f);
+            });
         }
 
         const label = (el) => (el.textContent || el.getAttribute('aria-label') || '')
@@ -389,19 +396,28 @@
             }
         });
 
-        // Form submission tracking
+        // Form submission tracking across all Formspree forms
         document.addEventListener('submit', (e) => {
             const form = e.target;
-            if (!form) return;
+            if (!form || typeof form.getAttribute !== 'function') return;
+            const action = (form.getAttribute('action') || '').toLowerCase();
+            const isFormspree = action.includes('formspree.io');
+            if (isFormspree && !isStudentPortal) {
+                enrichSingleForm(form);
+            }
+            if (form.id === 'gm-gate-email-form' || form.id === 'gm-dossier-email-form') {
+                return;
+            }
             if (form.closest('#cheat-sheet') || form.closest('#arcade-signup')) {
                 setLastFreeTool('cheat-sheet-study-pack');
                 send('lead-magnet: cheat-sheet-download');
-            } else if (form.id === 'contact-form' || form.id === 'lead-form' || form.id === 'belfast-desk-dropbox-form' || form.id === 'c1-50-desk-form') {
-                send(`contact-form: enquiry-sent (from=${getLastFreeTool()})`);
+            } else if (isFormspree || form.id === 'contact-form' || form.id === 'lead-form' || form.id === 'diagnostic-call-form' || form.id === 'belfast-desk-dropbox-form' || form.id === 'c1-50-desk-form') {
+                const formTag = form.id || 'formspree';
+                send(`contact-form: enquiry-sent (form=${formTag}, from=${getLastFreeTool()})`);
                 if (typeof window.gtag === 'function') {
                     const aiSrc = getAiSource();
                     window.gtag('event', 'generate_lead', {
-                        form_id: form.id,
+                        form_id: formTag,
                         from_free_tool: getLastFreeTool(),
                         ...(aiSrc ? { ai_source: aiSrc } : {})
                     });
@@ -543,8 +559,8 @@
             const hasRecallDrill = typeof window.CandidateDossier?.openRecallDrill === 'function';
 
             const dossierParam = dossierCode ? `&dossier=${encodeURIComponent(dossierCode)}` : '';
-            const trialHref = `index.html?offer=live_diagnostic_35${dossierParam}#cal-booking-box`;
-            const auditHref = `index.html?offer=async_essay_audit_29${dossierParam}#enquiry-card`;
+            const trialHref = `index.html?offer=free_diagnostic_15${dossierParam}#cal-booking-box`;
+            const auditHref = `index.html?offer=async_essay_audit_19${dossierParam}#enquiry-card`;
             const freeHref = `index.html?tier=waitlist_free${dossierParam}#enquiry-card`;
 
             const gameName = esc(rawGameName);
@@ -608,20 +624,20 @@
                   </p>
                   <div style="display:grid;gap:10px;">
                     <a href="${trialHref}"
-                       data-gate-cta="trial_35"
+                       data-gate-cta="free_diagnostic_15"
                        style="display:block;text-align:center;background:#2563eb;color:#ffffff;font-weight:700;padding:14px;border-radius:10px;text-decoration:none;font-size:15px;box-shadow:0 4px 6px -1px rgba(37,99,235,0.4);">
-                      Book a 30-Min Starter Session with Gareth (&pound;35) &rarr;
+                      Book a Free 15-Min Diagnostic Call with Gareth &rarr;
                     </a>
                     <a href="${auditHref}"
-                       data-gate-cta="async_audit_29"
+                       data-gate-cta="async_audit_19"
                        style="display:block;text-align:center;background:#1f2937;border:1px solid #10b981;color:#a7f3d0;font-weight:700;padding:12px;border-radius:10px;text-decoration:none;font-size:14px;">
-                      Get 48h Written Essay Feedback (&pound;29) &rarr;
+                      Order 48h Written Essay Audit (&pound;19) &rarr;
                     </a>
                     ${recallButtonHtml}
                     <a href="${freeHref}"
                        data-gate-cta="waitlist_free"
                        style="display:block;text-align:center;color:#93c5fd;font-weight:600;padding:6px 10px;text-decoration:underline;font-size:13px;">
-                      Or send 1 short paragraph for a free 24h red-pen note &rarr;
+                      Or ask Gareth a quick question first &rarr;
                     </a>
                   </div>
                   <button id="gm-diag-replay" type="button" style="margin-top:12px;width:100%;background:none;border:none;color:#9ca3af;font-size:13px;cursor:pointer;text-decoration:underline;">

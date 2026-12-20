@@ -1,6 +1,6 @@
 /**
  * ==========================================================================
- * Dark Academia: The Gothic Canon — Interactive Learning Engine & £24 Paywall Gate
+ * Dark Academia: The Gothic Canon (Interactive Learning Engine & £24 Paywall Gate)
  * Handles:
  * - £24 Stripe Self-Serve Paywall Gate (5 Free Unit 1s + 10 Gated Advanced Units + Compendium)
  * - Auto-unlock via Stripe redirect & multi-device Access Code (verified via 64-bit hash)
@@ -141,7 +141,7 @@ const DarkAcademiaGate = {
       'background:linear-gradient(90deg,#064e3b,#0f172a);border:1px solid #10b981;color:#ecfdf5;padding:1rem 1.5rem;border-radius:12px;margin:1rem auto;max-width:1100px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;box-shadow:0 10px 25px rgba(0,0,0,0.5);';
     banner.innerHTML = `
       <div>
-        <strong style="color:#6ee7b7;font-size:1rem;">✓ Payment Confirmed — Full Dark Academia Course Unlocked!</strong>
+        <strong style="color:#6ee7b7;font-size:1rem;">✓ Payment Confirmed: Full Dark Academia Course Unlocked!</strong>
         <p style="font-size:0.86rem;color:#d1fae5;margin:0.25rem 0 0 0;">
           All 15 Lessons and the Printable Study Guide &amp; Answer Key are now unlocked on this browser. Save your backup Access Code for phones or other devices: <code style="background:#022c22;padding:0.15rem 0.45rem;border-radius:4px;border:1px solid #10b981;color:#fde68a;font-weight:800;">${backupCode}</code>
         </p>
@@ -227,7 +227,7 @@ const DarkAcademiaGate = {
       document.querySelector('.portal-hero .da-btn-stripe');
     if (heroUnlockBtn) {
       if (unlocked) {
-        heroUnlockBtn.innerHTML = '<span>✓ Full Course Unlocked — Open Lesson 2 →</span>';
+        heroUnlockBtn.innerHTML = '<span>✓ Full Course Unlocked: Open Lesson 2 →</span>';
         heroUnlockBtn.style.background = 'linear-gradient(135deg, #065f46 0%, #047857 100%)';
         heroUnlockBtn.style.borderColor = '#10b981';
         heroUnlockBtn.onclick = () => {
@@ -235,7 +235,7 @@ const DarkAcademiaGate = {
         };
       } else {
         heroUnlockBtn.innerHTML =
-          '<span>Unlock All 15 Lessons — £24</span><span aria-hidden="true">→</span>';
+          '<span>Unlock All 15 Lessons (£24)</span><span aria-hidden="true">→</span>';
         heroUnlockBtn.style.background = '';
         heroUnlockBtn.style.borderColor = '';
         heroUnlockBtn.onclick = () => DarkAcademiaGate.openModal('hub');
@@ -512,7 +512,7 @@ const DarkAcademiaGate = {
               </div>
               <div class="da-benefit-item">
                 <span class="da-benefit-icon">✓</span>
-                <span>One-time payment (£24) — instant lifetime access on your browser plus a backup Access Code for all your devices.</span>
+                <span>One-time payment (£24): instant lifetime access on your browser plus a backup Access Code for all your devices.</span>
               </div>
             </div>
 
@@ -622,7 +622,7 @@ const DarkAcademiaGate = {
       if (!btnEl.dataset.origLabel) {
         btnEl.dataset.origLabel = btnEl.textContent.trim();
       }
-      btnEl.textContent = '✓ Link Copied — Send to a Study Partner!';
+      btnEl.textContent = '✓ Link Copied: Send to a Study Partner!';
       btnEl.style.borderColor = '#10b981';
       btnEl.style.color = '#86efac';
       btnEl.style.background = 'rgba(16, 185, 129, 0.18)';
@@ -751,7 +751,7 @@ class DarkAcademiaEngine {
           <div class="da-structuring-box">
             <h3 style="font-size:0.95rem; color:#fbbf24; margin:0 0 0.6rem 0;">🧭 How to Structure a High-Scoring 2-Minute Turn:</h3>
             <ol style="font-size:0.85rem; color:#e2e8f0; padding-left:1.15rem; margin:0 0 0.85rem 0; line-height:1.55;">
-              <li style="margin-bottom:0.35rem;"><strong>The 1-Minute Note Secret:</strong> Write only 4 single trigger keywords in the boxes—never write full sentences or you will end up reading aloud in a flat monotone.</li>
+              <li style="margin-bottom:0.35rem;"><strong>The 1-Minute Note Secret:</strong> Write only 4 single trigger keywords in the boxes; never write full sentences or you will end up reading aloud in a flat monotone.</li>
               <li style="margin-bottom:0.35rem;"><strong>The 3-Act Story Arc:</strong> <em>Past Context (30s)</em> &rarr; <em>Sensory Snapshot / Core Scene (45s)</em> &rarr; <em>Reflection / 'So What?' (45s)</em>.</li>
               <li><strong>The Cambridge Anchor:</strong> The bullet points are springboards, not an interrogation checklist. If you finish early, compare that experience with your perspective today.</li>
             </ol>
@@ -1187,7 +1187,7 @@ class DarkAcademiaEngine {
         </div>
         <div class="kwt-tiles-row"></div>
         <div class="kwt-hint-box">
-          <strong>💡 Hint (${modelWords.length} words):</strong> Start with <em>"${firstTwo}..."</em> — ${explanation}
+          <strong>💡 Hint (${modelWords.length} words):</strong> Start with <em>"${firstTwo}..."</em>: ${explanation}
         </div>
       `;
 
@@ -1311,7 +1311,7 @@ class DarkAcademiaEngine {
       dracula_unit3: {
         mastered: 'Formal Reporting Passives in Whitby',
         nextUrl: 'frankenstein-unit1-spark-of-being.html',
-        nextTitle: 'Lesson 4: Frankenstein — The Spark of Being',
+        nextTitle: 'Lesson 4: Frankenstein (The Spark of Being)',
         nextFreeUrl: 'frankenstein-unit1-spark-of-being.html',
         nextFreeTitle: 'Frankenstein Lesson 1'
       },
@@ -1388,7 +1388,7 @@ class DarkAcademiaEngine {
       alice_unit2: {
         mastered: 'Inverted Conditionals & Unreal Past Subjunctives at Six O’Clock',
         nextUrl: 'alice-unit15-queens-trial.html',
-        nextTitle: "Lesson 15: The Queen's Trial — Who Stole the Tarts?",
+        nextTitle: "Lesson 15: The Queen's Trial (Who Stole the Tarts?)",
         nextFreeUrl: 'dracula-unit1-carpathian-threshold.html',
         nextFreeTitle: 'Dracula Lesson 1'
       },
@@ -1458,7 +1458,7 @@ class DarkAcademiaEngine {
         </div>
         <div class="da-completion-actions">
           <button class="da-btn-stripe" style="max-width:340px;" onclick="DarkAcademiaGate.openModal('${this.unitId}')">
-            <span>Unlock Full 15-Lesson Course — £24</span>
+            <span>Unlock Full 15-Lesson Course (£24)</span>
             <span aria-hidden="true">→</span>
           </button>
           <button type="button" id="da-desk-toggle-btn" class="dossier-pill-btn" style="cursor:pointer;" aria-expanded="false" aria-controls="da-desk-drawer">
@@ -1480,7 +1480,7 @@ class DarkAcademiaEngine {
             I mark every paragraph personally: I will check your participle subjects (Same-Subject Rule) and flag whether any literary period words slipped into a modern academic draft.
           </p>
           <form id="da-desk-form" action="https://formspree.io/f/mvkgrwvj" method="POST" style="display:flex; flex-direction:column; gap:0.65rem;">
-            <input type="hidden" name="_subject" value="Dark Academia Free Lesson — Sandbox Paragraph Check">
+            <input type="hidden" name="_subject" value="Dark Academia Free Lesson: Sandbox Paragraph Check">
             <input type="hidden" name="form_source" value="dark_academia_lesson_sandbox_desk">
             <input type="hidden" name="unit_id" value="${this.unitId}">
             <input type="hidden" name="lesson_score" id="da-desk-score" value="${this.unitId}: ${this.score}/${this.totalMarks} (${pct}%)">
@@ -1553,7 +1553,7 @@ class DarkAcademiaEngine {
           if (gotcha && gotcha.value.trim()) {
             if (statusEl) {
               statusEl.style.color = '#86efac';
-              statusEl.textContent = 'Sent to my desk — thank you.';
+              statusEl.textContent = 'Sent to my desk, thank you.';
             }
             return;
           }
@@ -1679,7 +1679,7 @@ class DarkAcademiaEngine {
           category: 'register_shift',
           correct: true,
           game: 'Dark Academia (' + (this.unitId || 'Gothic Canon') + ')',
-          prompt: item.word + ' — ' + (item.sub || ''),
+          prompt: item.word + ': ' + (item.sub || ''),
           targetAnswer: labelMap[item.type] || 'Modern C1/C2 Register',
           explanation: item.exp
         });
@@ -1956,7 +1956,7 @@ class DarkAcademiaEngine {
       if (window.DarkAcademiaAtmosphere) window.DarkAcademiaAtmosphere.playSFX('seal');
       if (fb) {
         fb.className = 'feedback-box correct';
-        fb.innerHTML = `<strong>✓ Full Marks (+2/2):</strong> Spot on! <em>"${this.escapeHtml(rawUser.trim())}"</em> (${userWordCount} words) — ${explanation}`;
+        fb.innerHTML = `<strong>✓ Full Marks (+2/2):</strong> Spot on! <em>"${this.escapeHtml(rawUser.trim())}"</em> (${userWordCount} words): ${explanation}`;
       }
       if (window.CandidateDossier && typeof window.CandidateDossier.recordAttempt === 'function') {
         window.CandidateDossier.recordAttempt({
@@ -1983,7 +1983,7 @@ class DarkAcademiaEngine {
       if (!hasExactKeyword && keyWord) {
         hintDiagnostic = `Remember: you must include the exact unchanged key word <strong>${keyWord.toUpperCase()}</strong>!`;
       } else if (!withinWordLimit) {
-        hintDiagnostic = `Your answer has <strong>${userWordCount} words</strong>—Cambridge Part 4 requires between <strong>${minWords} and ${maxWords} words</strong>.`;
+        hintDiagnostic = `Your answer has <strong>${userWordCount} words</strong>, while Cambridge Part 4 requires between <strong>${minWords} and ${maxWords} words</strong>.`;
       } else if (isPartialMatch) {
         hintDiagnostic = `You already have <strong>1 of the 2 marks</strong> (the core structure or key word phrase is there)! Check your preposition, article, or participle form to claim full 2/2 marks.`;
       }
@@ -2095,7 +2095,7 @@ class DarkAcademiaEngine {
     const minOptimal = (this.capstoneConfig && this.capstoneConfig.minWords) || 80;
     const maxOptimal = (this.capstoneConfig && this.capstoneConfig.maxWords) || 280;
     const invPassMsg = (this.capstoneConfig && this.capstoneConfig.invPassMsg) || '✓ Target grammar structure spotted!';
-    const partPassMsg = (this.capstoneConfig && this.capstoneConfig.partPassMsg) || '✓ Participle opener spotted — now verify your Same-Subject Rule below!';
+    const partPassMsg = (this.capstoneConfig && this.capstoneConfig.partPassMsg) || '✓ Participle opener spotted: now verify your Same-Subject Rule below!';
 
     textarea.addEventListener('input', () => {
       const text = textarea.value.trim();
@@ -2252,7 +2252,7 @@ window.DarkAcademiaEngine = DarkAcademiaEngine;
 
 /**
  * ==========================================================================
- * DarkAcademiaAtmosphere — Volumetric Canvas VFX, Classical/Gothic Soundscape
+ * DarkAcademiaAtmosphere: Volumetric Canvas VFX, Classical/Gothic Soundscape
  * & British Dramatic Excerpt Narration Engine (Hub + All 15 Lessons)
  * ==========================================================================
  */
@@ -2336,7 +2336,7 @@ const DarkAcademiaAtmosphere = (() => {
       bookKey: 'dracula',
       title: 'Book I • Bram Stoker’s Dracula (1897)',
       imgSrc: 'assets/gothic/dracula_carpathian.webp',
-      museumCredit: 'Plate I — Caspar David Friedrich, Abbey in the Oakwood (1809–1810), Oil on canvas • Alte Nationalgalerie, Berlin',
+      museumCredit: 'Plate I: Caspar David Friedrich, Abbey in the Oakwood (1809–1810), Oil on canvas • Alte Nationalgalerie, Berlin',
       audioSrc: 'assets/audio/gothic_act1_dracula.mp3?v=2',
       quote: '"Soon we were hemmed in with trees, which in places arched right over the roadway till we passed as through a tunnel..."',
       grammarFocus: 'C1/C2 Target: Participle Clauses (Fearing..., Hemmed in by...), Negative Inversion (Little did Harker realise...) & Reporting Passives.',
@@ -2347,7 +2347,7 @@ const DarkAcademiaAtmosphere = (() => {
       bookKey: 'frankenstein',
       title: 'Book II • Mary Shelley’s Frankenstein (1818)',
       imgSrc: 'assets/gothic/frankenstein_lab.webp',
-      museumCredit: 'Plate II — Joseph Wright of Derby, An Experiment on a Bird in the Air Pump (1768), Oil on canvas • The National Gallery, London',
+      museumCredit: 'Plate II: Joseph Wright of Derby, An Experiment on a Bird in the Air Pump (1768), Oil on canvas • The National Gallery, London',
       audioSrc: 'assets/audio/gothic_act2_frankenstein.mp3?v=2',
       quote: '"It was on a dreary night of November that I beheld the accomplishment of my toils..."',
       grammarFocus: 'C1/C2 Target: Inverted Conditionals (Had he known..., Were we to...), Contrast Fronting (Bleak though it was...) & Cleft Sentences.',
@@ -2358,7 +2358,7 @@ const DarkAcademiaAtmosphere = (() => {
       bookKey: 'jekyll',
       title: 'Book III • R.L. Stevenson’s Dr Jekyll & Mr Hyde (1886)',
       imgSrc: 'assets/gothic/jekyll_apothecary.webp',
-      museumCredit: 'Plate III — John Atkinson Grimshaw, Reflections on the Thames, Westminster (1880), Oil on canvas • Leeds Art Gallery',
+      museumCredit: 'Plate III: John Atkinson Grimshaw, Reflections on the Thames, Westminster (1880), Oil on canvas • Leeds Art Gallery',
       audioSrc: 'assets/audio/gothic_act3_jekyll.mp3?v=2',
       quote: '"Much as Utterson wished to trust his old friend, the sinister connection to Mr Hyde filled him with repugnance..."',
       grammarFocus: 'C1/C2 Target: Concessive Clauses (Much as..., Shocking though...), Time Inversions (Not until... did...) & Evaluative C2 Lexis.',
@@ -2369,7 +2369,7 @@ const DarkAcademiaAtmosphere = (() => {
       bookKey: 'baskerville',
       title: 'Book IV • Conan Doyle’s The Hound of the Baskervilles (1901)',
       imgSrc: 'assets/gothic/baskerville_moor.webp',
-      museumCredit: 'Plate IV — Caspar David Friedrich, Two Men Contemplating the Moon (1819–1820), Oil on canvas • Galerie Neue Meister, Dresden',
+      museumCredit: 'Plate IV: Caspar David Friedrich, Two Men Contemplating the Moon (1819–1820), Oil on canvas • Galerie Neue Meister, Dresden',
       audioSrc: 'assets/audio/gothic_act4_baskerville.mp3?v=2',
       quote: '"Sir Charles must have been waiting at the moor-gate, yet no footprints could be seen upon the gravel..."',
       grammarFocus: 'C1/C2 Target: Past Modals of Deduction (must have been, can’t have, might well have), Place Inversion & Counterfactuals (But for...).',
@@ -3578,7 +3578,7 @@ const DarkAcademiaAtmosphere = (() => {
           </div>
         </div>
         <span style="font-size:0.78rem; color:#d8cfc0; font-style:italic; font-family:var(--serif);">
-          British English Dramatic Reading — Highlighted clauses illuminate in sequence
+          British English Dramatic Reading: Highlighted clauses illuminate in sequence
         </span>
       `;
 
@@ -3701,7 +3701,7 @@ const LESSON_UPGRADE_PACKS = {
         'and explain why that visit left a lasting impression on you.'
       ],
       spokenFramesHtml: '<em>"Never before had I stepped into..."</em> • <em>"Not until we sat down did I notice..."</em>',
-      modelHtml: `"I'd like to talk about a weekend stay I had three years ago at a seventeenth-century manor house in North Yorkshire that had been converted into a small academic retreat. I was attending a three-day seminar there, and because my train had been delayed, I arrived well after midnight in pouring rain.<br><br>When the caretaker opened the heavy oak door, the contrast with the storm outside was remarkable. <strong>Never before had I</strong> stepped into a private library with floor-to-ceiling timber galleries and a log fire still burning at one in the morning. The host was extraordinarily courteous—almost old-fashioned in his manners—and insisted on bringing out hot soup before showing me to my room. What struck me most, though, was the strict set of house rules: guests were asked to hand in their phones at the front desk, and <strong>under no circumstances were we</strong> allowed to enter the east wing where the rare manuscripts were stored.<br><br>At first, that restriction felt slightly intimidating, but by the second afternoon I realised how refreshing it was to work without constant digital interruptions. That visit has stayed with me because it showed how quickly an environment can shape your focus and state of mind."`
+      modelHtml: `"I'd like to talk about a weekend stay I had three years ago at a seventeenth-century manor house in North Yorkshire that had been converted into a small academic retreat. I was attending a three-day seminar there, and because my train had been delayed, I arrived well after midnight in pouring rain.<br><br>When the caretaker opened the heavy oak door, the contrast with the storm outside was remarkable. <strong>Never before had I</strong> stepped into a private library with floor-to-ceiling timber galleries and a log fire still burning at one in the morning. The host was extraordinarily courteous (almost old-fashioned in his manners) and insisted on bringing out hot soup before showing me to my room. What struck me most, though, was the strict set of house rules: guests were asked to hand in their phones at the front desk, and <strong>under no circumstances were we</strong> allowed to enter the east wing where the rare manuscripts were stored.<br><br>At first, that restriction felt slightly intimidating, but by the second afternoon I realised how refreshing it was to work without constant digital interruptions. That visit has stayed with me because it showed how quickly an environment can shape your focus and state of mind."`
     },
     closeReading: {
       heading: 'How Stoker Uses Negative Inversion to Build Polite Menace',
@@ -3835,7 +3835,7 @@ const LESSON_UPGRADE_PACKS = {
         'and explain whether the final result matched your original expectations.'
       ],
       spokenFramesHtml: '<em>"Had I realised at the start how..."</em> • <em>"exhausted by months of preparation..."</em>',
-      modelHtml: `"I'd like to talk about a software prototype I built with two university friends during our final year of engineering. Our goal was to design an automated sensor system that could monitor soil moisture for local community gardens and send alerts before crops dried out.<br><br>At the beginning, we were completely swept up in the excitement of the idea. We spent nearly four months soldering circuit boards in a cramped basement lab and debugging code late into the night. <strong>Had we anticipated</strong> how temperamental the wireless sensors would be in cold weather, we would have designed a much simpler casing from the outset. By the final week before the demonstration, all three of us were running on four hours of sleep.<br><br>Curiously enough, when the system finally went live and worked on stage, my immediate reaction wasn't triumph—it was sheer exhaustion and a strange sense of anticlimax. Looking at the tangle of wires inside the box, I could only see the flaws we hadn't had time to fix. Still, that project taught me a vital lesson: single-minded ambition can get a project across the finish line, but sustainable pacing is what keeps the quality intact."`
+      modelHtml: `"I'd like to talk about a software prototype I built with two university friends during our final year of engineering. Our goal was to design an automated sensor system that could monitor soil moisture for local community gardens and send alerts before crops dried out.<br><br>At the beginning, we were completely swept up in the excitement of the idea. We spent nearly four months soldering circuit boards in a cramped basement lab and debugging code late into the night. <strong>Had we anticipated</strong> how temperamental the wireless sensors would be in cold weather, we would have designed a much simpler casing from the outset. By the final week before the demonstration, all three of us were running on four hours of sleep.<br><br>Curiously enough, when the system finally went live and worked on stage, my immediate reaction wasn't triumph, it was sheer exhaustion and a strange sense of anticlimax. Looking at the tangle of wires inside the box, I could only see the flaws we hadn't had time to fix. Still, that project taught me a vital lesson: single-minded ambition can get a project across the finish line, but sustainable pacing is what keeps the quality intact."`
     },
     closeReading: {
       heading: 'How Mary Shelley Contrasts Obsessive Hope with Instant Regret',
@@ -3857,7 +3857,7 @@ const LESSON_UPGRADE_PACKS = {
     section2: {
       nuanceBadge: 'NEGATIVE INVERTED CONDITIONALS',
       nuanceTitle: 'Why You Must Never Contract "Hadn\'t" in Inverted Conditionals',
-      nuanceIntroHtml: 'In spoken English, <em>"If I hadn\'t seen it..."</em> is natural. In formal C1/C2 inverted conditionals, however, <strong>not</strong> must stay separated after the subject—never contracted onto <em>Had</em>:',
+      nuanceIntroHtml: 'In spoken English, <em>"If I hadn\'t seen it..."</em> is natural. In formal C1/C2 inverted conditionals, however, <strong>not</strong> must stay separated after the subject (never contracted onto <em>Had</em>):',
       nuanceCards: [
         {
           title: 'Correct C1/C2 Formal Order',
@@ -3917,7 +3917,7 @@ const LESSON_UPGRADE_PACKS = {
         },
         {
           title: '3. Archaic "Thou / Wilt" vs. Modern Formal Register',
-          bodyHtml: 'The Creature speaks in Miltonic <em>thou/thee/thy</em> to sound like fallen Adam in <em>Paradise Lost</em>—a literary device to recognize in reading, while keeping <em>benevolent</em>, <em>callous</em>, and <em>abhor</em> for your own essays.'
+          bodyHtml: 'The Creature speaks in Miltonic <em>thou/thee/thy</em> to sound like fallen Adam in <em>Paradise Lost</em>, a literary device to recognize in reading while keeping <em>benevolent</em>, <em>callous</em>, and <em>abhor</em> for your own essays.'
         }
       ]
     },
@@ -3969,7 +3969,7 @@ const LESSON_UPGRADE_PACKS = {
         'and explain how that experience changed your perspective.'
       ],
       spokenFramesHtml: '<em>"What made the biggest difference was..."</em> • <em>"It is often assumed that..., yet..."</em>',
-      modelHtml: `"I'd like to talk about the year I spent learning conversational German while working at a research institute in Munich. Before moving there, I had only studied grammar from textbooks, so during my first month I felt quite isolated whenever colleagues chatted over coffee.<br><br><strong>What made the biggest difference was</strong> joining a local evening rowing club where nobody spoke English during training. For the first six weeks, I mostly listened closely to how people phrased everyday requests and jokes—almost like an observer piecing together a code. <strong>Difficult though it was</strong> to keep up with regional idioms at first, having to respond in real time forced me to stop translating word-for-word in my head.<br><br>The turning point came one Saturday morning when our boat's rudder jammed mid-river and I managed to explain the mechanical problem clearly in German without hesitating. <strong>It is often assumed that</strong> fluency is just about passing exams, but that experience showed me that language is fundamentally about shared trust and belonging."`
+      modelHtml: `"I'd like to talk about the year I spent learning conversational German while working at a research institute in Munich. Before moving there, I had only studied grammar from textbooks, so during my first month I felt quite isolated whenever colleagues chatted over coffee.<br><br><strong>What made the biggest difference was</strong> joining a local evening rowing club where nobody spoke English during training. For the first six weeks, I mostly listened closely to how people phrased everyday requests and jokes, almost like an observer piecing together a code. <strong>Difficult though it was</strong> to keep up with regional idioms at first, having to respond in real time forced me to stop translating word-for-word in my head.<br><br>The turning point came one Saturday morning when our boat's rudder jammed mid-river and I managed to explain the mechanical problem clearly in German without hesitating. <strong>It is often assumed that</strong> fluency is just about passing exams, but that experience showed me that language is fundamentally about shared trust and belonging."`
     },
     closeReading: {
       heading: 'How the Creature Uses Formal Rhetoric to Appeal for Justice',
@@ -3984,7 +3984,7 @@ const LESSON_UPGRADE_PACKS = {
         },
         {
           title: '3. Sociological Precision: "ostracism" & "repudiate"',
-          bodyHtml: 'Shelley\'s central thesis—that <em>ostracism</em> breeds hostility—gives you two of the sharpest C1/C2 words for modern essays on crime, education, and social policy.'
+          bodyHtml: 'Shelley\'s central thesis (that <em>ostracism</em> breeds hostility) gives you two of the sharpest C1/C2 words for modern essays on crime, education, and social policy.'
         }
       ]
     },
@@ -4036,7 +4036,7 @@ const LESSON_UPGRADE_PACKS = {
         'and explain why it stands out so sharply from its surroundings.'
       ],
       spokenFramesHtml: '<em>"The building is thought to have been..."</em> • <em>"Behind its respectable facade..."</em>',
-      modelHtml: `"I'd like to tell you about an old timber-and-brick apothecary building tucked away down a narrow cobbled entries alley in the Cathedral Quarter of Belfast. Whenever you walk past the surrounding glass office blocks and busy cafés, this narrow frontage looks as though it belongs to a completely different century.<br><br>On the outside, the brickwork is darkened by decades of coal smoke, with tall sash windows and worn stone steps. <strong>The building is rumoured to have been</strong> a ship's chandlery and medical dispensary back in the 1880s, and <strong>it is said to have</strong> connected to the old docks through a series of cellar vaults. For years, its peeling wooden doors gave it a slightly sinister, neglected air compared with the polished shopfronts nearby.<br><br>Recently, however, a local historical trust restored the ground floor into a small archive and reading room while leaving the original exterior untouched. What I love about that spot is how it reminds you that cities aren't built all at once—beneath the tidy modern <strong>facade</strong> of any commercial district, there are layers of older history waiting to be noticed."`
+      modelHtml: `"I'd like to tell you about an old timber-and-brick apothecary building tucked away down a narrow cobbled entries alley in the Cathedral Quarter of Belfast. Whenever you walk past the surrounding glass office blocks and busy cafés, this narrow frontage looks as though it belongs to a completely different century.<br><br>On the outside, the brickwork is darkened by decades of coal smoke, with tall sash windows and worn stone steps. <strong>The building is rumoured to have been</strong> a ship's chandlery and medical dispensary back in the 1880s, and <strong>it is said to have</strong> connected to the old docks through a series of cellar vaults. For years, its peeling wooden doors gave it a slightly sinister, neglected air compared with the polished shopfronts nearby.<br><br>Recently, however, a local historical trust restored the ground floor into a small archive and reading room while leaving the original exterior untouched. What I love about that spot is how it reminds you that cities aren't built all at once: beneath the tidy modern <strong>facade</strong> of any commercial district, there are layers of older history waiting to be noticed."`
     },
     closeReading: {
       heading: 'How Stevenson Uses Passive Reporting to Build Urban Rumour',
@@ -4110,7 +4110,7 @@ const LESSON_UPGRADE_PACKS = {
       cards: [
         {
           title: '1. "No sooner had he swallowed the draught than..."',
-          bodyHtml: 'Dr Lanyon is a sceptical materialist physician. Using <em>No sooner had... than</em> shows that the physical transformation was instantaneous—leaving no room for hallucination.'
+          bodyHtml: 'Dr Lanyon is a sceptical materialist physician. Using <em>No sooner had... than</em> shows that the physical transformation was instantaneous, leaving no room for hallucination.'
         },
         {
           title: '2. "Such was the horror of the sight that my mind reeled..."',
@@ -4237,7 +4237,7 @@ const LESSON_UPGRADE_PACKS = {
         'and explain how you finally discovered the real explanation.'
       ],
       spokenFramesHtml: '<em>"At first I thought it must have been..."</em> • <em>"It can\'t have been a coincidence that..."</em>',
-      modelHtml: `"I'd like to tell you about a puzzling incident that happened at our local community library last winter when an entire box of rare local history photographs went missing just two days before an exhibition. Because the archive room was locked with a keypad, everyone was initially baffled.<br><br>At first, several volunteers assumed the box <strong>must have been</strong> misplaced during the renovation work the week before. However, when we checked the sign-in log, we realised that <strong>can't have been</strong> the case because the curator had photographed the open box on the table the previous afternoon. Looking more closely at the table, I noticed two stacks of green recycling crates sitting right beside the archive shelves.<br><br>It suddenly occurred to me that the evening cleaning crew <strong>might well have</strong> mistaken the plain cardboard archive box for empty packaging—Wait: not empty packaging, because it was heavy, so they <strong>must have thought</strong> it was old magazines meant for the charity book sale downstairs! Sure enough, when we walked down to the basement sorting room, there was the box sitting untouched on the donation table. It was a great reminder that the most <strong>plausible</strong> explanation is almost always human routine rather than malice."`
+      modelHtml: `"I'd like to tell you about a puzzling incident that happened at our local community library last winter when an entire box of rare local history photographs went missing just two days before an exhibition. Because the archive room was locked with a keypad, everyone was initially baffled.<br><br>At first, several volunteers assumed the box <strong>must have been</strong> misplaced during the renovation work the week before. However, when we checked the sign-in log, we realised that <strong>can't have been</strong> the case because the curator had photographed the open box on the table the previous afternoon. Looking more closely at the table, I noticed two stacks of green recycling crates sitting right beside the archive shelves.<br><br>It suddenly occurred to me that the evening cleaning crew <strong>might well have</strong> mistaken the plain cardboard archive box for empty packaging. Wait: not empty packaging, because it was heavy, so they <strong>must have thought</strong> it was old magazines meant for the charity book sale downstairs! Sure enough, when we walked down to the basement sorting room, there was the box sitting untouched on the donation table. It was a great reminder that the most <strong>plausible</strong> explanation is almost always human routine rather than malice."`
     },
     closeReading: {
       heading: 'How Sherlock Holmes Uses Physical Clues to Reconstruct the Past',
@@ -4248,7 +4248,7 @@ const LESSON_UPGRADE_PACKS = {
         },
         {
           title: '2. Running on His Toes -> Logical Impossibility ("can\'t have walked")',
-          bodyHtml: 'Deep toe-prints in damp gravel rule out a calm evening stroll: Sir Charles <em>cannot have been walking</em> casually—he was fleeing for his life.'
+          bodyHtml: 'Deep toe-prints in damp gravel rule out a calm evening stroll: Sir Charles <em>cannot have been walking</em> casually; he was fleeing for his life.'
         },
         {
           title: '3. Analytical Essay Lexis: "plausible" & "circumstantial"',
@@ -4326,7 +4326,7 @@ const LESSON_UPGRADE_PACKS = {
     section2: {
       nuanceBadge: 'INTRANSITIVE POSITION VERBS & THE PRONOUN RESTRICTION',
       nuanceTitle: 'Why Positive Place Inversion Never Uses "Did" and Rejects Pronouns',
-      nuanceIntroHtml: 'Unlike negative inversion (<em>Never did he...</em>), <strong>positive place inversion</strong> swaps the whole main verb before a full noun subject—and has two strict C1/C2 constraints:',
+      nuanceIntroHtml: 'Unlike negative inversion (<em>Never did he...</em>), <strong>positive place inversion</strong> swaps the whole main verb before a full noun subject, and has two strict C1/C2 constraints:',
       nuanceCards: [
         {
           title: '1. No Auxiliary "Did" with Position/Motion Verbs',
@@ -4334,7 +4334,7 @@ const LESSON_UPGRADE_PACKS = {
         },
         {
           title: '2. Full Noun Subjects Only (Never Short Pronouns)',
-          bodyHtml: 'Write <em>"Out of the mist emerged <strong>a tall figure</strong>"</em>—but if the subject is a pronoun, keep normal order: <em>"Out of the mist <strong>he emerged</strong>."</em>'
+          bodyHtml: 'Write <em>"Out of the mist emerged <strong>a tall figure</strong>"</em>, but if the subject is a pronoun, keep normal order: <em>"Out of the mist <strong>he emerged</strong>."</em>'
         }
       ],
       workouts: [
@@ -4371,14 +4371,14 @@ const LESSON_UPGRADE_PACKS = {
         'and explain why people are often drawn to dramatic myths rather than simple facts.'
       ],
       spokenFramesHtml: '<em>"What exposed the fallacy was..."</em> • <em>"Had it not been for independent testing..."</em>',
-      modelHtml: `"I'd like to talk about a widespread workplace myth I used to believe—namely, the idea that multitasking and keeping ten browser tabs open at once makes you more productive. When I started my first office job, almost everyone prided themselves on answering instant messages while drafting reports.<br><br>For a long time, I assumed that working that way was essential. <strong>Had it not been for</strong> a cognitive psychology seminar I attended two years ago, I might still be doing it today. During the workshop, the lecturer ran a timed experiment comparing people who switched tasks every two minutes with those who worked on one task at a time. The results <strong>corroborated</strong> what neuroscientists have argued for years: every time you switch context, your brain pays a measurable attention penalty.<br><br><strong>What exposed the fallacy of multitasking for me was</strong> seeing my own error rate drop by half when I simply turned off notifications for ninety-minute blocks. I think people cling to myths like multitasking—or superstitions in general—because dramatic stories flatter our ego or our fears, whereas the real explanation is usually much simpler and more disciplined."`
+      modelHtml: `"I'd like to talk about a widespread workplace myth I used to believe, namely the idea that multitasking and keeping ten browser tabs open at once makes you more productive. When I started my first office job, almost everyone prided themselves on answering instant messages while drafting reports.<br><br>For a long time, I assumed that working that way was essential. <strong>Had it not been for</strong> a cognitive psychology seminar I attended two years ago, I might still be doing it today. During the workshop, the lecturer ran a timed experiment comparing people who switched tasks every two minutes with those who worked on one task at a time. The results <strong>corroborated</strong> what neuroscientists have argued for years: every time you switch context, your brain pays a measurable attention penalty.<br><br><strong>What exposed the fallacy of multitasking for me was</strong> seeing my own error rate drop by half when I simply turned off notifications for ninety-minute blocks. I think people cling to myths like multitasking (or superstitions in general) because dramatic stories flatter our ego or our fears, whereas the real explanation is usually much simpler and more disciplined."`
     },
     closeReading: {
       heading: 'How Holmes Replaces Supernatural Superstition with Forensic Proof',
       cards: [
         {
           title: '1. Counterfactual Ambush: "If it reached the path... our ambush would be useless"',
-          bodyHtml: 'The rolling Dartmoor fog nearly ruins Holmes\'s plan—a moment naturally expressed in formal C1/C2 prose as <em>"But for their quick reaction..."</em> or <em>"Had they delayed a moment longer..."</em>.'
+          bodyHtml: 'The rolling Dartmoor fog nearly ruins Holmes\'s plan, a moment naturally expressed in formal C1/C2 prose as <em>"But for their quick reaction..."</em> or <em>"Had they delayed a moment longer..."</em>.'
         },
         {
           title: '2. The Chemical Trick: Odourless Phosphorus',
@@ -4505,7 +4505,7 @@ const LESSON_UPGRADE_PACKS = {
         'and explain why you think it has stayed in place for so long.'
       ],
       spokenFramesHtml: '<em>"It is high time institutions stopped..."</em> • <em>"Were companies to simplify..."</em>',
-      modelHtml: `"I'd like to talk about a bureaucratic habit that still frustrates millions of job applicants every year: requiring candidates to upload a full CV PDF and then manually type every single job title and date all over again into twenty separate web boxes.<br><br>Whenever I encounter one of those portals, I'm reminded of the Mad Hatter's tea-table—everyone is kept busy moving from box to box, yet the exercise is completely <strong>futile</strong> because the document is already attached. <strong>Had it not been for</strong> poorly designed recruitment software from fifteen years ago, this duplicate data entry would never have become standard practice.<br><br>In my view, <strong>it is high time employers abolished</strong> redundant application forms and respected candidates' time. <strong>Were companies to streamline</strong> the initial screening process into a simple one-click upload, they would attract far more experienced professionals who currently walk away from <strong>arbitrary</strong> forty-minute forms. I think the only reason the system persists is institutional inertia—nobody in the department has to fill out the form themselves."`
+      modelHtml: `"I'd like to talk about a bureaucratic habit that still frustrates millions of job applicants every year: requiring candidates to upload a full CV PDF and then manually type every single job title and date all over again into twenty separate web boxes.<br><br>Whenever I encounter one of those portals, I'm reminded of the Mad Hatter's tea-table: everyone is kept busy moving from box to box, yet the exercise is completely <strong>futile</strong> because the document is already attached. <strong>Had it not been for</strong> poorly designed recruitment software from fifteen years ago, this duplicate data entry would never have become standard practice.<br><br>In my view, <strong>it is high time employers abolished</strong> redundant application forms and respected candidates' time. <strong>Were companies to streamline</strong> the initial screening process into a simple one-click upload, they would attract far more experienced professionals who currently walk away from <strong>arbitrary</strong> forty-minute forms. I think the only reason the system persists is institutional inertia: nobody in the department has to fill out the form themselves."`
     },
     closeReading: {
       heading: 'How Carroll Uses Hypotheticals & Subjunctives at Six O\'Clock',
@@ -4579,7 +4579,7 @@ const LESSON_UPGRADE_PACKS = {
       cards: [
         {
           title: '1. "The prisoner was alleged to have purloined the royal tarts"',
-          bodyHtml: 'The courtroom uses grand legal syntax (<em>was alleged to have...</em>) while possessing zero actual evidence—exposing the gap between pompous form and empty substance.'
+          bodyHtml: 'The courtroom uses grand legal syntax (<em>was alleged to have...</em>) while possessing zero actual evidence, exposing the gap between pompous form and empty substance.'
         },
         {
           title: '2. "the King immediately demanded that the jury consider their verdict"',
@@ -4587,7 +4587,7 @@ const LESSON_UPGRADE_PACKS = {
         },
         {
           title: '3. "What astonished the courtroom was... her refusal to be intimidated"',
-          bodyHtml: 'A nominal <em>What</em>-cleft spotlights the moral climax of the novel: Alice outgrows the bullying illusion of the court and calls them what they are—a pack of cards.'
+          bodyHtml: 'A nominal <em>What</em>-cleft spotlights the moral climax of the novel: Alice outgrows the bullying illusion of the court and calls them what they are: a pack of cards.'
         }
       ]
     },

@@ -1266,33 +1266,33 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
                 Want My Real Red Pen on This Exact Draft?
               </h4>
               <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Automated scanners can spot surface patterns, but they cannot judge your argument logic or natural collocations. Send me this draft for a 48-hour written Google Doc mark-up (£29), or bring it to a 30-minute live Zoom diagnostic (£35) where I mark it beforehand and rebuild your weakest paragraphs with you live.
+                Automated scanners can spot surface patterns, but they cannot judge your argument logic or natural collocations. Send me this draft for a 48-hour written Google Doc audit (£19, credited toward any pack), or book a free 15-minute diagnostic call to map out your target score and study plan live.
               </p>
               <p id="gm-conversion-copy-feedback" class="text-xs text-emerald-400 font-semibold hidden">
                 <i class="fa-solid fa-circle-check mr-1" aria-hidden="true"></i>
-                Draft &amp; diagnostic report copied to your clipboard and attached to your booking form!
+                Draft &amp; diagnostic report copied to your clipboard and attached to your request form!
               </p>
             </div>
 
             <div class="flex flex-col items-stretch lg:items-end gap-2.5 shrink-0">
               <a
-                href="index.html?source=essay_scanner&amp;offer=async_essay_audit_29#enquiry-card"
+                href="index.html?source=essay_scanner&amp;offer=async_essay_audit_19#enquiry-card"
                 id="gm-send-draft-audit-btn"
-                data-scanner-cta="async_audit_29"
+                data-scanner-cta="async_audit_19"
                 class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl font-black text-sm sm:text-base bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg transition text-center"
               >
-                <span>Get 48h Written Essay Feedback (£29) &rarr;</span>
+                <span>Order £19 Written Essay Audit &rarr;</span>
               </a>
               <a
-                href="index.html?source=essay_scanner&amp;offer=live_diagnostic_35#cal-booking-box"
+                href="index.html?source=essay_scanner&amp;offer=free_diagnostic_15#cal-booking-box"
                 id="gm-send-draft-book-btn"
-                data-scanner-cta="live_diagnostic_35"
+                data-scanner-cta="free_diagnostic_15"
                 class="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 shadow-md transition text-center"
               >
-                <span>Book 30-Min Live Diagnostic (£35) &rarr;</span>
+                <span>Book Free 15-Min Diagnostic Call &rarr;</span>
               </a>
               <span class="text-[11px] text-slate-400 text-center">
-                Auto-attaches your typed draft &amp; scan &bull; £35 credited toward any 10- or 12-lesson pack
+                Auto-attaches your scan summary to both forms &bull; £19 audit credited toward any pack
               </span>
             </div>
           </div>
