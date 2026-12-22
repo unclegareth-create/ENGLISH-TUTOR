@@ -151,7 +151,7 @@
   <link rel="dns-prefetch" href="https://gc.zgo.at" />
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-700-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-500-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="style.min.css?v=11" />
+  <link rel="stylesheet" href="style.min.css?v=12" />
   <style>
     :focus-visible { outline: 3px solid #0f4c75; outline-offset: 2px; }
     .cpe-stone { background-color: #f8f7f3; }
@@ -603,62 +603,86 @@
     <section class="py-14 sm:py-18 bg-white" id="cpe-book">
       <div class="max-w-6xl mx-auto px-6">
         <div class="grid lg:grid-cols-12 gap-10 items-start">
-          <!-- Form Column -->
+          <!-- Booking Column -->
           <div class="lg:col-span-7 p-6 sm:p-8 rounded-3xl cpe-stone border border-slate-200 shadow-sm">
-            <p class="text-xs font-extrabold uppercase tracking-wider text-brand-700 mb-2">Free 15-Minute Consultation</p>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-brand-700 mb-2">Free 15-Minute Consultation &bull; Google Meet</p>
             <h2 id="diagnostic-call-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              Request Your Free 15-Min CPE Diagnostic Call
+              Book Your Free 15-Min CPE Diagnostic Call
             </h2>
-            <p class="text-sm text-slate-600 mt-2 mb-6">
-              Answer four quick details below so our 15 minutes are immediately useful. I reply personally within 24 hours with two or three time slots in your time zone.
+            <p class="text-sm text-slate-600 mt-2 mb-5">
+              Pick a live slot below in your time zone. We will spend 15 minutes on Google Meet reviewing your CPE target and mapping out your next step.
             </p>
 
-            <form id="diagnostic-call-form" action="https://formspree.io/f/mvkgrwvj" method="POST" aria-labelledby="diagnostic-call-heading" class="space-y-4">
-              <input type="hidden" name="form_type" value="cpe_free_15min_call" />
-              <input type="hidden" name="_subject" value="Free 15-Min CPE Diagnostic Call Request" />
-              <input type="text" name="_gotcha" class="hidden" tabindex="-1" aria-hidden="true" autocomplete="off" />
-
-              <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label for="diag-name" class="block text-sm font-bold text-slate-800 mb-1.5">Your name (or parent name)</label>
-                  <input id="diag-name" name="name" type="text" required autocomplete="name" placeholder="e.g. Elena Rossi" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm" />
-                </div>
-                <div>
-                  <label for="diag-email" class="block text-sm font-bold text-slate-800 mb-1.5">Email address</label>
-                  <input id="diag-email" name="email" type="email" inputmode="email" required autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm" />
+            <!-- Live Cal.com Inline Calendar -->
+            <div class="rounded-2xl bg-white border border-slate-200 shadow-sm">
+              <div id="cal-loading-placeholder" class="p-6 text-center text-sm text-slate-600">
+                Loading live calendar slots&hellip;
+                <div class="mt-2">
+                  <a href="https://cal.com/gareth-montgomery-jgaefz/15min" target="_blank" rel="noopener noreferrer" class="font-bold text-brand-700 underline hover:text-brand-800">Open Cal.com directly &rarr;</a>
                 </div>
               </div>
+              <div id="my-cal-inline" class="w-full min-h-[520px] overflow-auto"></div>
+            </div>
 
-              <div>
-                <label for="diag-goal" class="block text-sm font-bold text-slate-800 mb-1.5">Target CPE sitting &amp; goal</label>
-                <input id="diag-goal" name="goal" type="text" required placeholder="e.g. Cambridge C2 Proficiency in June 2027, aiming for Grade B or A" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm" />
-              </div>
+            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <span>Times adjust automatically to your local time zone.</span>
+              <a href="https://cal.com/gareth-montgomery-jgaefz/15min" target="_blank" rel="noopener noreferrer" data-track="cpe_cal_open_direct_15" class="font-semibold text-brand-700 underline hover:text-brand-800">Open full calendar &rarr;</a>
+            </div>
 
-              <div>
-                <label for="diag-level" class="block text-sm font-bold text-slate-800 mb-1.5">Current level &amp; weakest CPE paper</label>
-                <input id="diag-level" name="current_level" type="text" required placeholder="e.g. Passed CAE Grade B; struggling with Use of English Part 4 and Writing Part 1" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm" />
-              </div>
+            <!-- Collapsible Manual Request Fallback -->
+            <details id="cal-manual-fallback" class="mt-4 rounded-2xl bg-white border border-slate-200 p-4">
+              <summary class="cursor-pointer font-bold text-sm text-slate-800 py-1">
+                Can&rsquo;t see a time that fits? Request a CPE call manually
+              </summary>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2 mb-4">
+                Share your CPE target and preferred times below and I will email you two or three matching slots within 24 hours.
+              </p>
 
-              <div>
-                <label for="diag-schedule" class="block text-sm font-bold text-slate-800 mb-1.5">Preferred days, times &amp; time zone</label>
-                <input id="diag-schedule" name="preferred_schedule" type="text" required placeholder="e.g. Weekday evenings after 18:00 CET or Saturday mornings" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm" />
-              </div>
+              <form id="diagnostic-call-form" action="https://formspree.io/f/mvkgrwvj" method="POST" aria-labelledby="diagnostic-call-heading" class="space-y-4">
+                <input type="hidden" name="form_type" value="cpe_free_15min_call" />
+                <input type="hidden" name="_subject" value="Free 15-Min CPE Diagnostic Call Request" />
+                <input type="text" name="_gotcha" class="hidden" tabindex="-1" aria-hidden="true" autocomplete="off" />
 
-              <label for="diag-rate-ack" class="min-h-[48px] flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200 cursor-pointer">
-                <input id="diag-rate-ack" name="rate_acknowledged" type="checkbox" value="yes" required class="mt-1 w-5 h-5 rounded border-slate-300 text-brand-600 shrink-0" />
-                <span class="text-sm text-slate-700 leading-snug">
-                  I understand 1-to-1 coaching is &pound;50 to &pound;58 per 50-minute lesson.
-                </span>
-              </label>
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="diag-name" class="block text-sm font-bold text-slate-800 mb-1.5">Your name (or parent name)</label>
+                    <input id="diag-name" name="name" type="text" required autocomplete="name" placeholder="e.g. Elena Rossi" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm" />
+                  </div>
+                  <div>
+                    <label for="diag-email" class="block text-sm font-bold text-slate-800 mb-1.5">Email address</label>
+                    <input id="diag-email" name="email" type="email" inputmode="email" required autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm" />
+                  </div>
+                </div>
 
-              <button type="submit" id="diag-submit-btn" class="cpe-navy-btn min-h-[48px] w-full px-6 py-3.5 rounded-full font-bold text-base transition cursor-pointer">
-                Request Free 15-Min CPE Call &rarr;
-              </button>
+                <div>
+                  <label for="diag-goal" class="block text-sm font-bold text-slate-800 mb-1.5">Target CPE sitting &amp; goal</label>
+                  <input id="diag-goal" name="goal" type="text" required placeholder="e.g. Cambridge C2 Proficiency in June 2027, aiming for Grade B or A" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm" />
+                </div>
 
-              <div id="diag-form-status" role="status" aria-live="polite" class="hidden p-4 rounded-xl text-sm font-semibold"></div>
-            </form>
+                <div>
+                  <label for="diag-level" class="block text-sm font-bold text-slate-800 mb-1.5">Current level &amp; weakest CPE paper</label>
+                  <input id="diag-level" name="current_level" type="text" required placeholder="e.g. Passed CAE Grade B; struggling with Use of English Part 4 and Writing Part 1" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm" />
+                </div>
 
-            <div id="my-cal-inline" class="hidden"></div>
+                <div>
+                  <label for="diag-schedule" class="block text-sm font-bold text-slate-800 mb-1.5">Preferred days, times &amp; time zone</label>
+                  <input id="diag-schedule" name="preferred_schedule" type="text" required placeholder="e.g. Weekday evenings after 18:00 CET or Saturday mornings" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm" />
+                </div>
+
+                <label for="diag-rate-ack" class="min-h-[48px] flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200 cursor-pointer">
+                  <input id="diag-rate-ack" name="rate_acknowledged" type="checkbox" value="yes" required class="mt-1 w-5 h-5 rounded border-slate-300 text-brand-600 shrink-0" />
+                  <span class="text-sm text-slate-700 leading-snug">
+                    I understand 1-to-1 coaching is &pound;50 to &pound;58 per 50-minute lesson.
+                  </span>
+                </label>
+
+                <button type="submit" id="diag-submit-btn" class="cpe-navy-btn min-h-[48px] w-full px-6 py-3.5 rounded-full font-bold text-base transition cursor-pointer">
+                  Request Free 15-Min CPE Call &rarr;
+                </button>
+
+                <div id="diag-form-status" role="status" aria-live="polite" class="hidden p-4 rounded-xl text-sm font-semibold"></div>
+              </form>
+            </details>
 
             <p class="mt-5 text-xs sm:text-sm text-slate-600">
               Prefer direct email? Write to <a href="mailto:gareth@garethenglish.com?subject=Cambridge%20C2%20Proficiency%20(CPE)%20Enquiry" class="text-brand-700 underline font-semibold">gareth@garethenglish.com</a>.
@@ -776,7 +800,7 @@
     </div>
   </footer>
 
-  <script src="site.min.js?v=11" defer></script>
+  <script src="site.min.js?v=12" defer></script>
   <script src="analytics.min.js?v=11" defer></script>
   <script src="dossier.min.js?v=11" defer></script>
 </body>

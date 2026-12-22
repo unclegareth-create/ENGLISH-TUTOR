@@ -766,11 +766,12 @@
         });
     }
 
-    // Smooth-scroll & focus #diag-name on in-page #cal-booking-box CTAs
+    // Smooth-scroll to #cal-booking-box (only focus manual fallback input if already expanded)
     document.querySelectorAll('a[href="#cal-booking-box"]').forEach(link => {
         link.addEventListener('click', () => {
+            const fallback = document.getElementById('cal-manual-fallback');
             const diagName = document.getElementById('diag-name');
-            if (diagName) {
+            if (diagName && (!fallback || fallback.open)) {
                 setTimeout(() => diagName.focus({ preventScroll: true }), 320);
             }
         });
@@ -1202,16 +1203,18 @@
   }
 })();
 
-// Optional Cal.com inline embed (remains cleanly hidden until a free 15-min Cal.com event slug is configured)
-var CAL_FREE_15_URL = '';
+// Live Cal.com inline embed for the Free 15-Minute Diagnostic Call
+var CAL_FREE_15_URL = 'gareth-montgomery-jgaefz/15min';
 (function() {
   const calEl = document.getElementById('my-cal-inline');
   const fallbackCard = document.getElementById('cal-fallback-card');
+  const loadingPlaceholder = document.getElementById('cal-loading-placeholder');
   if (!calEl) return;
 
   if (!CAL_FREE_15_URL) {
     calEl.classList.add('hidden');
     if (fallbackCard) fallbackCard.classList.add('hidden');
+    if (loadingPlaceholder) loadingPlaceholder.classList.add('hidden');
     return;
   }
 
@@ -1253,8 +1256,8 @@ var CAL_FREE_15_URL = '';
       };
     })(window, "https://app.cal.com/embed/embed.js", "init");
 
-    Cal("init", { origin: "https://cal.com" });
-    var calConfig = { layout: "month_view" };
+    Cal("init", { origin: "https://app.cal.com" });
+    var calConfig = { layout: "month_view", theme: "light" };
     try {
       var aiRef = sessionStorage.getItem('gm_ai_referrer') || localStorage.getItem('gm_ai_referrer') || '';
       var lastTool = localStorage.getItem('gm_last_free_tool') || '';
@@ -1273,8 +1276,11 @@ var CAL_FREE_15_URL = '';
       config: calConfig
     });
     Cal("ui", {
-      styles: { branding: { brandColor: "#0284c7" } },
-      hideEventTypeDetails: false,
+      theme: "light",
+      cssVarsPerTheme: {
+        light: { "cal-brand": "#0f4c75" }
+      },
+      hideEventTypeDetails: true,
       layout: "month_view"
     });
     Cal("on", {
@@ -1294,16 +1300,23 @@ var CAL_FREE_15_URL = '';
     });
 
     const checkState = function() {
-      const mountedEmbed = calEl.querySelector('iframe, cal-inline');
-      if (mountedEmbed) {
+      const iframe = calEl.querySelector('iframe');
+      const inlineEl = calEl.querySelector('cal-inline');
+      const isReady = (inlineEl && inlineEl.getAttribute('loading') === 'done') || (iframe && iframe.getAttribute('src'));
+      if (iframe && !iframe.getAttribute('title')) {
+        iframe.setAttribute('title', 'Book a Free 15-Minute Diagnostic Call with Gareth Montgomery');
+      }
+      if (isReady) {
         calEl.classList.remove('pointer-events-none');
         calEl.classList.add('pointer-events-auto');
+        if (loadingPlaceholder) loadingPlaceholder.classList.add('hidden');
         if (fallbackCard) fallbackCard.style.display = 'none';
       }
     };
 
     const mutationObserver = new MutationObserver(checkState);
-    mutationObserver.observe(calEl, { childList: true, subtree: true, characterData: true });
+    mutationObserver.observe(calEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['loading', 'src'] });
+    checkState();
   }
 
   if ('IntersectionObserver' in window) {
