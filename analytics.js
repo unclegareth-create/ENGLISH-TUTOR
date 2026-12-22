@@ -323,6 +323,25 @@
                 } else {
                     send(`course-checkout: from=${fromTool}`);
                 }
+            } else if (href.includes('buy.stripe.com/')) {
+                const fromTool = getLastFreeTool();
+                const optionATiers = {
+                    '4gM9AS71absEa2x7OHb3q0c': 'async_essay_audit_19',
+                    '00w7sK4T2fIU0rX8SLb3q0d': 'async_essay_audit_49',
+                    '6oU5kC0CMcwI7Uped5b3q09': 'single_50',
+                    'bJe00i5X6eEQ7Up8SLb3q0a': 'pack_5',
+                    '3cI14m1GQ2W80rXb0Tb3q0b': 'pack_10',
+                    '5kQ9ASdpy40cfmRed5b3q07': 'solo_49',
+                    'dRmfZgfxG0O0caF3yrb3q08': 'academy_149'
+                };
+                const matchedCode = Object.keys(optionATiers).find(code => href.includes(code));
+                const tierName = (matchedCode && optionATiers[matchedCode]) || a.getAttribute('data-tier') || 'stripe_checkout';
+                e.__gmFunnelTracked = true;
+                if (typeof window.trackFunnelEvent === 'function') {
+                    window.trackFunnelEvent('stripe_checkout_clicked', { tier: tierName, from_free_tool: fromTool });
+                } else {
+                    send(`stripe-checkout: ${tierName} (from=${fromTool})`);
+                }
             } else if (/(^|\/)dark-academia-index\.html/i.test(href)) {
                 const fromTool = getLastFreeTool();
                 e.__gmFunnelTracked = true;

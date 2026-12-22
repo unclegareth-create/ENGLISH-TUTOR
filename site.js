@@ -263,27 +263,34 @@
     }
 
     /* ---------- Option A Offers, Stripe Payment Links & Pre-fill Package Intent ---------- */
-    // Stale repriced tutoring/essay Stripe links are intentionally cleared until Option A links are wired.
     const STRIPE_PAYMENT_LINKS = window.GARETH_STRIPE_LINKS || {
-        single_50: '',
-        single_85: '',
-        single_65: '',
-        pack_5: '',
-        pack_5_375: '',
-        pack_5_275: '',
-        pack_10: '',
-        sprint_10_650: '',
-        sprint_10_500: '',
-        pack_12_780: '',
-        pack_12_600: '',
-        vip_12_600: '',
-        async_essay_audit_19: '',
-        async_essay_audit_49: '',
-        audit_async_29: '',
-        audit_async_39: '',
+        single_50: 'https://buy.stripe.com/6oU5kC0CMcwI7Uped5b3q09',
+        single_85: 'https://buy.stripe.com/6oU5kC0CMcwI7Uped5b3q09',
+        single_65: 'https://buy.stripe.com/6oU5kC0CMcwI7Uped5b3q09',
+        pack_5: 'https://buy.stripe.com/bJe00i5X6eEQ7Up8SLb3q0a',
+        pack_5_375: 'https://buy.stripe.com/bJe00i5X6eEQ7Up8SLb3q0a',
+        pack_5_275: 'https://buy.stripe.com/bJe00i5X6eEQ7Up8SLb3q0a',
+        pack_10: 'https://buy.stripe.com/3cI14m1GQ2W80rXb0Tb3q0b',
+        sprint_10_650: 'https://buy.stripe.com/3cI14m1GQ2W80rXb0Tb3q0b',
+        sprint_10_500: 'https://buy.stripe.com/3cI14m1GQ2W80rXb0Tb3q0b',
+        pack_12_780: 'https://buy.stripe.com/3cI14m1GQ2W80rXb0Tb3q0b',
+        pack_12_600: 'https://buy.stripe.com/3cI14m1GQ2W80rXb0Tb3q0b',
+        vip_12_600: 'https://buy.stripe.com/3cI14m1GQ2W80rXb0Tb3q0b',
+        async_essay_audit_19: 'https://buy.stripe.com/4gM9AS71absEa2x7OHb3q0c',
+        async_essay_audit_49: 'https://buy.stripe.com/00w7sK4T2fIU0rX8SLb3q0d',
+        audit_async_29: 'https://buy.stripe.com/4gM9AS71absEa2x7OHb3q0c',
+        audit_async_39: 'https://buy.stripe.com/4gM9AS71absEa2x7OHb3q0c',
         gothic_24: 'https://buy.stripe.com/9B63cuadm8gs5Mhc4Xb3q01',
         solo_49: 'https://buy.stripe.com/5kQ9ASdpy40cfmRed5b3q07',
         academy_149: 'https://buy.stripe.com/dRmfZgfxG0O0caF3yrb3q08'
+    };
+
+    const STRIPE_BUTTON_LABELS = {
+        single_50: 'Pay £58 via Stripe \u2192',
+        pack_5: 'Pay £275 via Stripe \u2192',
+        pack_10: 'Pay £500 via Stripe \u2192',
+        async_essay_audit_19: 'Pay £19 via Stripe \u2192',
+        async_essay_audit_49: 'Pay £49 via Stripe \u2192'
     };
 
     const PACK_DETAILS = {
@@ -291,7 +298,7 @@
             key: 'single_50',
             label: 'Single 50-Minute Session (£58)',
             goalHints: ['single 50-min session (£58)', 'single 50-minute session', 'single_50', '£58'],
-            desc: 'Share your goal and preferred days/times below. I will reply within 24 hours to confirm a slot and send your Stripe, Wise, or PayPal link.',
+            desc: 'Pay £58 directly via Stripe above, or share your goal and preferred days/times below to arrange scheduling or Wise/PayPal first.',
             isAudit: false,
             isWaitlist: false
         },
@@ -299,7 +306,7 @@
             key: 'pack_5',
             label: '5-Lesson Sprint (£275, £55/lesson + 2 essay mark-ups)',
             goalHints: ['5-lesson sprint (£275)', '5-lesson sprint', 'pack_5', '£275'],
-            desc: 'Includes 5 x 50-minute 1-to-1 lessons plus 2 between-class Google Doc essay mark-ups. Leave your preferred days/times below and I will confirm within 24 hours.',
+            desc: 'Includes 5 x 50-minute 1-to-1 lessons plus 2 between-class Google Doc essay mark-ups. Pay £275 via Stripe above, or share your preferred days/times below first.',
             isAudit: false,
             isWaitlist: false
         },
@@ -307,7 +314,7 @@
             key: 'pack_10',
             label: '10-Lesson Exam / Fluency Pack (£500, £50/lesson + 5 essay mark-ups + 2 timed speaking mocks)',
             goalHints: ['10-lesson pack (£500)', '10-lesson exam', 'pack_10', '£500'],
-            desc: 'Includes 10 x 50-minute lessons, 5 between-class Google Doc essay mark-ups, and 2 timed mock speaking assessments. Share your preferred schedule below and I will reply within 24 hours.',
+            desc: 'Includes 10 x 50-minute lessons, 5 between-class Google Doc essay mark-ups, and 2 timed mock speaking assessments. Pay £500 via Stripe above, or confirm your schedule below first.',
             isAudit: false,
             isWaitlist: false
         },
@@ -315,7 +322,7 @@
             key: 'async_essay_audit_19',
             label: 'Written Essay Audit: 1 Essay (£19, credited toward any pack)',
             goalHints: ['written essay audit: 1 essay (£19)', '1 essay (£19)', 'async_essay_audit_19', '£19'],
-            desc: 'Paste your Google Doc link or essay draft (up to 350 words) below. I will reply within 24 hours with your £19 Stripe, Wise, or PayPal link and return your marked doc inside 48 hours.',
+            desc: 'Paste your Google Doc link or essay draft (up to 350 words) below, then complete £19 payment via Stripe (or ask for Wise/PayPal). Marked doc returned inside 48 hours.',
             isAudit: true,
             isWaitlist: false
         },
@@ -323,7 +330,7 @@
             key: 'async_essay_audit_49',
             label: 'Written Essay Audit: 3 Essays (£49)',
             goalHints: ['written essay audit: 3 essays (£49)', '3 essays (£49)', 'async_essay_audit_49', '£49'],
-            desc: 'Paste your first Google Doc link or draft below. I will reply within 24 hours with your £49 Stripe, Wise, or PayPal link covering 3 full essay mark-ups.',
+            desc: 'Paste your first Google Doc link or draft below, then complete £49 payment via Stripe covering 3 full essay mark-ups (48-hour turnaround per essay).',
             isAudit: true,
             isWaitlist: false
         },
@@ -543,11 +550,13 @@
                 if (stripeBtn) {
                     if (stripeUrl) {
                         stripeBtn.href = stripeUrl;
-                        stripeBtn.className = DEFAULT_STRIPE_BTN_CLASS;
-                        stripeBtn.textContent = 'Pay via Stripe \u2192';
+                        stripeBtn.className = DEFAULT_STRIPE_BTN_CLASS + ' inline-flex items-center justify-center min-h-[44px]';
+                        stripeBtn.textContent = (resolvedTier && STRIPE_BUTTON_LABELS[resolvedTier]) || 'Pay via Stripe \u2192';
+                        if (resolvedTier) stripeBtn.setAttribute('data-tier', resolvedTier);
                         stripeBtn.classList.remove('hidden');
                     } else {
                         stripeBtn.href = '#';
+                        stripeBtn.removeAttribute('data-tier');
                         stripeBtn.classList.add('hidden');
                     }
                 }
@@ -922,12 +931,15 @@
                 }
 
                 const submittedGoal = (goalInput && goalInput.value.trim()) || 'general_enquiry';
-                const isAuditSubmission = activeTierKey === 'async_essay_audit_19' ||
-                    activeTierKey === 'async_essay_audit_49' ||
+                const submittedTierKey = activeTierKey || resolvePackKey('', submittedGoal);
+                const isAuditSubmission = submittedTierKey === 'async_essay_audit_19' ||
+                    submittedTierKey === 'async_essay_audit_49' ||
                     /\b(?:written essay|async|audit)\b|\u00a319|\u00a349/i.test(submittedGoal);
-                const auditStripeUrl = activeTierKey === 'async_essay_audit_49'
+                const tierStripeUrl = (submittedTierKey && STRIPE_PAYMENT_LINKS[submittedTierKey]) || '';
+                const auditStripeUrl = submittedTierKey === 'async_essay_audit_49'
                     ? (STRIPE_PAYMENT_LINKS.async_essay_audit_49 || '')
                     : (STRIPE_PAYMENT_LINKS.async_essay_audit_19 || '');
+                const stripeBtnLabel = (submittedTierKey && STRIPE_BUTTON_LABELS[submittedTierKey]) || 'Complete Payment on Stripe \u2192';
 
                 if (typeof window.trackFunnelEvent === 'function') {
                     window.trackFunnelEvent('contact_enquiry_succeeded', { goal: submittedGoal });
@@ -958,8 +970,8 @@
                             successCopy.textContent = 'Complete payment on Stripe below so I can begin marking right away and return your Google Doc within 48 hours.';
                         }
                         successStripeWrap.innerHTML =
-                            '<a id="form-success-stripe-cta" href="' + auditStripeUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-sm transition">' +
-                            'Step 2: Complete Payment on Stripe \u2192</a>' +
+                            '<a id="form-success-stripe-cta" href="' + auditStripeUrl + '" target="_blank" rel="noopener noreferrer" data-tier="' + (submittedTierKey || 'async_essay_audit_19') + '" class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-sm transition">' +
+                            'Step 2: ' + stripeBtnLabel + '</a>' +
                             '<p class="text-xs text-slate-600 mt-2">Opens Stripe checkout in a new tab. Prefer Wise or PayPal? Reply to your confirmation email instead.</p>';
                         successStripeWrap.classList.remove('hidden');
                     } else if (isAuditSubmission) {
@@ -971,6 +983,18 @@
                         }
                         successStripeWrap.innerHTML = '';
                         successStripeWrap.classList.add('hidden');
+                    } else if (tierStripeUrl) {
+                        if (successHeading) {
+                            successHeading.textContent = 'Thank you. Your enquiry has been sent.';
+                        }
+                        if (successCopy) {
+                            successCopy.textContent = 'I will reply personally within 24 hours to confirm your schedule. If you already want to reserve your spot now, you can pay directly on Stripe below.';
+                        }
+                        successStripeWrap.innerHTML =
+                            '<a id="form-success-stripe-cta" href="' + tierStripeUrl + '" target="_blank" rel="noopener noreferrer" data-tier="' + submittedTierKey + '" class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-sm transition">' +
+                            stripeBtnLabel + '</a>' +
+                            '<p class="text-xs text-slate-600 mt-2">Optional instant checkout via Stripe. Prefer Wise, PayPal, or confirming times first? Just wait for my email reply.</p>';
+                        successStripeWrap.classList.remove('hidden');
                     } else {
                         if (successHeading) {
                             successHeading.textContent = 'Thank you. Your message has been sent.';
