@@ -409,6 +409,13 @@
             } else if (FREE_GOTHIC_RE.test(href)) {
                 setLastFreeTool(page(href));
                 if (!hasFunnelTrackAttr) send(`free-gothic-lesson: ${page(href)}`);
+            } else if (/youtube\.com|youtu\.be|vimeo\.com/i.test(href)) {
+                if (!hasFunnelTrackAttr) {
+                    const isVimeo = /vimeo\.com/i.test(href);
+                    const vidMatch = href.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|vimeo\.com\/(?:video\/)?)([A-Za-z0-9_-]{5,20})|(@[A-Za-z0-9._-]+)/i);
+                    const vidSlug = ((vidMatch && (vidMatch[1] || vidMatch[2])) || label(a)).toLowerCase().replace(/[^a-z0-9@._-]/g, '-').slice(0, 48);
+                    send(`video-external: ${isVimeo ? 'vimeo' : 'youtube'}/${vidSlug}`, `External Video Link: ${vidSlug}`);
+                }
             } else if (STUDY_GUIDE_RE.test(href) || a.closest('[data-track="articles"]')) {
                 setLastFreeTool(page(href));
                 if (!hasFunnelTrackAttr) send(`article: ${page(href)}`);
@@ -443,6 +450,124 @@
                 }
             }
         });
+
+        // Automatic HTML5 <video> & Embedded YouTube/Vimeo Telemetry (GoatCounter + optional GA4)
+        if (!window.__gmVideoTrackingBound) {
+            window.__gmVideoTrackingBound = true;
+            const pageTag = (currentSlug || 'index.html').replace(/\.html$/i, '') || 'index';
+            const videoMilestones = typeof WeakMap === 'function' ? new WeakMap() : null;
+            const trackedEmbeds = typeof WeakSet === 'function' ? new WeakSet() : null;
+
+            const getVideoSlug = (videoEl) => {
+                if (!videoEl) return `${pageTag}-video`;
+                const explicit = videoEl.getAttribute('data-video-id') || videoEl.getAttribute('data-track-video');
+                if (explicit) return explicit.toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 64);
+                const sourceEl = videoEl.querySelector('source[src]');
+                const rawSrc = (sourceEl && sourceEl.getAttribute('src')) || videoEl.getAttribute('src') || videoEl.currentSrc || '';
+                if (rawSrc) {
+                    const base = rawSrc.split(/[?#]/)[0].split('/').pop().replace(/\.[a-z0-9]+$/i, '');
+                    if (base) return base.toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 64);
+                }
+                if (videoEl.id) return videoEl.id.toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 64);
+                return `${pageTag}-video`;
+            };
+
+            const getState = (videoEl) => {
+                if (!videoMilestones) return {};
+                let st = videoMilestones.get(videoEl);
+                if (!st) {
+                    st = { play: false, p25: false, p50: false, p75: false, complete: false };
+                    videoMilestones.set(videoEl, st);
+                }
+                return st;
+            };
+
+            const emitVideoEvent = (action, slug) => {
+                send(`video-${action}: ${slug}`, `Video ${action}: ${slug} (${pageTag})`);
+                if (!isStudentPortal && typeof window.gtag === 'function') {
+                    window.gtag('event', `video_${action}`, {
+                        video_id: slug,
+                        page_slug: pageTag
+                    });
+                }
+            };
+
+            // Media events do not bubble, so capture-phase listeners catch every static and dynamic <video>.
+            document.addEventListener('play', (e) => {
+                const videoEl = e.target;
+                if (!videoEl || videoEl.tagName !== 'VIDEO') return;
+                const st = getState(videoEl);
+                if (st.play) return;
+                st.play = true;
+                emitVideoEvent('play', getVideoSlug(videoEl));
+            }, true);
+
+            document.addEventListener('timeupdate', (e) => {
+                const videoEl = e.target;
+                if (!videoEl || videoEl.tagName !== 'VIDEO') return;
+                const dur = videoEl.duration;
+                if (!dur || !isFinite(dur) || dur <= 0) return;
+                const pct = (videoEl.currentTime / dur) * 100;
+                const st = getState(videoEl);
+                const slug = getVideoSlug(videoEl);
+                if (!st.play && videoEl.currentTime > 0.5) {
+                    st.play = true;
+                    emitVideoEvent('play', slug);
+                }
+                if (!st.p25 && pct >= 25) {
+                    st.p25 = true;
+                    emitVideoEvent('25', slug);
+                }
+                if (!st.p50 && pct >= 50) {
+                    st.p50 = true;
+                    emitVideoEvent('50', slug);
+                }
+                if (!st.p75 && pct >= 75) {
+                    st.p75 = true;
+                    emitVideoEvent('75', slug);
+                }
+                if (!st.complete && pct >= 95) {
+                    st.complete = true;
+                    emitVideoEvent('complete', slug);
+                }
+            }, true);
+
+            document.addEventListener('ended', (e) => {
+                const videoEl = e.target;
+                if (!videoEl || videoEl.tagName !== 'VIDEO') return;
+                const st = getState(videoEl);
+                const slug = getVideoSlug(videoEl);
+                if (!st.play) {
+                    st.play = true;
+                    emitVideoEvent('play', slug);
+                }
+                if (!st.complete) {
+                    st.complete = true;
+                    emitVideoEvent('complete', slug);
+                }
+            }, true);
+
+            // Detect first play click inside cross-origin YouTube / Vimeo <iframe> embeds without extra SDKs.
+            window.addEventListener('blur', () => {
+                const active = document.activeElement;
+                if (!active || active.tagName !== 'IFRAME') return;
+                if (trackedEmbeds && trackedEmbeds.has(active)) return;
+                const src = active.getAttribute('src') || '';
+                if (!/(?:youtube(?:-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/)/i.test(src)) return;
+                if (trackedEmbeds) trackedEmbeds.add(active);
+                const isVimeo = /vimeo\.com/i.test(src);
+                const idMatch = src.match(/(?:embed\/|video\/)([A-Za-z0-9_-]+)/i);
+                const vidId = (idMatch && idMatch[1]) ? idMatch[1].slice(0, 32) : pageTag;
+                const embedKey = `${isVimeo ? 'vimeo' : 'youtube'}/${vidId}`;
+                send(`video-embed-play: ${embedKey}`, `Embedded Video Play: ${embedKey} (${pageTag})`);
+                if (!isStudentPortal && typeof window.gtag === 'function') {
+                    window.gtag('event', 'video_embed_play', {
+                        video_id: embedKey,
+                        page_slug: pageTag
+                    });
+                }
+            });
+        }
     }
 
     /* ---------- Conversion Funnel Telemetry & Diagnostic Gate ---------- */
