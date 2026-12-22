@@ -1096,8 +1096,8 @@
       const active = k === key;
       tab.setAttribute('aria-selected', String(active));
       tab.className = active
-        ? 'px-4 py-2 rounded-full text-sm font-bold transition bg-brand-600 text-white shadow-sm cursor-pointer'
-        : 'px-4 py-2 rounded-full text-sm font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+        ? 'min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold transition cursor-pointer'
+        : 'min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold transition cursor-pointer';
     });
 
     const elFormula = document.getElementById('redpen-formula');
@@ -1114,7 +1114,7 @@
     if (elBeforeLabel) {
       elBeforeLabel.textContent = '';
       const dot = document.createElement('span');
-      dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+      dot.className = 'w-2 h-2 rounded-full bg-[#a63226]';
       elBeforeLabel.appendChild(dot);
       elBeforeLabel.appendChild(document.createTextNode(' ' + item.beforeLabel));
     }
@@ -1124,7 +1124,7 @@
     if (elAfterLabel) {
       elAfterLabel.textContent = '';
       const dot = document.createElement('span');
-      dot.className = 'w-2 h-2 rounded-full bg-emerald-600';
+      dot.className = 'w-2 h-2 rounded-full bg-[#175943]';
       elAfterLabel.appendChild(dot);
       elAfterLabel.appendChild(document.createTextNode(' ' + item.afterLabel));
     }
@@ -1302,7 +1302,7 @@ var CAL_FREE_15_URL = 'gareth-montgomery-jgaefz/15min';
     Cal("ui", {
       theme: "light",
       cssVarsPerTheme: {
-        light: { "cal-brand": "#0f4c75" }
+        light: { "cal-brand": "#151614" }
       },
       hideEventTypeDetails: true,
       layout: "month_view"
