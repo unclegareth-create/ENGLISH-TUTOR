@@ -1,5 +1,5 @@
 /**
- * GarethEnglish.com — Unified Candidate Dossier & Ebbinghaus Mistake Vault
+ * GarethEnglish.com: Unified Candidate Dossier & Ebbinghaus Mistake Vault
  * Zero-dependency vanilla ES6+ runtime (window.CandidateDossier)
  * Backed by localStorage ('gm_candidate_dossier_v1')
  */
@@ -99,7 +99,7 @@
         targetAnswer: 'did the auditor realise',
         acceptedAnswers: ['did the auditor realise', 'did the auditor realize'],
         userAttempt: 'the auditor realised',
-        explanation: 'When "Not until + time clause" opens a sentence, you invert the main clause—never the subordinate clause! Keep "was unsealed" in standard order and invert the main verb with the auxiliary: "did the auditor realise".',
+        explanation: 'When "Not until + time clause" opens a sentence, you invert the main clause, never the subordinate clause! Keep "was unsealed" in standard order and invert the main verb with the auxiliary: "did the auditor realise".',
         intervalMs: DAY_MS,
         nextReview: pastDue,
         repetitions: 0
@@ -526,7 +526,7 @@
       if (!document.getElementById('dossier-booking-banner') && (urlDossier || window.location.hash === '#contact' || window.location.hash === '#book-diagnostic')) {
         const msgField = document.querySelector('#contact textarea, form textarea[name*="message" i], #diagnostic-notes');
         if (msgField && !msgField.value.trim()) {
-          msgField.value = `[Lab code: ${summary.code} | ${summary.cefrShort} | Focus area: ${summary.weakestSkill} (${summary.weakestAccuracy}%)]\nHi Gareth, I'd like to book a 30-minute starter session to work on my ${summary.weakestShort} and C1/C2 exam readiness.`;
+          msgField.value = `[Lab code: ${summary.code} | ${summary.cefrShort} | Focus area: ${summary.weakestSkill} (${summary.weakestAccuracy}%)]\nHi Gareth, I'd like to book a free 15-minute diagnostic call to work on my ${summary.weakestShort} and C1/C2 exam readiness.`;
         }
       }
     } catch (_) {}
@@ -791,7 +791,7 @@
     const decayBanner =
       decayingCount > 0
         ? `<button type="button" id="gm-dossier-decay-banner" style="width:100%;text-align:left;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);color:#fde68a;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
-             <span>⚡ ${decayingCount} C2 Structure${decayingCount === 1 ? '' : 's'} Decaying — Run 90-Second Recall Drill</span>
+             <span>⚡ ${decayingCount} C2 Structure${decayingCount === 1 ? '' : 's'} Decaying: Run 90-Second Recall Drill</span>
              <span style="color:#fbbf24;">Start &rarr;</span>
            </button>`
         : `<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);color:#a7f3d0;padding:9px 12px;border-radius:10px;font-size:12px;margin-bottom:14px;">
@@ -863,18 +863,18 @@
         <p style="margin:0 0 10px 0;font-size:12.5px;line-height:1.5;color:#e2e8f0;">
           ${summary.weakestSkill && summary.weakestAccuracy !== null
             ? `Your Lab results show a <strong style="color:#fbbf24;">${summary.weakestAccuracy}%</strong> accuracy rate on <strong style="color:#ffffff;">${escapeHtml(summary.weakestSkill)}</strong>. `
-            : ''}Book your £35 30-minute starter session or send an essay for 48-hour written feedback (£29):
+            : ''}Book a free 15-minute diagnostic call or send an essay for a 48-hour written audit (&pound;19):
         </p>
         <div style="display:grid;gap:8px;">
-          <a href="index.html?offer=live_diagnostic_35&amp;dossier=${encodeURIComponent(summary.code)}#cal-booking-box"
+          <a href="index.html?offer=free_diagnostic_15&amp;dossier=${encodeURIComponent(summary.code)}#cal-booking-box"
              id="gm-dossier-book-cta"
              style="display:block;text-align:center;background:#2563eb;color:#ffffff;font-weight:700;padding:11px 14px;border-radius:9px;text-decoration:none;font-size:13.5px;">
-            Book a 30-minute starter session (&pound;35) &rarr;
+            Book Free 15-Min Diagnostic Call (&pound;0) &rarr;
           </a>
-          <a href="index.html?offer=async_essay_audit_29&amp;dossier=${encodeURIComponent(summary.code)}#enquiry-card"
+          <a href="index.html?offer=async_essay_audit_19&amp;dossier=${encodeURIComponent(summary.code)}#enquiry-card"
              id="gm-dossier-audit-cta"
              style="display:block;text-align:center;background:#1e293b;border:1px solid #10b981;color:#a7f3d0;font-weight:700;padding:10px 14px;border-radius:9px;text-decoration:none;font-size:13px;">
-            Get 48h Written Essay Feedback (&pound;29) &rarr;
+            Order 48h Written Essay Audit (&pound;19) &rarr;
           </a>
           <a href="index.html?tier=waitlist_free&amp;dossier=${encodeURIComponent(summary.code)}#enquiry-card"
              id="gm-dossier-free-cta"
@@ -1044,8 +1044,8 @@
         });
       };
     };
-    bindDossierCta('gm-dossier-book-cta', 'trial_35');
-    bindDossierCta('gm-dossier-audit-cta', 'async_audit_29');
+    bindDossierCta('gm-dossier-book-cta', 'free_diagnostic_15');
+    bindDossierCta('gm-dossier-audit-cta', 'async_essay_audit_19');
     bindDossierCta('gm-dossier-free-cta', 'waitlist_free');
   }
 
@@ -1147,12 +1147,12 @@
             Updated Execution Band: <strong style="color:#fbbf24;">${summary.cefrBand}</strong> &bull; Dossier Code: <code style="color:#93c5fd;">${summary.code}</code>
           </p>
           <div style="background:#162032;border-left:4px solid #d4af37;padding:12px 14px;border-radius:8px;margin-bottom:18px;font-size:13px;line-height:1.5;color:#e2e8f0;">
-            Spaced repetition locks syntactic frames into working memory—now let's make sure you deploy them naturally under live speaking and essay pressure.
+            Spaced repetition locks syntactic frames into working memory; now let's make sure you deploy them naturally under live speaking and essay pressure.
           </div>
           <div style="display:grid;gap:10px;">
-            <a href="index.html?dossier=${encodeURIComponent(summary.code)}#contact"
+            <a href="index.html?offer=free_diagnostic_15&amp;dossier=${encodeURIComponent(summary.code)}#cal-booking-box"
                style="display:block;text-align:center;background:#2563eb;color:#ffffff;font-weight:700;padding:13px;border-radius:10px;text-decoration:none;font-size:14px;">
-              Book a 30-minute starter session (£35) &rarr;
+              Book Free 15-Min Diagnostic Call (&pound;0) &rarr;
             </a>
             <button type="button" id="gm-drill-open-dossier" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;font-weight:600;padding:11px;border-radius:10px;cursor:pointer;font-size:13px;">
               Inspect Full Radar Dossier
