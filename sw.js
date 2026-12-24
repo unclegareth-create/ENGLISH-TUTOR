@@ -5,7 +5,7 @@
    ========================================================== */
 'use strict';
 
-const CACHE_NAME = 'grammar-crypt-v7';
+const CACHE_NAME = 'grammar-crypt-v8';
 const PRECACHE_ASSETS = [
     './grammar-crypt.html',
     './grammar-crypt-3d.html',
@@ -16,9 +16,8 @@ const PRECACHE_ASSETS = [
     './assets/wasm/arcade_physics.wasm',
     './audio.js',
     './course-bridge.js',
-    './analytics-funnel.js',
-    './analytics.js',
-    './dossier.js',
+    './analytics.min.js',
+    './dossier.min.js',
     './teacher-white-label.js',
     './manifest.json',
     './icon-192.png',
@@ -48,8 +47,8 @@ const PRECACHE_ASSETS = [
     './assets/audio/crypt/boss-act5-archdemon.mp3'
 ];
 
-const CRYPT_ASSET_PATTERN = /(\/(grammar-crypt(-3d)?\.html|crypt\.(css|js)|crypt-levels\.js|audio\.js|course-bridge\.js|analytics-funnel\.js|analytics\.js|dossier\.js|teacher-white-label\.js|wasm-webgl-engine\.js|arcade_physics\.wasm|manifest\.json|icon-(192|512)(-maskable)?\.png|confetti\.browser\.min\.js)|\/assets\/fonts\/(fonts\.css|fontawesome-local\.css|.*\.woff2)|\/assets\/audio\/crypt\/.*\.mp3|\/assets\/arcade\/grammar_crypt(_3d)?\.svg)$/;
-const NETWORK_FIRST_PATTERN = /\/(grammar-crypt(-3d)?\.html|crypt\.(css|js)|crypt-levels\.js|wasm-webgl-engine\.js|audio\.js|course-bridge\.js|analytics-funnel\.js|analytics\.js|dossier\.js|teacher-white-label\.js)$/;
+const CRYPT_ASSET_PATTERN = /(\/(grammar-crypt(-3d)?\.html|crypt\.(css|js)|crypt-levels\.js|audio\.js|course-bridge\.js|analytics(\.min)?\.js|dossier(\.min)?\.js|teacher-white-label\.js|wasm-webgl-engine\.js|arcade_physics\.wasm|manifest\.json|icon-(192|512)(-maskable)?\.png|confetti\.browser\.min\.js)|\/assets\/fonts\/(fonts\.css|fontawesome-local\.css|.*\.woff2)|\/assets\/audio\/crypt\/.*\.mp3|\/assets\/arcade\/grammar_crypt(_3d)?\.svg)$/;
+const NETWORK_FIRST_PATTERN = /\/(grammar-crypt(-3d)?\.html|crypt\.(css|js)|crypt-levels\.js|wasm-webgl-engine\.js|audio\.js|course-bridge\.js|analytics(\.min)?\.js|dossier(\.min)?\.js|teacher-white-label\.js)$/;
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
