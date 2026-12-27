@@ -1225,7 +1225,7 @@
                   Already have a Student Course Key (£24) or Teacher License Key (£49/£149)?
                 </div>
                 <div style="display:flex;gap:6px;">
-                  <input type="text" id="gm-inline-vault-key" placeholder="Enter Key (e.g. BORGO-89 or Teacher Key)" aria-label="License or Course Access Key" style="flex:1;background:#020617;border:1px solid #334155;border-radius:8px;padding:8px 10px;color:#fff;font-size:12.5px;font-family:monospace;text-transform:uppercase;">
+                  <input type="text" id="gm-inline-vault-key" placeholder="Enter Key (e.g. DA-XXXX-XX or Teacher Key)" aria-label="License or Course Access Key" style="flex:1;background:#020617;border:1px solid #334155;border-radius:8px;padding:8px 10px;color:#fff;font-size:12.5px;font-family:monospace;text-transform:uppercase;">
                   <button type="button" id="gm-inline-vault-unlock-btn" style="background:#38bdf8;color:#082f49;border:none;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:800;cursor:pointer;">Unlock</button>
                 </div>
                 <div id="gm-inline-vault-feedback" style="font-size:12px;margin-top:6px;font-weight:700;"></div>
@@ -1345,15 +1345,19 @@
       `;
 
       const ctaHtml = (!isKidsModule && safeCtaUrl)
-        ? `<a href="${safeCtaUrl}" target="_blank" rel="noopener noreferrer" style="background:${palette.btn};color:${palette.btnText};font-weight:800;font-size:12px;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
-             <span>${safeCtaLabel}</span>
-             <span aria-hidden="true">&rarr;</span>
-           </a>`
+        ? (isPreview
+          ? `<span aria-disabled="true" title="External CTA link is disabled in unsigned preview mode" style="background:${palette.btn};color:${palette.btnText};opacity:0.75;font-weight:800;font-size:12px;padding:7px 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:default;">
+               <span>${safeCtaLabel} (Preview Only)</span>
+             </span>`
+          : `<a href="${safeCtaUrl}" target="_blank" rel="noopener noreferrer" style="background:${palette.btn};color:${palette.btnText};font-weight:800;font-size:12px;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
+               <span>${safeCtaLabel}</span>
+               <span aria-hidden="true">&rarr;</span>
+             </a>`)
         : (isKidsModule ? `<span style="font-size:11px;color:#94a3b8;font-weight:600;">🛡️ 100% Ad-Free Young Learner Mode</span>` : '');
 
       const previewPill = isPreview
         ? `<a href="teacher-vault.html#pricing" style="background:#f59e0b;color:#1c1917;font-weight:800;font-size:11px;padding:5px 11px;border-radius:6px;text-decoration:none;white-space:nowrap;">
-             ⚡ Live Preview Mode — Unlock Studio License (£149) &rarr;
+             ⚡ Live Preview Mode: Unlock Studio License (£149) &rarr;
            </a>`
         : `<span style="font-size:11px;color:#94a3b8;font-weight:600;">✓ Licensed Interactive Classroom</span>`;
 
@@ -1376,10 +1380,10 @@
 
       document.body.insertBefore(banner, document.body.firstChild);
       this.applyCleanScreenShareDOM(true);
-      this.overrideDiagnosticGateForWhiteLabel(wlConfig, palette);
+      this.overrideDiagnosticGateForWhiteLabel(wlConfig, palette, Boolean(isPreview));
     },
 
-    overrideDiagnosticGateForWhiteLabel(wlConfig, palette) {
+    overrideDiagnosticGateForWhiteLabel(wlConfig, palette, isPreview) {
       const safeTutor = this.escapeHtml(wlConfig.tutor || 'Your Tutor');
       const safeStudio = this.escapeHtml(wlConfig.studio || 'Language Studio');
       const safeCtaUrl = this.sanitizeUrl(wlConfig.cta) || '#';
@@ -1430,11 +1434,15 @@
                   &#8635; Play Again to Win More Golden Scarabs!
                 </button>
                 ` : `
-                ${safeCtaUrl !== '#' ? `
+                ${safeCtaUrl !== '#' ? (isPreview ? `
+                <span aria-disabled="true" title="External CTA link is disabled in unsigned preview mode"
+                   style="display:block;text-align:center;background:${palette.btn};color:${palette.btnText};opacity:0.75;font-weight:800;padding:14px;border-radius:10px;font-size:15px;cursor:default;">
+                  ${safeCtaLabel} (Preview Only)
+                </span>` : `
                 <a href="${safeCtaUrl}" target="_blank" rel="noopener noreferrer"
                    style="display:block;text-align:center;background:${palette.btn};color:${palette.btnText};font-weight:800;padding:14px;border-radius:10px;text-decoration:none;font-size:15px;">
                   ${safeCtaLabel} &rarr;
-                </a>` : ''}
+                </a>`) : ''}
                 <button id="gm-diag-replay" type="button" style="background:#1f2937;border:1px solid #374151;color:#f9fafb;font-size:14px;font-weight:700;cursor:pointer;padding:11px;border-radius:10px;">
                   &#8635; Practise Again to Beat ${pct}%
                 </button>
@@ -2002,7 +2010,19 @@
           return;
         } else if (isPreview) {
           this.injectWhiteLabelBanner({ tutor, studio, cta, ctaLabel, color }, true);
-          this.mountTeacherPresenterHUD('studio');
+          const previewLicense = this.getLicenseState();
+          let isVerifiedVaultPreview = false;
+          try {
+            if (document.referrer) {
+              const refUrl = new URL(document.referrer);
+              isVerifiedVaultPreview =
+                refUrl.origin === window.location.origin &&
+                /(^|\/)teacher-vault\.html$/i.test(refUrl.pathname);
+            }
+          } catch (_) {}
+          if (previewLicense.active || isVerifiedVaultPreview) {
+            this.mountTeacherPresenterHUD('studio');
+          }
           return;
         }
       }

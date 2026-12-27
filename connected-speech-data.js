@@ -1455,9 +1455,9 @@
     if (!dec || dec.ids.join(',') !== 'cs1,cs4,cs7,cs10,cs12' || dec.avgPct !== 88 || dec.sec !== 42 || dec.by !== 'scriptGareth') {
       fail('encodeDuel/decodeDuel round-trip failed');
     }
-    const tok2 = encodeDuel({ ids: ['cs13', 'cs16', 'cs19', 'cs22', 'cs24'], avgPct: 92, sec: 35, by: 'Ynnning' });
+    const tok2 = encodeDuel({ ids: ['cs13', 'cs16', 'cs19', 'cs22', 'cs24'], avgPct: 92, sec: 35, by: 'CandidateA' });
     const dec2 = decodeDuel(tok2);
-    if (!dec2 || dec2.ids.join(',') !== 'cs13,cs16,cs19,cs22,cs24' || dec2.avgPct !== 92 || dec2.sec !== 35 || dec2.by !== 'Ynnning') {
+    if (!dec2 || dec2.ids.join(',') !== 'cs13,cs16,cs19,cs22,cs24' || dec2.avgPct !== 92 || dec2.sec !== 35 || dec2.by !== 'CandidateA') {
       fail('encodeDuel/decodeDuel new IDs round-trip failed');
     }
     const tampered = tok.slice(0, -1) + (tok.slice(-1) === 'A' ? 'B' : 'A');

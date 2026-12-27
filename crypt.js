@@ -2186,7 +2186,7 @@
                 }
             });
         } else {
-            window.location.href = 'index.html?offer=live_diagnostic_35#cal-booking-box';
+            window.location.href = 'index.html?offer=free_diagnostic_15#cal-booking-box';
         }
     }
 
@@ -2447,7 +2447,7 @@
             const lsBeforeDuel = (() => { try { return localStorage.getItem(L.store.KEY); } catch (_) { return null; } })();
             state.level = 3;
             campaignLevel = null;
-            const duelToken = L.encodeDuel({ ids: ['f11a', 'f14b', 'f17f', 'f21g', 'f25a'], clean: 4, sec: 45, by: 'Igor' });
+            const duelToken = L.encodeDuel({ ids: ['f11a', 'f14b', 'f17f', 'f21g', 'f25a'], clean: 4, sec: 45, by: 'Challenger' });
             const duelSpec = L.decodeDuel(duelToken);
             if (!duelSpec || !startDuel(duelSpec, true)) {
                 pass = false;
@@ -2458,7 +2458,7 @@
                     lines.push('FAIL duel self-test: initial state/campaignLevel/timer check failed');
                 }
                 const bannerText = $('duel-target-banner') ? $('duel-target-banner').textContent : '';
-                if (!bannerText.includes('Igor') || !bannerText.includes('4/5') || !bannerText.includes('0:45')) {
+                if (!bannerText.includes('Challenger') || !bannerText.includes('4/5') || !bannerText.includes('0:45')) {
                     pass = false;
                     lines.push('FAIL duel self-test: target banner missing challenger info: ' + bannerText);
                 }
@@ -2513,10 +2513,10 @@
                     pass = false;
                     lines.push('FAIL duel self-test: duel recap modal stats/verdict/counter-link check failed');
                 }
-                const vTie = computeDuelVerdict(4, 45, 4, 45, 'Igor', 5);
-                const vLossClean = computeDuelVerdict(3, 20, 4, 45, 'Igor', 5);
-                const vLossSec = computeDuelVerdict(4, 55, 4, 45, 'Igor', 5);
-                const vWinSec = computeDuelVerdict(4, 30, 4, 45, 'Igor', 5);
+                const vTie = computeDuelVerdict(4, 45, 4, 45, 'Challenger', 5);
+                const vLossClean = computeDuelVerdict(3, 20, 4, 45, 'Challenger', 5);
+                const vLossSec = computeDuelVerdict(4, 55, 4, 45, 'Challenger', 5);
+                const vWinSec = computeDuelVerdict(4, 30, 4, 45, 'Challenger', 5);
                 if (!vTie || vTie.outcome !== 'tie' || !vLossClean || vLossClean.outcome !== 'defeat' ||
                     !vLossSec || vLossSec.outcome !== 'defeat' || !vWinSec || vWinSec.outcome !== 'victory') {
                     pass = false;

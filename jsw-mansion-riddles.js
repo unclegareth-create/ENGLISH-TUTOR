@@ -1549,13 +1549,15 @@
             })
         : [];
 
+      const stripAngles = (v) => String(v == null ? '' : v).replace(/[<>]/g, '');
+
       let riddle = null;
       if (parsed.r && parsed.r.s1 && parsed.r.kw && parsed.r.ans) {
-        const s1 = String(parsed.r.s1);
-        const s2Before = String(parsed.r.sb || '');
-        const s2After = String(parsed.r.sa || '');
-        const keyword = String(parsed.r.kw).toUpperCase();
-        const targetAnswer = normaliseAnswer(parsed.r.ans);
+        const s1 = stripAngles(parsed.r.s1);
+        const s2Before = stripAngles(parsed.r.sb || '');
+        const s2After = stripAngles(parsed.r.sa || '');
+        const keyword = stripAngles(parsed.r.kw).toUpperCase();
+        const targetAnswer = normaliseAnswer(stripAngles(parsed.r.ans));
         riddle = {
           id: 'custom-riddle-1',
           roomId: 45,
@@ -1575,14 +1577,14 @@
           targetAnswer,
           acceptedAnswers: [targetAnswer],
           wordChips: buildChipsForCustomRiddle(targetAnswer, keyword),
-          formula: String(parsed.r.fm || 'Clause Frame + Unchanged Keyword (3–6 words)'),
-          modelNote: String(parsed.r.nt || 'Built in the 8-Bit Room Builder.')
+          formula: stripAngles(parsed.r.fm || 'Clause Frame + Unchanged Keyword (3–6 words)'),
+          modelNote: stripAngles(parsed.r.nt || 'Built in the 8-Bit Room Builder.')
         };
       }
 
       return {
         id: 45,
-        name: String(parsed.n || 'Custom C1 Chamber').slice(0, 32),
+        name: stripAngles(parsed.n || 'Custom C1 Chamber').slice(0, 32),
         border: (Number(parsed.b) || 0) & 7,
         convDir: Number(parsed.cd) === 2 ? 2 : 1,
         rampDir: Number(parsed.rd) === 1 ? 1 : 0,

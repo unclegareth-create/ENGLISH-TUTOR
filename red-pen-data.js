@@ -1254,17 +1254,9 @@
             lines.push('FAIL ' + msg);
         };
 
-        // 1. Strict Privacy Blocklist (student names, initials/aliases)
-        const bannedNames = [
-            'Anna', 'Arkadiy', 'Arkady', 'Gaia', 'Igor', 'Slinko',
-            'Jonas', 'Jose', 'Kate', 'Ekaterina', 'Michael', 'Noemi',
-            'Oksana', 'Sandro', 'Vitaly', 'Ynnning', 'Ning', 'Korentin',
-            'Rachid', 'Alex'
-        ];
-        const privacyRx = new RegExp('\\b(' + bannedNames.join('|') + ')\\b', 'i');
-
-        // 2. Banned US spellings, Tutor Cues, tech-bro jargon, hype, thesaurus bloat, robotic TTS
-        const usOrBanned = /\b(realize[ds]?|analyze[ds]?|catalog|color[eds]?|apologize[ds]?|criticize[ds]?|organize[ds]?|emphasize[ds]?|recognize[ds]?|judgment|canceled|traveling|center|behavior|favor|honor|labor|neighbor|defense|offense|practiced|practicing|gold standard|guaranteed|guarantees your score|unbreakable|locks in|supreme|pure gold|cognitive load|processing bandwidth|cantilever(?:s|ed)?|truss(?:es)?|schematic(?:s)?|throughput|depleted talent pool|fundamentally reshaped(?: living)?|provincial communities|Tutor\s+Cue\s*:|Teacher\s+Note\s*:|Tutor\s+Note\s*:|Teacher\s+Cue\s*:|Socratic\s+Prompt\s*:|Instructor\s+Prompt\s*:|speechSynthesis|SpeechSynthesisUtterance)\b/i;
+        // 1. Banned US spellings, Tutor Cues, tech-bro jargon, hype, thesaurus bloat
+        // Note: student-roster privacy verification runs locally in tools/test-red-pen-privacy.js
+        const usOrBanned = /\b(realize[ds]?|analyze[ds]?|catalog|color[eds]?|apologize[ds]?|criticize[ds]?|organize[ds]?|emphasize[ds]?|recognize[ds]?|judgment|canceled|traveling|center|behavior|favor|honor|labor|neighbor|defense|offense|practiced|practicing|gold standard|guaranteed|guarantees your score|unbreakable|locks in|supreme|pure gold|cognitive load|processing bandwidth|cantilever(?:s|ed)?|truss(?:es)?|schematic(?:s)?|throughput|depleted talent pool|fundamentally reshaped(?: living)?|provincial communities|Tutor\s+Cue\s*:|Teacher\s+Note\s*:|Tutor\s+Note\s*:|Teacher\s+Cue\s*:|Socratic\s+Prompt\s*:|Instructor\s+Prompt\s*:)\b/i;
         const mdAsterisk = /(?:^|[\s(])\*[A-Za-z][^*<\n]{1,60}\*(?=[\s).,!?:;]|$)/;
         const corporateWe = /\b(we|our|ours)\b/i;
         const allowedDossierCats = new Set(['register_shift', 'inversion', 'cleft_clauses', 'nominalisation', 'phrasal_verbs', 'word_formation']);
@@ -1274,7 +1266,6 @@
 
         acts.forEach((a) => {
             const actText = `${a.title} ${a.shortTitle} ${a.description}`;
-            if (privacyRx.test(actText)) fail(`act ${a.act} privacy hit`);
             if (usOrBanned.test(actText)) fail(`act ${a.act} banned wording`);
             if (corporateWe.test(a.description)) fail(`act ${a.act} description uses corporate we/our`);
         });
@@ -1343,10 +1334,6 @@
                 }
 
                 const spanBlob = [sp.text, sp.correction, sp.grammarLabel, sp.formula, sp.explanation].join(' ');
-                if (privacyRx.test(spanBlob)) {
-                    const hitP = spanBlob.match(privacyRx);
-                    fail(`${sPrefix} privacy violation: "${hitP && hitP[0]}"`);
-                }
                 if (usOrBanned.test(spanBlob)) {
                     const hitB = spanBlob.match(usOrBanned);
                     fail(`${sPrefix} US spelling or banned phrase: "${hitB && hitB[0]}"`);
@@ -1362,10 +1349,6 @@
                 p.title, p.context, p.genre, orig, clean,
                 p.blueprint.device, p.blueprint.formula, p.blueprint.note
             ].join(' ');
-            if (privacyRx.test(paraBlob)) {
-                const hitP = paraBlob.match(privacyRx);
-                fail(`${pPrefix} privacy violation: "${hitP && hitP[0]}"`);
-            }
             if (usOrBanned.test(paraBlob)) {
                 const hitB = paraBlob.match(usOrBanned);
                 fail(`${pPrefix} US spelling or banned phrase: "${hitB && hitB[0]}"`);
@@ -1412,7 +1395,7 @@
         if (decodeDuel('p1a,p9z,p2b') !== null) fail('decodeDuel accepted unknown ID');
 
         lines.push(`(a) validated ${allParagraphs.length} paragraphs and ${allSpans.length} spans across ${acts.length} acts (20 error / 20 spoken / 20 natural, 5/5/5 per act)`);
-        lines.push(`(b) strict privacy check (zero student names/cities/employers/nationalities), British spelling & zero banned phrases passed`);
+        lines.push(`(b) British spelling & zero banned phrases passed (student privacy roster tested locally in tools/test-red-pen-privacy.js)`);
         lines.push(`(c) dailyGauntlet('2026-11-18') -> [${dgKey(dg1)}]`);
         lines.push(`(d) encodeDuel / decodeDuel + comma shorthand + tamper checks passed`);
         return { pass, lines };

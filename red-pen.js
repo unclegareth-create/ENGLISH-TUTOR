@@ -1408,7 +1408,7 @@
                 }
             });
         } else {
-            window.location.href = 'index.html?offer=live_diagnostic_35#cal-booking-box';
+            window.location.href = 'index.html?offer=free_diagnostic_15#cal-booking-box';
         }
     }
 

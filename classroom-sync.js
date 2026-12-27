@@ -35,6 +35,7 @@
   if (window.ClassroomSync) return;
 
   const PEERJS_CDN = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+  const PEERJS_SRI = 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR';
   const ROOM_PREFIXES = ['CRYPT', 'VAULT', 'RUNE', 'QUILL', 'MOOR', 'BARD', 'ABBEY', 'FOLIO'];
   // 32 unambiguous characters (no 0/O, 1/I): 256 % 32 === 0, so byte-to-index mapping has no modulo bias
   const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -240,6 +241,9 @@
         }
         const script = document.createElement('script');
         script.src = PEERJS_CDN;
+        script.integrity = PEERJS_SRI;
+        script.crossOrigin = 'anonymous';
+        script.referrerPolicy = 'no-referrer';
         script.async = true;
         script.setAttribute('data-gm-peerjs', '1');
         script.onload = () => resolve(window.Peer || null);
@@ -589,7 +593,7 @@
         if (
           t.closest('#gm-teacher-presenter-hud') ||
           t.closest('[data-sync-ignore="true"]') ||
-          t.closest('form[action*="formsubmit"]')
+          t.closest('form[action*="formspree.io"], form[action*="formsubmit"], #contact-form, #lead-form, #diagnostic-call-form, #belfast-desk-dropbox-form, #checklist-lead-form, #gm-gate-email-form, #gm-dossier-email-form')
         ) {
           return;
         }

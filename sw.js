@@ -1,14 +1,13 @@
 /* ==========================================================
-   Grammar Crypt – Service Worker
-   Enables 100% offline play and PWA installation without
-   caching unrelated tutoring pages across the root domain.
+   Grammar Crypt & Core Static Assets: Service Worker
+   Enables offline Grammar Crypt play plus fast stale-while-revalidate
+   repeat-visit caching for core site-wide static bundles.
    ========================================================== */
 'use strict';
 
-const CACHE_NAME = 'grammar-crypt-v8';
+const CACHE_NAME = 'grammar-crypt-v9';
 const PRECACHE_ASSETS = [
     './grammar-crypt.html',
-    './grammar-crypt-3d.html',
     './crypt.css',
     './crypt-levels.js',
     './crypt.js',
@@ -24,10 +23,7 @@ const PRECACHE_ASSETS = [
     './icon-512.png',
     './icon-512-maskable.png',
     './assets/vendor/confetti.browser.min.js',
-    './assets/arcade/grammar_crypt.svg',
-    './assets/arcade/grammar_crypt_3d.svg',
     './assets/fonts/fonts.css',
-    './assets/fonts/fontawesome-local.css',
     './assets/fonts/jetbrains-mono-500-latin.woff2',
     './assets/fonts/jetbrains-mono-700-latin.woff2',
     './assets/fonts/playfair-display-700-latin.woff2',
@@ -35,20 +31,11 @@ const PRECACHE_ASSETS = [
     './assets/fonts/plus-jakarta-sans-700-latin.woff2',
     './assets/fonts/plus-jakarta-sans-800-latin.woff2',
     './assets/fonts/cormorant-garamond-normal-latin.woff2',
-    './assets/fonts/cormorant-garamond-italic-latin.woff2',
-    './assets/fonts/eb-garamond-normal-latin.woff2',
-    './assets/fonts/eb-garamond-italic-latin.woff2',
-    './assets/fonts/fa-solid-900.woff2',
-    './assets/fonts/fa-regular-400.woff2',
-    './assets/audio/crypt/boss-act1-goblin.mp3',
-    './assets/audio/crypt/boss-act2-wraith.mp3',
-    './assets/audio/crypt/boss-act3-lich.mp3',
-    './assets/audio/crypt/boss-act4-golem.mp3',
-    './assets/audio/crypt/boss-act5-archdemon.mp3'
+    './assets/fonts/cormorant-garamond-italic-latin.woff2'
 ];
 
-const CRYPT_ASSET_PATTERN = /(\/(grammar-crypt(-3d)?\.html|crypt\.(css|js)|crypt-levels\.js|audio\.js|course-bridge\.js|analytics(\.min)?\.js|dossier(\.min)?\.js|teacher-white-label\.js|wasm-webgl-engine\.js|arcade_physics\.wasm|manifest\.json|icon-(192|512)(-maskable)?\.png|confetti\.browser\.min\.js)|\/assets\/fonts\/(fonts\.css|fontawesome-local\.css|.*\.woff2)|\/assets\/audio\/crypt\/.*\.mp3|\/assets\/arcade\/grammar_crypt(_3d)?\.svg)$/;
-const NETWORK_FIRST_PATTERN = /\/(grammar-crypt(-3d)?\.html|crypt\.(css|js)|crypt-levels\.js|wasm-webgl-engine\.js|audio\.js|course-bridge\.js|analytics(\.min)?\.js|dossier(\.min)?\.js|teacher-white-label\.js)$/;
+const NETWORK_FIRST_PATTERN = /\/(grammar-crypt\.html|crypt\.(css|js)|crypt-levels\.js|wasm-webgl-engine\.js|audio\.js|course-bridge\.js|teacher-white-label\.js)$/;
+const SWR_STATIC_PATTERN = /(\/(style\.min\.css|site\.min\.js|analytics\.min\.js|dossier\.min\.js|arcade_physics\.wasm|manifest\.json|icon-(192|512)(-maskable)?\.png|confetti\.browser\.min\.js)|\/assets\/fonts\/(fonts\.css|.*\.woff2)|\/assets\/audio\/crypt\/.*\.mp3|\/assets\/arcade\/grammar_crypt(_3d)?\.svg)$/;
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -80,37 +67,38 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
     if (url.origin !== self.location.origin) return;
 
-    // Only intercept Grammar Crypt PWA assets; let all other site pages use standard HTTP caching.
-    if (!CRYPT_ASSET_PATTERN.test(url.pathname)) return;
+    const isNetworkFirst = NETWORK_FIRST_PATTERN.test(url.pathname);
+    const isSwrStatic = SWR_STATIC_PATTERN.test(url.pathname);
+    if (!isNetworkFirst && !isSwrStatic) return;
 
-    // Network-first for HTML and mutable JS/CSS so deployments never suffer version skew.
-    if (event.request.mode === 'navigate' || url.pathname.endsWith('.html') || NETWORK_FIRST_PATTERN.test(url.pathname)) {
+    // Normalize cache key by stripping query parameters (?v=14 / ?v=15) to avoid duplicate entries and precache misses.
+    const normalizedKey = url.origin + url.pathname;
+
+    // Network-first for Grammar Crypt HTML and app logic so deployments never suffer version skew.
+    if (isNetworkFirst) {
         event.respondWith(
             fetch(event.request)
                 .then((networkResponse) => {
                     if (networkResponse && networkResponse.status === 200) {
                         const responseClone = networkResponse.clone();
-                        const cacheKey = url.pathname.endsWith('.html') && url.search ? url.pathname : event.request;
-                        caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, responseClone));
+                        caches.open(CACHE_NAME).then((cache) => cache.put(normalizedKey, responseClone));
                     }
                     return networkResponse;
                 })
-                .catch(() =>
-                    caches.match(event.request).then((res) => res || caches.match(event.request, { ignoreSearch: true }))
-                )
+                .catch(() => caches.match(event.request, { ignoreSearch: true }))
         );
         return;
     }
 
-    // Stale-while-revalidate for audio, fonts, icons, and vendor bundles for instant offline load.
+    // Stale-while-revalidate for core static bundles, fonts, icons, and runtime-played boss audio.
     event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
+        caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
             const fetchPromise = fetch(event.request)
                 .then((networkResponse) => {
                     if (networkResponse && networkResponse.status === 200) {
                         const responseClone = networkResponse.clone();
                         caches.open(CACHE_NAME).then((cache) => {
-                            cache.put(event.request, responseClone);
+                            cache.put(normalizedKey, responseClone);
                         });
                     }
                     return networkResponse;

@@ -1201,26 +1201,26 @@
 
           <div style="background:#162032;border:1px solid #26354d;border-radius:10px;padding:13px;margin-bottom:12px;">
             <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Original Prompt</div>
-            <div style="font-size:14px;color:#e2e8f0;line-height:1.45;">"${item.prompt}"</div>
+            <div style="font-size:14px;color:#e2e8f0;line-height:1.45;">"${escapeHtml(item.prompt)}"</div>
           </div>
 
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
             <span style="background:rgba(212,175,55,0.16);border:1px solid #d4af37;color:#fde68a;font-family:monospace;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;">
-              KEYWORD: ${item.keyword} (Unchanged &bull; 3–6 words)
+              KEYWORD: ${escapeHtml(item.keyword)} (Unchanged &bull; 3–6 words)
             </span>
             <span style="font-size:11.5px;color:#94a3b8;">Tap chips or type below</span>
           </div>
 
           <div style="font-size:14.5px;color:#ffffff;font-weight:600;margin-bottom:12px;line-height:1.5;background:#111827;padding:12px;border-radius:8px;border:1px dashed #334155;">
-            ${item.frame || item.prompt}
+            ${escapeHtml(item.frame || item.prompt)}
           </div>
 
           <div id="gm-drill-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
             ${chipPool
-              .map(
-                (w) =>
-                  `<button type="button" class="gm-chip-btn" data-word="${w}" style="background:#1e293b;border:1px solid #475569;color:#f1f5f9;padding:5px 10px;border-radius:6px;font-size:12.5px;cursor:pointer;">${w}</button>`
-              )
+              .map((w) => {
+                const safeW = escapeHtml(w);
+                return `<button type="button" class="gm-chip-btn" data-word="${safeW}" style="background:#1e293b;border:1px solid #475569;color:#f1f5f9;padding:5px 10px;border-radius:6px;font-size:12.5px;cursor:pointer;">${safeW}</button>`;
+              })
               .join('')}
           </div>
 
@@ -1319,9 +1319,9 @@
           const nextDays = vaultItem ? Math.max(1, Math.round((vaultItem.intervalMs || DAY_MS) / DAY_MS)) : 2;
           feedbackEl.innerHTML = `
             <div style="font-weight:800;color:${isCorrect ? '#34d399' : '#fbbf24'};margin-bottom:4px;">
-              ${isCorrect ? `✓ Spot on! Next Ebbinghaus review scheduled in ${nextDays} days.` : `Cambridge Model: "${item.targetAnswer}"`}
+              ${isCorrect ? `✓ Spot on! Next Ebbinghaus review scheduled in ${nextDays} days.` : `Cambridge Model: "${escapeHtml(item.targetAnswer)}"`}
             </div>
-            <div style="color:#e2e8f0;margin-bottom:10px;">${item.explanation}</div>
+            <div style="color:#e2e8f0;margin-bottom:10px;">${escapeHtml(item.explanation)}</div>
             <button type="button" id="gm-drill-next" style="background:#2563eb;color:#ffffff;border:none;padding:8px 14px;border-radius:7px;font-weight:700;font-size:12.5px;cursor:pointer;">
               ${currentIdx + 1 < queue.length ? 'Next Decaying Structure &rarr;' : 'Finish Recall Drill &rarr;'}
             </button>
