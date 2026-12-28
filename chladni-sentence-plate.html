@@ -1721,7 +1721,123 @@
         display: none;
       }
     }
-  </style>
+  
+    /* Non-blocking post-interaction coaching bar (hidden on load, dismissible) */
+    .gm-desk-nudge {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 65;
+      width: min(680px, calc(100vw - 24px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      flex-wrap: wrap;
+      padding: 8px 12px 8px 16px;
+      border-radius: 999px;
+      background: rgba(14, 16, 21, 0.94);
+      border: 1px solid rgba(214, 186, 131, 0.36);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f3efe7;
+      font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+      font-size: 0.82rem;
+      line-height: 1.35;
+      animation: gmNudgeIn 0.24s ease-out;
+    }
+    .gm-desk-nudge[hidden] {
+      display: none !important;
+    }
+    @keyframes gmNudgeIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .gm-desk-nudge { animation: none; }
+    }
+    .gm-desk-nudge-copy {
+      margin: 0;
+      color: #dedad0;
+      flex: 1 1 210px;
+      min-width: 0;
+    }
+    .gm-desk-nudge-copy strong {
+      color: #f3efe7;
+      font-weight: 600;
+    }
+    .gm-desk-nudge-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gm-desk-nudge-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .gm-desk-nudge-link--primary {
+      background: #d8b46c;
+      color: #111317;
+      border: 1px solid #e6cb8f;
+    }
+    .gm-desk-nudge-link--primary:hover {
+      background: #e6cb8f;
+    }
+    .gm-desk-nudge-link--secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: #f3efe7;
+      border: 1px solid rgba(214, 186, 131, 0.34);
+    }
+    .gm-desk-nudge-link--secondary:hover {
+      background: rgba(214, 186, 131, 0.16);
+      border-color: rgba(230, 203, 143, 0.6);
+    }
+    .gm-desk-nudge-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #b2afa6;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .gm-desk-nudge-close:hover {
+      color: #f3efe7;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .gm-desk-nudge-link:focus-visible,
+    .gm-desk-nudge-close:focus-visible {
+      outline: 2px solid #e6cb8f;
+      outline-offset: 2px;
+    }
+    @media (max-width: 640px) {
+      .gm-desk-nudge {
+        border-radius: 16px;
+        padding: 10px 12px;
+      }
+      .gm-desk-nudge-link,
+      .gm-desk-nudge-close {
+        min-height: 44px;
+      }
+    }
+</style>
 </head>
 <body>
   <a href="#main-stage" class="skip-link visually-hidden">Skip to Chladni plate</a>
@@ -2099,7 +2215,7 @@
             <span class="cta-link-primary">Book a Free 15-Min Call</span>
             <span class="cta-link-secondary">Live diagnostic, zero pressure</span>
           </a>
-          <a class="cta-link" href="index.html#pricing">
+          <a class="cta-link" href="index.html?offer=async_essay_audit_19#enquiry-card">
             <span class="cta-link-primary">&pound;19 Line-by-Line Essay Audit</span>
             <span class="cta-link-secondary">Returned within 24 to 48 hours</span>
           </a>
@@ -4353,6 +4469,50 @@
       resizeCanvas();
       renderFrame();
       syncLoopState();
+    })();
+  </script>
+
+  <aside id="gm-desk-nudge" class="gm-desk-nudge" aria-label="Work with Gareth Montgomery" hidden>
+    <p class="gm-desk-nudge-copy"><strong>Want a Belfast lecturer's red pen on a full essay?</strong> Returned in 48h.</p>
+    <div class="gm-desk-nudge-actions">
+      <a class="gm-desk-nudge-link gm-desk-nudge-link--primary" href="index.html?offer=async_essay_audit_19&amp;source=chladni-sentence-plate#enquiry-card" data-track="spectacle_nudge_audit_19" data-tier="async_essay_audit_19">&pound;19 Essay Audit</a>
+      <a class="gm-desk-nudge-link gm-desk-nudge-link--secondary" href="index.html?offer=free_diagnostic_15&amp;source=chladni-sentence-plate#cal-booking-box" data-track="spectacle_nudge_call_15">Free 15-Min Call</a>
+      <button type="button" id="gm-desk-nudge-close" class="gm-desk-nudge-close" aria-label="Dismiss coaching bar">&times;</button>
+    </div>
+  </aside>
+  <script>
+    (function () {
+      var bar = document.getElementById('gm-desk-nudge');
+      var closeBtn = document.getElementById('gm-desk-nudge-close');
+      if (!bar || !closeBtn) return;
+      var KEY = 'gm_spectacle_nudge_dismissed';
+      try { if (sessionStorage.getItem(KEY) === '1') return; } catch (e) {}
+      var shown = false;
+      var interactions = 0;
+      function reveal() {
+        if (shown) return;
+        try { if (sessionStorage.getItem(KEY) === '1') return; } catch (e) {}
+        if (document.querySelector('dialog[open]')) return;
+        shown = true;
+        bar.hidden = false;
+      }
+      function onEngage(e) {
+        if (shown) return;
+        if (bar.contains(e.target)) return;
+        var t = e.target && e.target.closest ? e.target.closest('button, input, textarea, [role="tab"]') : null;
+        if (!t) return;
+        interactions += (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT') ? 2 : 1;
+        if (interactions >= 2) {
+          window.setTimeout(reveal, 700);
+        }
+      }
+      document.addEventListener('click', onEngage, { passive: true });
+      document.addEventListener('change', onEngage, { passive: true });
+      closeBtn.addEventListener('click', function () {
+        bar.hidden = true;
+        shown = true;
+        try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+      });
     })();
   </script>
   <script src="analytics.min.js?v=14" defer></script>
