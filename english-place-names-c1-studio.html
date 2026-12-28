@@ -24,7 +24,7 @@
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Reading England by Its Names: Cambridge C1 Use of English Studio" />
-  <meta name="twitter:description" content="Interactive 10-slide Cambridge C1 Use of English studio covering Parts 1 to 4 (34 marks) through English place names and cartography." />
+  <meta name="twitter:description" content="Interactive 11-slide Cambridge C1 Use of English studio covering Parts 1 to 4 (34 marks) through British and Irish place names and cartography." />
   <meta name="twitter:image" content="https://garethenglish.com/assets/place-names/speed-map-1646.jpg" />
 
   <script type="application/ld+json">
@@ -37,7 +37,7 @@
         "headline": "Reading England by Its Names: Interactive Cambridge C1 Use of English Folio",
         "url": "https://garethenglish.com/english-place-names-c1-studio.html",
         "mainEntityOfPage": "https://garethenglish.com/english-place-names-c1-studio.html",
-        "description": "Free 10-slide interactive Cambridge C1 Advanced (CAE) lesson covering Use of English Parts 1, 2, 3, and 4 (34 marks) through the history of English place names.",
+        "description": "Free 11-slide interactive Cambridge C1 Advanced (CAE) lesson covering Use of English Parts 1, 2, 3, and 4 (34 marks) through the history of British and Irish place names.",
         "inLanguage": "en-GB",
         "datePublished": "2026-12-23",
         "dateModified": "2026-12-23",
@@ -101,6 +101,10 @@
       --celtic-soft: #fbf4e4;
       --celtic-border: #e5cf9c;
 
+      --norman: #6d3b68;
+      --norman-soft: #f6eef5;
+      --norman-border: #d5bdd3;
+
       /* Enamel Signboard Accent */
       --enamel: #12352a;
       --enamel-cream: #f7f2e4;
@@ -119,10 +123,12 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
 
     html, body {
       margin: 0;
       padding: 0;
+      overflow-x: clip;
       background-color: var(--desk);
       background-image:
         radial-gradient(circle at 18% 12%, rgba(255, 253, 248, 0.65) 0%, transparent 45%),
@@ -205,6 +211,17 @@
       ::view-transition-new(folio-stage) {
         animation: none !important;
       }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @keyframes editorialReveal {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* ---------- Deck Shell ---------- */
@@ -271,7 +288,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
       padding-bottom: 0.7rem;
       border-bottom: 1px solid var(--hairline);
       margin-bottom: 1.15rem;
@@ -298,7 +316,6 @@
       font-size: 0.71rem;
       letter-spacing: 0.06em;
       color: var(--ink-muted);
-      white-space: nowrap;
     }
 
     .slide-body {
@@ -450,22 +467,60 @@
     .era-dot-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.42rem;
-      padding: 0.28rem 0.72rem;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.35rem 0.85rem;
       border-radius: 999px;
       background: var(--paper-warm);
-      border: 1px solid var(--hairline);
-      font-size: 0.77rem;
-      font-weight: 600;
+      border: 1px solid var(--hairline-strong);
+      font-size: 0.78rem;
+      font-weight: 700;
       color: var(--ink-body);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
     }
 
+    .era-dot-pill:hover {
+      transform: translateY(-1px);
+      background: #ffffff;
+      border-color: var(--ink);
+      box-shadow: 0 6px 14px -10px rgba(23, 28, 30, 0.35);
+    }
+
+    .era-dot-pill[data-era-jump="celtic"]:hover { border-color: var(--celtic); color: var(--celtic); }
+    .era-dot-pill[data-era-jump="roman"]:hover  { border-color: var(--roman);  color: var(--roman); }
+    .era-dot-pill[data-era-jump="saxon"]:hover  { border-color: var(--saxon);  color: var(--saxon); }
+    .era-dot-pill[data-era-jump="viking"]:hover { border-color: var(--viking); color: var(--viking); }
+    .era-dot-pill[data-era-jump="norman"]:hover { border-color: var(--norman); color: var(--norman); }
+
     .era-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       flex-shrink: 0;
     }
+
+    .root-origin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--paper);
+      color: var(--ink-body);
+      vertical-align: middle;
+    }
+    .root-origin-badge.era-celtic { background: var(--celtic-soft); border-color: var(--celtic-border); color: var(--celtic); }
+    .root-origin-badge.era-roman  { background: var(--roman-soft);  border-color: var(--roman-border);  color: var(--roman); }
+    .root-origin-badge.era-saxon  { background: var(--saxon-soft);  border-color: var(--saxon-border);  color: var(--saxon); }
+    .root-origin-badge.era-viking { background: var(--viking-soft); border-color: var(--viking-border); color: var(--viking); }
+    .root-origin-badge.era-norman { background: var(--norman-soft); border-color: var(--norman-border); color: var(--norman); }
 
     .archival-plate {
       margin: 0;
@@ -477,6 +532,7 @@
     }
 
     .archival-plate-inner {
+      position: relative;
       border: 1px solid rgba(23, 28, 30, 0.14);
       overflow: hidden;
       border-radius: 4px;
@@ -488,6 +544,57 @@
       height: auto;
       aspect-ratio: 14 / 10.5;
       object-fit: cover;
+      transition: transform 0.28s ease;
+    }
+
+    .plate-trigger-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    .plate-trigger-wrap img {
+      cursor: zoom-in;
+    }
+
+    .plate-trigger-wrap:hover img {
+      transform: scale(1.018);
+    }
+
+    .plate-zoom-btn {
+      position: absolute;
+      right: 0.55rem;
+      bottom: 0.55rem;
+      min-height: 44px;
+      padding: 0.35rem 0.78rem;
+      border-radius: 999px;
+      border: 1px solid rgba(252, 250, 245, 0.72);
+      background: rgba(23, 28, 30, 0.82);
+      color: #fcfaf5;
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: background-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .plate-zoom-btn:hover {
+      background: var(--saxon);
+      transform: translateY(-1px);
+    }
+
+    .plate-zoom-btn.is-compact {
+      right: 0.32rem;
+      bottom: 0.32rem;
+      min-height: 36px;
+      padding: 0.22rem 0.52rem;
+      font-size: 0.65rem;
     }
 
     .archival-plate figcaption {
@@ -597,7 +704,7 @@
     }
 
     .enamel-sign.is-revealed .sign-cue { display: none; }
-    .enamel-sign.is-revealed .sign-reveal { display: flex; }
+    .enamel-sign.is-revealed .sign-reveal { display: flex; animation: editorialReveal 0.22s ease; }
 
     .sign-sound {
       font-family: var(--mono);
@@ -680,8 +787,17 @@
     }
 
     .map-pin.is-selected .pin-ring,
-    .map-pin:hover .pin-ring {
+    .map-pin:hover .pin-ring,
+    .map-pin:focus-visible .pin-ring {
       opacity: 1;
+    }
+
+    .map-pin:focus-visible {
+      outline: none;
+    }
+
+    .map-pin:focus-visible .pin-ring {
+      stroke-width: 2.5;
     }
 
     .map-pin text {
@@ -729,8 +845,8 @@
     }
 
     .layer-btn {
-      padding: 0.42rem 0.82rem;
-      min-block-size: 36px;
+      padding: 0.48rem 0.9rem;
+      min-block-size: 44px;
       border-radius: 999px;
       border: 1px solid var(--hairline-strong);
       background: var(--paper-warm);
@@ -778,8 +894,132 @@
     .strata-card[data-era="saxon"]  { border-left-color: var(--saxon); }
     .strata-card[data-era="viking"] { border-left-color: var(--viking); }
 
+    .strata-card:hover {
+      border-color: var(--hairline-strong);
+      background: #ffffff;
+    }
+
     .strata-card.is-dimmed { opacity: 0.42; }
     .strata-card.is-active { background: #ffffff; box-shadow: 0 6px 18px -12px rgba(23, 28, 30, 0.35); }
+
+    .norman-overlay-note {
+      padding: 0.62rem 0.9rem;
+      border-radius: var(--radius-sm);
+      background: var(--norman-soft);
+      border: 1px solid var(--norman-border);
+      border-left: 4px solid var(--norman);
+      font-size: 0.8rem;
+      color: var(--ink-body);
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .norman-overlay-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* ---------- Shared Drill Progress Meter, Keycaps & Retry Missed ---------- */
+    .drill-meter-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background: var(--paper-warm);
+      border: 1px solid var(--hairline);
+    }
+
+    .drill-meter-track {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--paper-deep);
+      overflow: hidden;
+    }
+
+    .drill-meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--saxon);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide[data-accent="roman"] .drill-meter-fill  { background: var(--roman); }
+    .slide[data-accent="viking"] .drill-meter-fill { background: var(--viking); }
+    .slide[data-accent="celtic"] .drill-meter-fill { background: var(--celtic); }
+
+    .drill-meter-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .kbd-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.35rem;
+      height: 1.35rem;
+      padding: 0 0.26rem;
+      border-radius: 4px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--paper-warm);
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .p1-opt-btn.is-picked .kbd-cap,
+    .p1-opt-btn.is-right .kbd-cap,
+    .era-choice.is-correct .kbd-cap {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }
+
+    .btn-retry-missed {
+      min-height: 44px;
+      padding: 0.42rem 0.88rem;
+      border-radius: 7px;
+      border: 1.5px solid var(--roman-border);
+      background: var(--roman-soft);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--roman);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-retry-missed:hover {
+      border-color: var(--roman);
+      background: var(--roman);
+      color: #ffffff;
+    }
+
+    .btn-retry-missed.is-filtering {
+      background: var(--roman);
+      border-color: var(--roman);
+      color: #ffffff;
+    }
+
+    .btn-retry-missed[hidden] { display: none; }
+    .is-filtered-out { display: none !important; }
 
     .strata-head {
       display: flex;
@@ -858,12 +1098,18 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 0.65rem;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .town-card.is-active-kbd {
+      border-color: var(--celtic);
+      box-shadow: 0 0 0 2px var(--celtic-soft);
     }
 
     .town-card.is-solved {
       background: #ffffff;
       border-color: var(--saxon-border);
+      box-shadow: none;
     }
 
     .morpheme-row {
@@ -904,14 +1150,19 @@
     }
 
     .era-choice {
-      padding: 0.34rem 0.45rem;
+      min-height: 44px;
+      padding: 0.38rem 0.5rem;
       border-radius: 6px;
       border: 1px solid var(--hairline-strong);
       background: var(--paper);
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--ink-body);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
       transition: background-color 0.14s ease, border-color 0.14s ease;
     }
 
@@ -928,7 +1179,7 @@
       color: var(--ink-body);
     }
 
-    .town-card.is-solved .town-decoded { display: block; }
+    .town-card.is-solved .town-decoded { display: block; animation: editorialReveal 0.22s ease; }
 
     .mini-photo-strip {
       display: grid;
@@ -1135,7 +1386,7 @@
       color: var(--ink-body);
     }
 
-    .p2-key-panel.is-open { display: block; }
+    .p2-key-panel.is-open { display: block; animation: editorialReveal 0.22s ease; }
 
     /* ---------- Slide 06: CAE Part 1 Multiple-Choice Cloze ---------- */
     .p1-spread {
@@ -1242,16 +1493,21 @@
     .p1-dots {
       display: grid;
       grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 0.3rem;
+      gap: 0.32rem;
+    }
+
+    @media (max-width: 540px) {
+      .p1-dots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
 
     .p1-dot {
-      padding: 0.28rem 0;
+      min-height: 44px;
+      padding: 0.3rem 0;
       border-radius: 6px;
       border: 1px solid var(--hairline-strong);
       background: var(--paper);
       font-family: var(--mono);
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--ink-soft);
       cursor: pointer;
@@ -1296,6 +1552,7 @@
 
     .p1-opt-btn {
       text-align: left;
+      min-height: 44px;
       padding: 0.52rem 0.7rem;
       border-radius: 7px;
       border: 1.5px solid var(--hairline-strong);
@@ -1306,8 +1563,15 @@
       cursor: pointer;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 0.45rem;
       transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .p1-opt-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
     }
 
     .p1-opt-btn:hover { border-color: var(--saxon); background: var(--saxon-soft); }
@@ -1348,7 +1612,7 @@
       display: none;
     }
 
-    .p1-note.is-open { display: block; }
+    .p1-note.is-open { display: block; animation: editorialReveal 0.22s ease; }
 
     /* ---------- Slide 07: CAE Part 3 Word Formation ---------- */
     .p3-grid {
@@ -1502,7 +1766,8 @@
 
     .btn-reveal {
       width: fit-content;
-      padding: 0.36rem 0.82rem;
+      min-height: 44px;
+      padding: 0.42rem 0.88rem;
       border-radius: 7px;
       border: 1px solid var(--hairline-strong);
       background: var(--paper-warm);
@@ -1510,6 +1775,9 @@
       font-weight: 700;
       color: var(--ink);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -1541,7 +1809,7 @@
       color: var(--saxon);
     }
 
-    .reveal-box.is-open { display: block; }
+    .reveal-box.is-open { display: block; animation: editorialReveal 0.22s ease; }
 
     /* ---------- Slide 10 Unified Use of English Scoreboard ---------- */
     .uoe-board {
@@ -1781,13 +2049,16 @@
       gap: 0.35rem;
       font-size: 0.88rem;
       color: var(--ink-body);
-      flex: 1 1 420px;
+      flex: 1 1 320px;
+      min-width: 0;
     }
 
     .p4-input {
-      min-width: 195px;
-      flex: 0 1 240px;
-      padding: 0.26rem 0.55rem;
+      min-width: min(195px, 100%);
+      flex: 1 1 210px;
+      max-width: 100%;
+      min-height: 44px;
+      padding: 0.38rem 0.62rem;
       border-radius: 6px;
       border: 1.5px solid var(--hairline-strong);
       background: var(--paper);
@@ -1795,6 +2066,30 @@
       font-weight: 600;
       font-size: 0.86rem;
       color: var(--ink);
+    }
+
+    .p4-wc-badge {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.18rem 0.48rem;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--paper-warm);
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .p4-wc-badge.in-range {
+      background: var(--saxon-soft);
+      border-color: var(--saxon-border);
+      color: var(--saxon);
+    }
+
+    .p4-wc-badge.out-range {
+      background: var(--roman-soft);
+      border-color: var(--roman-border);
+      color: var(--roman);
     }
 
     .p4-input:focus {
@@ -1811,8 +2106,9 @@
     }
 
     .p4-actions .btn-reveal {
-      padding: 0.28rem 0.65rem;
-      font-size: 0.76rem;
+      min-height: 44px;
+      padding: 0.36rem 0.72rem;
+      font-size: 0.78rem;
     }
 
     .p4-feedback {
@@ -1905,6 +2201,21 @@
       background: #ffffff;
     }
 
+    .gm-toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 4.5rem;
+      z-index: 999;
+      background: #161614;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.7rem 1.1rem;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(22, 22, 20, 0.28);
+    }
+
     /* ---------- Quiet Fixed Presenter Rail ---------- */
     .presenter-rail {
       position: fixed;
@@ -1946,8 +2257,8 @@
     }
 
     .rail-btn {
-      padding: 0.4rem 0.82rem;
-      min-block-size: 36px;
+      padding: 0.44rem 0.82rem;
+      min-block-size: 44px;
       border-radius: 8px;
       border: 1px solid var(--hairline-strong);
       background: #ffffff;
@@ -1988,7 +2299,8 @@
       font-family: var(--mono);
       font-size: 0.78rem;
       font-weight: 600;
-      padding: 0.38rem 0.8rem;
+      min-block-size: 44px;
+      padding: 0.44rem 0.82rem;
       border-radius: 8px;
       border: 1px solid var(--hairline-strong);
       background: var(--paper-warm);
@@ -1997,6 +2309,158 @@
     }
 
     .rail-counter:hover { border-color: var(--ink); }
+
+    .rail-mastery {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      min-block-size: 44px;
+      padding: 0.42rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--saxon-border);
+      background: var(--saxon-soft);
+      color: var(--saxon);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rail-mastery:hover {
+      background: var(--saxon);
+      border-color: var(--saxon);
+      color: #ffffff;
+    }
+
+    .atlas-kbd-note {
+      margin-top: 0.9rem;
+      padding: 0.58rem 0.85rem;
+      border-radius: 8px;
+      background: var(--paper-warm);
+      border: 1px solid var(--hairline);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.9rem;
+      align-items: center;
+    }
+
+    /* ---------- Heritage Plate Lightbox Modal ---------- */
+    dialog.plate-lightbox {
+      width: min(980px, calc(100vw - 1.5rem));
+      max-height: calc(100dvh - 2rem);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 1rem 1.15rem;
+      box-shadow: 0 32px 80px -20px rgba(23, 28, 30, 0.48);
+    }
+
+    dialog.plate-lightbox[open] {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      animation: editorialReveal 0.2s ease;
+    }
+
+    dialog.plate-lightbox::backdrop {
+      background: rgba(18, 24, 26, 0.72);
+      backdrop-filter: blur(5px);
+    }
+
+    .lightbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .lightbox-title {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .lightbox-stage {
+      overflow: auto;
+      max-height: 66dvh;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--paper-deep);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 0.5rem;
+    }
+
+    .lightbox-stage img {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      cursor: zoom-in;
+      transition: width 0.22s ease;
+    }
+
+    .lightbox-stage.is-zoomed {
+      justify-content: flex-start;
+    }
+
+    .lightbox-stage.is-zoomed img {
+      width: 175%;
+      max-width: none;
+      cursor: zoom-out;
+    }
+
+    .lightbox-caption {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 680px) {
+      html[data-view="slides"] .deck-main {
+        padding: 0.65rem 0.65rem 7.8rem;
+      }
+      .slide {
+        padding: 1.05rem 1rem 1rem;
+      }
+      .presenter-rail {
+        padding: 0.45rem 0.6rem;
+      }
+      .rail-inner {
+        gap: 0.4rem;
+      }
+      .rail-group {
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+      .rail-btn, .rail-counter, .rail-mastery {
+        min-height: 44px;
+        padding: 0.38rem 0.62rem;
+        font-size: 0.75rem;
+      }
+      .rail-hide-mobile {
+        display: none;
+      }
+      .mini-plate {
+        grid-template-columns: 96px 1fr;
+      }
+      .mini-plate img {
+        width: 96px;
+        height: 68px;
+      }
+    }
 
     /* ---------- Native Slide Atlas Modal (<dialog closedby="any">) ---------- */
     dialog.atlas-modal {
@@ -2047,6 +2511,7 @@
 
     .atlas-jump {
       text-align: left;
+      min-height: 44px;
       padding: 0.72rem 0.9rem;
       border-radius: 8px;
       border: 1px solid var(--hairline);
@@ -2079,6 +2544,136 @@
     .atlas-jump-title {
       font-weight: 700;
       font-size: 0.88rem;
+    }
+
+    /* ---------- Slide 08: British & Irish Etymology Deep-Dive Cards ---------- */
+    .etym-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.95rem;
+    }
+
+    @media (max-width: 780px) {
+      .etym-grid { grid-template-columns: 1fr; }
+    }
+
+    .etym-card {
+      background: var(--paper-warm);
+      border: 1.5px solid var(--hairline-strong);
+      border-top: 3.5px solid var(--saxon);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .etym-card[data-etym-era="roman"]  { border-top-color: var(--roman); }
+    .etym-card[data-etym-era="viking"] { border-top-color: var(--viking); }
+    .etym-card[data-etym-era="celtic"] { border-top-color: var(--celtic); }
+
+    .etym-card.is-explored {
+      box-shadow: 0 8px 20px -14px rgba(27, 77, 62, 0.35);
+    }
+
+    .etym-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .etym-root {
+      font-family: var(--serif);
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .etym-examples {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .etym-story {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-body);
+      line-height: 1.48;
+    }
+
+    .etym-lexis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .etym-chip {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      background: var(--paper);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-body);
+    }
+
+    .etym-prompt {
+      margin: 0;
+      padding: 0.55rem 0.72rem;
+      border-left: 3px solid var(--hairline-strong);
+      background: var(--paper);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.83rem;
+      color: var(--ink);
+      line-height: 1.44;
+    }
+
+    .etym-model {
+      padding: 0.65rem 0.8rem;
+      border-radius: 6px;
+      background: var(--saxon-soft);
+      border: 1px solid var(--saxon-border);
+      font-size: 0.83rem;
+      color: var(--ink-body);
+      line-height: 1.5;
+    }
+
+    .etym-reveal-btn {
+      align-self: flex-start;
+      min-height: 44px;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .etym-reveal-btn:hover {
+      border-color: var(--saxon);
+      background: var(--saxon-soft);
+    }
+
+    .pb-strip-badge {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: var(--saxon-soft);
+      border: 1px solid var(--saxon-border);
+      color: var(--saxon);
+      white-space: nowrap;
     }
 
     @media print {
@@ -2116,17 +2711,19 @@
                 Every British road sign is a miniature history book. Four waves of languages wrote themselves across the map of England, leaving behind puzzles in spelling, logic, and geography that still sit in plain sight today.
               </p>
 
-              <div class="cover-legend" aria-label="Four historical layers">
-                <span class="era-dot-pill"><span class="era-dot" style="background:var(--celtic)"></span>Celtic</span>
-                <span class="era-dot-pill"><span class="era-dot" style="background:var(--roman)"></span>Roman</span>
-                <span class="era-dot-pill"><span class="era-dot" style="background:var(--saxon)"></span>Anglo-Saxon</span>
-                <span class="era-dot-pill"><span class="era-dot" style="background:var(--viking)"></span>Viking Danelaw</span>
+              <div class="cover-legend" role="group" aria-label="Jump to historical etymology layer">
+                <button type="button" class="era-dot-pill" data-era-jump="celtic"><span class="era-dot" style="background:var(--celtic)"></span>Celtic</button>
+                <button type="button" class="era-dot-pill" data-era-jump="roman"><span class="era-dot" style="background:var(--roman)"></span>Roman</button>
+                <button type="button" class="era-dot-pill" data-era-jump="saxon"><span class="era-dot" style="background:var(--saxon)"></span>Old English</button>
+                <button type="button" class="era-dot-pill" data-era-jump="viking"><span class="era-dot" style="background:var(--viking)"></span>Old Norse</button>
+                <button type="button" class="era-dot-pill" data-era-jump="norman"><span class="era-dot" style="background:var(--norman)"></span>Norman French</button>
               </div>
             </div>
 
             <figure class="archival-plate">
-              <div class="archival-plate-inner">
-                <img src="assets/place-names/speed-map-1646.webp" alt="1646 hand-coloured antique copperplate map of The Kingdome of England by Christopher Saxton and John Speed" width="1200" height="936" fetchpriority="high" decoding="async" />
+              <div class="archival-plate-inner plate-trigger-wrap">
+                <img src="assets/place-names/speed-map-1646.webp" alt="1646 hand-coloured antique copperplate map of The Kingdome of England by Christopher Saxton and John Speed" width="1200" height="936" fetchpriority="high" decoding="async" data-lightbox-title="The Kingdome of England (1646)" data-lightbox-caption="Hand-coloured copperplate map by Christopher Saxton and John Speed (1646). Zoom in to read county borders, Roman shires, and coastal towns." />
+                <button type="button" class="plate-zoom-btn" data-open-plate aria-label="Inspect 1646 Saxton and Speed map in lightbox">&#128269; Inspect Plate</button>
               </div>
               <figcaption>
                 <span><em>The Kingdome of England</em>, Christopher Saxton &amp; John Speed</span>
@@ -2138,7 +2735,7 @@
 
         <footer class="slide-foot">
           <span class="folio-stamp">GarethEnglish &middot; Bespoke Folio</span>
-          <span class="folio-num">01 / 10</span>
+          <span class="folio-num">01 / 11</span>
         </footer>
       </section>
 
@@ -2146,7 +2743,7 @@
       <section class="slide" data-slide="2" data-title="Warm-Up: Say These Out Loud" data-accent="roman" aria-label="Slide 2: Pronunciation Warm-Up">
         <div class="slide-meta-bar">
           <p class="kicker">01 &middot; Active Speaking Warm-Up</p>
-          <span class="coord-tag">SIGNBOARD TEST &middot; CLICK TO REVEAL</span>
+          <span class="score-pill" id="signs-score-pill" aria-live="polite">0 / 6 checked</span>
         </div>
 
         <div class="slide-body">
@@ -2237,7 +2834,7 @@
 
         <footer class="slide-foot">
           <span class="folio-stamp">Signboard Warm-Up</span>
-          <span class="folio-num">02 / 10</span>
+          <span class="folio-num">02 / 11</span>
         </footer>
       </section>
 
@@ -2323,68 +2920,68 @@
                 <!-- Town Pins (Geographically Accurate, Zero Label Collisions) -->
                 <g id="map-pins">
                   <!-- Viking -->
-                  <g class="map-pin" data-era="viking" data-town="Whitby" data-info="Whitby (Old Norse Hvitabyr): 'white settlement' on the Yorkshire coast. Almost every -by town sits inside the Danelaw." transform="translate(238 116)">
+                  <g class="map-pin" tabindex="0" role="button" aria-label="Whitby, Old Norse origin" data-era="viking" data-town="Whitby" data-info="Whitby (Old Norse Hvitabyr): 'white settlement' on the Yorkshire coast. Almost every -by town sits inside the Danelaw." transform="translate(238 116)">
                     <circle class="pin-ring" r="10" fill="none" stroke="#214d6e" stroke-width="1.5" />
                     <circle r="5" fill="#214d6e" stroke="#fcfaf5" stroke-width="1.5" />
                     <text x="9" y="3">Whitby</text>
                   </g>
-                  <g class="map-pin" data-era="viking" data-town="York" data-info="York (Jorvik): Roman Eboracum became Saxon Eoforwic, then Viking capital Jorvik, before compressing to one syllable." transform="translate(216 144)">
+                  <g class="map-pin" tabindex="0" role="button" aria-label="York, Old Norse and Roman origin" data-era="viking" data-town="York" data-info="York (Jorvik): Roman Eboracum became Saxon Eoforwic, then Viking capital Jorvik, before compressing to one syllable." transform="translate(216 144)">
                     <circle class="pin-ring" r="10" fill="none" stroke="#214d6e" stroke-width="1.5" />
                     <circle r="5" fill="#214d6e" stroke="#fcfaf5" stroke-width="1.5" />
                     <text x="9" y="3">York</text>
                   </g>
-                  <g class="map-pin" data-era="viking" data-town="Grimsby" data-info="Grimsby (Grim's -by): 'Grim's village' on the Humber estuary. Legend names Grim as a Danish fisherman." transform="translate(262 170)">
+                  <g class="map-pin" tabindex="0" role="button" aria-label="Grimsby, Old Norse origin" data-era="viking" data-town="Grimsby" data-info="Grimsby (Grim's -by): 'Grim's village' on the Humber estuary. Legend names Grim as a Danish fisherman." transform="translate(262 170)">
                     <circle class="pin-ring" r="10" fill="none" stroke="#214d6e" stroke-width="1.5" />
                     <circle r="5" fill="#214d6e" stroke="#fcfaf5" stroke-width="1.5" />
                     <text x="9" y="3">Grimsby</text>
                   </g>
-                  <g class="map-pin" data-era="viking" data-town="Derby" data-info="Derby (Old Norse Djur-by): literally 'deer village'. The Vikings renamed an earlier Saxon settlement here." transform="translate(214 210)">
+                  <g class="map-pin" tabindex="0" role="button" aria-label="Derby, Old Norse origin" data-era="viking" data-town="Derby" data-info="Derby (Old Norse Djur-by): literally 'deer village'. The Vikings renamed an earlier Saxon settlement here." transform="translate(214 210)">
                     <circle class="pin-ring" r="10" fill="none" stroke="#214d6e" stroke-width="1.5" />
                     <circle r="5" fill="#214d6e" stroke="#fcfaf5" stroke-width="1.5" />
                     <text x="9" y="3">Derby</text>
                   </g>
 
                   <!-- Roman -->
-                  <g class="map-pin" data-era="roman" data-town="Manchester" data-info="Manchester (Mamucium + castra): Roman fort built on a breast-shaped hill. Every -chester, -caster and -cester marks a Roman walled site." transform="translate(174 176)">
+                  <g class="map-pin" tabindex="0" role="button" aria-label="Manchester, Roman origin" data-era="roman" data-town="Manchester" data-info="Manchester (Mamucium + castra): Roman fort built on a breast-shaped hill. Every -chester, -caster and -cester marks a Roman walled site." transform="translate(174 176)">
                     <circle class="pin-ring" r="10" fill="none" stroke="#9e3e26" stroke-width="1.5" />
                     <circle r="5" fill="#9e3e26" stroke="#fcfaf5" stroke-width="1.5" />
                     <text x="-66" y="3">Manchester</text>
                   </g>
-                  <g class="map-pin" data-era="roman" data-town="Worcester" data-info="Worcester (Weorgoran + ceaster): Roman fortified town on the Severn. Notice how -cester drops to '-ster' in speech." transform="translate(172 270)">
+                  <g class="map-pin" tabindex="0" role="button" aria-label="Worcester, Roman origin" data-era="roman" data-town="Worcester" data-info="Worcester (Weorgoran + ceaster): Roman fortified town on the Severn. Notice how -cester drops to '-ster' in speech." transform="translate(172 270)">
                     <circle class="pin-ring" r="10" fill="none" stroke="#9e3e26" stroke-width="1.5" />
                     <circle r="5" fill="#9e3e26" stroke="#fcfaf5" stroke-width="1.5" />
                     <text x="-58" y="3">Worcester</text>
                   </g>
-                  <g class="map-pin" data-era="roman" data-town="Colchester" data-info="Colchester (Camulodunum / Colonia + castra): Britain's oldest recorded Roman town and its first Roman capital." transform="translate(300 296)">
+                  <g class="map-pin" tabindex="0" role="button" aria-label="Colchester, Roman origin" data-era="roman" data-town="Colchester" data-info="Colchester (Camulodunum / Colonia + castra): Britain's oldest recorded Roman town and its first Roman capital." transform="translate(300 296)">
                     <circle class="pin-ring" r="10" fill="none" stroke="#9e3e26" stroke-width="1.5" />
                     <circle r="5" fill="#9e3e26" stroke="#fcfaf5" stroke-width="1.5" />
                     <text x="9" y="4">Colchester</text>
                   </g>
 
                   <!-- Anglo-Saxon -->
-                  <g class="map-pin is-selected" data-era="saxon" data-town="Cambridge" data-info="Cambridge (Old English Grantabrycge): 'bridge over the River Granta'. Later softened to Cantebrigge, then Cambridge." transform="translate(270 264)">
+                  <g class="map-pin is-selected" tabindex="0" role="button" aria-label="Cambridge, Old English origin" data-era="saxon" data-town="Cambridge" data-info="Cambridge (Old English Grantabrycge): 'bridge over the River Granta'. Later softened to Cantebrigge, then Cambridge." transform="translate(270 264)">
                     <circle class="pin-ring" r="10" fill="none" stroke="#1b4d3e" stroke-width="1.5" />
                     <circle r="5.5" fill="#1b4d3e" stroke="#fcfaf5" stroke-width="1.5" />
                     <text x="9" y="3">Cambridge</text>
                   </g>
-                  <g class="map-pin" data-era="saxon" data-town="Oxford" data-info="Oxford (Old English Oxenaforda): literally 'a shallow river crossing for oxen'." transform="translate(218 302)">
+                  <g class="map-pin" tabindex="0" role="button" aria-label="Oxford, Old English origin" data-era="saxon" data-town="Oxford" data-info="Oxford (Old English Oxenaforda): literally 'a shallow river crossing for oxen'." transform="translate(218 302)">
                     <circle class="pin-ring" r="10" fill="none" stroke="#1b4d3e" stroke-width="1.5" />
                     <circle r="5" fill="#1b4d3e" stroke="#fcfaf5" stroke-width="1.5" />
                     <text x="-40" y="13">Oxford</text>
                   </g>
-                  <g class="map-pin" data-era="saxon" data-town="Stratford" data-info="Stratford (Old English straet + ford): where a paved Roman road ('street') crossed a shallow river." transform="translate(198 256)">
+                  <g class="map-pin" tabindex="0" role="button" aria-label="Stratford, Old English origin" data-era="saxon" data-town="Stratford" data-info="Stratford (Old English straet + ford): where a paved Roman road ('street') crossed a shallow river." transform="translate(198 256)">
                     <circle class="pin-ring" r="10" fill="none" stroke="#1b4d3e" stroke-width="1.5" />
                     <circle r="5" fill="#1b4d3e" stroke="#fcfaf5" stroke-width="1.5" />
                     <text x="-54" y="-5">Stratford</text>
                   </g>
 
                   <!-- Celtic -->
-                  <g class="map-pin" data-era="celtic" data-town="Castle Combe" data-info="Castle Combe (Celtic cumb): 'combe' means a deep wooded valley, surviving right across western and southern England." transform="translate(174 316)">
+                  <g class="map-pin" tabindex="0" role="button" aria-label="Castle Combe, Celtic origin" data-era="celtic" data-town="Castle Combe" data-info="Castle Combe (Celtic cumb): 'combe' means a deep wooded valley, surviving right across western and southern England." transform="translate(174 316)">
                     <circle class="pin-ring" r="10" fill="none" stroke="#946218" stroke-width="1.5" />
                     <circle r="5" fill="#946218" stroke="#fcfaf5" stroke-width="1.5" />
                     <text x="-76" y="4">Castle Combe</text>
                   </g>
-                  <g class="map-pin" data-era="celtic" data-town="Dover" data-info="Dover (Brittonic Dubras): literally 'the waters'. Rivers and coasts kept their oldest Celtic names even as empires came and went." transform="translate(316 352)">
+                  <g class="map-pin" tabindex="0" role="button" aria-label="Dover, Celtic origin" data-era="celtic" data-town="Dover" data-info="Dover (Brittonic Dubras): literally 'the waters'. Rivers and coasts kept their oldest Celtic names even as empires came and went." transform="translate(316 352)">
                     <circle class="pin-ring" r="10" fill="none" stroke="#946218" stroke-width="1.5" />
                     <circle r="5" fill="#946218" stroke="#fcfaf5" stroke-width="1.5" />
                     <text x="-38" y="4">Dover</text>
@@ -2392,24 +2989,24 @@
                 </g>
               </svg>
 
-              <div class="map-pin-readout" id="map-pin-readout">
-                <strong>Cambridge (Anglo-Saxon):</strong> Originally <em>Grantabrycge</em> ("bridge over the River Granta"). Click any town pin on the map to inspect its origin.
+              <div class="map-pin-readout" id="map-pin-readout" aria-live="polite">
+                <strong>Cambridge (Anglo-Saxon):</strong> Originally <em>Grantabrycge</em> ("bridge over the River Granta"). Click or press Enter on any town pin to inspect its origin.
               </div>
             </div>
 
             <div class="layer-panel">
               <div class="layer-tabs" role="group" aria-label="Filter map layers">
-                <button type="button" class="layer-btn" data-layer="all" aria-pressed="true">All 4 Layers</button>
-                <button type="button" class="layer-btn" data-layer="celtic" aria-pressed="false">Celtic</button>
-                <button type="button" class="layer-btn" data-layer="roman" aria-pressed="false">Roman</button>
-                <button type="button" class="layer-btn" data-layer="saxon" aria-pressed="false">Anglo-Saxon</button>
-                <button type="button" class="layer-btn" data-layer="viking" aria-pressed="false">Viking</button>
+                <button type="button" class="layer-btn" data-layer="all" aria-pressed="true">All Layers</button>
+                <button type="button" class="layer-btn" data-layer="celtic" aria-pressed="false"><span class="kbd-cap">1</span> Celtic</button>
+                <button type="button" class="layer-btn" data-layer="roman" aria-pressed="false"><span class="kbd-cap">2</span> Roman</button>
+                <button type="button" class="layer-btn" data-layer="saxon" aria-pressed="false"><span class="kbd-cap">3</span> Old English</button>
+                <button type="button" class="layer-btn" data-layer="viking" aria-pressed="false"><span class="kbd-cap">4</span> Old Norse</button>
               </div>
 
               <div class="strata-stack">
                 <button type="button" class="strata-card" data-era="celtic">
                   <div class="strata-head">
-                    <span class="strata-name">1. Celtic / Brittonic</span>
+                    <span class="strata-name">1. Celtic <span class="root-origin-badge era-celtic">Brittonic</span></span>
                     <span class="strata-dates">Before 43 AD</span>
                   </div>
                   <div class="strata-suffixes">Avon &middot; Thames &middot; Dover &middot; -combe &middot; Pen-</div>
@@ -2418,7 +3015,7 @@
 
                 <button type="button" class="strata-card" data-era="roman">
                   <div class="strata-head">
-                    <span class="strata-name">2. Roman Britain</span>
+                    <span class="strata-name">2. Roman Britain <span class="root-origin-badge era-roman">Latin</span></span>
                     <span class="strata-dates">43 to 410 AD</span>
                   </div>
                   <div class="strata-suffixes">-chester &middot; -caster &middot; -cester &middot; -port &middot; Strat-</div>
@@ -2427,7 +3024,7 @@
 
                 <button type="button" class="strata-card" data-era="saxon">
                   <div class="strata-head">
-                    <span class="strata-name">3. Anglo-Saxon (Old English)</span>
+                    <span class="strata-name">3. Anglo-Saxon <span class="root-origin-badge era-saxon">Old English</span></span>
                     <span class="strata-dates">410 to 865 AD</span>
                   </div>
                   <div class="strata-suffixes">-ham &middot; -ton &middot; -ford &middot; -bury &middot; -bridge</div>
@@ -2436,12 +3033,20 @@
 
                 <button type="button" class="strata-card" data-era="viking">
                   <div class="strata-head">
-                    <span class="strata-name">4. Viking Danelaw (Old Norse)</span>
+                    <span class="strata-name">4. Viking Danelaw <span class="root-origin-badge era-viking">Old Norse</span></span>
                     <span class="strata-dates">865 to 1066 AD</span>
                   </div>
                   <div class="strata-suffixes">-by &middot; -thorpe &middot; -thwaite &middot; -kirk &middot; -ness</div>
                   <p class="strata-note">Villages (<em>-by</em>), outlying farms (<em>-thorpe</em>), and clearings (<em>-thwaite</em>), drawing a visible line across England where Danish law once ruled.</p>
                 </button>
+
+                <div class="norman-overlay-note" id="norman-note">
+                  <div class="norman-overlay-head">
+                    <strong>5. The Norman French Overlay (1066+)</strong>
+                    <span class="root-origin-badge era-norman">Norman Scribes</span>
+                  </div>
+                  <span>Norman clerks added castles and estates (<em>Beaulieu, Richmond, -ville</em>) and softened harsh Old English spellings across the map (<em>Grantabrycge</em> &rarr; <em>Cambridge</em>; <em>Snotengaham</em> &rarr; <em>Nottingham</em>).</span>
+                </div>
               </div>
             </div>
           </div>
@@ -2449,7 +3054,7 @@
 
         <footer class="slide-foot">
           <span class="folio-stamp">Four-Layer Stratigraphy</span>
-          <span class="folio-num">03 / 10</span>
+          <span class="folio-num">03 / 11</span>
         </footer>
       </section>
 
@@ -2464,104 +3069,119 @@
           <div class="detective-top">
             <div>
               <h2>Map Detective: <em>Crack Six Real Towns</em></h2>
-              <p class="rubric">Look at the highlighted ending on each English town and pick the layer that named it.</p>
+              <p class="rubric">Look at the highlighted ending on each English town and pick the layer that named it (or press keys 1 to 4 for the highlighted card).</p>
             </div>
-            <span class="score-pill" id="detective-score">0 / 6 decoded</span>
+            <div class="uoe-btn-group">
+              <button type="button" class="btn-retry-missed" id="detective-retry-btn" hidden>Retry Missed (0)</button>
+              <button type="button" class="btn-reveal" id="detective-reset-btn">Reset</button>
+              <span class="score-pill" id="detective-score" aria-live="polite">0 / 6 decoded</span>
+            </div>
+          </div>
+
+          <div class="drill-meter-bar" aria-hidden="true">
+            <div class="drill-meter-track"><div class="drill-meter-fill" id="detective-bar"></div></div>
+            <span class="drill-meter-label" id="detective-pct">0% mastered</span>
           </div>
 
           <div class="detective-grid">
-            <article class="town-card" data-answer="viking">
+            <article class="town-card" data-town-id="whitby" data-answer="viking">
               <div>
                 <div class="morpheme-row"><span class="m-root">Whit</span><span class="m-suffix">by</span></div>
                 <p class="town-clue">North Yorkshire coast, inside the old Danelaw.</p>
               </div>
               <div class="era-choice-row">
-                <button type="button" class="era-choice" data-pick="celtic">Celtic</button>
-                <button type="button" class="era-choice" data-pick="roman">Roman</button>
-                <button type="button" class="era-choice" data-pick="saxon">Anglo-Saxon</button>
-                <button type="button" class="era-choice" data-pick="viking">Viking</button>
+                <button type="button" class="era-choice" data-pick="celtic"><span class="kbd-cap">1</span>Celtic</button>
+                <button type="button" class="era-choice" data-pick="roman"><span class="kbd-cap">2</span>Roman</button>
+                <button type="button" class="era-choice" data-pick="saxon"><span class="kbd-cap">3</span>Old English</button>
+                <button type="button" class="era-choice" data-pick="viking"><span class="kbd-cap">4</span>Old Norse</button>
               </div>
-              <div class="town-decoded"><strong>Viking (Old Norse):</strong> <em>Hv&iacute;tab&yacute;r</em> = "white settlement", likely named after pale cliffside houses or a Norse settler called Hvíti.</div>
+              <div class="town-decoded"><span class="root-origin-badge era-viking">Old Norse</span> <em>Hv&iacute;tab&yacute;r</em> = "white settlement", likely named after pale cliffside houses or a Norse settler called Hvíti.</div>
             </article>
 
-            <article class="town-card" data-answer="roman">
+            <article class="town-card" data-town-id="colchester" data-answer="roman">
               <div>
                 <div class="morpheme-row"><span class="m-root">Col</span><span class="m-suffix">chester</span></div>
                 <p class="town-clue">Essex; Britain's oldest recorded Roman town.</p>
               </div>
               <div class="era-choice-row">
-                <button type="button" class="era-choice" data-pick="celtic">Celtic</button>
-                <button type="button" class="era-choice" data-pick="roman">Roman</button>
-                <button type="button" class="era-choice" data-pick="saxon">Anglo-Saxon</button>
-                <button type="button" class="era-choice" data-pick="viking">Viking</button>
+                <button type="button" class="era-choice" data-pick="celtic"><span class="kbd-cap">1</span>Celtic</button>
+                <button type="button" class="era-choice" data-pick="roman"><span class="kbd-cap">2</span>Roman</button>
+                <button type="button" class="era-choice" data-pick="saxon"><span class="kbd-cap">3</span>Old English</button>
+                <button type="button" class="era-choice" data-pick="viking"><span class="kbd-cap">4</span>Old Norse</button>
               </div>
-              <div class="town-decoded"><strong>Roman (Latin):</strong> Fortified camp (<em>castra</em>) on the River Colne, founded by Emperor Claudius as a veteran colony.</div>
+              <div class="town-decoded"><span class="root-origin-badge era-roman">Latin / Roman</span> Fortified camp (<em>castra</em>) on the River Colne, founded by Emperor Claudius as a veteran colony.</div>
             </article>
 
-            <article class="town-card" data-answer="viking">
+            <article class="town-card" data-town-id="derby" data-answer="viking">
               <div>
                 <div class="morpheme-row"><span class="m-root">Der</span><span class="m-suffix">by</span></div>
                 <p class="town-clue">East Midlands; one of the Five Boroughs of the Danelaw.</p>
               </div>
               <div class="era-choice-row">
-                <button type="button" class="era-choice" data-pick="celtic">Celtic</button>
-                <button type="button" class="era-choice" data-pick="roman">Roman</button>
-                <button type="button" class="era-choice" data-pick="saxon">Anglo-Saxon</button>
-                <button type="button" class="era-choice" data-pick="viking">Viking</button>
+                <button type="button" class="era-choice" data-pick="celtic"><span class="kbd-cap">1</span>Celtic</button>
+                <button type="button" class="era-choice" data-pick="roman"><span class="kbd-cap">2</span>Roman</button>
+                <button type="button" class="era-choice" data-pick="saxon"><span class="kbd-cap">3</span>Old English</button>
+                <button type="button" class="era-choice" data-pick="viking"><span class="kbd-cap">4</span>Old Norse</button>
               </div>
-              <div class="town-decoded"><strong>Viking (Old Norse):</strong> <em>Dj&uacute;r-b&yacute;</em> = literally "deer village". Notice how British English still says <em>DAR-by</em>.</div>
+              <div class="town-decoded"><span class="root-origin-badge era-viking">Old Norse</span> <em>Dj&uacute;r-b&yacute;</em> = literally "deer village". Notice how British English still says <em>DAR-by</em>.</div>
             </article>
 
-            <article class="town-card" data-answer="celtic">
+            <article class="town-card" data-town-id="ilfracombe" data-answer="celtic">
               <div>
                 <div class="morpheme-row"><span class="m-root">Ilfra</span><span class="m-suffix">combe</span></div>
                 <p class="town-clue">Steep coastal valley in North Devon.</p>
               </div>
               <div class="era-choice-row">
-                <button type="button" class="era-choice" data-pick="celtic">Celtic</button>
-                <button type="button" class="era-choice" data-pick="roman">Roman</button>
-                <button type="button" class="era-choice" data-pick="saxon">Anglo-Saxon</button>
-                <button type="button" class="era-choice" data-pick="viking">Viking</button>
+                <button type="button" class="era-choice" data-pick="celtic"><span class="kbd-cap">1</span>Celtic</button>
+                <button type="button" class="era-choice" data-pick="roman"><span class="kbd-cap">2</span>Roman</button>
+                <button type="button" class="era-choice" data-pick="saxon"><span class="kbd-cap">3</span>Old English</button>
+                <button type="button" class="era-choice" data-pick="viking"><span class="kbd-cap">4</span>Old Norse</button>
               </div>
-              <div class="town-decoded"><strong>Celtic (Brittonic):</strong> Combines a Saxon man's name (<em>Alfrede</em>) with Celtic <em>cumb</em> ("deep valley"): a true hybrid name.</div>
+              <div class="town-decoded"><span class="root-origin-badge era-celtic">Celtic / Brittonic</span> Combines a Saxon man's name (<em>Alfrede</em>) with Celtic <em>cumb</em> ("deep valley"): a true hybrid name.</div>
             </article>
 
-            <article class="town-card" data-answer="saxon">
+            <article class="town-card" data-town-id="nottingham" data-answer="saxon">
               <div>
                 <div class="morpheme-row"><span class="m-root">Notting</span><span class="m-suffix">ham</span></div>
                 <p class="town-clue">Midlands city beside the River Trent.</p>
               </div>
               <div class="era-choice-row">
-                <button type="button" class="era-choice" data-pick="celtic">Celtic</button>
-                <button type="button" class="era-choice" data-pick="roman">Roman</button>
-                <button type="button" class="era-choice" data-pick="saxon">Anglo-Saxon</button>
-                <button type="button" class="era-choice" data-pick="viking">Viking</button>
+                <button type="button" class="era-choice" data-pick="celtic"><span class="kbd-cap">1</span>Celtic</button>
+                <button type="button" class="era-choice" data-pick="roman"><span class="kbd-cap">2</span>Roman</button>
+                <button type="button" class="era-choice" data-pick="saxon"><span class="kbd-cap">3</span>Old English</button>
+                <button type="button" class="era-choice" data-pick="viking"><span class="kbd-cap">4</span>Old Norse</button>
               </div>
-              <div class="town-decoded"><strong>Anglo-Saxon:</strong> Originally <em>Snotengaham</em> = "homestead of Snot's people"! Later French scribes politely dropped the opening <em>S</em>.</div>
+              <div class="town-decoded"><span class="root-origin-badge era-saxon">Old English</span> <span class="root-origin-badge era-norman">Norman Edit</span> Originally <em>Snotengaham</em> = "homestead of Snot's people"! Later Norman scribes politely dropped the opening <em>S</em>.</div>
             </article>
 
-            <article class="town-card" data-answer="saxon">
+            <article class="town-card" data-town-id="oxford" data-answer="saxon">
               <div>
                 <div class="morpheme-row"><span class="m-root">Ox</span><span class="m-suffix">ford</span></div>
                 <p class="town-clue">Where ancient cattle trails met the Thames.</p>
               </div>
               <div class="era-choice-row">
-                <button type="button" class="era-choice" data-pick="celtic">Celtic</button>
-                <button type="button" class="era-choice" data-pick="roman">Roman</button>
-                <button type="button" class="era-choice" data-pick="saxon">Anglo-Saxon</button>
-                <button type="button" class="era-choice" data-pick="viking">Viking</button>
+                <button type="button" class="era-choice" data-pick="celtic"><span class="kbd-cap">1</span>Celtic</button>
+                <button type="button" class="era-choice" data-pick="roman"><span class="kbd-cap">2</span>Roman</button>
+                <button type="button" class="era-choice" data-pick="saxon"><span class="kbd-cap">3</span>Old English</button>
+                <button type="button" class="era-choice" data-pick="viking"><span class="kbd-cap">4</span>Old Norse</button>
               </div>
-              <div class="town-decoded"><strong>Anglo-Saxon:</strong> <em>Oxenaforda</em> = "oxen's ford", a shallow place where farmers could walk cattle across the river.</div>
+              <div class="town-decoded"><span class="root-origin-badge era-saxon">Old English</span> <em>Oxenaforda</em> = "oxen's ford", a shallow place where farmers could walk cattle across the river.</div>
             </article>
           </div>
 
           <div class="mini-photo-strip">
             <figure class="mini-plate">
-              <img src="assets/place-names/whitby-abbey.webp" alt="Ruins of Whitby Abbey under bright Yorkshire skies" width="1200" height="820" loading="lazy" decoding="async" />
+              <div class="plate-trigger-wrap">
+                <img src="assets/place-names/whitby-abbey.webp" alt="Ruins of Whitby Abbey under bright Yorkshire skies" width="1200" height="820" loading="lazy" decoding="async" data-lightbox-title="Whitby Abbey, North Yorkshire" data-lightbox-caption="The cliffside ruins of Whitby Abbey overlooking the Old Norse -by harbour town inside the former Danelaw." />
+                <button type="button" class="plate-zoom-btn is-compact" data-open-plate aria-label="Zoom Whitby Abbey photograph">&#128269;</button>
+              </div>
               <figcaption><strong>Whitby Abbey, Yorkshire:</strong> Perched on a cliff above the Viking <span class="nw"><em>-by</em></span> settlement below.</figcaption>
             </figure>
             <figure class="mini-plate">
-              <img src="assets/place-names/castle-combe.webp" alt="Sunlit stone bridge and cottages in Castle Combe, Cotswolds" width="1200" height="858" loading="lazy" decoding="async" />
+              <div class="plate-trigger-wrap">
+                <img src="assets/place-names/castle-combe.webp" alt="Sunlit stone bridge and cottages in Castle Combe, Cotswolds" width="1200" height="858" loading="lazy" decoding="async" data-lightbox-title="Castle Combe, Cotswolds" data-lightbox-caption="Stone bridge and cottages tucked into the deep wooded valley described by the Brittonic word cumb." />
+                <button type="button" class="plate-zoom-btn is-compact" data-open-plate aria-label="Zoom Castle Combe photograph">&#128269;</button>
+              </div>
               <figcaption><strong>Castle Combe, Cotswolds:</strong> Tucked inside the exact steep valley that Celtic <em>cumb</em> describes.</figcaption>
             </figure>
           </div>
@@ -2569,7 +3189,7 @@
 
         <footer class="slide-foot">
           <span class="folio-stamp">Map Detective Lab</span>
-          <span class="folio-num">04 / 10</span>
+          <span class="folio-num">04 / 11</span>
         </footer>
       </section>
 
@@ -2586,10 +3206,18 @@
             <p class="rubric">Read the story and fill each gap with <strong>one word only</strong>: look for prepositions, clefts, modals, and relative links.</p>
           </div>
 
+          <div class="drill-meter-bar" aria-hidden="true">
+            <div class="drill-meter-track"><div class="drill-meter-fill" id="p2-bar"></div></div>
+            <span class="drill-meter-label" id="p2-pct">0 / 8 mastered</span>
+          </div>
+
           <div class="p2-spread">
             <div>
               <figure class="cambridge-photo">
-                <img src="assets/place-names/cambridge-bridge.webp" alt="The wooden Mathematical Bridge crossing the River Cam at Queens' College, Cambridge" width="1200" height="800" loading="lazy" decoding="async" />
+                <div class="plate-trigger-wrap">
+                  <img src="assets/place-names/cambridge-bridge.webp" alt="The wooden Mathematical Bridge crossing the River Cam at Queens' College, Cambridge" width="1200" height="800" loading="lazy" decoding="async" data-lightbox-title="Mathematical Bridge, Queens' College, Cambridge" data-lightbox-caption="Straight tangent timbers crossing the River Cam, whose modern name was coined backwards from Cambridge itself." />
+                  <button type="button" class="plate-zoom-btn is-compact" data-open-plate aria-label="Zoom Mathematical Bridge photograph">&#128269; Zoom</button>
+                </div>
                 <figcaption><strong>Mathematical Bridge, Queens' College:</strong> Built from straight tangent timbers across the River Cam.</figcaption>
               </figure>
 
@@ -2628,10 +3256,11 @@
               <div class="uoe-controls">
                 <div class="uoe-btn-group">
                   <button type="button" class="btn-reveal is-solid" id="p2-check-btn">Check Part 2</button>
+                  <button type="button" class="btn-retry-missed" id="p2-retry-btn" hidden>Retry Missed Items</button>
                   <button type="button" class="btn-reveal" id="p2-reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
                   <button type="button" class="btn-reveal" id="p2-clear-btn">Clear</button>
                 </div>
-                <span class="uoe-status" id="p2-status">Strictly one word per gap</span>
+                <span class="uoe-status" id="p2-status" aria-live="polite">Strictly one word per gap (press Enter to advance)</span>
               </div>
 
               <div class="p2-key-panel" id="p2-key-panel">
@@ -2651,7 +3280,7 @@
 
         <footer class="slide-foot">
           <span class="folio-stamp">CAE Use of English &middot; Part 2 Open Cloze</span>
-          <span class="folio-num">05 / 10</span>
+          <span class="folio-num">05 / 11</span>
         </footer>
       </section>
 
@@ -2665,7 +3294,12 @@
         <div class="slide-body">
           <div>
             <h2>A Map <em>Written by Invaders</em></h2>
-            <p class="rubric">Click any numbered gap in the article and choose the single best C1 collocation (A, B, C, or D) on the right.</p>
+            <p class="rubric">Click any numbered gap in the article and choose the single best C1 collocation (keys 1 to 4 for A to D, Enter to check).</p>
+          </div>
+
+          <div class="drill-meter-bar" aria-hidden="true">
+            <div class="drill-meter-track"><div class="drill-meter-fill" id="p1-bar"></div></div>
+            <span class="drill-meter-label" id="p1-pct">0 / 8 mastered</span>
           </div>
 
           <div class="p1-spread">
@@ -2701,10 +3335,11 @@
               <div class="uoe-controls">
                 <div class="uoe-btn-group">
                   <button type="button" class="btn-reveal is-solid" id="p1-check-btn">Check Part 1</button>
+                  <button type="button" class="btn-retry-missed" id="p1-retry-btn" hidden>Retry Missed Items</button>
                   <button type="button" class="btn-reveal" id="p1-reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
                   <button type="button" class="btn-reveal" id="p1-clear-btn">Reset</button>
                 </div>
-                <span class="uoe-status" id="p1-status">Click a gap or choose A to D</span>
+                <span class="uoe-status" id="p1-status" aria-live="polite">Click a gap or press 1 to 4</span>
               </div>
             </div>
 
@@ -2723,7 +3358,7 @@
 
         <footer class="slide-foot">
           <span class="folio-stamp">CAE Use of English &middot; Part 1 Multiple-Choice Cloze</span>
-          <span class="folio-num">06 / 10</span>
+          <span class="folio-num">06 / 11</span>
         </footer>
       </section>
 
@@ -2740,28 +3375,132 @@
             <p class="rubric">Use the root word in capitals to form one word that fits each gap. Watch for plurals, negative prefixes, and classic Cambridge spelling traps.</p>
           </div>
 
+          <div class="drill-meter-bar" aria-hidden="true">
+            <div class="drill-meter-track"><div class="drill-meter-fill" id="p3-bar"></div></div>
+            <span class="drill-meter-label" id="p3-pct">0 / 8 mastered</span>
+          </div>
+
           <div class="p3-grid" id="p3-grid"></div>
 
           <div class="uoe-controls">
             <div class="uoe-btn-group">
               <button type="button" class="btn-reveal is-solid" id="p3-check-btn">Check Part 3</button>
+              <button type="button" class="btn-retry-missed" id="p3-retry-btn" hidden>Retry Missed Items</button>
               <button type="button" class="btn-reveal" id="p3-reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
               <button type="button" class="btn-reveal" id="p3-clear-btn">Clear</button>
             </div>
-            <span class="uoe-status" id="p3-status">Check part of speech, singular/plural, and negative prefix</span>
+            <span class="uoe-status" id="p3-status" aria-live="polite">Check part of speech, singular/plural, and negative prefix</span>
           </div>
         </div>
 
         <footer class="slide-foot">
           <span class="folio-stamp">CAE Use of English &middot; Part 3 Word Formation</span>
-          <span class="folio-num">07 / 10</span>
+          <span class="folio-num">07 / 11</span>
         </footer>
       </section>
 
-      <!-- ==================== SLIDE 08: THE NAMING SALON ==================== -->
-      <section class="slide" data-slide="8" data-title="The Naming Salon: Conversation" data-accent="celtic" aria-label="Slide 8: Conversation Salon">
+      <!-- ==================== SLIDE 08: BRITISH & IRISH ETYMOLOGY CARDS ==================== -->
+      <section class="slide" data-slide="8" data-title="British &amp; Irish Etymology Cards" data-accent="celtic" aria-label="Slide 8: British and Irish Place-Name Etymology Cards">
         <div class="slide-meta-bar">
-          <p class="kicker">07 &middot; Open Conversation</p>
+          <p class="kicker">07 &middot; British &amp; Irish Etymology Deep-Dive &middot; C1 Speaking</p>
+          <span class="score-pill" id="etym-score-pill" aria-live="polite">0 / 4 explored</span>
+        </div>
+
+        <div class="slide-body">
+          <div>
+            <h2>Four Anchor Roots <em>Across Britain &amp; Ireland</em></h2>
+            <p class="rubric">Study each etymological root and its C1 lexical collocations, answer the Part 3 speaking prompt aloud, then reveal the Cambridge C1 model.</p>
+          </div>
+
+          <div class="etym-grid">
+            <article class="etym-card" data-etym-id="caster" data-etym-era="roman">
+              <div class="etym-head">
+                <span class="etym-root">-caster / -chester</span>
+                <span class="root-origin-badge era-roman">Roman Camp &middot; Latin castra</span>
+              </div>
+              <div class="etym-examples">Lancaster &middot; Doncaster &middot; Manchester &middot; Winchester &middot; Colchester</div>
+              <p class="etym-story">From Latin <em>castra</em> (fortified legionary camp), borrowed into Old English as <em>ceaster</em>. Northern accents kept the hard <em>-caster</em> sound under Norse influence, while southern speech softened it to <em>-chester</em> or <em>-cester</em>.</p>
+              <div class="etym-lexis">
+                <span class="etym-chip">fortified stronghold</span>
+                <span class="etym-chip">strategic garrison</span>
+                <span class="etym-chip">trace its origins back to</span>
+              </div>
+              <p class="etym-prompt"><strong>C1 Part 3 Prompt:</strong> Why do Roman fortified towns chosen two millennia ago so often remain major commercial hubs today?</p>
+              <button type="button" class="etym-reveal-btn" aria-expanded="false" aria-controls="etym-model-caster">&#128065;&#65039; Reveal C1 Model</button>
+              <div class="etym-model" id="etym-model-caster" hidden>
+                <strong>C1 Spoken Model:</strong> "What strikes me most is that Roman engineers rarely built a <strong>fortified stronghold</strong> at random. They picked navigable river crossings and natural supply routes, so even when the original garrison vanished, those crossroads continued to attract trade for two thousand years."
+              </div>
+            </article>
+
+            <article class="etym-card" data-etym-id="by" data-etym-era="viking">
+              <div class="etym-head">
+                <span class="etym-root">-by</span>
+                <span class="root-origin-badge era-viking">Old Norse Village &middot; b&yacute;r</span>
+              </div>
+              <div class="etym-examples">Whitby &middot; Derby &middot; Grimsby &middot; Rugby &middot; Selby</div>
+              <p class="etym-story">From Old Norse <em>b&yacute;r</em>, meaning a permanent farmstead or village. More than six hundred <em>-by</em> settlements still trace the ninth-century Danelaw treaty line north and east of Watling Street.</p>
+              <div class="etym-lexis">
+                <span class="etym-chip">linguistic boundary</span>
+                <span class="etym-chip">coexist alongside</span>
+                <span class="etym-chip">enduring footprint</span>
+              </div>
+              <p class="etym-prompt"><strong>C1 Part 3 Prompt:</strong> What does a sharp geographic line of place names reveal about how two languages settle alongside each other?</p>
+              <button type="button" class="etym-reveal-btn" aria-expanded="false" aria-controls="etym-model-by">&#128065;&#65039; Reveal C1 Model</button>
+              <div class="etym-model" id="etym-model-by" hidden>
+                <strong>C1 Spoken Model:</strong> "It shows that political borders fade far sooner than everyday speech. Where Norse settlers <strong>coexisted alongside</strong> Anglo-Saxon neighbours, their words left an <strong>enduring footprint</strong> on the map long after Danish law stopped applying."
+              </div>
+            </article>
+
+            <article class="etym-card" data-etym-id="thorpe" data-etym-era="viking">
+              <div class="etym-head">
+                <span class="etym-root">-thorpe</span>
+                <span class="root-origin-badge era-viking">Secondary Settlement &middot; &thorn;orp</span>
+              </div>
+              <div class="etym-examples">Scunthorpe &middot; Cleethorpes &middot; Mablethorpe &middot; Althorpe</div>
+              <p class="etym-story">From Old Norse <em>&thorn;orp</em>, naming an outlying hamlet or secondary farm established when a parent <em>-by</em> village ran short of arable land. It captures medieval population spill-over in a single syllable.</p>
+              <div class="etym-lexis">
+                <span class="etym-chip">outlying hamlet</span>
+                <span class="etym-chip">satellite community</span>
+                <span class="etym-chip">spill-over growth</span>
+              </div>
+              <p class="etym-prompt"><strong>C1 Part 3 Prompt:</strong> How do modern commuter towns compare with medieval secondary settlements in how they depend on larger hubs?</p>
+              <button type="button" class="etym-reveal-btn" aria-expanded="false" aria-controls="etym-model-thorpe">&#128065;&#65039; Reveal C1 Model</button>
+              <div class="etym-model" id="etym-model-thorpe" hidden>
+                <strong>C1 Spoken Model:</strong> "Just as a medieval <strong>outlying hamlet</strong> relieved pressure on fertile land around a main village, a modern <strong>satellite community</strong> absorbs housing demand around a pricey city, though rail links now bind them together far more tightly."
+              </div>
+            </article>
+
+            <article class="etym-card" data-etym-id="belfast" data-etym-era="celtic">
+              <div class="etym-head">
+                <span class="etym-root">Belfast / B&eacute;al Feirste</span>
+                <span class="root-origin-badge era-celtic">Irish Gaelic &middot; Mouth of the Farset</span>
+              </div>
+              <div class="etym-examples">B&eacute;al (mouth) + Feirste (sandy ford / Farset) &middot; Lagan Crossing</div>
+              <p class="etym-story">Irish <em>B&eacute;al Feirste</em> means "mouth of the sandy ford", marking the tidal sandbank where the River Farset joined the River Lagan. Although the Farset now flows unseen in a brick culvert beneath Belfast's High Street, the city still carries its name.</p>
+              <div class="etym-lexis">
+                <span class="etym-chip">tidal sandbank</span>
+                <span class="etym-chip">culverted waterway</span>
+                <span class="etym-chip">bilingual heritage</span>
+              </div>
+              <p class="etym-prompt"><strong>C1 Part 3 Prompt:</strong> Once an original river or ford disappears beneath city tarmac, does keeping its Gaelic or historic name still matter?</p>
+              <button type="button" class="etym-reveal-btn" aria-expanded="false" aria-controls="etym-model-belfast">&#128065;&#65039; Reveal C1 Model</button>
+              <div class="etym-model" id="etym-model-belfast" hidden>
+                <strong>C1 Spoken Model:</strong> "Very much so, in my view. Even though the Farset is now a <strong>culverted waterway</strong> hidden under High Street, the name <em>B&eacute;al Feirste</em> preserves the city's <strong>bilingual heritage</strong> and explains plain as day why people first settled at that tidal crossing."
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <footer class="slide-foot">
+          <span class="folio-stamp">British &amp; Irish Etymology Cards</span>
+          <span class="folio-num">08 / 11</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 09: THE NAMING SALON ==================== -->
+      <section class="slide" data-slide="9" data-title="The Naming Salon: Conversation" data-accent="celtic" aria-label="Slide 9: Conversation Salon">
+        <div class="slide-meta-bar">
+          <p class="kicker">08 &middot; Open Conversation</p>
           <span class="coord-tag">YORK &middot; LITTLE SHAMBLES</span>
         </div>
 
@@ -2771,7 +3510,10 @@
           <div class="salon-spread">
             <div>
               <figure class="cambridge-photo">
-                <img src="assets/place-names/york-shambles.webp" alt="Narrow timber-framed medieval lane signed Little Shambles in York" width="1200" height="800" loading="lazy" decoding="async" />
+                <div class="plate-trigger-wrap">
+                  <img src="assets/place-names/york-shambles.webp" alt="Narrow timber-framed medieval lane signed Little Shambles in York" width="1200" height="800" loading="lazy" decoding="async" data-lightbox-title="Little Shambles, York" data-lightbox-caption="Overhanging timber-framed medieval street in York, preserving the Old English root fleshammels (meat shelves)." />
+                  <button type="button" class="plate-zoom-btn is-compact" data-open-plate aria-label="Zoom Little Shambles York photograph">&#128269; Zoom</button>
+                </div>
                 <figcaption><strong>Little Shambles, York:</strong> From Old English <em>fleshammels</em> ("flesh shelves"), where medieval butchers displayed meat.</figcaption>
               </figure>
 
@@ -2815,21 +3557,32 @@
 
         <footer class="slide-foot">
           <span class="folio-stamp">The Naming Salon</span>
-          <span class="folio-num">08 / 10</span>
+          <span class="folio-num">09 / 11</span>
         </footer>
       </section>
 
-      <!-- ==================== SLIDE 09: CAE PART 4 KEY WORD TRANSFORMATIONS ==================== -->
-      <section class="slide" data-slide="9" data-title="CAE Part 4: Key Word Transformations" data-accent="roman" aria-label="Slide 9: CAE Part 4 Key Word Transformations">
+      <!-- ==================== SLIDE 10: CAE PART 4 KEY WORD TRANSFORMATIONS ==================== -->
+      <section class="slide" data-slide="10" data-title="CAE Part 4: Key Word Transformations" data-accent="roman" aria-label="Slide 10: CAE Part 4 Key Word Transformations">
         <div class="slide-meta-bar">
-          <p class="kicker">08 &middot; CAE Use of English Part 4 &middot; Key Word Transformations</p>
+          <p class="kicker">09 &middot; CAE Use of English Part 4 &middot; Key Word Transformations</p>
           <span class="score-pill" id="p4-score-pill">Part 4 &middot; 0 / 10</span>
         </div>
 
         <div class="slide-body">
-          <div>
-            <h2>Five Quick Transformations <em>From Today's Map</em></h2>
-            <p class="rubric">Click repeated words in Sentence 1 to strike out the echoes, keep the key word unchanged, and use <strong>3 to 6 words</strong>.</p>
+          <div class="detective-top">
+            <div>
+              <h2>Five Quick Transformations <em>From Today's Map</em></h2>
+              <p class="rubric">Click repeated words in Sentence 1 to strike out the echoes, keep the key word unchanged, and use <strong>3 to 6 words</strong> (press Enter to check).</p>
+            </div>
+            <div class="uoe-btn-group">
+              <button type="button" class="btn-retry-missed" id="p4-retry-btn" hidden>Retry Missed Items</button>
+              <button type="button" class="btn-reveal" id="p4-reset-btn">Reset</button>
+            </div>
+          </div>
+
+          <div class="drill-meter-bar" aria-hidden="true">
+            <div class="drill-meter-track"><div class="drill-meter-fill" id="p4-bar"></div></div>
+            <span class="drill-meter-label" id="p4-pct">0 / 10 marks</span>
           </div>
 
           <details class="strategy-drawer">
@@ -2847,15 +3600,15 @@
 
         <footer class="slide-foot">
           <span class="folio-stamp">CAE Use of English &middot; Part 4 Key Word Transformations</span>
-          <span class="folio-num">09 / 10</span>
+          <span class="folio-num">10 / 11</span>
         </footer>
       </section>
 
-      <!-- ==================== SLIDE 10: UOE SCOREBOARD, FIELD CARD & LIVE DESK NOTES ==================== -->
-      <section class="slide" data-slide="10" data-title="Use of English Scoreboard &amp; Notes" data-accent="saxon" aria-label="Slide 10: Scoreboard, Field Card and Live Notes">
+      <!-- ==================== SLIDE 11: UOE SCOREBOARD, FIELD CARD & LIVE DESK NOTES ==================== -->
+      <section class="slide" data-slide="11" data-title="Use of English Scoreboard &amp; Notes" data-accent="saxon" aria-label="Slide 11: Scoreboard, Field Card and Live Notes">
         <div class="slide-meta-bar">
-          <p class="kicker">09 &middot; Full Use of English Scoreboard &amp; Desk Pad</p>
-          <span class="coord-tag">TARGET GRADE B &middot; 24+ / 34</span>
+          <p class="kicker">10 &middot; Full Use of English Scoreboard &amp; Desk Pad</p>
+          <span class="pb-strip-badge" id="placenames-pb-badge" aria-live="polite">Personal Best: 0 / 34</span>
         </div>
 
         <div class="slide-body">
@@ -2911,9 +3664,11 @@
 
           <div class="notes-box">
             <div class="notes-head">
-              <h3>Live Desk Notes (Saved Automatically in This Browser)</h3>
+              <h3>Live Desk Notes &amp; Study Export</h3>
               <div class="rail-group">
-                <button type="button" class="btn-reveal" id="copy-notes-btn">Copy notes</button>
+                <button type="button" class="btn-reveal is-solid" id="copy-study-notes-btn">Copy Study Notes</button>
+                <button type="button" class="btn-reveal" id="share-result-btn">📤 Share Result</button>
+                <button type="button" class="btn-reveal" id="copy-notes-btn">Copy desk pad</button>
                 <button type="button" class="btn-reveal" id="clear-notes-btn">Clear</button>
               </div>
             </div>
@@ -2923,7 +3678,7 @@
 
         <footer class="slide-foot">
           <span class="folio-stamp">GarethEnglish.com &middot; Free Cambridge C1 Sample Folio</span>
-          <span class="folio-num">10 / 10</span>
+          <span class="folio-num">11 / 11</span>
         </footer>
       </section>
 
@@ -2935,15 +3690,16 @@
     <div class="rail-progress" id="rail-progress"></div>
     <div class="rail-inner">
       <div class="rail-group">
-        <a href="lab.html" class="rail-btn">&larr; Free Lab</a>
-        <a href="index.html#cal-booking-box" class="rail-btn">Book 15-Min Call</a>
-        <button type="button" class="rail-btn" id="view-toggle-btn" aria-pressed="false">Handout view</button>
-        <button type="button" class="rail-btn" id="sound-toggle-btn" aria-pressed="true" title="Toggle subtle click sound">Sound: On</button>
+        <a href="lab.html" class="rail-btn">&larr; Lab</a>
+        <a href="index.html#cal-booking-box" class="rail-btn rail-hide-mobile">Book 15-Min Call</a>
+        <button type="button" class="rail-btn rail-hide-mobile" id="view-toggle-btn" aria-pressed="false">Handout view</button>
+        <button type="button" class="rail-btn" id="sound-toggle-btn" aria-pressed="true" title="Toggle subtle click sound (M)">Sound: On</button>
+        <button type="button" class="rail-mastery" id="rail-mastery" title="View Use of English Scoreboard">UoE 0/34</button>
       </div>
 
       <div class="rail-group">
         <button type="button" class="rail-btn" id="prev-btn">&larr; Prev</button>
-        <button type="button" class="rail-counter" id="atlas-open-btn" title="Open Slide Atlas (G)">01 / 10 &middot; Atlas</button>
+        <button type="button" class="rail-counter" id="atlas-open-btn" title="Open Slide Atlas (G)">01 / 11 &middot; Atlas</button>
         <button type="button" class="rail-btn is-primary" id="next-btn">Next &rarr;</button>
       </div>
     </div>
@@ -2958,7 +3714,35 @@
       </form>
     </div>
     <div class="atlas-grid" id="atlas-grid"></div>
+    <div class="atlas-kbd-note" aria-label="Keyboard shortcuts">
+      <span><strong>Keys:</strong></span>
+      <span><span class="kbd-cap">1</span> to <span class="kbd-cap">4</span> pick option / map layer</span>
+      <span><span class="kbd-cap">Enter</span> check / advance</span>
+      <span><span class="kbd-cap">M</span> mute sound</span>
+      <span><span class="kbd-cap">G</span> open atlas</span>
+      <span><span class="kbd-cap">&larr;</span> <span class="kbd-cap">&rarr;</span> change slide</span>
+    </div>
   </dialog>
+
+  <!-- Archival Plate & Heritage Photo Lightbox Modal -->
+  <dialog id="plate-lightbox" class="plate-lightbox" closedby="any" aria-labelledby="lightbox-title">
+    <div class="lightbox-head">
+      <h2 id="lightbox-title" class="lightbox-title">Archival Plate</h2>
+      <div class="rail-group">
+        <button type="button" class="rail-btn" id="lightbox-zoom-btn" aria-pressed="false">Zoom 1.75x</button>
+        <form method="dialog">
+          <button type="submit" class="rail-btn" autofocus>Close</button>
+        </form>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lightbox-stage">
+      <img id="lightbox-img" src="assets/place-names/speed-map-1646.webp" alt="Archival plate enlarged view" width="1200" height="936" loading="lazy" decoding="async" />
+    </div>
+    <p class="lightbox-caption" id="lightbox-caption"></p>
+  </dialog>
+
+  <div id="gm-copy-toast" class="gm-toast" role="status" aria-live="polite" hidden>Result copied!</div>
+  <div id="studio-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <script>
     (function () {
@@ -2967,7 +3751,12 @@
       const slides = Array.from(document.querySelectorAll('.slide'));
       const totalSlides = slides.length;
       let currentIdx = 0;
+      const SOUND_KEY = 'ge_placenames_sfx_v1';
       let soundOn = true;
+      try {
+        const savedSfx = localStorage.getItem(SOUND_KEY);
+        if (savedSfx === 'off') soundOn = false;
+      } catch (_) {}
       let audioCtx = null;
 
       const prevBtn = document.getElementById('prev-btn');
@@ -2976,38 +3765,158 @@
       const progressEl = document.getElementById('rail-progress');
       const viewBtn = document.getElementById('view-toggle-btn');
       const soundBtn = document.getElementById('sound-toggle-btn');
+      const railMasteryBtn = document.getElementById('rail-mastery');
       const atlasDialog = document.getElementById('atlas-modal');
       const atlasGrid = document.getElementById('atlas-grid');
+      const lightboxDialog = document.getElementById('plate-lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxTitle = document.getElementById('lightbox-title');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxStage = document.getElementById('lightbox-stage');
+      const lightboxZoomBtn = document.getElementById('lightbox-zoom-btn');
+      const liveRegion = document.getElementById('studio-live');
 
-      /* ---------- Subtle Muteable Tactile Tick ---------- */
-      function softTick(freq, duration) {
-        if (!soundOn) return;
+      function announce(msg) {
+        if (!liveRegion) return;
+        liveRegion.textContent = '';
+        setTimeout(function () { liveRegion.textContent = msg; }, 20);
+      }
+
+      /* ---------- Subtle Muteable Studio Micro-Clicks (Web Audio) ---------- */
+      function getAudioCtx() {
+        if (!soundOn) return null;
         try {
           if (!audioCtx) {
             const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return;
+            if (!Ctx) return null;
             audioCtx = new Ctx();
           }
           if (audioCtx.state === 'suspended') audioCtx.resume();
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq || 460, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.028, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (duration || 0.045));
+          return audioCtx;
+        } catch (_) { return null; }
+      }
+
+      function softTick(freq, duration) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq || 460, now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(120, (freq || 460) * 0.72), now + (duration || 0.045));
+          gain.gain.setValueAtTime(0.032, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + (duration || 0.045));
           osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + (duration || 0.045));
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + (duration || 0.045));
         } catch (_) {}
       }
 
-      soundBtn.addEventListener('click', function () {
-        soundOn = !soundOn;
+      function chimeOk() {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          [560, 740].forEach(function (f, i) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + i * 0.055);
+            gain.gain.setValueAtTime(0.036, now + i * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.12);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.13);
+          });
+        } catch (_) {}
+      }
+
+      function tapErr() {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.09);
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } catch (_) {}
+      }
+
+      function syncSoundUI() {
         soundBtn.setAttribute('aria-pressed', String(soundOn));
         soundBtn.textContent = soundOn ? 'Sound: On' : 'Sound: Off';
-        if (soundOn) softTick(520, 0.04);
+      }
+      syncSoundUI();
+
+      function toggleSound() {
+        soundOn = !soundOn;
+        try { localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); } catch (_) {}
+        syncSoundUI();
+        if (soundOn) softTick(540, 0.04);
+        announce(soundOn ? 'Sound effects on' : 'Sound effects muted');
+      }
+
+      soundBtn.addEventListener('click', toggleSound);
+
+      /* ---------- Archival Plate Lightbox & Zoom Inspection ---------- */
+      function setLightboxZoom(zoomed) {
+        if (!lightboxStage || !lightboxZoomBtn) return;
+        lightboxStage.classList.toggle('is-zoomed', zoomed);
+        lightboxZoomBtn.setAttribute('aria-pressed', String(zoomed));
+        lightboxZoomBtn.textContent = zoomed ? 'Fit Plate (1x)' : 'Zoom 1.75x';
+        softTick(zoomed ? 560 : 420, 0.035);
+      }
+
+      function openPlateLightbox(imgEl) {
+        if (!lightboxDialog || !imgEl) return;
+        lightboxImg.src = imgEl.getAttribute('src') || '';
+        lightboxImg.alt = imgEl.getAttribute('alt') || 'Archival plate';
+        const w = imgEl.getAttribute('width');
+        const h = imgEl.getAttribute('height');
+        if (w) lightboxImg.setAttribute('width', w);
+        if (h) lightboxImg.setAttribute('height', h);
+        lightboxTitle.textContent = imgEl.dataset.lightboxTitle || 'Archival Plate';
+        lightboxCaption.textContent = imgEl.dataset.lightboxCaption || imgEl.alt || '';
+        setLightboxZoom(false);
+        if (typeof lightboxDialog.showModal === 'function') {
+          lightboxDialog.showModal();
+          softTick(520, 0.04);
+        }
+      }
+
+      document.querySelectorAll('.plate-trigger-wrap').forEach(function (wrap) {
+        const img = wrap.querySelector('img[data-lightbox-title]');
+        const btn = wrap.querySelector('[data-open-plate]');
+        if (img) {
+          img.addEventListener('click', function () { openPlateLightbox(img); });
+        }
+        if (btn && img) {
+          btn.addEventListener('click', function () { openPlateLightbox(img); });
+        }
       });
+
+      if (lightboxZoomBtn) {
+        lightboxZoomBtn.addEventListener('click', function () {
+          setLightboxZoom(!lightboxStage.classList.contains('is-zoomed'));
+        });
+      }
+      if (lightboxImg) {
+        lightboxImg.addEventListener('click', function () {
+          setLightboxZoom(!lightboxStage.classList.contains('is-zoomed'));
+        });
+      }
 
       /* ---------- Slide Navigation with Directional View Transitions ---------- */
       function pad2(n) {
@@ -3053,6 +3962,9 @@
 
       prevBtn.addEventListener('click', function () { goToSlide(currentIdx - 1); });
       nextBtn.addEventListener('click', function () { goToSlide(currentIdx + 1); });
+      if (railMasteryBtn) {
+        railMasteryBtn.addEventListener('click', function () { goToSlide(totalSlides - 1); });
+      }
 
       /* ---------- Handout / Slides View Toggle ---------- */
       viewBtn.addEventListener('click', function () {
@@ -3063,7 +3975,22 @@
         softTick(480, 0.04);
       });
 
-      /* ---------- Native Slide Atlas Modal ---------- */
+      /* ---------- Native Modals & Light-Dismiss Fallback ---------- */
+      function wireLightDismiss(dialog) {
+        if (!dialog || ('closedBy' in HTMLDialogElement.prototype)) return;
+        const isOutside = function (e) {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', function (e) { pressedOutside = isOutside(e); });
+        dialog.addEventListener('pointerup', function (e) {
+          if (pressedOutside && isOutside(e)) dialog.close();
+        });
+      }
+      wireLightDismiss(atlasDialog);
+      wireLightDismiss(lightboxDialog);
+
       function buildAtlas() {
         atlasGrid.innerHTML = '';
         slides.forEach(function (s, i) {
@@ -3093,45 +4020,38 @@
         }
       });
 
-      /* Light-dismiss fallback when <dialog closedby> is unavailable (Modern Web Guidance) */
-      if (!('closedBy' in HTMLDialogElement.prototype)) {
-        const isOutside = function (e, dialog) {
-          const r = dialog.getBoundingClientRect();
-          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-        };
-        let pressedOutside = false;
-        atlasDialog.addEventListener('pointerdown', function (e) { pressedOutside = isOutside(e, atlasDialog); });
-        atlasDialog.addEventListener('pointerup', function (e) {
-          if (pressedOutside && isOutside(e, atlasDialog)) atlasDialog.close();
+      /* ---------- Slide 01: Interactive Cover Legend Jumps ---------- */
+      document.querySelectorAll('[data-era-jump]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const era = btn.dataset.eraJump;
+          goToSlide(2);
+          if (era === 'norman') {
+            setMapLayer('all');
+            const normanEl = document.getElementById('norman-note');
+            if (normanEl) normanEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } else {
+            setMapLayer(era);
+          }
         });
-      }
-
-      /* Keyboard Shortcuts (Ignored while typing in inputs/textareas) */
-      document.addEventListener('keydown', function (e) {
-        if (atlasDialog.open) return;
-        const tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
-          e.preventDefault();
-          goToSlide(currentIdx + 1);
-        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-          e.preventDefault();
-          goToSlide(currentIdx - 1);
-        } else if (e.key === 'g' || e.key === 'G') {
-          e.preventDefault();
-          if (typeof atlasDialog.showModal === 'function') atlasDialog.showModal();
-        }
       });
 
       /* ---------- Slide 02: Enamel Signboards ---------- */
       const signButtons = Array.from(document.querySelectorAll('.enamel-sign'));
       const revealAllSignsBtn = document.getElementById('reveal-all-signs');
+      const signsScorePill = document.getElementById('signs-score-pill');
+
+      function updateSignsCounter() {
+        const openCount = signButtons.filter(function (b) { return b.classList.contains('is-revealed'); }).length;
+        if (signsScorePill) signsScorePill.textContent = openCount + ' / ' + signButtons.length + ' checked';
+        revealAllSignsBtn.textContent = openCount === signButtons.length ? 'Hide all signs' : 'Reveal all signs';
+      }
 
       signButtons.forEach(function (btn) {
         btn.addEventListener('click', function () {
           const open = btn.classList.toggle('is-revealed');
           btn.setAttribute('aria-expanded', String(open));
           softTick(open ? 560 : 400, 0.04);
+          updateSignsCounter();
         });
       });
 
@@ -3141,8 +4061,8 @@
           b.classList.toggle('is-revealed', !allOpen);
           b.setAttribute('aria-expanded', String(!allOpen));
         });
-        revealAllSignsBtn.textContent = allOpen ? 'Reveal all signs' : 'Hide all signs';
         softTick(540, 0.045);
+        updateSignsCounter();
       });
 
       /* ---------- Slide 03: Interactive Cartography Map ---------- */
@@ -3152,8 +4072,10 @@
       const pinReadout = document.getElementById('map-pin-readout');
       const danelawZone = document.getElementById('danelaw-zone');
       const danelawLine = document.getElementById('danelaw-line');
+      let currentMapLayer = 'all';
 
       function setMapLayer(layer) {
+        currentMapLayer = layer;
         layerBtns.forEach(function (b) {
           b.setAttribute('aria-pressed', String(b.dataset.layer === layer));
         });
@@ -3186,48 +4108,193 @@
         });
       });
 
+      function selectMapPin(pin) {
+        mapPins.forEach(function (p) { p.classList.remove('is-selected'); });
+        pin.classList.add('is-selected');
+        pinReadout.innerHTML = '<strong>' + pin.dataset.town + ':</strong> ' + pin.dataset.info;
+        softTick(580, 0.045);
+      }
+
       mapPins.forEach(function (pin) {
-        pin.addEventListener('click', function () {
-          mapPins.forEach(function (p) { p.classList.remove('is-selected'); });
-          pin.classList.add('is-selected');
-          pinReadout.innerHTML = '<strong>' + pin.dataset.town + ':</strong> ' + pin.dataset.info;
-          softTick(580, 0.045);
+        pin.addEventListener('click', function () { selectMapPin(pin); });
+        pin.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectMapPin(pin);
+          }
         });
       });
 
       /* ---------- Slide 04: Map Detective Morpheme Lab ---------- */
       const townCards = Array.from(document.querySelectorAll('.town-card'));
       const detectiveScore = document.getElementById('detective-score');
+      const detectiveBar = document.getElementById('detective-bar');
+      const detectivePct = document.getElementById('detective-pct');
+      const detectiveRetryBtn = document.getElementById('detective-retry-btn');
+      const detectiveResetBtn = document.getElementById('detective-reset-btn');
+      const detectiveMissed = new Set();
+      let detectiveFilterMissed = false;
 
-      function updateDetectiveScore() {
+      function syncDetectiveUI() {
         const solved = townCards.filter(function (c) { return c.classList.contains('is-solved'); }).length;
+        const pct = Math.round((solved / townCards.length) * 100);
         detectiveScore.textContent = solved + ' / ' + townCards.length + ' decoded';
+        if (detectiveBar) detectiveBar.style.width = pct + '%';
+        if (detectivePct) detectivePct.textContent = pct + '% mastered';
+
+        if (detectiveMissed.size > 0) {
+          detectiveRetryBtn.hidden = false;
+          detectiveRetryBtn.classList.toggle('is-filtering', detectiveFilterMissed);
+          detectiveRetryBtn.textContent = detectiveFilterMissed
+            ? 'Show All Towns'
+            : 'Retry Missed (' + detectiveMissed.size + ')';
+        } else {
+          detectiveFilterMissed = false;
+          detectiveRetryBtn.hidden = true;
+          detectiveRetryBtn.classList.remove('is-filtering');
+        }
+
+        townCards.forEach(function (c) {
+          const hide = detectiveFilterMissed && !detectiveMissed.has(c.dataset.townId);
+          c.classList.toggle('is-filtered-out', hide);
+          c.classList.remove('is-active-kbd');
+        });
+
+        const nextUnsolved = townCards.find(function (c) {
+          return !c.classList.contains('is-filtered-out') && !c.classList.contains('is-solved');
+        });
+        if (nextUnsolved) nextUnsolved.classList.add('is-active-kbd');
+      }
+
+      function pickTownEra(card, pick) {
+        if (!card || card.classList.contains('is-solved')) return;
+        const answer = card.dataset.answer;
+        const btn = card.querySelector('.era-choice[data-pick="' + pick + '"]');
+        if (!btn) return;
+        if (pick === answer) {
+          btn.classList.add('is-correct');
+          card.classList.add('is-solved');
+          if (detectiveFilterMissed) {
+            detectiveMissed.delete(card.dataset.townId);
+          }
+          chimeOk();
+          syncDetectiveUI();
+          announce(card.dataset.townId + ' decoded correctly');
+        } else {
+          btn.classList.add('is-wrong');
+          detectiveMissed.add(card.dataset.townId);
+          tapErr();
+          syncDetectiveUI();
+          announce('Try another historical layer for ' + card.dataset.townId);
+        }
       }
 
       townCards.forEach(function (card) {
-        const answer = card.dataset.answer;
         const buttons = Array.from(card.querySelectorAll('.era-choice'));
         buttons.forEach(function (btn) {
           btn.addEventListener('click', function () {
-            if (card.classList.contains('is-solved')) return;
-            if (btn.dataset.pick === answer) {
-              btn.classList.add('is-correct');
-              card.classList.add('is-solved');
-              softTick(640, 0.055);
-              updateDetectiveScore();
-            } else {
-              btn.classList.add('is-wrong');
-              softTick(270, 0.06);
-            }
+            pickTownEra(card, btn.dataset.pick);
           });
         });
       });
 
-      /* ---------- Unified Live Use of English Scoreboard ---------- */
+      detectiveRetryBtn.addEventListener('click', function () {
+        if (detectiveFilterMissed) {
+          detectiveFilterMissed = false;
+          softTick(440, 0.04);
+          syncDetectiveUI();
+          return;
+        }
+        detectiveFilterMissed = true;
+        townCards.forEach(function (c) {
+          if (detectiveMissed.has(c.dataset.townId)) {
+            c.classList.remove('is-solved');
+            c.querySelectorAll('.era-choice').forEach(function (b) {
+              b.classList.remove('is-correct', 'is-wrong');
+            });
+          }
+        });
+        softTick(520, 0.045);
+        syncDetectiveUI();
+        announce('Retrying ' + detectiveMissed.size + ' missed towns');
+      });
+
+      detectiveResetBtn.addEventListener('click', function () {
+        detectiveMissed.clear();
+        detectiveFilterMissed = false;
+        townCards.forEach(function (c) {
+          c.classList.remove('is-solved', 'is-filtered-out');
+          c.querySelectorAll('.era-choice').forEach(function (b) {
+            b.classList.remove('is-correct', 'is-wrong');
+          });
+        });
+        softTick(420, 0.04);
+        syncDetectiveUI();
+      });
+
+      syncDetectiveUI();
+
+      /* ---------- Unified Live Use of English Scoreboard & Personal Best ---------- */
       const uoeScores = { p1: 0, p2: 0, p3: 0, p4: 0 };
       const p4MarksMap = {};
+      const PLACENAMES_BEST_KEY = 'gm_placenames_best_v1';
+      const STUDY_DAYS_KEY = 'gm_study_days_v1';
+      function recordStudyDay() {
+        try {
+          if (/[?&]selftest=1\b/.test(location.search)) return;
+          const d = new Date();
+          const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          const raw = localStorage.getItem(STUDY_DAYS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          const list = Array.isArray(parsed)
+            ? parsed.filter(function (item) { return typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item); })
+            : [];
+          if (list.indexOf(today) === -1) {
+            list.push(today);
+            list.sort();
+            localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-90)));
+          }
+        } catch (_) {}
+      }
+      let placenamesBest = { bestTotal: 0, bestEtymology: 0 };
+      try {
+        const rawBest = localStorage.getItem(PLACENAMES_BEST_KEY);
+        if (rawBest) {
+          const parsed = JSON.parse(rawBest);
+          if (parsed && typeof parsed.bestTotal === 'number') {
+            placenamesBest = Object.assign(placenamesBest, parsed);
+          }
+        }
+      } catch (_) {}
+
+      const exploredEtym = new Set();
+
+      function savePlacenamesBest(total) {
+        let changed = false;
+        if (typeof total === 'number' && total > placenamesBest.bestTotal) {
+          placenamesBest.bestTotal = total;
+          changed = true;
+        }
+        if (exploredEtym.size > placenamesBest.bestEtymology) {
+          placenamesBest.bestEtymology = exploredEtym.size;
+          changed = true;
+        }
+        if (changed) {
+          placenamesBest.updatedAt = new Date().toISOString();
+          try { localStorage.setItem(PLACENAMES_BEST_KEY, JSON.stringify(placenamesBest)); } catch (_) {}
+        }
+        if ((typeof total === 'number' && total > 0) || exploredEtym.size > 0) {
+          recordStudyDay();
+        }
+        const pbBadge = document.getElementById('placenames-pb-badge');
+        if (pbBadge) {
+          pbBadge.textContent = 'Personal Best: ' + placenamesBest.bestTotal + ' / 34 · Roots: ' + Math.max(exploredEtym.size, placenamesBest.bestEtymology) + '/4';
+        }
+      }
 
       function syncScoreboard() {
+        const total = uoeScores.p1 + uoeScores.p2 + uoeScores.p3 + uoeScores.p4;
+        savePlacenamesBest(total);
         const p1Pill = document.getElementById('p1-score-pill');
         const p2Pill = document.getElementById('p2-score-pill');
         const p3Pill = document.getElementById('p3-score-pill');
@@ -3236,6 +4303,23 @@
         if (p2Pill) p2Pill.textContent = 'Part 2 · ' + uoeScores.p2 + ' / 8';
         if (p3Pill) p3Pill.textContent = 'Part 3 · ' + uoeScores.p3 + ' / 8';
         if (p4Pill) p4Pill.textContent = 'Part 4 · ' + uoeScores.p4 + ' / 10';
+        const p1Bar = document.getElementById('p1-bar');
+        const p1Pct = document.getElementById('p1-pct');
+        const p2Bar = document.getElementById('p2-bar');
+        const p2Pct = document.getElementById('p2-pct');
+        const p3Bar = document.getElementById('p3-bar');
+        const p3Pct = document.getElementById('p3-pct');
+        const p4Bar = document.getElementById('p4-bar');
+        const p4Pct = document.getElementById('p4-pct');
+        if (p1Bar) p1Bar.style.width = ((uoeScores.p1 / 8) * 100) + '%';
+        if (p1Pct) p1Pct.textContent = uoeScores.p1 + ' / 8 mastered';
+        if (p2Bar) p2Bar.style.width = ((uoeScores.p2 / 8) * 100) + '%';
+        if (p2Pct) p2Pct.textContent = uoeScores.p2 + ' / 8 mastered';
+        if (p3Bar) p3Bar.style.width = ((uoeScores.p3 / 8) * 100) + '%';
+        if (p3Pct) p3Pct.textContent = uoeScores.p3 + ' / 8 mastered';
+        if (p4Bar) p4Bar.style.width = ((uoeScores.p4 / 10) * 100) + '%';
+        if (p4Pct) p4Pct.textContent = uoeScores.p4 + ' / 10 marks';
+        if (railMasteryBtn) railMasteryBtn.textContent = 'UoE ' + total + '/34';
         const sb1 = document.getElementById('sb-p1');
         const sb2 = document.getElementById('sb-p2');
         const sb3 = document.getElementById('sb-p3');
@@ -3245,8 +4329,35 @@
         if (sb2) sb2.textContent = uoeScores.p2 + ' / 8';
         if (sb3) sb3.textContent = uoeScores.p3 + ' / 8';
         if (sb4) sb4.textContent = uoeScores.p4 + ' / 10';
-        if (sbT) sbT.textContent = (uoeScores.p1 + uoeScores.p2 + uoeScores.p3 + uoeScores.p4) + ' / 34';
+        if (sbT) sbT.textContent = total + ' / 34';
       }
+
+      /* ---------- Slide 08: British & Irish Etymology Cards ---------- */
+      const etymScorePill = document.getElementById('etym-score-pill');
+      document.querySelectorAll('.etym-card').forEach(function (card) {
+        const btn = card.querySelector('.etym-reveal-btn');
+        const targetId = btn ? btn.getAttribute('aria-controls') : '';
+        const panel = targetId ? document.getElementById(targetId) : null;
+        if (!btn || !panel) return;
+        btn.addEventListener('click', function () {
+          const isHidden = panel.hasAttribute('hidden');
+          if (isHidden) {
+            panel.removeAttribute('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+            btn.textContent = 'Hide C1 Model';
+            exploredEtym.add(card.dataset.etymId);
+            card.classList.add('is-explored');
+            if (etymScorePill) etymScorePill.textContent = exploredEtym.size + ' / 4 explored';
+            savePlacenamesBest(uoeScores.p1 + uoeScores.p2 + uoeScores.p3 + uoeScores.p4);
+            chimeOk();
+          } else {
+            panel.setAttribute('hidden', '');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.innerHTML = '&#128065;&#65039; Reveal C1 Model';
+            softTick(410, 0.035);
+          }
+        });
+      });
 
       /* ---------- Slide 05: CAE Part 2 Open Cloze ---------- */
       const P2_ANSWERS = {
@@ -3264,19 +4375,26 @@
       const p2Status = document.getElementById('p2-status');
       const p2KeyPanel = document.getElementById('p2-key-panel');
       const p2CheckBtn = document.getElementById('p2-check-btn');
+      const p2RetryBtn = document.getElementById('p2-retry-btn');
       const p2RevealBtn = document.getElementById('p2-reveal-btn');
       const p2ClearBtn = document.getElementById('p2-clear-btn');
 
-      p2CheckBtn.addEventListener('click', function () {
+      function checkP2() {
         let correct = 0;
+        let missed = 0;
         let multiWordWarn = false;
         p2Inputs.forEach(function (inp) {
           const id = inp.dataset.p2;
           const val = (inp.value || '').trim().toLowerCase();
           inp.classList.remove('is-ok', 'is-err');
-          if (!val) return;
+          if (!val) {
+            missed++;
+            inp.classList.add('is-err');
+            return;
+          }
           if (val.split(/\s+/).length > 1) {
             multiWordWarn = true;
+            missed++;
             inp.classList.add('is-err');
             return;
           }
@@ -3284,15 +4402,48 @@
             inp.classList.add('is-ok');
             correct++;
           } else {
+            missed++;
             inp.classList.add('is-err');
           }
         });
         uoeScores.p2 = correct;
         syncScoreboard();
+        p2RetryBtn.hidden = missed === 0;
+        p2RetryBtn.textContent = 'Retry Missed (' + missed + ')';
         p2Status.textContent = multiWordWarn
           ? correct + ' / 8 right (remember: strictly ONE word per gap)'
-          : correct + ' / 8 right';
-        softTick(correct >= 6 ? 650 : 420, 0.05);
+          : (correct === 8 ? '8 / 8 mastered!' : correct + ' / 8 right');
+        if (correct >= 6) chimeOk();
+        else tapErr();
+      }
+
+      p2CheckBtn.addEventListener('click', checkP2);
+
+      p2Inputs.forEach(function (inp, idx) {
+        inp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const nextInp = p2Inputs.slice(idx + 1).find(function (el) { return !el.classList.contains('is-ok'); });
+            if (nextInp) nextInp.focus();
+            else checkP2();
+          }
+        });
+      });
+
+      p2RetryBtn.addEventListener('click', function () {
+        let firstMissed = null;
+        p2Inputs.forEach(function (inp) {
+          if (!inp.classList.contains('is-ok')) {
+            inp.value = '';
+            inp.classList.remove('is-err');
+            if (!firstMissed) firstMissed = inp;
+          }
+        });
+        p2KeyPanel.classList.remove('is-open');
+        p2RevealBtn.textContent = '👁️ Reveal Cambridge Model';
+        p2Status.textContent = 'Cleared missed gaps: fill the remaining blanks';
+        softTick(500, 0.04);
+        if (firstMissed) firstMissed.focus();
       });
 
       p2RevealBtn.addEventListener('click', function () {
@@ -3315,9 +4466,10 @@
         });
         p2KeyPanel.classList.remove('is-open');
         p2RevealBtn.textContent = '👁️ Reveal Cambridge Model';
+        p2RetryBtn.hidden = true;
         uoeScores.p2 = 0;
         syncScoreboard();
-        p2Status.textContent = 'Strictly one word per gap';
+        p2Status.textContent = 'Strictly one word per gap (press Enter to advance)';
       });
 
       /* ---------- Slide 06: CAE Part 1 Multiple-Choice Cloze ---------- */
@@ -3333,6 +4485,7 @@
       ];
 
       const p1Picked = {};
+      const p1MissedIds = new Set();
       let p1Checked = false;
       let p1ActiveId = 1;
 
@@ -3345,10 +4498,23 @@
       const p1Note = document.getElementById('p1-note');
       const p1Status = document.getElementById('p1-status');
       const p1CheckBtn = document.getElementById('p1-check-btn');
+      const p1RetryBtn = document.getElementById('p1-retry-btn');
       const p1RevealBtn = document.getElementById('p1-reveal-btn');
       const p1ClearBtn = document.getElementById('p1-clear-btn');
 
       const LETTERS = ['A', 'B', 'C', 'D'];
+
+      function selectP1Option(idx) {
+        const item = P1_DATA[p1ActiveId - 1];
+        if (!item) return;
+        p1Picked[item.id] = idx;
+        p1Checked = false;
+        softTick(540, 0.035);
+        const nextMissing = P1_DATA.find(function (d) { return d.id > item.id && p1Picked[d.id] === undefined; });
+        if (nextMissing) p1ActiveId = nextMissing.id;
+        else if (item.id < 8) p1ActiveId = item.id + 1;
+        renderP1();
+      }
 
       function renderP1() {
         const item = P1_DATA[p1ActiveId - 1];
@@ -3403,14 +4569,8 @@
             if (idx === item.ans) ob.classList.add('is-right');
             else if (p1Picked[item.id] === idx) ob.classList.add('is-wrong');
           }
-          ob.innerHTML = '<span class="opt-ltr">' + LETTERS[idx] + '</span><span>' + optWord + '</span>';
-          ob.addEventListener('click', function () {
-            p1Picked[item.id] = idx;
-            p1Checked = false;
-            softTick(540, 0.035);
-            if (item.id < 8) p1ActiveId = item.id + 1;
-            renderP1();
-          });
+          ob.innerHTML = '<span class="p1-opt-main"><span class="opt-ltr">' + LETTERS[idx] + '</span><span>' + optWord + '</span></span><span class="kbd-cap">' + (idx + 1) + '</span>';
+          ob.addEventListener('click', function () { selectP1Option(idx); });
           p1OptionsWrap.appendChild(ob);
         });
 
@@ -3430,21 +4590,44 @@
         });
       });
 
-      p1CheckBtn.addEventListener('click', function () {
+      function checkP1() {
         p1Checked = true;
+        p1MissedIds.clear();
         let correct = 0;
         P1_DATA.forEach(function (d) {
           if (p1Picked[d.id] === d.ans) correct++;
+          else p1MissedIds.add(d.id);
         });
         uoeScores.p1 = correct;
         syncScoreboard();
-        p1Status.textContent = correct + ' / 8 right (click any gap to read why)';
-        softTick(correct >= 6 ? 650 : 420, 0.05);
+        p1RetryBtn.hidden = p1MissedIds.size === 0;
+        p1RetryBtn.textContent = 'Retry Missed (' + p1MissedIds.size + ')';
+        p1Status.textContent = correct === 8
+          ? '8 / 8 mastered! Click any gap to review C1 collocation notes.'
+          : correct + ' / 8 right (click any gap to read why)';
+        if (correct >= 6) chimeOk();
+        else tapErr();
+        renderP1();
+      }
+
+      p1CheckBtn.addEventListener('click', checkP1);
+
+      p1RetryBtn.addEventListener('click', function () {
+        const missedList = Array.from(p1MissedIds);
+        if (!missedList.length) return;
+        missedList.forEach(function (id) { delete p1Picked[id]; });
+        p1Checked = false;
+        p1ActiveId = missedList[0];
+        p1RetryBtn.hidden = true;
+        p1Status.textContent = 'Retrying ' + missedList.length + ' missed gap(s): pick 1 to 4';
+        softTick(510, 0.04);
         renderP1();
       });
 
       p1RevealBtn.addEventListener('click', function () {
         P1_DATA.forEach(function (d) { p1Picked[d.id] = d.ans; });
+        p1MissedIds.clear();
+        p1RetryBtn.hidden = true;
         p1Checked = true;
         uoeScores.p1 = 8;
         syncScoreboard();
@@ -3455,11 +4638,13 @@
 
       p1ClearBtn.addEventListener('click', function () {
         P1_DATA.forEach(function (d) { delete p1Picked[d.id]; });
+        p1MissedIds.clear();
+        p1RetryBtn.hidden = true;
         p1Checked = false;
         p1ActiveId = 1;
         uoeScores.p1 = 0;
         syncScoreboard();
-        p1Status.textContent = 'Click a gap or choose A to D';
+        p1Status.textContent = 'Click a gap or press 1 to 4';
         renderP1();
       });
 
@@ -3480,9 +4665,11 @@
       const p3Grid = document.getElementById('p3-grid');
       const p3Status = document.getElementById('p3-status');
       const p3CheckBtn = document.getElementById('p3-check-btn');
+      const p3RetryBtn = document.getElementById('p3-retry-btn');
       const p3RevealBtn = document.getElementById('p3-reveal-btn');
       const p3ClearBtn = document.getElementById('p3-clear-btn');
       const p3Refs = [];
+      let p3FilterMissed = false;
 
       P3_DATA.forEach(function (item) {
         const card = document.createElement('article');
@@ -3512,16 +4699,19 @@
         card.appendChild(line);
         card.appendChild(fb);
         p3Grid.appendChild(card);
-        p3Refs.push({ item: item, inp: inp, fb: fb });
+        p3Refs.push({ item: item, card: card, inp: inp, fb: fb });
       });
 
-      p3CheckBtn.addEventListener('click', function () {
+      function checkP3() {
         let correct = 0;
+        let missed = 0;
         p3Refs.forEach(function (ref) {
           const val = (ref.inp.value || '').trim().toLowerCase();
           ref.inp.classList.remove('is-ok', 'is-err');
           ref.fb.className = 'p3-fb';
           if (!val) {
+            missed++;
+            ref.inp.classList.add('is-err');
             ref.fb.textContent = '';
             return;
           }
@@ -3531,6 +4721,7 @@
             ref.fb.textContent = 'Spot on · ' + ref.item.model;
             correct++;
           } else {
+            missed++;
             ref.inp.classList.add('is-err');
             ref.fb.className = 'p3-fb warn';
             if (ref.item.id === 2 && val === 'pronounciation') {
@@ -3542,12 +4733,71 @@
         });
         uoeScores.p3 = correct;
         syncScoreboard();
-        p3Status.textContent = correct + ' / 8 right';
-        softTick(correct >= 6 ? 650 : 420, 0.05);
+        if (missed === 0) {
+          p3FilterMissed = false;
+          p3Refs.forEach(function (ref) { ref.card.classList.remove('is-filtered-out'); });
+          p3RetryBtn.hidden = true;
+          p3RetryBtn.classList.remove('is-filtering');
+        } else {
+          p3RetryBtn.hidden = false;
+          p3RetryBtn.textContent = p3FilterMissed ? 'Show All 8 Roots' : 'Retry Missed (' + missed + ')';
+        }
+        p3Status.textContent = correct === 8 ? '8 / 8 mastered!' : correct + ' / 8 right';
+        if (correct >= 6) chimeOk();
+        else tapErr();
+      }
+
+      p3Refs.forEach(function (ref, idx) {
+        ref.inp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const nextRef = p3Refs.slice(idx + 1).find(function (r) {
+              return !r.card.classList.contains('is-filtered-out') && !r.inp.classList.contains('is-ok');
+            });
+            if (nextRef) nextRef.inp.focus();
+            else checkP3();
+          }
+        });
+      });
+
+      p3CheckBtn.addEventListener('click', checkP3);
+
+      p3RetryBtn.addEventListener('click', function () {
+        if (p3FilterMissed) {
+          p3FilterMissed = false;
+          p3Refs.forEach(function (ref) { ref.card.classList.remove('is-filtered-out'); });
+          p3RetryBtn.classList.remove('is-filtering');
+          const missed = p3Refs.filter(function (r) { return !r.inp.classList.contains('is-ok'); }).length;
+          p3RetryBtn.textContent = 'Retry Missed (' + missed + ')';
+          softTick(430, 0.04);
+          return;
+        }
+        p3FilterMissed = true;
+        let firstMissed = null;
+        p3Refs.forEach(function (ref) {
+          const isOk = ref.inp.classList.contains('is-ok');
+          ref.card.classList.toggle('is-filtered-out', isOk);
+          if (!isOk) {
+            ref.inp.value = '';
+            ref.inp.classList.remove('is-err');
+            ref.fb.className = 'p3-fb';
+            ref.fb.textContent = '';
+            if (!firstMissed) firstMissed = ref.inp;
+          }
+        });
+        p3RetryBtn.classList.add('is-filtering');
+        p3RetryBtn.textContent = 'Show All 8 Roots';
+        p3Status.textContent = 'Filtered to missed roots only';
+        softTick(520, 0.04);
+        if (firstMissed) firstMissed.focus();
       });
 
       p3RevealBtn.addEventListener('click', function () {
+        p3FilterMissed = false;
+        p3RetryBtn.hidden = true;
+        p3RetryBtn.classList.remove('is-filtering');
         p3Refs.forEach(function (ref) {
+          ref.card.classList.remove('is-filtered-out');
           ref.inp.value = ref.item.model;
           ref.inp.classList.remove('is-err');
           ref.inp.classList.add('is-ok');
@@ -3561,7 +4811,11 @@
       });
 
       p3ClearBtn.addEventListener('click', function () {
+        p3FilterMissed = false;
+        p3RetryBtn.hidden = true;
+        p3RetryBtn.classList.remove('is-filtering');
         p3Refs.forEach(function (ref) {
+          ref.card.classList.remove('is-filtered-out');
           ref.inp.value = '';
           ref.inp.classList.remove('is-ok', 'is-err');
           ref.fb.className = 'p3-fb';
@@ -3590,7 +4844,7 @@
         });
       });
 
-      /* ---------- Slide 09: Optional 5-Item CAE Part 4 Sprint ---------- */
+      /* ---------- Slide 09: 5-Item CAE Part 4 Sprint ---------- */
       const PART4_DATA = [
         {
           id: 1,
@@ -3648,7 +4902,42 @@
         return (str || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9'\s-]/g, '').replace(/\s+/g, ' ').trim();
       }
 
+      const NON_POSS_S = new Set(['it', 'that', 'there', 'what', 'who', 'where', 'how', 'he', 'she', 'let', 'here']);
+      function countCambridgeWords(str) {
+        const toks = normalizeAns(str).split(/\s+/).filter(Boolean);
+        let n = 0;
+        toks.forEach(function (w) {
+          if (w === 'cannot') n += 1;
+          else if (/[a-z]n't$/.test(w) || /[a-z]'(ve|d|ll|re|m)$/.test(w)) n += 2;
+          else if (/'s$/.test(w) && NON_POSS_S.has(w.slice(0, -2))) n += 2;
+          else n += 1;
+        });
+        return n;
+      }
+
       const p4Stack = document.getElementById('p4-stack');
+      const p4RetryBtn = document.getElementById('p4-retry-btn');
+      const p4ResetBtn = document.getElementById('p4-reset-btn');
+      const p4Refs = [];
+      const p4AttemptedWrong = new Set();
+      let p4FilterMissed = false;
+
+      function syncP4RetryUI() {
+        const missed = p4Refs.filter(function (r) {
+          return p4AttemptedWrong.has(r.item.id) && p4MarksMap[r.item.id] !== 2;
+        });
+        if (missed.length > 0) {
+          p4RetryBtn.hidden = false;
+          p4RetryBtn.classList.toggle('is-filtering', p4FilterMissed);
+          p4RetryBtn.textContent = p4FilterMissed ? 'Show All 5 Items' : 'Retry Missed (' + missed.length + ')';
+        } else {
+          p4FilterMissed = false;
+          p4RetryBtn.hidden = true;
+          p4RetryBtn.classList.remove('is-filtering');
+          p4Refs.forEach(function (r) { r.card.classList.remove('is-filtered-out'); });
+        }
+      }
+
       PART4_DATA.forEach(function (item) {
         const card = document.createElement('article');
         card.className = 'p4-card';
@@ -3697,6 +4986,11 @@
         inp.setAttribute('aria-label', 'Part 4 item ' + item.id + ' answer');
         line.appendChild(inp);
 
+        const wcBadge = document.createElement('span');
+        wcBadge.className = 'p4-wc-badge';
+        wcBadge.textContent = '0 words';
+        line.appendChild(wcBadge);
+
         const aSpan = document.createElement('span');
         aSpan.textContent = item.after;
         line.appendChild(aSpan);
@@ -3716,46 +5010,72 @@
 
         const fb = document.createElement('span');
         fb.className = 'p4-feedback';
+        fb.setAttribute('aria-live', 'polite');
 
         const revBox = document.createElement('div');
         revBox.className = 'reveal-box';
         revBox.innerHTML = '<strong>' + item.model + '</strong> &middot; ' + item.split;
 
-        checkBtn.addEventListener('click', function () {
+        function updateWc() {
+          const c = countCambridgeWords(inp.value);
+          wcBadge.textContent = c + (c === 1 ? ' word' : ' words');
+          wcBadge.classList.toggle('in-range', c >= 3 && c <= 6);
+          wcBadge.classList.toggle('out-range', c > 0 && (c < 3 || c > 6));
+        }
+
+        inp.addEventListener('input', updateWc);
+
+        function checkItem() {
           const raw = normalizeAns(inp.value);
           if (!raw) {
             fb.className = 'p4-feedback warn';
             fb.textContent = 'Type 3 to 6 words first.';
             return;
           }
-          const words = raw.split(' ').filter(Boolean);
+          const wc = countCambridgeWords(raw);
           const hasKey = new RegExp('\\b' + item.key.toLowerCase() + '\\b').test(raw);
           if (!hasKey) {
             fb.className = 'p4-feedback warn';
             fb.textContent = 'Key word ' + item.key + ' must appear unchanged.';
-            softTick(260, 0.06);
+            p4AttemptedWrong.add(item.id);
+            tapErr();
+            syncP4RetryUI();
             return;
           }
-          if (words.length < 3 || words.length > 6) {
+          if (wc < 3 || wc > 6) {
             fb.className = 'p4-feedback warn';
-            fb.textContent = words.length + ' words (Cambridge requires 3 to 6).';
-            softTick(260, 0.06);
+            fb.textContent = wc + ' words (Cambridge requires 3 to 6).';
+            p4AttemptedWrong.add(item.id);
+            tapErr();
+            syncP4RetryUI();
             return;
           }
           if (item.accepted.indexOf(raw) !== -1) {
             fb.className = 'p4-feedback ok';
-            fb.textContent = 'Spot on · 2 / 2 marks (' + words.length + ' words)';
+            fb.textContent = 'Spot on · 2 / 2 marks (' + wc + ' words)';
             p4MarksMap[item.id] = 2;
+            p4AttemptedWrong.delete(item.id);
             uoeScores.p4 = Object.keys(p4MarksMap).reduce(function (a, k) { return a + p4MarksMap[k]; }, 0);
             syncScoreboard();
-            softTick(660, 0.06);
+            syncP4RetryUI();
+            chimeOk();
           } else {
             fb.className = 'p4-feedback warn';
-            fb.textContent = 'Close (' + words.length + ' words): check tense or frame, or reveal model.';
+            fb.textContent = 'Close (' + wc + ' words): check tense or frame, or reveal model.';
             p4MarksMap[item.id] = 0;
+            p4AttemptedWrong.add(item.id);
             uoeScores.p4 = Object.keys(p4MarksMap).reduce(function (a, k) { return a + p4MarksMap[k]; }, 0);
             syncScoreboard();
-            softTick(320, 0.05);
+            syncP4RetryUI();
+            tapErr();
+          }
+        }
+
+        checkBtn.addEventListener('click', checkItem);
+        inp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            checkItem();
           }
         });
 
@@ -3778,13 +5098,255 @@
         card.appendChild(fb);
         card.appendChild(revBox);
         p4Stack.appendChild(card);
+        p4Refs.push({ item: item, card: card, inp: inp, fb: fb, revBox: revBox, revBtn: revBtn, updateWc: updateWc });
       });
 
-      /* ---------- Slide 10: Auto-Saving Desk Notes ---------- */
+      p4RetryBtn.addEventListener('click', function () {
+        if (p4FilterMissed) {
+          p4FilterMissed = false;
+          p4Refs.forEach(function (r) { r.card.classList.remove('is-filtered-out'); });
+          syncP4RetryUI();
+          softTick(430, 0.04);
+          return;
+        }
+        p4FilterMissed = true;
+        let firstMissed = null;
+        p4Refs.forEach(function (r) {
+          const isMissed = p4AttemptedWrong.has(r.item.id) && p4MarksMap[r.item.id] !== 2;
+          r.card.classList.toggle('is-filtered-out', !isMissed);
+          if (isMissed) {
+            r.inp.value = '';
+            r.updateWc();
+            r.fb.textContent = '';
+            r.revBox.classList.remove('is-open');
+            r.revBtn.textContent = '👁️ Reveal Cambridge Model';
+            if (!firstMissed) firstMissed = r.inp;
+          }
+        });
+        syncP4RetryUI();
+        softTick(520, 0.04);
+        if (firstMissed) firstMissed.focus();
+      });
+
+      p4ResetBtn.addEventListener('click', function () {
+        p4AttemptedWrong.clear();
+        p4FilterMissed = false;
+        p4Refs.forEach(function (r) {
+          delete p4MarksMap[r.item.id];
+          r.card.classList.remove('is-filtered-out');
+          r.inp.value = '';
+          r.updateWc();
+          r.fb.textContent = '';
+          r.fb.className = 'p4-feedback';
+          r.revBox.classList.remove('is-open');
+          r.revBtn.textContent = '👁️ Reveal Cambridge Model';
+          r.card.querySelectorAll('.echo-tok').forEach(function (t) { t.classList.remove('is-struck'); });
+        });
+        uoeScores.p4 = 0;
+        syncScoreboard();
+        syncP4RetryUI();
+        softTick(420, 0.04);
+      });
+
+      /* ---------- Global Keyboard Shortcuts (1-4, Enter, M, G, Arrows) ---------- */
+      const ERA_KEYS = ['celtic', 'roman', 'saxon', 'viking'];
+      document.addEventListener('keydown', function (e) {
+        if ((atlasDialog && atlasDialog.open) || (lightboxDialog && lightboxDialog.open)) return;
+        const activeEl = document.activeElement;
+        const tag = activeEl ? activeEl.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleSound();
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(currentIdx + 1);
+          return;
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentIdx - 1);
+          return;
+        }
+        if (e.key === 'g' || e.key === 'G') {
+          e.preventDefault();
+          if (typeof atlasDialog.showModal === 'function') atlasDialog.showModal();
+          return;
+        }
+
+        const slideNum = currentIdx + 1;
+        if (e.key >= '1' && e.key <= '4') {
+          const idx = parseInt(e.key, 10) - 1;
+          if (slideNum === 3) {
+            e.preventDefault();
+            const targetEra = ERA_KEYS[idx];
+            setMapLayer(currentMapLayer === targetEra ? 'all' : targetEra);
+          } else if (slideNum === 4) {
+            const activeCard = townCards.find(function (c) { return c.classList.contains('is-active-kbd'); });
+            if (activeCard) {
+              e.preventDefault();
+              pickTownEra(activeCard, ERA_KEYS[idx]);
+            }
+          } else if (slideNum === 6) {
+            e.preventDefault();
+            selectP1Option(idx);
+          }
+          return;
+        }
+
+        if (e.key === '0' && slideNum === 3) {
+          e.preventDefault();
+          setMapLayer('all');
+          return;
+        }
+
+        if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+          if (slideNum === 2) {
+            const nextHidden = signButtons.find(function (b) { return !b.classList.contains('is-revealed'); });
+            if (nextHidden) {
+              e.preventDefault();
+              nextHidden.click();
+            }
+          } else if (slideNum === 6) {
+            e.preventDefault();
+            const nextEmpty = P1_DATA.find(function (d) { return p1Picked[d.id] === undefined; });
+            if (nextEmpty && nextEmpty.id !== p1ActiveId) {
+              p1ActiveId = nextEmpty.id;
+              softTick(470, 0.03);
+              renderP1();
+            } else {
+              checkP1();
+            }
+          }
+        }
+      });
+
+      /* ---------- Slide 11: Auto-Saving Desk Notes & 1-Click Study Notes Export ---------- */
       const NOTES_KEY = 'ge_public_placenames_notes_v1';
       const notesArea = document.getElementById('live-notes');
       const copyNotesBtn = document.getElementById('copy-notes-btn');
+      const copyStudyNotesBtn = document.getElementById('copy-study-notes-btn');
+      const shareResultBtn = document.getElementById('share-result-btn');
       const clearNotesBtn = document.getElementById('clear-notes-btn');
+
+      let placeNamesToastTimer = null;
+      function showPlaceNamesToast(msg) {
+        const toast = document.getElementById('gm-copy-toast');
+        if (!toast) return;
+        toast.textContent = msg || 'Copied!';
+        toast.hidden = false;
+        clearTimeout(placeNamesToastTimer);
+        placeNamesToastTimer = setTimeout(function () { toast.hidden = true; }, 2200);
+      }
+
+      function copyTextSafe(text, btn, resetLabel, toastMsg) {
+        const cleanText = String(text || '').replace(/\u2014/g, ': ');
+        const done = function () {
+          btn.textContent = toastMsg === 'Result copied!' ? '✓ Result copied!' : 'Copied!';
+          showPlaceNamesToast(toastMsg || 'Copied!');
+          announce(toastMsg === 'Result copied!' ? 'Result card copied to clipboard.' : 'Study notes copied to clipboard.');
+          setTimeout(function () { btn.textContent = resetLabel; }, 2000);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(cleanText).then(done).catch(function () {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = cleanText;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.left = '-9999px';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+              done();
+            } catch (_) {}
+          });
+        } else {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = cleanText;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          } catch (_) {}
+        }
+      }
+
+      function buildPlaceNamesShareResult() {
+        const total = uoeScores.p1 + uoeScores.p2 + uoeScores.p3 + uoeScores.p4;
+        const pct = Math.round((total / 34) * 100);
+        const lines = [
+          'GarethEnglish.com | English Place Names C1 Studio',
+          'Use of English Score: ' + total + '/34 (' + pct + '%) · P1: ' + uoeScores.p1 + '/8 · P2: ' + uoeScores.p2 + '/8 · P3: ' + uoeScores.p3 + '/8 · P4: ' + uoeScores.p4 + '/10',
+          'Belfast & British Roots Explored: ' + exploredEtym.size + '/4 · Personal Best: ' + placenamesBest.bestTotal + '/34',
+          'https://garethenglish.com/english-place-names-c1-studio.html'
+        ];
+        return lines.join('\n').replace(/\u2014/g, ': ');
+      }
+
+      function buildPlaceNamesStudyNotes() {
+        const total = uoeScores.p1 + uoeScores.p2 + uoeScores.p3 + uoeScores.p4;
+        const lines = [
+          'GarethEnglish Place Names C1 Studio: Study Notes',
+          'Use of English Score: ' + total + '/34 (P1: ' + uoeScores.p1 + '/8, P2: ' + uoeScores.p2 + '/8, P3: ' + uoeScores.p3 + '/8, P4: ' + uoeScores.p4 + '/10)',
+          'Personal Best: ' + placenamesBest.bestTotal + '/34 | Etymology Cards Explored: ' + exploredEtym.size + '/4',
+          ''
+        ];
+
+        const missed = [];
+        P1_DATA.forEach(function (d) {
+          if (p1MissedIds.has(d.id)) {
+            missed.push('- Part 1 Gap ' + d.id + ': ' + d.opts[d.ans] + ' (' + d.note + ')');
+          }
+        });
+        p2Inputs.forEach(function (inp) {
+          if (inp.classList.contains('is-err')) {
+            const id = inp.dataset.p2;
+            missed.push('- Part 2 Gap ' + id + ': ' + P2_ANSWERS[id].model);
+          }
+        });
+        p3Refs.forEach(function (ref) {
+          if (ref.inp.classList.contains('is-err')) {
+            missed.push('- Part 3 (' + ref.item.root + '): ' + ref.item.model + ' (' + ref.item.trap + ')');
+          }
+        });
+        p4Refs.forEach(function (ref) {
+          if (p4AttemptedWrong.has(ref.item.id) && p4MarksMap[ref.item.id] !== 2) {
+            missed.push('- Part 4 (' + ref.item.key + '): ' + ref.item.model + ' [' + ref.item.split + ']');
+          }
+        });
+
+        if (missed.length) {
+          lines.push('Missed Items & Target Cambridge Models:');
+          missed.forEach(function (m) { lines.push(m); });
+          lines.push('');
+        } else {
+          lines.push('Missed Items: None flagged this session.');
+          lines.push('');
+        }
+
+        lines.push('Key British & Irish Etymology Roots:');
+        lines.push('- -caster / -chester (Latin castra): fortified Roman camp (Lancaster, Manchester, Colchester)');
+        lines.push('- -by (Old Norse byr): Viking village inside the Danelaw (Whitby, Derby, Grimsby)');
+        lines.push('- -thorpe (Old Norse thorp): outlying secondary settlement (Scunthorpe, Cleethorpes)');
+        lines.push('- Belfast / Beal Feirste (Irish Gaelic): mouth of the sandy ford where the Farset met the Lagan');
+
+        if (notesArea && notesArea.value.trim()) {
+          lines.push('');
+          lines.push('Personal Desk Notes:');
+          lines.push(notesArea.value.trim());
+        }
+        return lines.join('\n');
+      }
 
       try {
         const saved = localStorage.getItem(NOTES_KEY);
@@ -3795,14 +5357,27 @@
         try { localStorage.setItem(NOTES_KEY, notesArea.value); } catch (_) {}
       });
 
+      if (copyStudyNotesBtn) {
+        copyStudyNotesBtn.addEventListener('click', function () {
+          softTick(560, 0.04);
+          copyTextSafe(buildPlaceNamesStudyNotes(), copyStudyNotesBtn, 'Copy Study Notes', 'Copied!');
+        });
+      }
+
+      if (shareResultBtn) {
+        shareResultBtn.addEventListener('click', function () {
+          softTick(580, 0.04);
+          copyTextSafe(buildPlaceNamesShareResult(), shareResultBtn, '📤 Share Result', 'Result copied!');
+        });
+      }
+
       copyNotesBtn.addEventListener('click', function () {
-        if (!notesArea.value.trim()) return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(notesArea.value).then(function () {
-            copyNotesBtn.textContent = 'Copied!';
-            setTimeout(function () { copyNotesBtn.textContent = 'Copy notes'; }, 1400);
-          });
+        if (!notesArea.value.trim()) {
+          copyTextSafe(buildPlaceNamesStudyNotes(), copyNotesBtn, 'Copy desk pad');
+          return;
         }
+        softTick(520, 0.04);
+        copyTextSafe(notesArea.value.trim(), copyNotesBtn, 'Copy desk pad');
       });
 
       clearNotesBtn.addEventListener('click', function () {
@@ -3812,6 +5387,7 @@
 
       /* ---------- Init (with ?slide=N deep-link support) ---------- */
       buildAtlas();
+      syncScoreboard();
       let initialSlide = 0;
       try {
         const params = new URLSearchParams(window.location.search);

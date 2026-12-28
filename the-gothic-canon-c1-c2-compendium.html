@@ -3,23 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Course Study Guide & Complete Answer Key | Classic Gothic Literature (C1–C2)</title>
+    <title>Course Study Guide &amp; Complete Answer Key | Classic Gothic Literature (C1-C2)</title>
     <meta name="robots" content="noindex, nofollow">
-    <meta name="description" content="Complete printable study guide, grammar cheat sheet, vocabulary reference, and answer key for all 15 lessons in the Classic Gothic &amp; Victorian Literature C1–C2 course.">
+    <meta name="theme-color" content="#0f0d0b">
+    <meta name="description" content="Complete printable study guide, grammar cheat sheet, vocabulary reference, and answer key for all 15 lessons in the Classic Gothic &amp; Victorian Literature C1-C2 course (£24).">
     <link rel="canonical" href="https://garethenglish.com/the-gothic-canon-c1-c2-compendium.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Gareth Montgomery English">
     <meta property="og:title" content="Course Study Guide &amp; Complete Answer Key | Classic Gothic Literature (C1-C2)">
-    <meta property="og:description" content="Complete printable study guide, grammar cheat sheet, vocabulary reference, and answer key for all 15 lessons in the Classic Gothic &amp; Victorian Literature C1-C2 course.">
+    <meta property="og:description" content="Complete printable study guide, grammar cheat sheet, vocabulary reference, and answer key for all 15 lessons in the Classic Gothic &amp; Victorian Literature C1-C2 course (£24).">
     <meta property="og:url" content="https://garethenglish.com/the-gothic-canon-c1-c2-compendium.html">
     <meta property="og:image" content="https://garethenglish.com/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Course Study Guide &amp; Complete Answer Key | Classic Gothic Literature (C1-C2)">
+    <meta name="twitter:description" content="Complete printable study guide, grammar cheat sheet, vocabulary reference, and answer key for all 15 lessons in the Classic Gothic &amp; Victorian Literature C1-C2 course (£24).">
+    <meta name="twitter:image" content="https://garethenglish.com/og-image.png">
     <link rel="stylesheet" href="assets/fonts/fonts.css?v=2">
-    <link rel="stylesheet" href="dark-academia.css">
-    <script src="dark-academia-engine.js?v=4" defer></script>
+    <link rel="stylesheet" href="dark-academia.min.css?v=5">
+    <script src="dark-academia-engine.min.js?v=5" defer></script>
     <script>
+      function readGothicCanonProgress() {
+        var total = 16;
+        if (window.GothicUnitTracker && typeof window.GothicUnitTracker.getCount === 'function') {
+          var live = window.GothicUnitTracker.getCount();
+          return {
+            completed: Math.max(0, Math.min(total, Number(live.completed) || 0)),
+            total: Number(live.total) || total
+          };
+        }
+        var slugs = {};
+        try {
+          var raw = localStorage.getItem('gm_gothic_units_v1');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              for (var i = 0; i < parsed.length; i++) {
+                if (typeof parsed[i] === 'string' && parsed[i].trim()) {
+                  slugs[parsed[i].trim().toLowerCase()] = true;
+                }
+              }
+            } else if (parsed && typeof parsed === 'object') {
+              if (Array.isArray(parsed.completedSlugs)) {
+                for (var j = 0; j < parsed.completedSlugs.length; j++) {
+                  if (typeof parsed.completedSlugs[j] === 'string' && parsed.completedSlugs[j].trim()) {
+                    slugs[parsed.completedSlugs[j].trim().toLowerCase()] = true;
+                  }
+                }
+              }
+              if (parsed.units && typeof parsed.units === 'object' && !Array.isArray(parsed.units)) {
+                var uKeys = Object.keys(parsed.units);
+                for (var k = 0; k < uKeys.length; k++) {
+                  var entry = parsed.units[uKeys[k]];
+                  if (entry === true || (entry && typeof entry === 'object' && entry.completed !== false)) {
+                    slugs[uKeys[k].toLowerCase()] = true;
+                  }
+                }
+              } else {
+                var skip = { version: 1, totalUnits: 1, completedSlugs: 1, completedCount: 1, updatedAt: 1 };
+                var fKeys = Object.keys(parsed);
+                for (var m = 0; m < fKeys.length; m++) {
+                  var fk = fKeys[m];
+                  if (skip[fk]) continue;
+                  var fv = parsed[fk];
+                  if (fv === true || (fv && typeof fv === 'object' && fv.completed !== false)) {
+                    slugs[fk.toLowerCase()] = true;
+                  }
+                }
+              }
+            }
+          }
+        } catch (e) {}
+        return {
+          completed: Math.min(total, Object.keys(slugs).length),
+          total: total
+        };
+      }
+
+      function ensureGateCanonProgressPill() {
+        var veil = document.getElementById('da-gate-veil');
+        if (!veil) return null;
+        var existing = document.getElementById('compendium-gate-canon-progress');
+        if (existing) return existing;
+        var modal = veil.querySelector('.da-modal');
+        if (!modal) return null;
+        var head = modal.firstElementChild || modal;
+        var wrap = document.createElement('div');
+        wrap.id = 'compendium-gate-progress-wrap';
+        wrap.className = 'compendium-gate-progress-wrap';
+        var pill = document.createElement('span');
+        pill.id = 'compendium-gate-canon-progress';
+        pill.className = 'compendium-canon-progress-pill';
+        pill.setAttribute('aria-live', 'polite');
+        wrap.appendChild(pill);
+        var titleEl = head.querySelector('.da-modal-title');
+        if (titleEl && titleEl.parentNode) {
+          titleEl.parentNode.insertBefore(wrap, titleEl);
+        } else {
+          head.appendChild(wrap);
+        }
+        return pill;
+      }
+
+      function syncCompendiumCanonProgress() {
+        ensureGateCanonProgressPill();
+        var stats = readGothicCanonProgress();
+        var label = 'Your Canon Progress: ' + stats.completed + ' / ' + stats.total + ' Units';
+        ['compendium-canon-progress', 'compendium-drip-canon-progress', 'compendium-gate-canon-progress'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = label;
+          el.classList.toggle('has-progress', stats.completed > 0);
+          el.classList.toggle('all-complete', stats.completed >= stats.total);
+        });
+      }
+
       function getCompletedLessonsCount() {
         var seenUnits = {};
         var count = 0;
+        var canonStats = readGothicCanonProgress();
         try {
           for (var i = 0; i < localStorage.length; i++) {
             var key = localStorage.key(i);
@@ -52,7 +153,7 @@
             }
           }
         } catch (e) {}
-        return count;
+        return Math.max(count, canonStats.completed);
       }
 
       function isCompendiumConfirmed() {
@@ -65,6 +166,7 @@
       }
 
       function syncCompendiumDripState() {
+        syncCompendiumCanonProgress();
         var completedLessons = getCompletedLessonsCount();
         var confirmed = isCompendiumConfirmed();
         var progressBadge = document.getElementById('da-drip-lesson-count');
@@ -105,6 +207,13 @@
             syncCompendiumDripState();
           }
         }
+        syncCompendiumCanonProgress();
+      });
+      window.addEventListener('gm:gothic-units-updated', syncCompendiumCanonProgress);
+      window.addEventListener('storage', function (e) {
+        if (!e || !e.key || e.key === 'gm_gothic_units_v1') {
+          syncCompendiumDripState();
+        }
       });
     </script>
     <style>
@@ -125,12 +234,15 @@
             --font-mono: 'JetBrains Mono', monospace;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        [hidden] { display: none !important; }
+        :focus-visible { outline: 3px solid #f2cf66; outline-offset: 3px; }
         body {
             background-color: var(--bg-ink);
             color: var(--parchment);
             font-family: var(--font-body);
             font-size: 1.15rem;
             line-height: 1.75;
+            overflow-x: clip;
         }
         .topbar {
             background: rgba(15, 13, 11, 0.95);
@@ -197,6 +309,56 @@
             color: var(--parchment-dim);
             max-width: 720px;
             margin: 0 auto;
+        }
+        .compendium-canon-progress-wrap {
+            margin-top: 1.15rem;
+            display: flex;
+            justify-content: center;
+        }
+        .compendium-canon-progress-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.04em;
+            color: #f3d478;
+            background: rgba(212, 175, 55, 0.12);
+            border: 1px solid rgba(212, 175, 55, 0.48);
+            border-radius: 999px;
+            padding: 0.4rem 0.95rem;
+        }
+        .compendium-canon-progress-pill.has-progress {
+            background: rgba(31, 92, 58, 0.34);
+            border-color: rgba(74, 222, 128, 0.62);
+            color: #bbf7d0;
+        }
+        .compendium-canon-progress-pill.all-complete,
+        .da-release-progress-pill.all-complete {
+            background: rgba(22, 101, 52, 0.46);
+            border-color: #4ade80;
+            color: #dcfce7;
+        }
+        .da-release-progress-pill.has-progress {
+            background: rgba(31, 92, 58, 0.34);
+            border-color: rgba(74, 222, 128, 0.62);
+            color: #bbf7d0;
+        }
+        .da-gate-veil {
+            overflow-y: auto;
+            align-items: safe center;
+        }
+        .compendium-gate-progress-wrap {
+            margin: 0.25rem 0 0.75rem;
+            display: flex;
+            justify-content: center;
+        }
+        .da-scholar-hud {
+            position: relative;
+            top: auto;
         }
 
         .container {
@@ -289,6 +451,7 @@
             list-style: none;
             font-size: 0.98rem;
             line-height: 1.65;
+            overflow-wrap: anywhere;
         }
         .key-list li {
             margin-bottom: 0.35rem;
@@ -581,7 +744,9 @@
         @media print {
             .compendium-toolbar,
             .compendium-practice-row,
-            .compendium-reveal-btn {
+            .compendium-reveal-btn,
+            .compendium-canon-progress-wrap,
+            .compendium-gate-progress-wrap {
                 display: none !important;
             }
             .compendium-model-span.masked {
@@ -608,8 +773,86 @@
             }
             h1, h2, h3, .section-num, .eyebrow, .key-list strong { color: #000 !important; }
         }
+        @media (max-width: 768px) {
+            .topbar a,
+            .print-btn,
+            .compendium-search-input,
+            .compendium-mode-btn,
+            .compendium-pill-btn,
+            .compendium-practice-input,
+            .compendium-reveal-btn,
+            .da-release-unlock-btn,
+            .da-release-back-link,
+            .da-release-check-label {
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .da-release-check-label {
+                display: flex;
+                align-items: flex-start;
+                justify-content: flex-start;
+            }
+            .compendium-search-input,
+            .compendium-practice-input {
+                display: block;
+                width: 100%;
+                padding: 0.6rem 0.8rem;
+            }
+            .compendium-reveal-btn {
+                padding: 0.45rem 0.8rem;
+            }
+            .topbar a {
+                padding: 0.45rem 0.35rem;
+            }
+            .da-gate-veil {
+                align-items: flex-start;
+                padding: 1rem 0.85rem;
+            }
+            .da-gate-veil .da-btn-stripe,
+            .da-gate-veil .da-passkey-input,
+            .da-gate-veil .da-passkey-btn,
+            .da-gate-veil .da-link-secondary {
+                min-height: 44px;
+            }
+            .da-gate-veil .da-link-secondary {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0.45rem 0.75rem;
+            }
+        }
         @media (max-width: 640px) {
+            .topbar {
+                position: static;
+                padding: 0.75rem 1rem;
+            }
+            .container {
+                padding: 1.5rem 0.9rem 3.5rem;
+            }
+            .hero {
+                padding: 2rem 1rem 1.75rem;
+            }
+            .compendium-toolbar {
+                padding: 1rem;
+            }
+            .da-release-card-wrap {
+                margin: 2rem auto;
+                padding: 0 1rem;
+            }
+            .da-release-card {
+                padding: 1.5rem 1.15rem;
+            }
             .key-grid { grid-template-columns: 1fr; }
+            .key-card { padding: 1.15rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .compendium-model-span,
+            .compendium-mode-btn,
+            .compendium-pill-btn {
+                transition: none !important;
+            }
         }
     </style>
   <style>.skip-link{position:fixed;top:-100px;left:16px;z-index:9999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:6px;font-weight:700;text-decoration:none;}.skip-link:focus{top:12px;}</style>
@@ -618,13 +861,34 @@
 <body class="da-is-locked da-compendium-drip-locked">
   <a class="skip-link" href="#main">Skip to content</a>
 
+    <nav class="topbar" aria-label="Course navigation">
+        <div class="topbar-links">
+            <a href="dark-academia-index.html">← Course Index (All 15 Lessons)</a>
+            <a href="dark-academia-index.html">Course Overview</a>
+            <a href="index.html">GarethEnglish Home</a>
+        </div>
+        <button type="button" class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </nav>
+
+    <header class="hero">
+        <div class="eyebrow">C1–C2 Advanced English · Complete Reference</div>
+        <h1>Course Study Guide &amp; Complete Answer Key</h1>
+        <p class="subtitle">A quick-reference guide to all 15 advanced grammar patterns, 3-way register vocabulary lists, and the complete answer key for Lessons 1 to 15.</p>
+        <div class="compendium-canon-progress-wrap">
+            <span id="compendium-canon-progress" class="compendium-canon-progress-pill" aria-live="polite">Your Canon Progress: 0 / 16 Units</span>
+        </div>
+    </header>
+
     <section id="da-compendium-release-card" class="da-release-card-wrap" aria-labelledby="da-release-card-title">
         <div class="da-release-card">
-            <div class="eyebrow">Course Study Guide &amp; Complete Answer Key</div>
+            <div class="eyebrow">Course Study Guide &amp; Complete Answer Key (&pound;24 Course)</div>
             <h2 id="da-release-card-title">Ready to Open the Printable Study Guide &amp; Answer Key?</h2>
-            <div class="da-release-progress-pill" id="da-drip-lesson-count">0 of 2 recommended interactive lessons completed in this browser</div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center; margin-bottom:1.25rem;">
+                <div class="da-release-progress-pill" id="compendium-drip-canon-progress" style="margin-bottom:0;" aria-live="polite">Your Canon Progress: 0 / 16 Units</div>
+                <div class="da-release-progress-pill" id="da-drip-lesson-count" style="margin-bottom:0;">0 of 2 recommended interactive lessons completed in this browser</div>
+            </div>
             <p class="da-release-why">
-                To get the most out of these texts, I recommend completing at least <strong>2 interactive lessons</strong> before opening the full 225-question Answer Key &amp; Printable Study Guide—trying the sentences yourself first makes the grammar stick far better than reading the answers cold. If you want the printable reference right away, simply tick below to unlock it now.
+                To get the most out of these texts, I recommend completing at least <strong>2 interactive lessons</strong> before opening the full 225-question Answer Key &amp; Printable Study Guide: trying the sentences yourself first makes the grammar stick far better than reading the answers cold. If you want the printable reference right away, simply tick below to unlock it now.
             </p>
             <label class="da-release-check-label" for="da-compendium-confirm-checkbox">
                 <input type="checkbox" id="da-compendium-confirm-checkbox" onchange="var err=document.getElementById('da-compendium-confirm-error'); if(err && this.checked) err.style.display='none';">
@@ -640,22 +904,7 @@
         </div>
     </section>
 
-    <nav class="topbar">
-        <div class="topbar-links">
-            <a href="dark-academia-index.html">← Course Index (All 15 Lessons)</a>
-            <a href="dark-academia-index.html">Course Overview</a>
-            <a href="index.html">GarethEnglish Home</a>
-        </div>
-        <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
-    </nav>
-
-    <header class="hero">
-        <div class="eyebrow">C1–C2 Advanced English · Complete Reference</div>
-        <h1>Course Study Guide &amp; Complete Answer Key</h1>
-        <p class="subtitle">A quick-reference guide to all 15 advanced grammar patterns, 3-way register vocabulary lists, and the complete answer key for Lessons 1 to 15.</p>
-    </header>
-
-    <main id="main" class="container">
+    <main id="main" tabindex="-1" class="container">
 
         <!-- INTERACTIVE FILTER, SEARCH & SELF-TEST TOOLBAR -->
         <section class="compendium-toolbar" aria-label="Interactive Compendium Filter, Search, and Self-Test Controls">
@@ -665,7 +914,7 @@
                     <input type="search" id="compendium-search-input" class="compendium-search-input" placeholder="🔍 Search grammar formula, vocabulary word, novel, or answer key..." oninput="applyCompendiumFilters()">
                 </div>
                 <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
-                    <button type="button" id="compendium-selftest-btn" class="compendium-mode-btn" onclick="toggleCompendiumSelfTestMode()">
+                    <button type="button" id="compendium-selftest-btn" class="compendium-mode-btn" aria-pressed="false" onclick="toggleCompendiumSelfTestMode()">
                         🎯 Hide Models / Self-Test Mode
                     </button>
                     <button type="button" class="compendium-pill-btn" onclick="revealAllCompendiumModels()">
@@ -674,28 +923,28 @@
                     <button type="button" class="compendium-pill-btn" onclick="resetCompendiumPractice()">
                         ↺ Clear Practice Inputs
                     </button>
-                    <span id="compendium-selftest-score" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--gold);">0 / 75 Verified</span>
+                    <span id="compendium-selftest-score" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--gold);" aria-live="polite">0 / 75 Verified</span>
                 </div>
             </div>
 
             <div class="compendium-filter-row" role="group" aria-label="Filter by Gothic Novel">
                 <span class="compendium-filter-label">Novel:</span>
-                <button type="button" class="compendium-pill-btn active" data-novel-btn="All" onclick="setCompendiumNovelFilter('All')">All Novels (15)</button>
-                <button type="button" class="compendium-pill-btn" data-novel-btn="Dracula" onclick="setCompendiumNovelFilter('Dracula')">I. Dracula (L1–3)</button>
-                <button type="button" class="compendium-pill-btn" data-novel-btn="Frankenstein" onclick="setCompendiumNovelFilter('Frankenstein')">II. Frankenstein (L4–6)</button>
-                <button type="button" class="compendium-pill-btn" data-novel-btn="Jekyll & Hyde" onclick="setCompendiumNovelFilter('Jekyll & Hyde')">III. Jekyll &amp; Hyde (L7–9)</button>
-                <button type="button" class="compendium-pill-btn" data-novel-btn="Baskervilles" onclick="setCompendiumNovelFilter('Baskervilles')">IV. Baskervilles (L10–12)</button>
-                <button type="button" class="compendium-pill-btn" data-novel-btn="Wonderland" onclick="setCompendiumNovelFilter('Wonderland')">V. Wonderland (L13–15)</button>
+                <button type="button" class="compendium-pill-btn active" data-novel-btn="All" aria-pressed="true" onclick="setCompendiumNovelFilter('All')">All Novels (15)</button>
+                <button type="button" class="compendium-pill-btn" data-novel-btn="Dracula" aria-pressed="false" onclick="setCompendiumNovelFilter('Dracula')">I. Dracula (L1–3)</button>
+                <button type="button" class="compendium-pill-btn" data-novel-btn="Frankenstein" aria-pressed="false" onclick="setCompendiumNovelFilter('Frankenstein')">II. Frankenstein (L4–6)</button>
+                <button type="button" class="compendium-pill-btn" data-novel-btn="Jekyll & Hyde" aria-pressed="false" onclick="setCompendiumNovelFilter('Jekyll & Hyde')">III. Jekyll &amp; Hyde (L7–9)</button>
+                <button type="button" class="compendium-pill-btn" data-novel-btn="Baskervilles" aria-pressed="false" onclick="setCompendiumNovelFilter('Baskervilles')">IV. Baskervilles (L10–12)</button>
+                <button type="button" class="compendium-pill-btn" data-novel-btn="Wonderland" aria-pressed="false" onclick="setCompendiumNovelFilter('Wonderland')">V. Wonderland (L13–15)</button>
             </div>
 
             <div class="compendium-filter-row" role="group" aria-label="Filter by C1/C2 Grammatical Device">
                 <span class="compendium-filter-label">C1/C2 Device:</span>
-                <button type="button" class="compendium-pill-btn active" data-device-btn="All" onclick="setCompendiumDeviceFilter('All')">All Devices</button>
-                <button type="button" class="compendium-pill-btn" data-device-btn="Inversions" onclick="setCompendiumDeviceFilter('Inversions')">Inversions</button>
-                <button type="button" class="compendium-pill-btn" data-device-btn="Participle Clauses" onclick="setCompendiumDeviceFilter('Participle Clauses')">Participle Clauses</button>
-                <button type="button" class="compendium-pill-btn" data-device-btn="Clefts" onclick="setCompendiumDeviceFilter('Clefts')">Cleft Sentences</button>
-                <button type="button" class="compendium-pill-btn" data-device-btn="Conditionals & Modals" onclick="setCompendiumDeviceFilter('Conditionals & Modals')">Conditionals &amp; Modals</button>
-                <button type="button" class="compendium-pill-btn" data-device-btn="Passive Reporting" onclick="setCompendiumDeviceFilter('Passive Reporting')">Passive Reporting</button>
+                <button type="button" class="compendium-pill-btn active" data-device-btn="All" aria-pressed="true" onclick="setCompendiumDeviceFilter('All')">All Devices</button>
+                <button type="button" class="compendium-pill-btn" data-device-btn="Inversions" aria-pressed="false" onclick="setCompendiumDeviceFilter('Inversions')">Inversions</button>
+                <button type="button" class="compendium-pill-btn" data-device-btn="Participle Clauses" aria-pressed="false" onclick="setCompendiumDeviceFilter('Participle Clauses')">Participle Clauses</button>
+                <button type="button" class="compendium-pill-btn" data-device-btn="Clefts" aria-pressed="false" onclick="setCompendiumDeviceFilter('Clefts')">Cleft Sentences</button>
+                <button type="button" class="compendium-pill-btn" data-device-btn="Conditionals & Modals" aria-pressed="false" onclick="setCompendiumDeviceFilter('Conditionals & Modals')">Conditionals &amp; Modals</button>
+                <button type="button" class="compendium-pill-btn" data-device-btn="Passive Reporting" aria-pressed="false" onclick="setCompendiumDeviceFilter('Passive Reporting')">Passive Reporting</button>
                 <span id="compendium-filter-summary" style="margin-left: auto; font-family: var(--font-mono); font-size: 0.72rem; color: var(--parchment-dim);">Showing 15 of 15 lessons</span>
             </div>
         </section>
@@ -1203,7 +1452,7 @@
             const btnId = `comp-table-btn-${meta.lesson}`;
             cells[3].innerHTML = `<span class="compendium-model-span" id="${spanId}">${origHtml}</span>
               <div style="margin-top:0.35rem;">
-                <button type="button" class="compendium-reveal-btn" id="${btnId}" onclick="toggleSingleCompendiumModel('${spanId}', '${btnId}')">👁️ Reveal Cambridge Model</button>
+                <button type="button" class="compendium-reveal-btn" id="${btnId}" aria-expanded="true" aria-controls="${spanId}" onclick="toggleSingleCompendiumModel('${spanId}', '${btnId}')">🙈 Hide Model</button>
               </div>`;
           }
         });
@@ -1255,9 +1504,9 @@
 
             li.innerHTML = `<strong>${labelText}</strong> <span class="compendium-model-span" id="${spanId}" data-answer="${rawAnswerText.replace(/"/g, '&quot;')}">${rawAnswerHtml}</span>
               <div class="compendium-practice-row">
-                <input type="text" id="${inputId}" class="compendium-practice-input" data-item-key="${itemKey}" data-target-span="${spanId}" data-wc-id="${wcId}" placeholder="Practice Q${qNum} (3–6 words)..." autocomplete="off" oninput="onCompendiumPracticeInput('${itemKey}')">
+                <input type="text" id="${inputId}" class="compendium-practice-input" data-item-key="${itemKey}" data-target-span="${spanId}" data-wc-id="${wcId}" placeholder="Practice Q${qNum} (3–6 words)..." aria-label="Practice Lesson ${meta.lesson} Question ${qNum}" autocomplete="off" oninput="onCompendiumPracticeInput('${itemKey}')" onkeydown="onCompendiumPracticeKeydown(event, '${spanId}', '${btnId}')">
                 <span class="compendium-Practice-wc" id="${wcId}">0 / 3–6w</span>
-                <button type="button" class="compendium-reveal-btn" id="${btnId}" onclick="toggleSingleCompendiumModel('${spanId}', '${btnId}')">👁️ Reveal Cambridge Model</button>
+                <button type="button" class="compendium-reveal-btn" id="${btnId}" aria-expanded="true" aria-controls="${spanId}" onclick="toggleSingleCompendiumModel('${spanId}', '${btnId}')">🙈 Hide Model</button>
               </div>`;
 
             if (savedPractice[itemKey]) {
@@ -1274,7 +1523,7 @@
             const firstStrong = clone.querySelector('strong');
             if (firstStrong) firstStrong.remove();
             const restHtml = clone.innerHTML.trim();
-            li.innerHTML = `<strong>${labelText}</strong> <span class="compendium-model-span" id="${spanId}">${restHtml}</span> <button type="button" class="compendium-reveal-btn" id="${btnId}" style="margin-left:0.35rem;" onclick="toggleSingleCompendiumModel('${spanId}', '${btnId}')">👁️ Reveal Cambridge Model</button>`;
+            li.innerHTML = `<strong>${labelText}</strong> <span class="compendium-model-span" id="${spanId}">${restHtml}</span> <button type="button" class="compendium-reveal-btn" id="${btnId}" aria-expanded="true" aria-controls="${spanId}" style="margin-left:0.35rem;" onclick="toggleSingleCompendiumModel('${spanId}', '${btnId}')">🙈 Hide Model</button>`;
           }
         });
       });
@@ -1295,9 +1544,13 @@
       const variants = expandSlashVariants(span.getAttribute('data-answer') || '');
       const isMatch = userNorm.length > 0 && variants.some(v => v === userNorm || (userNorm.length >= 8 && v.indexOf(userNorm) !== -1));
 
+      const wasExact = wc.classList.contains('exact');
       wc.classList.toggle('exact', isMatch);
       if (isMatch) {
         wc.textContent = `✓ Match (${words}w)`;
+        if (!wasExact && !skipSave && window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+          window.DarkAcademiaAtmosphere.playSFX('seal');
+        }
       } else if (words === 0) {
         wc.textContent = '0 / 3–6w';
       } else {
@@ -1339,6 +1592,21 @@
       updateCompendiumScoreCount();
     }
 
+    function onCompendiumPracticeKeydown(event, spanId, btnId) {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      const span = document.getElementById(spanId);
+      if (span && span.classList.contains('masked')) {
+        toggleSingleCompendiumModel(spanId, btnId);
+      } else {
+        const inputs = Array.from(document.querySelectorAll('.compendium-practice-input')).filter(el => el.offsetParent !== null);
+        const idx = inputs.indexOf(event.target);
+        if (idx !== -1 && inputs[idx + 1]) {
+          inputs[idx + 1].focus();
+        }
+      }
+    }
+
     function toggleSingleCompendiumModel(spanId, btnId) {
       const span = document.getElementById(spanId);
       const btn = document.getElementById(btnId);
@@ -1346,6 +1614,10 @@
       const isNowMasked = span.classList.toggle('masked');
       if (btn) {
         btn.textContent = isNowMasked ? '👁️ Reveal Cambridge Model' : '🙈 Hide Model';
+        btn.setAttribute('aria-expanded', isNowMasked ? 'false' : 'true');
+      }
+      if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+        window.DarkAcademiaAtmosphere.playSFX(isNowMasked ? 'tap' : 'reveal');
       }
     }
 
@@ -1357,6 +1629,7 @@
         const btn = container.querySelector('.compendium-reveal-btn');
         if (btn) {
           btn.textContent = isMasked ? '👁️ Reveal Cambridge Model' : '🙈 Hide Model';
+          btn.setAttribute('aria-expanded', isMasked ? 'false' : 'true');
         }
       });
     }
@@ -1366,6 +1639,7 @@
       const btn = document.getElementById('compendium-selftest-btn');
       if (btn) {
         btn.classList.toggle('active', selfTestModeActive);
+        btn.setAttribute('aria-pressed', selfTestModeActive ? 'true' : 'false');
         btn.textContent = selfTestModeActive
           ? '👁️ Exit Self-Test / Show All Models'
           : '🎯 Hide Models / Self-Test Mode';
@@ -1374,6 +1648,9 @@
         span.classList.toggle('masked', selfTestModeActive);
       });
       syncRevealButtonsText();
+      if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+        window.DarkAcademiaAtmosphere.playSFX(selfTestModeActive ? 'tap' : 'reveal');
+      }
     }
 
     function revealAllCompendiumModels() {
@@ -1381,27 +1658,41 @@
       const btn = document.getElementById('compendium-selftest-btn');
       if (btn) {
         btn.classList.remove('active');
+        btn.setAttribute('aria-pressed', 'false');
         btn.textContent = '🎯 Hide Models / Self-Test Mode';
       }
       document.querySelectorAll('.compendium-model-span').forEach(span => {
         span.classList.remove('masked');
       });
       syncRevealButtonsText();
+      if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+        window.DarkAcademiaAtmosphere.playSFX('reveal');
+      }
     }
 
     function setCompendiumNovelFilter(novel) {
       activeNovelFilter = novel || 'All';
       document.querySelectorAll('[data-novel-btn]').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-novel-btn') === activeNovelFilter);
+        const active = btn.getAttribute('data-novel-btn') === activeNovelFilter;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
+      if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+        window.DarkAcademiaAtmosphere.playSFX('tap');
+      }
       applyCompendiumFilters();
     }
 
     function setCompendiumDeviceFilter(device) {
       activeDeviceFilter = device || 'All';
       document.querySelectorAll('[data-device-btn]').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-device-btn') === activeDeviceFilter);
+        const active = btn.getAttribute('data-device-btn') === activeDeviceFilter;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
+      if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+        window.DarkAcademiaAtmosphere.playSFX('tap');
+      }
       applyCompendiumFilters();
     }
 

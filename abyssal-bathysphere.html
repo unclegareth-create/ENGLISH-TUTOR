@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=2">
   <link rel="stylesheet" href="dark-academia.css">
   <style>
+    [hidden] { display: none !important; }
     .skip-link{position:absolute;left:-9999px;top:8px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;z-index:9999}
     .skip-link:focus{left:12px}
 
@@ -129,22 +130,134 @@
       border-radius: 99px;
     }
 
-    .score-box-ocean {
+    .hud-metrics-ocean {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .score-box-ocean,
+    .depth-record-box {
       background: #020712;
       border: 1px solid var(--ocean-border);
       border-radius: 10px;
-      padding: 12px 20px;
+      padding: 10px 16px;
       text-align: center;
-      min-width: 140px;
+      min-width: 138px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .depth-record-box {
+      border-color: rgba(56, 189, 248, 0.42);
+      background: linear-gradient(180deg, rgba(6, 24, 52, 0.92), #020712);
     }
     .score-title-ocean {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-subtle);
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    .score-val-ocean { font-size: 1.6rem; font-weight: 800; color: var(--gold-bright); }
+    .score-val-ocean { font-size: 1.5rem; font-weight: 800; color: var(--gold-bright); line-height: 1.2; }
+    .depth-record-val { font-family: var(--font-code) !important; font-size: 1.38rem; font-weight: 800; color: var(--cyan-bright); line-height: 1.2; }
+    .score-best-ocean {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    @keyframes sonarDotPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65); opacity: 1; }
+      60% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); opacity: 0.75; }
+    }
+    .sonar-dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      display: inline-block;
+      animation: sonarDotPulse 2.6s ease-out infinite;
+    }
+    .debrief-bar-ocean {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(6, 24, 52, 0.95), rgba(2, 7, 18, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .debrief-actions-ocean {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-share-ocean {
+      background: #0369a1;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .btn-share-ocean:hover {
+      background: #075985;
+      border-color: #7dd3fc;
+    }
+    .btn-action-share-ocean {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: 1px solid #38bdf8;
+      background: #0369a1;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-action-share-ocean:hover {
+      background: #075985;
+      border-color: #7dd3fc;
+    }
+    .bathy-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #04152e;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 200;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .bathy-toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    @media (min-width: 1024px) {
+      header.unit-header.ocean-theme {
+        flex-wrap: nowrap;
+      }
+    }
 
     .scene-frame-ocean {
       border: 1px solid var(--ocean-border);
@@ -458,6 +571,7 @@
       font-size: 0.8rem;
       font-weight: 700;
       padding: 7px 12px;
+      min-width: 44px;
       border-radius: 6px;
       cursor: pointer;
       transition: all 0.15s;
@@ -489,6 +603,197 @@
       border-radius: 6px;
       margin: 4px 0;
     }
+
+    /* Mastery Progress Ribbon, Mute Toggle, Keycaps & Ergonomics */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .mastery-ribbon-ocean {
+      position: sticky;
+      top: 8px;
+      z-index: 60;
+      background: rgba(4, 15, 36, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--ocean-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ribbon-meter-wrap {
+      flex: 1 1 220px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ribbon-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--cyan-bright);
+    }
+    .ribbon-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .ribbon-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+    .ribbon-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-pill-ocean {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--ocean-border);
+      background: #0a1730;
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-pill-ocean:hover {
+      background: #112347;
+      border-color: var(--cyan);
+    }
+    .btn-pill-ocean.active-filter {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--rose);
+      color: #fecdd3;
+    }
+    .btn-pill-ocean[aria-pressed="true"] {
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+    .keycap-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      margin-right: 6px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--cyan-bright);
+      font-family: var(--font-code) !important;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .kwt-row-clean.is-missed {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.25);
+    }
+    .kwt-row-clean.is-mastered {
+      border-color: var(--emerald);
+    }
+    .kwt-row-clean.filter-hidden {
+      display: none;
+    }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    [tabindex="0"]:focus-visible {
+      outline: 3px solid var(--gold-bright) !important;
+      outline-offset: 2px !important;
+    }
+    .nav-breadcrumb a,
+    .mc-btn-clean,
+    .btn-action-ocean,
+    .btn-strike-echo,
+    .btn-reveal-model,
+    .depth-node-btn,
+    .kwt-input-clean,
+    #bathy-desk-email,
+    .gmcb-btn,
+    .gmcb-desk-link {
+      min-height: 44px !important;
+    }
+    .gmcb-btn,
+    .gmcb-desk-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-breadcrumb a {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 4px;
+    }
+    .nav-breadcrumb {
+      flex-wrap: wrap;
+    }
+    .scene-caption-ocean {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .kwt-input-clean {
+      min-width: 0;
+      width: 100%;
+    }
+    @media (min-width: 640px) {
+      .kwt-input-clean {
+        width: auto;
+        min-width: 220px;
+      }
+    }
+    @media (max-width: 600px) {
+      body { padding: 1rem 0.75rem; }
+      header.unit-header.ocean-theme,
+      .card-ocean,
+      .sonar-depth-map { padding: 1.15rem; }
+      h1 { font-size: 1.45rem; }
+      .blueprint-grid-clean { grid-template-columns: 1fr; }
+      .sonar-map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mastery-ribbon-ocean { position: static; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+      .depth-node-btn:hover { transform: none; }
+      .sonar-dot-pulse { animation: none !important; box-shadow: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -518,11 +823,40 @@
         Master <strong>Mixed Conditionals</strong> (linking past actions to present results), <strong>Conditional Inversions</strong> (<em>Had, Were, Should</em>), and advanced alternatives to IF (<em>Provided that, Otherwise, But for</em>).
       </p>
     </div>
-    <div class="score-box-ocean">
-      <div class="score-title-ocean">Session Score</div>
-      <div class="score-val-ocean" id="session-score">0 / 32</div>
+    <div class="hud-metrics-ocean" aria-label="Bathysphere Score and Deepest Depth Record">
+      <div class="score-box-ocean">
+        <div class="score-title-ocean">Session Score</div>
+        <div class="score-val-ocean" id="session-score">0 / 26</div>
+        <div class="score-best-ocean" id="bathy-best-readout">Personal Best: 0 / 26</div>
+      </div>
+      <div class="depth-record-box">
+        <div class="score-title-ocean"><span class="sonar-dot-pulse" aria-hidden="true"></span> Deepest Record</div>
+        <div class="depth-record-val" id="bathy-depth-record">0m</div>
+        <div class="score-best-ocean" id="bathy-depth-zone-record">Surface Standby</div>
+      </div>
     </div>
   </header>
+
+  <!-- Mastery Progress Ribbon & Audio Controls -->
+  <div class="mastery-ribbon-ocean" role="region" aria-label="Session mastery progress and controls">
+    <div class="ribbon-meter-wrap">
+      <div class="ribbon-meta">
+        <span id="mastery-ribbon-label">Mastery: 0 / 13 Drills (0%)</span>
+        <span id="missed-count-readout" style="color:var(--text-subtle);">0 Missed</span>
+      </div>
+      <div class="ribbon-track" role="progressbar" id="mastery-progressbar" aria-label="Bathysphere drill mastery" aria-valuemin="0" aria-valuemax="13" aria-valuenow="0">
+        <div class="ribbon-fill" id="mastery-progress-fill"></div>
+      </div>
+    </div>
+    <div class="ribbon-actions">
+      <button type="button" class="btn-pill-ocean" id="btn-retry-missed" onclick="bathyApp.toggleMissedFilter()" aria-pressed="false">🎯 Retry Missed (0)</button>
+      <button type="button" class="btn-pill-ocean btn-share-ocean" id="btn-bathy-share-result" onclick="bathyApp.shareResult(this)">📤 Share Result</button>
+      <button type="button" class="btn-pill-ocean" id="btn-bathy-copy-notes" onclick="bathyApp.copyStudyNotes(this)">📋 Copy Study Notes</button>
+      <button type="button" class="btn-pill-ocean" id="btn-sfx-mute" onclick="bathyApp.toggleMute()" aria-pressed="false" title="Press M to toggle sound effects">🔊 SFX: On [M]</button>
+    </div>
+    <div id="bathy-sr-status" class="sr-only" role="status" aria-live="polite"></div>
+  </div>
+  <div id="bathy-toast" class="bathy-toast" role="status" aria-live="polite"></div>
 
   <main id="main">
   <!-- Technical SVG Illustration Banner -->
@@ -727,7 +1061,7 @@
       <button type="button" class="mc-btn-clean" onclick="bathyApp.handleMC(this, 2, 'Incorrect: Do not use \'would have\' inside the if/inversion clause.')">
         C) Would planners have invested earlier, the transit system coped better today.
       </button>
-      <div class="feedback-ocean"></div>
+      <div class="feedback-ocean" role="status" aria-live="polite"></div>
     </div>
   </section>
 
@@ -762,7 +1096,7 @@
         <button type="button" class="btn-action-ocean" onclick="bathyApp.checkKWT(1, 'Had municipal planners invested', 'Inversion replaces \'If municipal planners had invested\'.')">Check</button>
         <button type="button" class="btn-reveal-model" onclick="bathyApp.toggleModelBox('kwt-model-1')">👁️ Reveal Cambridge Model</button>
       </div>
-      <div class="feedback-ocean" id="kwt-fb-1"></div>
+      <div class="feedback-ocean" id="kwt-fb-1" role="status" aria-live="polite"></div>
       <div class="cambridge-model-box" id="kwt-model-1">
         <div><strong>Cambridge Model:</strong> <span class="mark-split-pill">Had (the) municipal planners (1 mark) // invested (1 mark)</span></div>
         <div style="margin-top:4px; color:var(--text-muted);">Eliminating <em>If</em> triggers auxiliary fronting (<em>Had + Subject + V3</em>).</div>
@@ -790,7 +1124,7 @@
         <button type="button" class="btn-action-ocean" onclick="bathyApp.checkKWT(2, 'Were the ministry to impose', 'Inverted 2nd conditional: Were + subject + to-infinitive.')">Check</button>
         <button type="button" class="btn-reveal-model" onclick="bathyApp.toggleModelBox('kwt-model-2')">👁️ Reveal Cambridge Model</button>
       </div>
-      <div class="feedback-ocean" id="kwt-fb-2"></div>
+      <div class="feedback-ocean" id="kwt-fb-2" role="status" aria-live="polite"></div>
       <div class="cambridge-model-box" id="kwt-model-2">
         <div><strong>Cambridge Model:</strong> <span class="mark-split-pill">Were the ministry (1 mark) // to impose (1 mark)</span></div>
         <div style="margin-top:4px; color:var(--text-muted);">Formal Second Conditional inversion uses <em>Were + subject + to-infinitive</em>.</div>
@@ -818,7 +1152,7 @@
         <button type="button" class="btn-action-ocean" onclick="bathyApp.checkKWT(3, 'But for the decisive overnight intervention', '\'But for + noun phrase\' means \'If it had not been for\'.')">Check</button>
         <button type="button" class="btn-reveal-model" onclick="bathyApp.toggleModelBox('kwt-model-3')">👁️ Reveal Cambridge Model</button>
       </div>
-      <div class="feedback-ocean" id="kwt-fb-3"></div>
+      <div class="feedback-ocean" id="kwt-fb-3" role="status" aria-live="polite"></div>
       <div class="cambridge-model-box" id="kwt-model-3">
         <div><strong>Cambridge Model:</strong> <span class="mark-split-pill">But for (1 mark) // the decisive (overnight) intervention (1 mark)</span></div>
         <div style="margin-top:4px; color:var(--text-muted);"><em>But for + Noun Phrase</em> replaces <em>If it had not been for</em>.</div>
@@ -853,7 +1187,7 @@
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;" id="bathy-options-grid"></div>
 
-      <div class="feedback-ocean" id="bathy-sim-feedback"></div>
+      <div class="feedback-ocean" id="bathy-sim-feedback" role="status" aria-live="polite"></div>
 
       <div style="display:flex; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid rgba(148,163,184,0.12);">
         <button type="button" class="btn-action-ocean" style="background:#1e293b;" onclick="bathyApp.revealSimModel()">👁️ Reveal Cambridge Model</button>
@@ -900,7 +1234,7 @@
         <button type="button" class="btn-reveal-model" onclick="bathyApp.toggleModelBox('hadal-model-1')">👁️ Reveal Cambridge Model</button>
         <button type="button" class="btn-reveal-model" style="padding:7px 10px;" onclick="bathyApp.replaySingleLock(1)" title="Reset this lock">↺</button>
       </div>
-      <div class="feedback-ocean" id="hadal-fb-1"></div>
+      <div class="feedback-ocean" id="hadal-fb-1" role="status" aria-live="polite"></div>
       <div class="cambridge-model-box" id="hadal-model-1">
         <div><strong>Cambridge Model:</strong> <span class="mark-split-pill">you happen (1 mark) // to notice (any) (1 mark)</span></div>
         <div style="margin-top:4px; color:var(--text-muted);">4-Step Check: Inverted Type 1 conditional <em>Should + subject + happen + to-infinitive</em> expresses remote possibility in formal briefings.</div>
@@ -933,7 +1267,7 @@
         <button type="button" class="btn-reveal-model" onclick="bathyApp.toggleModelBox('hadal-model-2')">👁️ Reveal Cambridge Model</button>
         <button type="button" class="btn-reveal-model" style="padding:7px 10px;" onclick="bathyApp.replaySingleLock(2)" title="Reset this lock">↺</button>
       </div>
-      <div class="feedback-ocean" id="hadal-fb-2"></div>
+      <div class="feedback-ocean" id="hadal-fb-2" role="status" aria-live="polite"></div>
       <div class="cambridge-model-box" id="hadal-model-2">
         <div><strong>Cambridge Model:</strong> <span class="mark-split-pill">it not been (1 mark) // for the swift (1 mark)</span></div>
         <div style="margin-top:4px; color:var(--text-muted);">4-Step Check: <em>Had it not been for + noun phrase</em> is the fixed C1/C2 inverted counterfactual frame.</div>
@@ -966,7 +1300,7 @@
         <button type="button" class="btn-reveal-model" onclick="bathyApp.toggleModelBox('hadal-model-3')">👁️ Reveal Cambridge Model</button>
         <button type="button" class="btn-reveal-model" style="padding:7px 10px;" onclick="bathyApp.replaySingleLock(3)" title="Reset this lock">↺</button>
       </div>
-      <div class="feedback-ocean" id="hadal-fb-3"></div>
+      <div class="feedback-ocean" id="hadal-fb-3" role="status" aria-live="polite"></div>
       <div class="cambridge-model-box" id="hadal-model-3">
         <div><strong>Cambridge Model:</strong> <span class="mark-split-pill">(only) on condition (1 mark) // that (1 mark)</span></div>
         <div style="margin-top:4px; color:var(--text-muted);">4-Step Check: <em>only if</em> maps directly to the zero-article C1 prepositional conjunction <em>on condition that</em>.</div>
@@ -998,7 +1332,7 @@
         <button type="button" class="btn-reveal-model" onclick="bathyApp.toggleModelBox('hadal-model-4')">👁️ Reveal Cambridge Model</button>
         <button type="button" class="btn-reveal-model" style="padding:7px 10px;" onclick="bathyApp.replaySingleLock(4)" title="Reset this lock">↺</button>
       </div>
-      <div class="feedback-ocean" id="hadal-fb-4"></div>
+      <div class="feedback-ocean" id="hadal-fb-4" role="status" aria-live="polite"></div>
       <div class="cambridge-model-box" id="hadal-model-4">
         <div><strong>Cambridge Model:</strong> <span class="mark-split-pill">Were it (1 mark) // not for (1 mark)</span></div>
         <div style="margin-top:4px; color:var(--text-muted);">4-Step Check: Because the pilot's calm judgement is a permanent trait, <em>Were it not for</em> pairs with the past result <em>would have failed</em>.</div>
@@ -1031,7 +1365,7 @@
         <button type="button" class="btn-reveal-model" onclick="bathyApp.toggleModelBox('hadal-model-5')">👁️ Reveal Cambridge Model</button>
         <button type="button" class="btn-reveal-model" style="padding:7px 10px;" onclick="bathyApp.replaySingleLock(5)" title="Reset this lock">↺</button>
       </div>
-      <div class="feedback-ocean" id="hadal-fb-5"></div>
+      <div class="feedback-ocean" id="hadal-fb-5" role="status" aria-live="polite"></div>
       <div class="cambridge-model-box" id="hadal-model-5">
         <div><strong>Cambridge Model:</strong> <span class="mark-split-pill">wish (that) they (1 mark) // had deployed (1 mark)</span></div>
         <div style="margin-top:4px; color:var(--text-muted);">4-Step Check: Polarity flips from negative (<em>regret not deploying</em>) to affirmative counterfactual (<em>wish they had deployed</em>).</div>
@@ -1064,10 +1398,22 @@
         <button type="button" class="btn-reveal-model" onclick="bathyApp.toggleModelBox('hadal-model-6')">👁️ Reveal Cambridge Model</button>
         <button type="button" class="btn-reveal-model" style="padding:7px 10px;" onclick="bathyApp.replaySingleLock(6)" title="Reset this lock">↺</button>
       </div>
-      <div class="feedback-ocean" id="hadal-fb-6"></div>
+      <div class="feedback-ocean" id="hadal-fb-6" role="status" aria-live="polite"></div>
       <div class="cambridge-model-box" id="hadal-model-6">
         <div><strong>Cambridge Model:</strong> <span class="mark-split-pill">otherwise (1 mark) // the dive would (1 mark)</span></div>
         <div style="margin-top:4px; color:var(--text-muted);">4-Step Check: <em>Otherwise</em> absorbs the entire negative condition <em>if he hadn't</em>.</div>
+      </div>
+    </div>
+
+    <!-- Dive Debrief & 1-Click Study Notes -->
+    <div class="debrief-bar-ocean" id="bathy-debrief-bar" role="region" aria-label="Abyssal Dive Debrief and Study Notes">
+      <div>
+        <div style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--cyan-bright); font-weight:800;">Dive Debrief &amp; Revision Log</div>
+        <div id="bathy-debrief-summary" style="font-size:0.88rem; color:var(--text-muted); margin-top:2px;">Calibrate pressure locks and sonar stages to build your deepest depth record, then copy your tailored C1 study notes.</div>
+      </div>
+      <div class="debrief-actions-ocean">
+        <button type="button" class="btn-action-share-ocean" id="btn-bathy-debrief-share" onclick="bathyApp.shareResult(this)">📤 Share Result</button>
+        <button type="button" class="btn-action-ocean" id="btn-bathy-debrief-copy" onclick="bathyApp.copyStudyNotes(this)">📋 Copy Study Notes</button>
       </div>
     </div>
   </section>
@@ -1152,52 +1498,434 @@
 
 <script>
 const bathyApp = (() => {
+  const TOTAL_DRILLS = 13;
+  const MAX_POINTS = 26;
+  const SFX_PREF_KEY = 'gm_bathy_sfx_muted_v1';
+  const BEST_STORAGE_KEY = 'gm_abyssal_best_v1';
+  const STUDY_DAYS_KEY = 'gm_study_days_v1';
+  let toastTimer = null;
+
+  function getLocalDateKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function recordStudyDay(dateStr) {
+    if (/[?&]selftest=1\b/.test(location.search)) return;
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : getLocalDateKey();
+    try {
+      const raw = localStorage.getItem(STUDY_DAYS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const list = Array.isArray(parsed)
+        ? parsed.filter((item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+        : [];
+      if (list.indexOf(day) === -1) list.push(day);
+      list.sort();
+      localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-60)));
+    } catch (_) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('bathy-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('is-visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.classList.remove('is-visible'); }, 2400);
+  }
+  const DEPTH_MAP = {
+    'sim-0': { m: 500, label: 'Midnight Shelf' },
+    'sim-1': { m: 1500, label: 'Abyssal Slope' },
+    'sim-2': { m: 3000, label: 'Upper Trench' },
+    'hadal-1': { m: 4000, label: 'Abyssal Margin' },
+    'hadal-2': { m: 5500, label: 'Abyssal Plain' },
+    'hadal-3': { m: 7000, label: 'Hadal Gate' },
+    'hadal-4': { m: 8500, label: 'Mariana Ridge' },
+    'hadal-5': { m: 9800, label: 'Sirena Deep' },
+    'hadal-6': { m: 10900, label: 'Challenger Deep' }
+  };
+  const DRILL_MODELS = {
+    mc_bathy: { label: 'Register Check (Inversion)', model: 'Had planners invested earlier, the transit system would cope better today.' },
+    kwt_1: { label: 'KWT 1 [HAD]', model: 'Had municipal planners invested (in drainage ten years ago...)' },
+    kwt_2: { label: 'KWT 2 [WERE]', model: 'Were the ministry to impose (carbon tariffs tomorrow...)' },
+    kwt_3: { label: 'KWT 3 [FOR]', model: 'But for the decisive overnight intervention (of the central bank...)' },
+    sim_bathy_0: { label: 'Sonar 500m (Mixed Type A)', model: 'If planners had invested earlier, districts would not face flooding now.' },
+    sim_bathy_1: { label: 'Sonar 1,500m (Were + to-V1)', model: 'Were national governments to introduce tariffs, industry would accelerate.' },
+    sim_bathy_2: { label: 'Sonar 3,000m (But for)', model: 'But for decisive liquidity support, the lender would have failed.' },
+    hadal_lock_1: { label: 'Lock 1 (4,000m) [HAPPEN]', model: 'Should you happen to notice any hull micro-fractures, abort the dive immediately.' },
+    hadal_lock_2: { label: 'Lock 2 (5,500m) [BEEN]', model: 'Had it not been for the swift reaction of the crew...' },
+    hadal_lock_3: { label: 'Lock 3 (7,000m) [CONDITION]', model: 'The expedition will proceed on condition that the acoustic beacons function flawlessly.' },
+    hadal_lock_4: { label: 'Lock 4 (8,500m) [WERE]', model: 'Were it not for the pilot\'s calm judgement, the deep-sea mission would have failed last night.' },
+    hadal_lock_5: { label: 'Lock 5 (9,800m) [WISH]', model: 'The marine biologists wish they had deployed the thermal sensors before the current shifted.' },
+    hadal_lock_6: { label: 'Lock 6 (10,900m) [OTHERWISE]', model: 'The technician recalibrated the oxygen valves in time; otherwise the dive would have been scrubbed.' }
+  };
   let score = 0;
   const answered = new Set();
+  const missedDrills = new Set();
   const completedDepthNodes = new Set();
+  let missedFilterActive = false;
   let audioCtx = null;
+  let sfxMuted = false;
+  let personalBest = { bestScore: 0, maxScore: MAX_POINTS, bestDrills: 0, totalDrills: TOTAL_DRILLS, deepestDepth: 0, deepestZone: 'Surface Standby' };
+
+  try {
+    sfxMuted = localStorage.getItem(SFX_PREF_KEY) === '1';
+  } catch (_) {}
+  try {
+    const rawBest = localStorage.getItem(BEST_STORAGE_KEY);
+    if (rawBest) {
+      const parsed = JSON.parse(rawBest);
+      if (parsed && typeof parsed === 'object') {
+        personalBest.bestScore = Number(parsed.bestScore) || 0;
+        personalBest.bestDrills = Number(parsed.bestDrills) || 0;
+        personalBest.deepestDepth = Number(parsed.deepestDepth) || 0;
+        personalBest.deepestZone = typeof parsed.deepestZone === 'string' && parsed.deepestZone ? parsed.deepestZone : 'Surface Standby';
+      }
+    }
+  } catch (_) {}
+
+  function savePersonalBest() {
+    try {
+      localStorage.setItem(BEST_STORAGE_KEY, JSON.stringify(personalBest));
+    } catch (_) {}
+  }
+
+  const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let prefersReducedMotion = !!(reducedMotionQuery && reducedMotionQuery.matches);
+  if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
+    reducedMotionQuery.addEventListener('change', (e) => {
+      prefersReducedMotion = e.matches;
+      if (prefersReducedMotion) {
+        stopCanvasLoop();
+        drawCanvasFrame(0);
+      } else if (!document.hidden) {
+        startCanvasLoop();
+      }
+    });
+  }
+
+  function isTypingTarget(el) {
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!el.isContentEditable;
+  }
+
+  function announce(msg) {
+    const sr = document.getElementById('bathy-sr-status');
+    if (sr) sr.textContent = msg;
+  }
 
   function ensureAudio() {
+    if (sfxMuted) return null;
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) audioCtx = new AC();
     }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
   }
 
   function playTone(freqs, duration = 0.12, type = 'sine') {
-    ensureAudio();
-    if (!audioCtx) return;
+    if (sfxMuted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
     freqs.forEach((freq, idx) => {
       setTimeout(() => {
+        if (sfxMuted || document.hidden) return;
         try {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = type;
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(0.06, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
           osc.connect(gain);
-          gain.connect(audioCtx.destination);
+          gain.connect(ctx.destination);
           osc.start();
-          osc.stop(audioCtx.currentTime + duration);
-        } catch(e) {}
-      }, idx * 70);
+          osc.stop(ctx.currentTime + duration);
+        } catch (e) {}
+      }, idx * 65);
     });
+  }
+
+  function syncMuteUI() {
+    const btn = document.getElementById('btn-sfx-mute');
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(sfxMuted));
+    btn.textContent = sfxMuted ? '🔇 SFX: Off [M]' : '🔊 SFX: On [M]';
+  }
+
+  function toggleMute() {
+    sfxMuted = !sfxMuted;
+    try { localStorage.setItem(SFX_PREF_KEY, sfxMuted ? '1' : '0'); } catch (_) {}
+    syncMuteUI();
+    if (!sfxMuted) playTone([520, 660], 0.08);
+    else if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+    announce(sfxMuted ? 'Sound effects muted.' : 'Sound effects enabled.');
+  }
+
+  function getCurrentMaxDepth() {
+    let maxM = 0;
+    let zone = 'Surface Standby';
+    completedDepthNodes.forEach((nodeKey) => {
+      const info = DEPTH_MAP[nodeKey];
+      if (info && info.m > maxM) {
+        maxM = info.m;
+        zone = info.label;
+      }
+    });
+    return { m: maxM, label: zone };
   }
 
   function updateProgressReadout() {
     const el = document.getElementById('session-score');
-    if (el) el.textContent = `${score} / 32`;
+    if (el) el.textContent = `${score} / ${MAX_POINTS}`;
     const locksEl = document.getElementById('locks-progress-readout');
     if (locksEl) locksEl.textContent = `${completedDepthNodes.size} / 9 Locks Calibrated`;
+
+    const done = answered.size;
+    const pct = Math.round((done / TOTAL_DRILLS) * 100);
+    const curDepth = getCurrentMaxDepth();
+    let bestChanged = false;
+    if (score > personalBest.bestScore) {
+      personalBest.bestScore = score;
+      bestChanged = true;
+    }
+    if (done > personalBest.bestDrills) {
+      personalBest.bestDrills = done;
+      bestChanged = true;
+    }
+    if (curDepth.m > personalBest.deepestDepth) {
+      personalBest.deepestDepth = curDepth.m;
+      personalBest.deepestZone = curDepth.label;
+      bestChanged = true;
+    }
+    if (bestChanged) savePersonalBest();
+
+    const bestEl = document.getElementById('bathy-best-readout');
+    if (bestEl) bestEl.textContent = `Personal Best: ${personalBest.bestScore} / ${MAX_POINTS}`;
+    const depthRecEl = document.getElementById('bathy-depth-record');
+    if (depthRecEl) depthRecEl.textContent = `${personalBest.deepestDepth.toLocaleString('en-GB')}m`;
+    const zoneRecEl = document.getElementById('bathy-depth-zone-record');
+    if (zoneRecEl) zoneRecEl.textContent = personalBest.deepestZone;
+
+    const lbl = document.getElementById('mastery-ribbon-label');
+    if (lbl) lbl.textContent = `Mastery: ${done} / ${TOTAL_DRILLS} Drills (${pct}%) | Best: ${personalBest.bestScore}/${MAX_POINTS}`;
+    const bar = document.getElementById('mastery-progressbar');
+    if (bar) bar.setAttribute('aria-valuenow', String(done));
+    const fill = document.getElementById('mastery-progress-fill');
+    if (fill) fill.style.width = `${pct}%`;
+
+    const missedEl = document.getElementById('missed-count-readout');
+    if (missedEl) {
+      missedEl.textContent = `${missedDrills.size} Missed`;
+      missedEl.style.color = missedDrills.size > 0 ? '#fda4af' : 'var(--text-subtle)';
+    }
+    const retryBtn = document.getElementById('btn-retry-missed');
+    if (retryBtn) {
+      retryBtn.textContent = missedFilterActive
+        ? `↩ Show All Drills (${missedDrills.size} Missed)`
+        : `🎯 Retry Missed (${missedDrills.size})`;
+      retryBtn.classList.toggle('active-filter', missedFilterActive);
+      retryBtn.setAttribute('aria-pressed', String(missedFilterActive));
+    }
+    const debriefEl = document.getElementById('bathy-debrief-summary');
+    if (debriefEl) {
+      debriefEl.textContent = `Session: ${score}/${MAX_POINTS} (${done}/${TOTAL_DRILLS} drills, ${missedDrills.size} missed) | Deepest Record: ${personalBest.deepestDepth.toLocaleString('en-GB')}m (${personalBest.deepestZone}).`;
+    }
   }
 
-  function addScore(pts, key) {
-    if (!answered.has(key)) {
-      answered.add(key);
-      score += pts;
-      updateProgressReadout();
+  function fallbackCopyText(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (_) {}
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function buildStudyNotesText() {
+    const lines = [
+      'THE ABYSSAL BATHYSPHERE: C1/C2 CONDITIONALS & INVERSIONS STUDY NOTES',
+      `Session Score: ${score} / ${MAX_POINTS} (${answered.size}/${TOTAL_DRILLS} drills) | Personal Best: ${personalBest.bestScore} / ${MAX_POINTS}`,
+      `Deepest Depth Record: ${personalBest.deepestDepth.toLocaleString('en-GB')}m (${personalBest.deepestZone})`,
+      ''
+    ];
+    if (missedDrills.size > 0) {
+      lines.push('MISSED ITEMS TO REVIEW (TARGET CAMBRIDGE C1 MODELS):');
+      Array.from(missedDrills).forEach((key) => {
+        const info = DRILL_MODELS[key];
+        if (info) lines.push(`- ${info.label}: ${info.model}`);
+      });
+      lines.push('');
+    } else {
+      lines.push('TARGET CAMBRIDGE C1 MODELS (CORE & HADAL LOCKS):');
+      Object.values(DRILL_MODELS).slice(1, 7).forEach((info) => {
+        lines.push(`- ${info.label}: ${info.model}`);
+      });
+      lines.push('');
+    }
+    lines.push('CORE CONDITIONAL & INVERSION FORMULAS:');
+    lines.push('- Mixed Type A (Past -> Present): If + had + V3, Subject + would/could + V1 (now)');
+    lines.push('- Mixed Type B (Trait -> Past): If + Past Simple / Were, Subject + would have + V3');
+    lines.push('- Conditional Inversion: Had + S + V3 | Were + S + to-V1 | Should + S + V1');
+    lines.push('- Alternatives to IF: But for + Noun Phrase | On condition that | Provided that | Otherwise');
+    return lines.join('\n');
+  }
+
+  function copyStudyNotes(triggerBtn) {
+    const text = buildStudyNotesText();
+    const finish = (ok) => {
+      if (ok) {
+        playTone([523, 659, 783], 0.09);
+        announce('Study notes copied to clipboard.');
+        showToast('Study notes copied!');
+        if (triggerBtn) {
+          const orig = triggerBtn.dataset.origLabel || triggerBtn.textContent;
+          triggerBtn.dataset.origLabel = orig;
+          triggerBtn.textContent = '✓ Copied!';
+          setTimeout(() => { triggerBtn.textContent = orig; }, 2200);
+        }
+      } else {
+        announce('Clipboard copy is unavailable in this browser.');
+      }
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(() => finish(true)).catch(() => finish(fallbackCopyText(text)));
+    } else {
+      finish(fallbackCopyText(text));
+    }
+  }
+
+  function buildShareResultText() {
+    const today = getLocalDateKey();
+    const keys = Object.keys(DRILL_MODELS);
+    const pips = keys.map((k) => (answered.has(k) ? '🟩' : (missedDrills.has(k) ? '🟨' : '⬜'))).join('');
+    const curDepth = getCurrentMaxDepth();
+    const depthVal = Math.max(curDepth.m, personalBest.deepestDepth);
+    const depthZone = curDepth.m >= personalBest.deepestDepth ? curDepth.label : personalBest.deepestZone;
+    const lines = [
+      `The Abyssal Bathysphere | Conditionals & Inversions (${today})`,
+      pips,
+      `Score: ${score}/${MAX_POINTS} (${answered.size}/${TOTAL_DRILLS} drills) | Deepest: ${depthVal.toLocaleString('en-GB')}m (${depthZone}) | Best: ${personalBest.bestScore}/${MAX_POINTS}`,
+      'https://garethenglish.com/abyssal-bathysphere.html'
+    ];
+    return lines.join('\n').replace(/\u2014/g, ' - ');
+  }
+
+  function shareResult(triggerBtn) {
+    const text = buildShareResultText();
+    const finish = (ok) => {
+      if (ok) {
+        playTone([523, 659, 783], 0.09);
+        announce('Result copied!');
+        showToast('Result copied!');
+        if (triggerBtn) {
+          const orig = triggerBtn.dataset.origLabel || triggerBtn.textContent;
+          triggerBtn.dataset.origLabel = orig;
+          triggerBtn.textContent = '✓ Copied!';
+          setTimeout(() => { triggerBtn.textContent = orig; }, 2200);
+        }
+      } else {
+        announce('Clipboard copy is unavailable in this browser.');
+      }
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(() => finish(true)).catch(() => finish(fallbackCopyText(text)));
+    } else {
+      finish(fallbackCopyText(text));
+    }
+    return text;
+  }
+
+  function markDrillResult(key, ok, rowEl) {
+    recordStudyDay();
+    if (ok) {
+      missedDrills.delete(key);
+      if (rowEl) {
+        rowEl.classList.remove('is-missed');
+        rowEl.classList.add('is-mastered');
+      }
+      if (!answered.has(key)) {
+        answered.add(key);
+        score += 2;
+      }
+    } else {
+      if (!answered.has(key)) {
+        missedDrills.add(key);
+        if (rowEl) rowEl.classList.add('is-missed');
+      }
+    }
+    updateProgressReadout();
+    if (missedFilterActive) applyMissedFilter();
+  }
+
+  function applyMissedFilter() {
+    const allRows = [
+      ...Array.from(document.querySelectorAll('[id^="kwt-row-"]')),
+      ...Array.from(document.querySelectorAll('[id^="hadal-lock-"]'))
+    ];
+    allRows.forEach((row) => {
+      const id = row.id;
+      const key = id.startsWith('kwt-row-') ? `kwt_${id.replace('kwt-row-', '')}` : `hadal_lock_${id.replace('hadal-lock-', '')}`;
+      if (!missedFilterActive) {
+        row.classList.remove('filter-hidden');
+      } else {
+        row.classList.toggle('filter-hidden', !missedDrills.has(key));
+      }
+    });
+  }
+
+  function toggleMissedFilter() {
+    if (!missedFilterActive && missedDrills.size === 0) {
+      playTone([440], 0.08);
+      announce('No missed items to retry yet. Attempt a drill first.');
+      return;
+    }
+    missedFilterActive = !missedFilterActive;
+    applyMissedFilter();
+    updateProgressReadout();
+    playTone(missedFilterActive ? [520, 680] : [460], 0.09);
+
+    if (missedFilterActive) {
+      const firstMissedKey = Array.from(missedDrills)[0];
+      if (firstMissedKey) {
+        if (firstMissedKey.startsWith('kwt_')) {
+          const n = firstMissedKey.replace('kwt_', '');
+          const inp = document.getElementById(`kwt-in-${n}`);
+          if (inp) {
+            inp.value = '';
+            trackWords(Number(n));
+            inp.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+            inp.focus();
+          }
+        } else if (firstMissedKey.startsWith('hadal_lock_')) {
+          const n = firstMissedKey.replace('hadal_lock_', '');
+          const inp = document.getElementById(`hadal-in-${n}`);
+          if (inp) {
+            inp.value = '';
+            trackHadalWords(Number(n));
+            inp.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+            inp.focus();
+          }
+        } else if (firstMissedKey.startsWith('sim_bathy_')) {
+          const idx = Number(firstMissedKey.replace('sim_bathy_', ''));
+          jumpToZone('sim', idx);
+        }
+      }
+      announce(`Showing ${missedDrills.size} missed drills for focused retry.`);
+    } else {
+      announce('Showing all drills.');
     }
   }
 
@@ -1205,14 +1933,20 @@ const bathyApp = (() => {
     const row = document.getElementById(rowId);
     if (!row) return;
     const isStruck = row.classList.toggle('echo-struck');
-    if (btn) btn.classList.toggle('active', isStruck);
+    if (btn) {
+      btn.classList.toggle('active', isStruck);
+      btn.setAttribute('aria-pressed', String(isStruck));
+    }
     playTone(isStruck ? [660, 880] : [440], 0.08);
   }
 
-  function toggleModelBox(boxId) {
+  function toggleModelBox(boxId, triggerBtn) {
     const box = document.getElementById(boxId);
     if (!box) return;
-    box.classList.toggle('open');
+    const isOpen = box.classList.toggle('open');
+    const btn = triggerBtn || document.querySelector(`[onclick*="'${boxId}'"]`);
+    if (btn) btn.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) recordStudyDay();
     playTone([523, 659], 0.08);
   }
 
@@ -1226,18 +1960,19 @@ const bathyApp = (() => {
       btn.classList.add('correct');
       fb.className = 'feedback-ocean visible correct';
       fb.innerHTML = `<strong>✓ Correct:</strong> ${explanation}`;
-      addScore(2, 'mc_bathy');
+      markDrillResult('mc_bathy', true, null);
     } else {
-      playTone([220, 160], 0.25, 'sawtooth');
+      playTone([220, 160], 0.2, 'sawtooth');
       btn.classList.add('wrong');
       fb.className = 'feedback-ocean visible wrong';
       fb.innerHTML = `<strong>⚠️ Check:</strong> ${explanation}`;
+      markDrillResult('mc_bathy', false, null);
     }
   }
 
   function checkKeywordGuard(text, keyword, guardEl) {
     if (!guardEl || !keyword) return true;
-    const tokens = text.trim().toUpperCase().split(/\s+/).filter(Boolean);
+    const tokens = text.trim().toUpperCase().split(/[^A-Z']+/).filter(Boolean);
     const hasExact = tokens.includes(keyword.toUpperCase());
     if (hasExact) {
       guardEl.textContent = `KEYWORD: ${keyword} ✓`;
@@ -1276,15 +2011,17 @@ const bathyApp = (() => {
     const valid = row.dataset.valid.split('|').map(s => s.trim().toLowerCase());
 
     if (!hasKw) {
-      playTone([220, 160], 0.25, 'sawtooth');
+      playTone([220, 160], 0.2, 'sawtooth');
       fb.className = 'feedback-ocean visible wrong';
       fb.innerHTML = `<strong>⚠️ Keyword Guard:</strong> You must include the exact unchanged keyword <strong>${kw}</strong>.`;
+      markDrillResult(`kwt_${id}`, false, row);
       return;
     }
     if (count < 3 || count > 6) {
-      playTone([220, 160], 0.25, 'sawtooth');
+      playTone([220, 160], 0.2, 'sawtooth');
       fb.className = 'feedback-ocean visible wrong';
       fb.innerHTML = `<strong>⚠️ Word Count Guard:</strong> Your answer has ${count} words (strictly 3 to 6 words required).`;
+      markDrillResult(`kwt_${id}`, false, row);
       return;
     }
 
@@ -1292,11 +2029,12 @@ const bathyApp = (() => {
       playTone([523, 659, 783]);
       fb.className = 'feedback-ocean visible correct';
       fb.innerHTML = `<strong>✓ Spot on (+2 pts):</strong> <em>"${raw}"</em>. ${explanation}`;
-      addScore(2, `kwt_${id}`);
+      markDrillResult(`kwt_${id}`, true, row);
     } else {
-      playTone([220, 160], 0.25, 'sawtooth');
+      playTone([220, 160], 0.2, 'sawtooth');
       fb.className = 'feedback-ocean visible wrong';
       fb.innerHTML = `<strong>Not quite:</strong> Compare with the Cambridge Model: <em>"${model}"</em> (${explanation})`;
+      markDrillResult(`kwt_${id}`, false, row);
     }
   }
 
@@ -1328,15 +2066,17 @@ const bathyApp = (() => {
     const valid = row.dataset.valid.split('|').map(s => s.trim().toLowerCase());
 
     if (!hasKw) {
-      playTone([220, 160], 0.25, 'sawtooth');
+      playTone([220, 160], 0.2, 'sawtooth');
       fb.className = 'feedback-ocean visible wrong';
       fb.innerHTML = `<strong>⚠️ Unchanged Keyword Guard:</strong> You must use the exact word <strong>${kw}</strong> without altering its form.`;
+      markDrillResult(`hadal_lock_${id}`, false, row);
       return;
     }
     if (count < 3 || count > 6) {
-      playTone([220, 160], 0.25, 'sawtooth');
+      playTone([220, 160], 0.2, 'sawtooth');
       fb.className = 'feedback-ocean visible wrong';
       fb.innerHTML = `<strong>⚠️ Word Count Guard:</strong> You wrote ${count} words. Cambridge Part 4 requires between 3 and 6 words.`;
+      markDrillResult(`hadal_lock_${id}`, false, row);
       return;
     }
 
@@ -1345,37 +2085,38 @@ const bathyApp = (() => {
       fb.className = 'feedback-ocean visible correct';
       fb.innerHTML = `<strong>✓ Pressure Lock ${id} Calibrated (+2 pts)!</strong> 1 mark // 1 mark confirmed.`;
       if (modelBox) modelBox.classList.add('open');
-      addScore(2, `hadal_lock_${id}`);
       completedDepthNodes.add(`hadal-${id}`);
       const navBtn = document.getElementById(`depth-nav-hadal-${id}`);
       if (navBtn) navBtn.classList.add('completed');
-      updateProgressReadout();
-      sonarRadius = 1;
+      markDrillResult(`hadal_lock_${id}`, true, row);
+      triggerSonarPulse();
     } else {
-      playTone([220, 160], 0.25, 'sawtooth');
+      playTone([220, 160], 0.2, 'sawtooth');
       fb.className = 'feedback-ocean visible wrong';
       fb.innerHTML = `<strong>⚠️ Hull Pressure Warning:</strong> Check Step 1 (isolated deficit) and Step 2 (tense harmony), or click <em>👁️ Reveal Cambridge Model</em>.`;
+      markDrillResult(`hadal_lock_${id}`, false, row);
     }
   }
 
   function jumpToZone(type, idx) {
     document.querySelectorAll('.depth-node-btn').forEach(b => b.classList.remove('active'));
+    const scrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
     if (type === 'sim') {
       const btn = document.getElementById(`depth-nav-sim-${idx}`);
       if (btn) btn.classList.add('active');
       currentStage = idx;
       updateSimUI();
       const simSec = document.getElementById('simulator-section');
-      if (simSec) simSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (simSec) simSec.scrollIntoView({ behavior: scrollBehavior, block: 'center' });
       pingSonar();
     } else if (type === 'hadal') {
       const btn = document.getElementById(`depth-nav-hadal-${idx}`);
       if (btn) btn.classList.add('active');
       const lockEl = document.getElementById(`hadal-lock-${idx}`);
       if (lockEl) {
-        lockEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        lockEl.scrollIntoView({ behavior: scrollBehavior, block: 'center' });
         const inp = document.getElementById(`hadal-in-${idx}`);
-        if (inp) setTimeout(() => inp.focus(), 350);
+        if (inp) setTimeout(() => inp.focus(), prefersReducedMotion ? 0 : 350);
       }
       playTone([660, 880], 0.12);
     }
@@ -1387,7 +2128,7 @@ const bathyApp = (() => {
     const fb = document.getElementById(`hadal-fb-${id}`);
     const modelBox = document.getElementById(`hadal-model-${id}`);
     const navBtn = document.getElementById(`depth-nav-hadal-${id}`);
-    if (row) row.classList.remove('echo-struck');
+    if (row) row.classList.remove('echo-struck', 'is-mastered', 'is-missed');
     if (input) {
       input.value = '';
       trackHadalWords(id);
@@ -1453,38 +2194,74 @@ const bathyApp = (() => {
   ];
 
   let currentStage = 0;
+  let simStageSolved = false;
   let sonarRadius = 0;
-  let animTick = 0;
+  let animPhase = 0;
+  let ambientPulse = 0;
+  let rafId = null;
+  let lastFrameTime = 0;
+  const LOGICAL_W = 600;
+  const LOGICAL_H = 180;
+
+  function configureCanvasDPR() {
+    const canvas = document.getElementById('bathy-canvas');
+    if (!canvas) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(LOGICAL_W * dpr);
+    const targetH = Math.round(LOGICAL_H * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+      canvas.style.width = '100%';
+      canvas.style.maxWidth = `${LOGICAL_W}px`;
+      canvas.style.aspectRatio = `${LOGICAL_W} / ${LOGICAL_H}`;
+    }
+    const ctx = canvas.getContext('2d');
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+
+  function triggerSonarPulse() {
+    sonarRadius = prefersReducedMotion ? 75 : 1;
+    if (prefersReducedMotion) drawCanvasFrame(0);
+    else if (!rafId && !document.hidden) startCanvasLoop();
+  }
 
   function updateSimUI() {
     const s = depthStages[currentStage];
+    simStageSolved = false;
     document.getElementById('bathy-depth-label').textContent = `DEPTH: ${s.depth}`;
     document.getElementById('bathy-prompt-text').textContent = `"${s.prompt}"`;
     const grid = document.getElementById('bathy-options-grid');
     grid.innerHTML = '';
-    s.options.forEach(opt => {
+    s.options.forEach((opt, idx) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'btn-action-ocean';
+      b.dataset.simOptIdx = String(idx);
       b.style.background = '#0a1730';
       b.style.border = '1px solid var(--ocean-border)';
-      b.textContent = opt.text;
+      b.style.display = 'inline-flex';
+      b.style.alignItems = 'center';
+      b.style.justifyContent = 'flex-start';
+      b.innerHTML = `<span class="keycap-badge">${idx + 1}</span><span>${opt.text}</span>`;
       b.onclick = () => {
         const fb = document.getElementById('bathy-sim-feedback');
         if (opt.correct) {
           playTone([523, 659, 783, 1046]);
+          simStageSolved = true;
           fb.className = 'feedback-ocean visible correct';
           fb.innerHTML = `<strong>✓ Telemetry Confirmed (+2 pts)!</strong> ${s.rule}<br><strong>Model:</strong> <em>"${s.model}"</em>`;
-          addScore(2, `sim_bathy_${currentStage}`);
           completedDepthNodes.add(`sim-${currentStage}`);
           const navBtn = document.getElementById(`depth-nav-sim-${currentStage}`);
           if (navBtn) navBtn.classList.add('completed');
-          updateProgressReadout();
-          sonarRadius = 1;
+          markDrillResult(`sim_bathy_${currentStage}`, true, null);
+          triggerSonarPulse();
         } else {
-          playTone([220, 160], 0.25, 'sawtooth');
+          playTone([220, 160], 0.2, 'sawtooth');
           fb.className = 'feedback-ocean visible wrong';
           fb.innerHTML = `<strong>⚠️ Pressure Instability:</strong> Check the time frame (past action vs present result).`;
+          markDrillResult(`sim_bathy_${currentStage}`, false, null);
         }
       };
       grid.appendChild(b);
@@ -1493,8 +2270,8 @@ const bathyApp = (() => {
   }
 
   function pingSonar() {
-    sonarRadius = 1;
-    playTone([880, 440], 0.25, 'sine');
+    triggerSonarPulse();
+    playTone([880, 440], 0.22, 'sine');
   }
 
   function revealSimModel() {
@@ -1502,6 +2279,8 @@ const bathyApp = (() => {
     const fb = document.getElementById('bathy-sim-feedback');
     fb.className = 'feedback-ocean visible correct';
     fb.innerHTML = `<strong>Model Solution:</strong> <em>"${s.model}"</em><br><small>${s.rule}</small>`;
+    recordStudyDay();
+    playTone([523, 659], 0.08);
   }
 
   function nextDepthZone() {
@@ -1510,19 +2289,21 @@ const bathyApp = (() => {
     const navBtn = document.getElementById(`depth-nav-sim-${currentStage}`);
     if (navBtn) navBtn.classList.add('active');
     updateSimUI();
+    playTone([480, 620], 0.08);
   }
 
-  function drawCanvas() {
-    const canvas = document.getElementById('bathy-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
-    animTick++;
+  function drawCanvasFrame(dt) {
+    const ctx = configureCanvasDPR();
+    if (!ctx) return;
+    const W = LOGICAL_W, H = LOGICAL_H;
+    if (!prefersReducedMotion) {
+      animPhase += dt * 2.4;
+      ambientPulse = (ambientPulse + dt * 0.34) % 1;
+    }
 
     ctx.fillStyle = '#01040a';
     ctx.fillRect(0, 0, W, H);
 
-    // Sonar grid
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
     ctx.lineWidth = 1;
     for (let x = 0; x < W; x += 24) {
@@ -1532,21 +2313,50 @@ const bathyApp = (() => {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
     }
 
-    const cx = W / 2, cy = H / 2 + Math.sin(animTick * 0.05) * 5;
+    const cx = W / 2 - 22;
+    const cy = H / 2 + (prefersReducedMotion ? 0 : Math.sin(animPhase) * 4.5);
 
-    // Searchlight beam
-    const beam = ctx.createLinearGradient(cx + 20, cy, cx + 180, cy);
-    beam.addColorStop(0, 'rgba(253, 224, 71, 0.3)');
+    // Subtle ambient sonar range rings + sweep
+    [54, 96, 138].forEach((r) => {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.1)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    if (!prefersReducedMotion) {
+      const sweepAngle = (animPhase * 0.65) % (Math.PI * 2);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.07)';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 140, sweepAngle - 0.38, sweepAngle);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const ambR = 36 + ambientPulse * 116;
+      const ambAlpha = Math.max(0, (1 - ambientPulse) * 0.32);
+      ctx.strokeStyle = `rgba(56, 189, 248, ${ambAlpha.toFixed(3)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ambR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const beam = ctx.createLinearGradient(cx + 20, cy, cx + 175, cy);
+    beam.addColorStop(0, 'rgba(253, 224, 71, 0.28)');
     beam.addColorStop(1, 'rgba(253, 224, 71, 0)');
     ctx.fillStyle = beam;
     ctx.beginPath();
     ctx.moveTo(cx + 15, cy - 8);
-    ctx.lineTo(cx + 180, cy - 35);
-    ctx.lineTo(cx + 180, cy + 35);
+    ctx.lineTo(cx + 175, cy - 35);
+    ctx.lineTo(cx + 175, cy + 35);
     ctx.lineTo(cx + 15, cy + 8);
     ctx.fill();
 
-    // Bathysphere body
     ctx.fillStyle = '#b45309';
     ctx.strokeStyle = '#fbbf24';
     ctx.lineWidth = 3;
@@ -1555,8 +2365,8 @@ const bathyApp = (() => {
     ctx.fill();
     ctx.stroke();
 
-    // Porthole
-    ctx.fillStyle = '#0284c7';
+    const portholeGlow = prefersReducedMotion ? 0.85 : 0.72 + Math.sin(animPhase * 1.4) * 0.18;
+    ctx.fillStyle = `rgba(14, 165, 233, ${portholeGlow.toFixed(2)})`;
     ctx.beginPath();
     ctx.arc(cx + 10, cy, 14, 0, Math.PI * 2);
     ctx.fill();
@@ -1564,11 +2374,10 @@ const bathyApp = (() => {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Sonar ring
     if (sonarRadius > 0) {
-      sonarRadius += 4;
+      if (!prefersReducedMotion) sonarRadius += dt * 240;
       const alpha = Math.max(0, 1 - sonarRadius / 220);
-      ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+      ctx.strokeStyle = `rgba(125, 211, 252, ${alpha})`;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(cx, cy, 32 + sonarRadius, 0, Math.PI * 2);
@@ -1576,8 +2385,88 @@ const bathyApp = (() => {
       if (sonarRadius > 220) sonarRadius = 0;
     }
 
-    requestAnimationFrame(drawCanvas);
+    // Right-hand Vertical Depth Gauge & Record Marker
+    const gx = W - 56;
+    const gTop = 20;
+    const gH = H - 40;
+    ctx.fillStyle = 'rgba(4, 13, 31, 0.88)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.fillRect(gx, gTop - 8, 46, gH + 16);
+    ctx.strokeRect(gx, gTop - 8, 46, gH + 16);
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    for (let t = 0; t <= 4; t++) {
+      const ty = gTop + (gH * t) / 4;
+      ctx.beginPath();
+      ctx.moveTo(gx + 4, ty);
+      ctx.lineTo(gx + 13, ty);
+      ctx.stroke();
+    }
+
+    const simDepths = [500, 1500, 3000];
+    const activeDepth = Math.max(simDepths[currentStage] || 500, getCurrentMaxDepth().m);
+    const activeRatio = Math.min(1, activeDepth / 10900);
+    const activeY = gTop + activeRatio * gH;
+    const pulseR = prefersReducedMotion ? 3.5 : 3.5 + Math.sin(animPhase * 2) * 1.1;
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(gx + 18, activeY, pulseR, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (personalBest.deepestDepth > 0) {
+      const recY = gTop + Math.min(1, personalBest.deepestDepth / 10900) * gH;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(gx + 3, recY);
+      ctx.lineTo(gx + 43, recY);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('DEPTH', gx + 23, gTop + 3);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText(`${Math.round(personalBest.deepestDepth / 100) / 10}km`, gx + 23, gTop + gH + 5);
   }
+
+  function canvasLoop(ts) {
+    if (document.hidden || prefersReducedMotion) {
+      rafId = null;
+      return;
+    }
+    const dt = lastFrameTime ? Math.min((ts - lastFrameTime) / 1000, 0.05) : 0.016;
+    lastFrameTime = ts;
+    drawCanvasFrame(dt);
+    rafId = requestAnimationFrame(canvasLoop);
+  }
+
+  function startCanvasLoop() {
+    if (rafId || document.hidden || prefersReducedMotion) return;
+    lastFrameTime = 0;
+    rafId = requestAnimationFrame(canvasLoop);
+  }
+
+  function stopCanvasLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopCanvasLoop();
+      if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+    } else {
+      if (!sfxMuted && audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      if (prefersReducedMotion) drawCanvasFrame(0);
+      else startCanvasLoop();
+    }
+  });
 
   // Timer
   let timerInterval = null;
@@ -1609,9 +2498,22 @@ const bathyApp = (() => {
   }
 
   function init() {
+    syncMuteUI();
     updateSimUI();
     updateProgressReadout();
-    requestAnimationFrame(drawCanvas);
+    drawCanvasFrame(0);
+    if (!prefersReducedMotion && !document.hidden) startCanvasLoop();
+
+    // Enter inside KWT or Hadal inputs checks immediately
+    document.querySelectorAll('input[id^="kwt-in-"], input[id^="hadal-in-"]').forEach((inp) => {
+      inp.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const row = inp.closest('.kwt-row-clean');
+        const btn = row ? row.querySelector('.btn-action-ocean') : null;
+        if (btn) btn.click();
+      });
+    });
 
     const bathyForm = document.getElementById('bathy-desk-form');
     if (bathyForm) {
@@ -1687,9 +2589,25 @@ const bathyApp = (() => {
 
   document.addEventListener('keydown', (e) => {
     const t = e.target;
-    if (!t || !t.matches || !t.matches('[role="button"][tabindex="0"]')) return;
-    if (e.key === 'Enter') { e.preventDefault(); t.click(); }
-    else if (e.key === ' ') { e.preventDefault(); }
+    if (t && t.matches && t.matches('[role="button"][tabindex="0"]')) {
+      if (e.key === 'Enter') { e.preventDefault(); t.click(); return; }
+      if (e.key === ' ') { e.preventDefault(); return; }
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(t)) return;
+    if (e.key === 'm' || e.key === 'M') {
+      e.preventDefault();
+      toggleMute();
+    } else if (['1', '2', '3'].includes(e.key)) {
+      const idx = Number(e.key) - 1;
+      const optBtn = document.querySelector(`#bathy-options-grid button[data-sim-opt-idx="${idx}"]`);
+      if (optBtn) {
+        e.preventDefault();
+        optBtn.click();
+      }
+    } else if (e.key === 'Enter' && simStageSolved && !(t && t.tagName === 'BUTTON' || t && t.tagName === 'A')) {
+      e.preventDefault();
+      nextDepthZone();
+    }
   });
   document.addEventListener('keyup', (e) => {
     const t = e.target;
@@ -1703,6 +2621,10 @@ const bathyApp = (() => {
     handleMC,
     toggleEcho,
     toggleModelBox,
+    toggleMute,
+    toggleMissedFilter,
+    copyStudyNotes,
+    shareResult,
     trackWords,
     checkKWT,
     trackHadalWords,

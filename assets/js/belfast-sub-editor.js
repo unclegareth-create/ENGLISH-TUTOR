@@ -1,28 +1,31 @@
 /* ==========================================================================
    The Belfast Sub-Editor (GarethEnglish.com)
-   Tactile De-Bloating & C1 Prose-Tightening Game
-   18 original sentences across 3 desks, 2-step editing loop, Daily Copy Desk
-   and Open Desk modes, Web Audio red-pencil/press-stamp SFX, Invoker Commands
-   copy verdict, zero em-dashes, zero dependencies.
+   Tactile De-Bloating & C1/C2 Prose-Tightening Game
+   22 original sentences across 4 desks (including C2 Editorial Galley Proofs),
+   2-step editing loop, Daily Copy Desk and Open Desk modes, Web Audio
+   red-pencil and typewriter/press-stamp SFX, Invoker Commands copy verdict,
+   zero em-dashes, zero dependencies.
    ========================================================================== */
 (function () {
   'use strict';
 
   /* ------------------------------------------------------------------------
-     1. Desk Metadata & 18 Original Copy-Desk Cases (6 per Desk)
+     1. Desk Metadata & 22 Original Copy-Desk Cases (4 Desks)
      ------------------------------------------------------------------------ */
   const DESKS = [
-    { id: 'all', label: 'All 3 Desks (6-Card Mix)' },
-    { id: 'ielts', label: 'Desk 1: IELTS Myth-Buster (6)' },
-    { id: 'academic', label: 'Desk 2: Academic Prose (6)' },
+    { id: 'all', label: 'All 4 Desks (8)' },
+    { id: 'ielts', label: 'Desk 1: IELTS (6)' },
+    { id: 'academic', label: 'Desk 2: Academic (6)' },
     { id: 'executive', label: 'Desk 3: Executive & Press (6)' },
-    { id: 'marathon', label: 'Full 18-Card Copy Desk' }
+    { id: 'editorial', label: 'Desk 4: C2 Editorial (4)' },
+    { id: 'marathon', label: 'Full 22-Card Desk' }
   ];
 
   const DESK_NAMES = {
     ielts: 'Desk 1: IELTS Task 2 Myth-Buster',
     academic: 'Desk 2: Academic & Research Prose',
-    executive: 'Desk 3: Executive & Press Copy'
+    executive: 'Desk 3: Executive & Press Copy',
+    editorial: 'Desk 4: C2 Editorial Galley Proofs'
   };
 
   const CASES = [
@@ -41,6 +44,8 @@
         { text: 'which is undeniably a major issue.', bloat: true }
       ],
       c1Device: 'What-Cleft Sentence',
+      c1Highlight: 'What frustrates city commuters most is',
+      c1Formula: 'What + Verb/Clause + BE + Core Focus Noun',
       options: [
         {
           id: 'a',
@@ -79,6 +84,8 @@
         { text: 'systems.', bloat: false }
       ],
       c1Device: "Preparatory 'It'",
+      c1Highlight: 'It is essential that governments increase',
+      c1Formula: 'It is + Adj + that + Subject + Base Verb',
       options: [
         {
           id: 'a',
@@ -118,6 +125,8 @@
         { text: "teenagers' sleep.", bloat: false }
       ],
       c1Device: 'Participle Clause',
+      c1Highlight: 'thereby disrupting their sleep',
+      c1Formula: 'Main Clause, + thereby + Result Participle (-ing)',
       options: [
         {
           id: 'a',
@@ -157,6 +166,8 @@
         { text: 'evening classes.', bloat: false }
       ],
       c1Device: 'Passive Reporting',
+      c1Highlight: 'are widely recognised to offer',
+      c1Formula: 'Subject + BE + Adv + Past Participle + to-Infinitive',
       options: [
         {
           id: 'a',
@@ -194,6 +205,8 @@
         { text: 'neighbourhood footfall.', bloat: false }
       ],
       c1Device: 'Participle Clause',
+      c1Highlight: 'leaving high streets quieter and harder to revive',
+      c1Formula: 'Gerund Subject + Active Verb, + Result Participle (-ing)',
       options: [
         {
           id: 'a',
@@ -232,6 +245,8 @@
         { text: 'while isolating junior staff.', bloat: false }
       ],
       c1Device: 'Negative Inversion',
+      c1Highlight: 'Not only does remote work save commuting hours, but it can also',
+      c1Formula: 'Not only + Aux + Subject + Verb, + but + Subject + also...',
       options: [
         {
           id: 'a',
@@ -273,6 +288,8 @@
         { text: 'impairs memory recall.', bloat: false }
       ],
       c1Device: 'Crisp Active Verb',
+      c1Highlight: 'preliminary findings suggest that',
+      c1Formula: 'Direct Subject + Measured Reporting Verb + that-Clause',
       options: [
         {
           id: 'a',
@@ -311,6 +328,8 @@
         { text: 'reducing winter bills.', bloat: false }
       ],
       c1Device: 'Crisp Active Verb',
+      c1Highlight: 'examined how solar panels reduce',
+      c1Formula: 'Agent + Active Verb + how + Subject + Verb',
       options: [
         {
           id: 'a',
@@ -348,6 +367,8 @@
         { text: 'consent forms were incomplete.', bloat: false }
       ],
       c1Device: 'Participle Clause',
+      c1Highlight: 'Finding the consent forms incomplete,',
+      c1Formula: 'Fronted Participle (-ing) Phrase, + Active Subject + Verb',
       options: [
         {
           id: 'a',
@@ -388,6 +409,8 @@
         { text: 'reread notes.', bloat: false }
       ],
       c1Device: 'What-Cleft Sentence',
+      c1Highlight: 'What strengthens long-term retention is',
+      c1Formula: 'What + Verb + Object + is + Contrast Noun Phrase',
       options: [
         {
           id: 'a',
@@ -427,6 +450,8 @@
         { text: 'winter storms become more frequent.', bloat: false }
       ],
       c1Device: "Preparatory 'It'",
+      c1Highlight: 'It is likely that coastal erosion will accelerate',
+      c1Formula: 'It is + Probability Adj + that + Clause + if-Condition',
       options: [
         {
           id: 'a',
@@ -465,6 +490,8 @@
         { text: "the vaccine's durability.", bloat: false }
       ],
       c1Device: 'Passive Reporting',
+      c1Highlight: 'are needed to establish',
+      c1Formula: 'Subject + BE + needed + to + Crisp Action Verb',
       options: [
         {
           id: 'a',
@@ -506,6 +533,8 @@
         { text: 'customer onboarding experience.', bloat: false }
       ],
       c1Device: 'Crisp Active Verb',
+      c1Highlight: 'will work together to make',
+      c1Formula: 'Named Teams + Plain Action Verb + Concrete Outcome',
       options: [
         {
           id: 'a',
@@ -547,6 +576,8 @@
         { text: 'commitments.', bloat: false }
       ],
       c1Device: "Preparatory 'It'",
+      c1Highlight: 'It is essential that we review',
+      c1Formula: 'It is essential that + Subject + Verb + before -ing',
       options: [
         {
           id: 'a',
@@ -584,6 +615,8 @@
         { text: 'our regional branch footprint.', bloat: false }
       ],
       c1Device: 'Crisp Active Verb',
+      c1Highlight: 'are reviewing our regional branches to decide',
+      c1Formula: 'Subject + Continuous Verb + Purpose Infinitive (to + Verb)',
       options: [
         {
           id: 'a',
@@ -622,6 +655,8 @@
         { text: 'multiple spreadsheets.', bloat: false }
       ],
       c1Device: 'Participle Clause',
+      c1Highlight: 'Combining data in one dashboard,',
+      c1Formula: 'Fronted Participle (-ing) Phrase, + Subject + Active Verb',
       options: [
         {
           id: 'a',
@@ -661,6 +696,8 @@
         { text: 'direct route to Liverpool.', bloat: false }
       ],
       c1Device: 'Crisp Active Verb',
+      c1Highlight: 'has launched a direct passenger route',
+      c1Formula: 'Named Subject + Present Perfect News Verb + Concrete Fact',
       options: [
         {
           id: 'a',
@@ -700,6 +737,8 @@
         { text: 'customers yesterday.', bloat: false }
       ],
       c1Device: 'What-Cleft Sentence',
+      c1Highlight: "What delayed yesterday's parcel deliveries was",
+      c1Formula: 'What + Past Action + was + Plain Cause',
       options: [
         {
           id: 'a',
@@ -724,6 +763,174 @@
         }
       ],
       deskNote: 'Parcels do not fly into "operational headwinds", and delays are not "experienced by" customers like a spa treatment. A What-cleft ("What delayed yesterday\'s parcel deliveries was...") is calm, plain, and accountable.'
+    },
+
+    /* ==================== DESK 4: C2 EDITORIAL GALLEY PROOFS ==================== */
+    {
+      id: 'c2ed-01',
+      desk: 'editorial',
+      trapLabel: 'Journalism Padding: Redundant Lead & Cliche',
+      segments: [
+        { text: 'It goes without saying that', bloat: true },
+        { text: 'the council inquiry', bloat: false },
+        { text: 'failed to shed any meaningful light on', bloat: true },
+        { text: 'why', bloat: false },
+        { text: 'emergency housing repairs', bloat: false },
+        { text: 'were left languishing on the back burner', bloat: true },
+        { text: 'for eighteen months.', bloat: false }
+      ],
+      c1Device: 'Negative Inversion',
+      c1Highlight: 'Nowhere did the council inquiry explain',
+      c1Formula: 'Nowhere + did + Subject + Base Verb + why-Clause',
+      options: [
+        {
+          id: 'a',
+          text: 'Nowhere did the council inquiry explain why emergency housing repairs stalled for eighteen months.',
+          correct: true,
+          device: 'Negative Inversion',
+          reason: 'Strips out three journalism cliches and opens with razor-sharp broadsheet negative inversion.'
+        },
+        {
+          id: 'b',
+          text: 'Clearly, the council inquiry shed little light on why housing repairs sat on the back burner for eighteen months.',
+          correct: false,
+          device: 'Mixed Metaphor Kept',
+          reason: 'Still carries the tired "shed light" and "back burner" cliches that weaken serious investigative copy.'
+        },
+        {
+          id: 'c',
+          text: 'The council inquiry never told anyone why urgent repairs got stuck for a year and a half.',
+          correct: false,
+          device: 'Tabloid Drift',
+          reason: 'Drops into chatty speech ("told anyone", "got stuck") instead of crisp broadsheet editorial tone.'
+        }
+      ],
+      deskNote: 'On a Fleet Street or Belfast news desk, "It goes without saying" gets cut before the ink dries: if it goes without saying, leave it out. Pairing fronted "Nowhere did..." with a plain verb ("stalled") delivers real editorial bite without reaching for tired kitchen metaphors.'
+    },
+    {
+      id: 'c2ed-02',
+      desk: 'editorial',
+      trapLabel: 'Planning Bureaucracy: Dead Nouns & Padding',
+      segments: [
+        { text: 'In the context of', bloat: true },
+        { text: 'city-centre regeneration,', bloat: false },
+        { text: 'the prioritisation of', bloat: true },
+        { text: 'wider pavements and tram lanes', bloat: false },
+        { text: 'has the capacity to make a significant contribution to', bloat: true },
+        { text: 'reviving', bloat: false },
+        { text: 'quiet market streets.', bloat: false }
+      ],
+      c1Device: 'Participle Clause',
+      c1Highlight: 'anchoring city-centre regeneration',
+      c1Formula: 'Gerund Subject + Modal Verb + Object, + Result Participle (-ing)',
+      options: [
+        {
+          id: 'a',
+          text: 'Prioritising wider pavements and tram lanes can revive quiet market streets, anchoring city-centre regeneration.',
+          correct: true,
+          device: 'Participle Clause',
+          reason: 'Turns heavy planning nominalisations into a live gerund subject and a crisp closing participle clause.'
+        },
+        {
+          id: 'b',
+          text: 'Within city-centre regeneration, the prioritisation of wider pavements and tram lanes contributes significantly to street revival.',
+          correct: false,
+          device: 'Bureaucratic Nominalisation',
+          reason: 'Keeps heavy abstract nouns ("prioritisation", "revival") and stiff opening padding instead of active verbs.'
+        },
+        {
+          id: 'c',
+          text: 'Making pavements wider and putting in trams is a really good way to wake up quiet streets.',
+          correct: false,
+          device: 'Casual Summary',
+          reason: 'Trades urban-planning precision for conversational filler ("really good way", "wake up").'
+        }
+      ],
+      deskNote: 'Council planning reports drown in phrases like "In the context of" and "has the capacity to make a significant contribution to". Turn the dead noun ("the prioritisation of") into a crisp gerund subject ("Prioritising...") and finish with a tight participle clause so the civic argument breathes.'
+    },
+    {
+      id: 'c2ed-03',
+      desk: 'editorial',
+      trapLabel: 'Policy Fog: Stacked Hedges & Tautology',
+      segments: [
+        { text: 'It is widely held to be the case that', bloat: true },
+        { text: 'extending evening clinic hours', bloat: false },
+        { text: 'would serve to facilitate', bloat: true },
+        { text: 'earlier screening', bloat: false },
+        { text: 'for shift workers,', bloat: false },
+        { text: 'thereby yielding positive benefits', bloat: true },
+        { text: 'across', bloat: false },
+        { text: 'underserved neighbourhoods.', bloat: false }
+      ],
+      c1Device: 'Passive Reporting',
+      c1Highlight: 'is widely expected to widen',
+      c1Formula: 'Gerund Subject + BE + Adv + Past Participle + to-Infinitive',
+      options: [
+        {
+          id: 'a',
+          text: 'Extending evening clinic hours is widely expected to widen screening for shift workers in underserved neighbourhoods.',
+          correct: true,
+          device: 'Passive Reporting',
+          reason: 'Replaces nine-word opening padding and tautological "positive benefits" with measured C2 passive reporting.'
+        },
+        {
+          id: 'b',
+          text: 'It is widely believed that extended clinic hours facilitate positive screening benefits for underserved shift workers.',
+          correct: false,
+          device: 'Policy Jargon Kept',
+          reason: 'Retains "facilitate" and tautological "positive benefits", and blurs "underserved neighbourhoods" into "underserved shift workers".'
+        },
+        {
+          id: 'c',
+          text: 'Keeping clinics open later will definitely fix low screening rates for night workers everywhere.',
+          correct: false,
+          device: 'Over-Simplified Claim',
+          reason: 'Replaces measured public-health evidence with an over-confident claim ("definitely fix") and distorts the scope.'
+        }
+      ],
+      deskNote: '"It is widely held to be the case that" takes nine words to say what passive reporting ("is widely expected to...") handles in four. Watch out for "positive benefits" too: a benefit is already positive, so the extra adjective just pads the briefing.'
+    },
+    {
+      id: 'c2ed-04',
+      desk: 'editorial',
+      trapLabel: 'Arts-Page Pretension: Purple Prose & Clutter',
+      segments: [
+        { text: 'Despite the undeniable fact that', bloat: true },
+        { text: 'the staging', bloat: false },
+        { text: 'is remarkably sparse,', bloat: false },
+        { text: 'the lead actor', bloat: false },
+        { text: 'manages to effortlessly imbue the role with', bloat: true },
+        { text: 'quiet menace,', bloat: false },
+        { text: 'creating an overall atmosphere that feels', bloat: true },
+        { text: 'deeply unsettling.', bloat: false }
+      ],
+      c1Device: 'Concessive Fronting',
+      c1Highlight: 'Sparse as the staging is,',
+      c1Formula: 'Adjective + as + Subject + BE, + Main Clause',
+      options: [
+        {
+          id: 'a',
+          text: 'Sparse as the staging is, the lead actor brings a quiet, unsettling menace to the role.',
+          correct: true,
+          device: 'Concessive Fronting',
+          reason: 'Cuts three bloated arts-page fillers and uses crisp C2 concessive fronting for cadence and precision.'
+        },
+        {
+          id: 'b',
+          text: 'Notwithstanding the remarkably sparse staging, the lead actor effortlessly imbues the performance with an unsettling overall atmosphere.',
+          correct: false,
+          device: 'Purple Prose Retained',
+          reason: 'Swaps one pompous opener for "Notwithstanding" and keeps glossy review filler ("effortlessly imbues", "overall atmosphere").'
+        },
+        {
+          id: 'c',
+          text: 'Even though the stage does not have much on it, the main actor is really scary in a quiet way.',
+          correct: false,
+          device: 'Flat Review Summary',
+          reason: 'Plain enough, yet "does not have much on it" and "really scary" flatten critical nuance to B1 level.'
+        }
+      ],
+      deskNote: 'Arts reviews go stale the moment a writer reaches for "effortlessly imbue" and "an overall atmosphere that feels". Fronting the adjective in a C2 concessive clause ("Sparse as the staging is...") gives the sentence rhythm and authority in half the space.'
     }
   ];
 
@@ -733,6 +940,8 @@
   const ROUND_SECONDS = 120;
   const SFX_STORAGE_KEY = 'gm_sub_editor_muted_v1';
   const DAILY_STORAGE_KEY = 'gm_sub_editor_daily_v1';
+  const BEST_STORAGE_KEY = 'gm_subeditor_best_v1';
+  const STUDY_DAYS_KEY = 'gm_study_days_v1';
 
   function getEl(id) {
     return document.getElementById(id);
@@ -808,33 +1017,28 @@
     const ielts = shuffleWithRng(CASES.filter(function (c) { return c.desk === 'ielts'; }), rng);
     const acad = shuffleWithRng(CASES.filter(function (c) { return c.desk === 'academic'; }), rng);
     const exec = shuffleWithRng(CASES.filter(function (c) { return c.desk === 'executive'; }), rng);
+    const ed = shuffleWithRng(CASES.filter(function (c) { return c.desk === 'editorial'; }), rng);
 
-    /* Balanced 5-card daily sprint: 2 IELTS + 2 Academic + 1 Executive (rotated by day) */
-    const dayNum = hashString(dateKey) % 3;
-    let picked;
-    if (dayNum === 0) {
-      picked = [ielts[0], ielts[1], acad[0], acad[1], exec[0]];
-    } else if (dayNum === 1) {
-      picked = [ielts[0], acad[0], acad[1], exec[0], exec[1]];
-    } else {
-      picked = [ielts[0], ielts[1], acad[0], exec[0], exec[1]];
-    }
-    return shuffleWithRng(picked, rng);
+    /* Balanced 5-card daily sprint: 1 from each of the 4 desks + 1 rotating bonus */
+    const bonusPool = [ielts[1], acad[1], exec[1], ed[1]];
+    const bonus = bonusPool[hashString(dateKey) % bonusPool.length];
+    return shuffleWithRng([ielts[0], acad[0], exec[0], ed[0], bonus], rng);
   }
 
   function buildOpenDeskSet(filterId, seedOffset) {
     const rng = createRng(hashString('open-desk|' + filterId + '|' + seedOffset));
-    if (filterId === 'ielts' || filterId === 'academic' || filterId === 'executive') {
+    if (filterId === 'ielts' || filterId === 'academic' || filterId === 'executive' || filterId === 'editorial') {
       return CASES.filter(function (c) { return c.desk === filterId; });
     }
     if (filterId === 'marathon') {
       return CASES.slice();
     }
-    /* 'all': 6-card balanced mix (2 from each desk) */
+    /* 'all': 8-card balanced mix (2 from each of the 4 desks) */
     const ielts = shuffleWithRng(CASES.filter(function (c) { return c.desk === 'ielts'; }), rng);
     const acad = shuffleWithRng(CASES.filter(function (c) { return c.desk === 'academic'; }), rng);
     const exec = shuffleWithRng(CASES.filter(function (c) { return c.desk === 'executive'; }), rng);
-    return shuffleWithRng([ielts[0], ielts[1], acad[0], acad[1], exec[0], exec[1]], rng);
+    const ed = shuffleWithRng(CASES.filter(function (c) { return c.desk === 'editorial'; }), rng);
+    return shuffleWithRng([ielts[0], ielts[1], acad[0], acad[1], exec[0], exec[1], ed[0], ed[1]], rng);
   }
 
   function getOriginalSentence(item) {
@@ -925,23 +1129,86 @@
     osc.stop(now + 0.05);
   }
 
+  function playFountainNibTick() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(760, now);
+    osc.frequency.exponentialRampToValueAtTime(520, now + 0.028);
+    gain.gain.setValueAtTime(0.045, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.036);
+  }
+
+  function playTypewriterStampClick(isAccept) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    /* Crisp typewriter striker / escapement micro-click (14ms high-passed impulse) */
+    const clickLen = Math.max(1, Math.floor(ctx.sampleRate * 0.014));
+    const clickBuf = ctx.createBuffer(1, clickLen, ctx.sampleRate);
+    const clickData = clickBuf.getChannelData(0);
+    for (let i = 0; i < clickLen; i++) {
+      const decay = Math.pow(1 - i / clickLen, 2.4);
+      clickData[i] = (Math.random() * 2 - 1) * decay;
+    }
+    const clickSrc = ctx.createBufferSource();
+    clickSrc.buffer = clickBuf;
+
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(isAccept ? 2800 : 2100, now);
+
+    const clickGain = ctx.createGain();
+    clickGain.gain.setValueAtTime(isAccept ? 0.07 : 0.045, now);
+    clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.014);
+
+    clickSrc.connect(hp);
+    hp.connect(clickGain);
+    clickGain.connect(ctx.destination);
+    clickSrc.start(now);
+
+    /* Subtle platen carriage snap */
+    const snap = ctx.createOscillator();
+    const snapGain = ctx.createGain();
+    snap.type = 'triangle';
+    snap.frequency.setValueAtTime(isAccept ? 1180 : 880, now);
+    snap.frequency.exponentialRampToValueAtTime(isAccept ? 420 : 310, now + 0.018);
+    snapGain.gain.setValueAtTime(isAccept ? 0.045 : 0.03, now);
+    snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+    snap.connect(snapGain);
+    snapGain.connect(ctx.destination);
+    snap.start(now);
+    snap.stop(now + 0.022);
+  }
+
   function playPressStamp(isPass) {
     const ctx = ensureAudio();
     if (!ctx) return;
     const now = ctx.currentTime;
 
+    /* Tactile typewriter/stamp escapement micro-click on decision strike */
+    playTypewriterStampClick(true);
+
     /* Mechanical rubber stamp thud */
     const thud = ctx.createOscillator();
     const thudGain = ctx.createGain();
     thud.type = 'triangle';
-    thud.frequency.setValueAtTime(140, now);
-    thud.frequency.exponentialRampToValueAtTime(48, now + 0.09);
-    thudGain.gain.setValueAtTime(0.11, now);
-    thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    thud.frequency.setValueAtTime(140, now + 0.016);
+    thud.frequency.exponentialRampToValueAtTime(48, now + 0.105);
+    thudGain.gain.setValueAtTime(0.105, now + 0.016);
+    thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.115);
     thud.connect(thudGain);
     thudGain.connect(ctx.destination);
-    thud.start(now);
-    thud.stop(now + 0.11);
+    thud.start(now + 0.016);
+    thud.stop(now + 0.12);
 
     /* Subtle press confirmation tone */
     const freqs = isPass ? [523.25, 659.25] : [220, 174.61];
@@ -949,13 +1216,13 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + 0.06 + idx * 0.07);
-      gain.gain.setValueAtTime(0.045, now + 0.06 + idx * 0.07);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06 + idx * 0.07 + 0.15);
+      osc.frequency.setValueAtTime(freq, now + 0.065 + idx * 0.07);
+      gain.gain.setValueAtTime(0.042, now + 0.065 + idx * 0.07);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065 + idx * 0.07 + 0.15);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(now + 0.06 + idx * 0.07);
-      osc.stop(now + 0.06 + idx * 0.07 + 0.16);
+      osc.start(now + 0.065 + idx * 0.07);
+      osc.stop(now + 0.065 + idx * 0.07 + 0.16);
     });
   }
 
@@ -1088,6 +1355,10 @@
     selectedOptionId: null,
     step1Grade: null,
     results: [],
+    streak: 0,
+    bestStreak: 0,
+    isRetryPass: false,
+    lastMissedItems: [],
     timerEnabled: true,
     timerRunning: false,
     timerPaused: false,
@@ -1114,8 +1385,293 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Daily Storage Persistence
+     6. Daily Storage & Personal Best Persistence
      ------------------------------------------------------------------------ */
+  function loadPersonalBest() {
+    try {
+      const raw = localStorage.getItem(BEST_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function savePersonalBest(rec) {
+    try {
+      localStorage.setItem(BEST_STORAGE_KEY, JSON.stringify(rec));
+    } catch (_) {}
+  }
+
+  function recordStudyDay(dateStr) {
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : getTodayKey();
+    try {
+      const raw = localStorage.getItem(STUDY_DAYS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const list = Array.isArray(parsed)
+        ? parsed.filter(function (item) { return typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item); })
+        : [];
+      if (list.indexOf(day) === -1) list.push(day);
+      list.sort();
+      localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-30)));
+    } catch (_) {}
+  }
+
+  function chunkEmojiGrid(squares, perRow) {
+    const size = perRow || 10;
+    const rows = [];
+    for (let i = 0; i < squares.length; i += size) {
+      rows.push(squares.slice(i, i + size).join(''));
+    }
+    return rows.join('\n');
+  }
+
+  function buildShareResultText() {
+    const answered = state.results.length;
+    const maxScore = answered * 2;
+    let earnedScore = 0;
+    let totalOrigWords = 0;
+    let totalCleanWords = 0;
+    let totalCaughtBloat = 0;
+    let totalBloat = 0;
+    let totalFalseSlashes = 0;
+
+    const squares = state.results.map(function (r) {
+      earnedScore += r.totalPoints;
+      totalOrigWords += r.origWords;
+      totalCleanWords += r.cleanWords;
+      if (r.step1) {
+        totalCaughtBloat += r.step1.caughtBloat;
+        totalBloat += r.step1.totalBloatTokens;
+        totalFalseSlashes += r.step1.falseSlashes;
+      }
+      if (r.totalPoints >= 2) return '\uD83D\uDFE9';
+      if (r.totalPoints >= 1) return '\uD83D\uDFE8';
+      return '\uD83D\uDFE5';
+    });
+
+    const avgCutPct = totalOrigWords > 0
+      ? Math.round(((totalOrigWords - totalCleanWords) / totalOrigWords) * 100)
+      : 0;
+    const precDenom = totalBloat + totalFalseSlashes;
+    const precisionPct = precDenom > 0 ? Math.round((totalCaughtBloat / precDenom) * 100) : 0;
+    const scorePct = maxScore > 0 ? Math.round((earnedScore / maxScore) * 100) : 0;
+
+    const modeLabel = state.isRetryPass
+      ? 'Recovery Pass'
+      : (state.mode === 'daily'
+          ? 'Daily Copy Desk'
+          : 'Open Desk: ' + (DESKS.find(function (d) { return d.id === state.openDeskFilter; }) || DESKS[0]).label);
+
+    const lines = [
+      'The Belfast Sub-Editor | ' + modeLabel + ' (' + state.todayKey + ')',
+      chunkEmojiGrid(squares, 10),
+      'Score: ' + formatScore(earnedScore) + '/' + maxScore + ' (' + scorePct + '%) | Precision: ' + precisionPct + '% | Bloat Cut: -' + avgCutPct + '% | Best Streak: ' + state.bestStreak,
+      'https://garethenglish.com/belfast-sub-editor.html'
+    ];
+    return lines.join('\n').split(String.fromCharCode(8212)).join(' - ');
+  }
+
+  const shareTimers = new WeakMap();
+  async function copyShareResult(buttonEl, statusEl) {
+    if (state.results.length === 0) return;
+    const text = buildShareResultText();
+    if (buttonEl) buttonEl.dataset.lastShareText = text;
+
+    let ok = false;
+    try {
+      if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } else {
+        ok = legacyCopy(text);
+      }
+    } catch (_) {
+      try {
+        ok = legacyCopy(text);
+      } catch (_ignored) {
+        ok = false;
+      }
+    }
+
+    if (buttonEl) {
+      clearTimeout(shareTimers.get(buttonEl));
+      buttonEl.classList.toggle('is-copied', ok);
+    }
+    if (statusEl) {
+      statusEl.classList.toggle('is-error', !ok);
+      statusEl.textContent = ok ? 'Result copied!' : 'Copy blocked by browser.';
+    }
+    if (ok) {
+      playPressStamp(true);
+      announce('Result copied!');
+    } else {
+      announce('Could not copy result automatically.');
+    }
+
+    if (buttonEl) {
+      shareTimers.set(buttonEl, setTimeout(function () {
+        buttonEl.classList.remove('is-copied');
+        if (statusEl && ok) statusEl.textContent = '';
+      }, 2400));
+    }
+  }
+
+  function recordPersonalBest(earnedScore, maxScore, scorePct, bestStreak) {
+    const prev = loadPersonalBest();
+    const isMasteredNow = scorePct >= 85;
+    let isNewBest = false;
+
+    if (!prev) {
+      isNewBest = earnedScore > 0;
+    } else if (
+      scorePct > (prev.bestAccuracy || 0) ||
+      (scorePct === (prev.bestAccuracy || 0) && earnedScore > (prev.bestScore || 0)) ||
+      bestStreak > (prev.bestStreak || 0)
+    ) {
+      isNewBest = earnedScore > 0;
+    }
+
+    const nextBestAcc = Math.max(scorePct, prev ? (prev.bestAccuracy || 0) : 0);
+    const beatScore = !prev || scorePct > (prev.bestAccuracy || 0) || (scorePct === (prev.bestAccuracy || 0) && earnedScore >= (prev.bestScore || 0));
+    const nextRec = {
+      bestScore: beatScore ? earnedScore : (prev ? prev.bestScore : earnedScore),
+      bestMax: beatScore ? maxScore : (prev ? prev.bestMax : maxScore),
+      bestAccuracy: nextBestAcc,
+      bestStreak: Math.max(bestStreak, prev ? (prev.bestStreak || 0) : 0),
+      mastered: Boolean(isMasteredNow || (prev && prev.mastered)),
+      roundsCompleted: (prev ? (prev.roundsCompleted || 0) : 0) + 1,
+      updatedAt: state.todayKey
+    };
+    savePersonalBest(nextRec);
+    renderPersonalBestPill();
+    return { record: nextRec, isNewBest: isNewBest, isMasteredNow: isMasteredNow };
+  }
+
+  function renderPersonalBestPill() {
+    const pill = getEl('se-best-pill');
+    if (!pill) return;
+    const rec = loadPersonalBest();
+    if (!rec) {
+      pill.classList.remove('is-mastered');
+      pill.textContent = 'Best: None yet';
+      return;
+    }
+    pill.classList.toggle('is-mastered', Boolean(rec.mastered));
+    pill.textContent = 'Best: ' + rec.bestAccuracy + '% · S' + (rec.bestStreak || 0) + (rec.mastered ? ' · Mastered' : '');
+  }
+
+  function buildStudyNotesText() {
+    const answered = state.results.length;
+    const maxScore = answered * 2;
+    const earnedScore = state.results.reduce(function (acc, r) { return acc + r.totalPoints; }, 0);
+    const totalOrigWords = state.results.reduce(function (acc, r) { return acc + r.origWords; }, 0);
+    const totalCleanWords = state.results.reduce(function (acc, r) { return acc + r.cleanWords; }, 0);
+    const avgCutPct = totalOrigWords > 0 ? Math.round(((totalOrigWords - totalCleanWords) / totalOrigWords) * 100) : 0;
+    const scorePct = maxScore > 0 ? Math.round((earnedScore / maxScore) * 100) : 0;
+    const rec = loadPersonalBest();
+    const deskLabel = state.isRetryPass
+      ? 'Recovery Pass (' + answered + ' edits)'
+      : (state.mode === 'daily'
+        ? 'Daily Copy Desk (' + state.todayKey + ')'
+        : (DESKS.find(function (d) { return d.id === state.openDeskFilter; }) || DESKS[0]).label);
+
+    const missed = state.results.filter(function (r) { return r.totalPoints < 2; });
+    const lines = [
+      'GARETHENGLISH.COM | THE BELFAST SUB-EDITOR: STUDY NOTES',
+      'Date: ' + state.todayKey + ' | Mode: ' + deskLabel,
+      'Session Score: ' + formatScore(earnedScore) + ' / ' + maxScore + ' (' + scorePct + '%) | Avg Word Cut: -' + avgCutPct + '% | Best Streak: ' + state.bestStreak,
+      rec
+        ? 'Personal Best: ' + rec.bestAccuracy + '% (' + formatScore(rec.bestScore) + '/' + rec.bestMax + ') | Best Streak: ' + (rec.bestStreak || 0) + (rec.mastered ? ' | Press Standard Mastered' : '')
+        : 'Personal Best: First recorded session',
+      ''
+    ];
+
+    lines.push('MISSED / TRICKY ITEMS TO REVIEW (' + missed.length + '):');
+    if (missed.length === 0) {
+      lines.push('None. Clean sweep across every sentence completed in this session.');
+    } else {
+      missed.forEach(function (r, idx) {
+        lines.push((idx + 1) + '. [' + r.item.trapLabel + '] (' + r.item.c1Device + ', ' + formatScore(r.totalPoints) + '/2)');
+        lines.push('   Original draft: ' + r.originalText);
+        lines.push('   Press-ready C1 model: ' + r.winningText);
+        if (r.item.c1Formula) lines.push('   C1 Formula: ' + r.item.c1Formula);
+        lines.push('   Desk Note: ' + r.item.deskNote);
+      });
+    }
+
+    lines.push('');
+    lines.push('TARGET C1 MODELS FROM THIS SESSION (' + answered + '):');
+    state.results.forEach(function (r, idx) {
+      lines.push((idx + 1) + '. [' + r.item.c1Device + '] ' + r.winningText);
+      if (r.item.c1Formula) lines.push('   Frame: ' + r.item.c1Formula);
+    });
+
+    lines.push('');
+    lines.push('Practice desk: https://garethenglish.com/belfast-sub-editor.html');
+    return lines.join('\n').split(String.fromCharCode(8212)).join(' - ');
+  }
+
+  function updateMidNotesBar() {
+    const bar = getEl('se-mid-notes-bar');
+    const lbl = getEl('se-mid-notes-label');
+    const pre = getEl('se-study-notes-pre');
+    const count = state.results.length;
+    if (bar) bar.hidden = count === 0;
+    if (lbl) lbl.textContent = 'Study notes ready (' + count + (count === 1 ? ' edit filed)' : ' edits filed)');
+    if (pre && count > 0) pre.textContent = buildStudyNotesText();
+  }
+
+  const notesTimers = new WeakMap();
+  async function copyStudyNotes(buttonEl, statusEl) {
+    if (state.results.length === 0) return;
+    const text = buildStudyNotesText();
+    const pre = getEl('se-study-notes-pre');
+    if (pre) pre.textContent = text;
+
+    let ok = false;
+    try {
+      if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } else {
+        ok = legacyCopy(text);
+      }
+    } catch (_) {
+      try {
+        ok = legacyCopy(text);
+      } catch (_ignored) {
+        ok = false;
+      }
+    }
+
+    if (buttonEl) {
+      clearTimeout(notesTimers.get(buttonEl));
+      buttonEl.classList.toggle('is-copied', ok);
+    }
+    if (statusEl) {
+      statusEl.classList.toggle('is-error', !ok);
+      statusEl.textContent = ok ? 'Copied to clipboard!' : 'Preview opened below to copy manually.';
+    }
+    if (ok) {
+      playPressStamp(true);
+      announce('Study notes copied to clipboard.');
+    } else {
+      const details = getEl('se-notes-details');
+      if (details) details.open = true;
+      if (pre) pre.focus();
+      announce('Clipboard blocked. Study notes preview opened below.');
+    }
+
+    if (buttonEl) {
+      notesTimers.set(buttonEl, setTimeout(function () {
+        buttonEl.classList.remove('is-copied');
+        if (statusEl && ok) statusEl.textContent = '';
+      }, 2400));
+    }
+  }
+
   function loadDailyRecord() {
     try {
       const raw = localStorage.getItem(DAILY_STORAGE_KEY);
@@ -1237,6 +1793,7 @@
     state.mode = mode;
     if (filterId) state.openDeskFilter = filterId;
     state.dealCount += 1;
+    state.isRetryPass = false;
 
     if (mode === 'daily') {
       state.items = buildDailySet(state.todayKey);
@@ -1251,6 +1808,8 @@
 
     state.currentIndex = 0;
     state.results = [];
+    state.streak = 0;
+    state.bestStreak = 0;
     state.secondsLeft = ROUND_SECONDS;
     state.timerPaused = false;
     state.timeExpired = false;
@@ -1263,8 +1822,42 @@
     renderModeControls();
     renderFilterBar();
     renderDailyStamp();
+    renderPersonalBestPill();
     renderTimerUi();
+    updateMidNotesBar();
     loadCurrentCard();
+  }
+
+  function startRetryMissedRound() {
+    if (!state.lastMissedItems || state.lastMissedItems.length === 0) return;
+    stopTimer();
+    state.dealCount += 1;
+    state.isRetryPass = true;
+    state.items = state.lastMissedItems.slice();
+    state.currentIndex = 0;
+    state.results = [];
+    state.streak = 0;
+    state.bestStreak = 0;
+    state.timerEnabled = false;
+    state.timerPaused = false;
+    state.timeExpired = false;
+
+    const arena = getEl('se-arena-section');
+    const verdict = getEl('se-verdict-section');
+    if (arena) arena.hidden = false;
+    if (verdict) verdict.hidden = true;
+
+    renderModeControls();
+    renderFilterBar();
+    renderPersonalBestPill();
+    renderTimerUi();
+    updateMidNotesBar();
+    loadCurrentCard();
+
+    if (arena) {
+      arena.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
+    announce('Recovery pass loaded with ' + state.items.length + ' missed ' + (state.items.length === 1 ? 'edit' : 'edits') + '.');
   }
 
   function loadCurrentCard() {
@@ -1360,14 +1953,54 @@
     }).join('');
   }
 
+  function renderGalleyBar() {
+    const bar = getEl('se-galley-bar');
+    const slug = getEl('se-galley-slug');
+    const meter = getEl('se-galley-meter');
+    const prog = getEl('se-galley-progress');
+    const filed = getEl('se-galley-filed');
+    const streakPill = getEl('se-streak-pill');
+    const total = state.items.length || 1;
+    const done = state.results.length;
+    const pct = Math.round((done / total) * 100);
+
+    if (bar) {
+      bar.classList.toggle('is-recovery', Boolean(state.isRetryPass));
+    }
+    if (slug) {
+      const label = state.isRetryPass
+        ? 'Recovery Pass \u00B7 ' + total + ' Missed ' + (total === 1 ? 'Edit' : 'Edits')
+        : (state.mode === 'daily' ? 'Proof Galley \u00B7 Daily Copy Desk' : 'Proof Galley \u00B7 Open Copy Desk');
+      slug.innerHTML = '<span class="se-galley-dot" aria-hidden="true"></span><span>' + escapeHtml(label) + '</span>';
+    }
+    if (meter) {
+      meter.setAttribute('aria-valuemax', String(total));
+      meter.setAttribute('aria-valuenow', String(done));
+    }
+    if (prog) {
+      prog.style.width = pct + '%';
+    }
+    if (filed) {
+      filed.textContent = done + ' / ' + total + ' filed';
+    }
+    if (streakPill) {
+      streakPill.classList.toggle('is-hot', state.streak >= 2);
+      streakPill.textContent = state.bestStreak >= 2 && state.bestStreak > state.streak
+        ? 'Streak: ' + state.streak + ' (Best ' + state.bestStreak + ')'
+        : 'Streak: ' + state.streak;
+    }
+  }
+
   function renderCardHeader() {
     const item = state.items[state.currentIndex];
     const stepEl = getEl('se-step-counter');
     const pipsEl = getEl('se-pip-strip');
     const metaEl = getEl('se-meta-pills');
 
+    renderGalleyBar();
+
     if (stepEl) {
-      stepEl.textContent = 'Copy ' + (state.currentIndex + 1) + ' of ' + state.items.length;
+      stepEl.textContent = (state.isRetryPass ? 'Recovery ' : 'Copy ') + (state.currentIndex + 1) + ' of ' + state.items.length;
     }
 
     if (pipsEl) {
@@ -1384,8 +2017,9 @@
     }
 
     if (metaEl && item) {
+      const badgeCls = item.desk === 'editorial' ? 'se-desk-badge se-desk-badge--c2' : 'se-desk-badge';
       metaEl.innerHTML =
-        '<span class="se-desk-badge">' + escapeHtml(DESK_NAMES[item.desk]) + '</span>' +
+        '<span class="' + badgeCls + '">' + escapeHtml(DESK_NAMES[item.desk]) + '</span>' +
         '<span class="se-trap-badge">' + escapeHtml(item.trapLabel) + '</span>';
     }
   }
@@ -1537,7 +2171,10 @@
         '<span class="se-option-letter">' + letters[idx] + '</span>' +
         '<span>' +
           '<span class="se-option-copy">' + escapeHtml(opt.text) + '</span>' +
-          '<span class="se-option-meta">' + escapeHtml(metaText) + '</span>' +
+          '<span class="se-option-meta se-option-head-meta">' +
+            '<kbd class="se-opt-kbd" aria-hidden="true">' + (idx + 1) + '</kbd>' +
+            '<span>' + escapeHtml(metaText) + '</span>' +
+          '</span>' +
         '</span>' +
       '</button>';
     }).join('');
@@ -1546,6 +2183,24 @@
       pressBtn.hidden = locked;
       pressBtn.setAttribute('aria-disabled', state.selectedOptionId ? 'false' : 'true');
     }
+  }
+
+  function renderBeforeDraftMarkup(item) {
+    return item.segments.map(function (seg) {
+      if (seg.bloat) {
+        return '<del class="se-diff-cut">' + escapeHtml(seg.text) + '</del>';
+      }
+      return escapeHtml(seg.text);
+    }).join(' ');
+  }
+
+  function renderC1HighlightMarkup(text, highlight) {
+    if (!highlight) return escapeHtml(text);
+    const idx = text.indexOf(highlight);
+    if (idx < 0) return escapeHtml(text);
+    return escapeHtml(text.slice(0, idx)) +
+      '<mark class="se-diff-c1">' + escapeHtml(highlight) + '</mark>' +
+      escapeHtml(text.slice(idx + highlight.length));
   }
 
   function renderStampedFeedback(result) {
@@ -1561,29 +2216,35 @@
 
     panel.innerHTML =
       '<div class="se-feedback-top">' +
-        '<span class="se-press-stamp' + (isFullPass ? '' : ' is-hold') + '">' +
+        '<span class="se-press-stamp is-animating' + (isFullPass ? '' : ' is-hold') + '">' +
           (isFullPass ? 'SENT TO PRESS &middot; C1 APPROVED' : 'HELD ON SUB-DESK &middot; CHECK MODEL') +
         '</span>' +
         '<span class="se-cut-badge">' +
-          result.origWords + ' words &rarr; ' + result.cleanWords + ' words (-' + result.wordCutPct + '% cut) &middot; ' +
+          result.origWords + 'w &rarr; ' + result.cleanWords + 'w (-' + result.wordCutPct + '% cut) &middot; ' +
           escapeHtml(item.c1Device) +
         '</span>' +
       '</div>' +
       '<div class="se-compare-grid">' +
         '<div class="se-compare-box">' +
-          '<span class="se-box-kicker">Original Bloated Draft (' + result.origWords + ' words)</span>' +
-          '<p class="se-compare-text">' + escapeHtml(result.originalText) + '</p>' +
+          '<span class="se-box-kicker">Before: Bloated Draft (' + result.origWords + ' words &middot; Bloat Struck)</span>' +
+          '<p class="se-compare-text">' + renderBeforeDraftMarkup(item) + '</p>' +
         '</div>' +
         '<div class="se-compare-box is-press">' +
-          '<span class="se-box-kicker">Press-Ready C1 Copy (' + result.cleanWords + ' words &middot; ' + escapeHtml(item.c1Device) + ')</span>' +
-          '<p class="se-compare-text">' + escapeHtml(result.winningText) + '</p>' +
+          '<span class="se-box-kicker">After: Press-Ready C1 (' + result.cleanWords + ' words &middot; ' + escapeHtml(item.c1Device) + ')</span>' +
+          '<p class="se-compare-text">' + renderC1HighlightMarkup(result.winningText, item.c1Highlight) + '</p>' +
         '</div>' +
       '</div>' +
+      (item.c1Formula
+        ? '<div class="se-formula-strip">' +
+            '<span class="se-formula-tag">C1 Structure Frame: ' + escapeHtml(item.c1Device) + '</span>' +
+            '<code class="se-formula-code">' + escapeHtml(item.c1Formula) + '</code>' +
+          '</div>'
+        : '') +
       '<div class="se-desk-note">' +
         '<strong>Belfast Desk Note:</strong> ' + escapeHtml(item.deskNote) +
       '</div>' +
       '<div class="se-action-bar">' +
-        '<span class="se-mark-counter">Card Score: <strong>' + formatScore(result.totalPoints) + ' / 2</strong></span>' +
+        '<span class="se-mark-counter">Card Score: <strong>' + formatScore(result.totalPoints) + ' / 2</strong> &middot; Press Enter or N for next</span>' +
         '<button type="button" id="se-next-card-btn" class="se-btn-primary">' +
           (isLast ? 'File Edition &amp; View Desk Verdict &rarr;' : 'Next Copy Sheet &rarr;') +
         '</button>' +
@@ -1637,7 +2298,7 @@
     state.step1Grade = computeSlashStats(item, state.selectedTokens);
     state.phase = 'upgrade';
 
-    playPencilSlash();
+    playTypewriterStampClick(true);
     renderTokens();
     renderPhasePanels();
     announce('Step 1 locked. Caught ' + state.step1Grade.caughtBloat + ' of ' + state.step1Grade.totalBloatTokens + ' bloated phrases. Choose the sharpest C1 rewrite in Step 2.');
@@ -1646,7 +2307,7 @@
   function selectOption(optId) {
     if (state.phase !== 'upgrade') return;
     state.selectedOptionId = optId;
-    playUnmark();
+    playFountainNibTick();
     renderStep2Options();
   }
 
@@ -1669,6 +2330,13 @@
     const step2Points = step2Correct ? 1 : 0;
     const totalPoints = (state.step1Grade ? state.step1Grade.step1Points : 0) + step2Points;
 
+    if (totalPoints >= 1.5 && step2Correct) {
+      state.streak += 1;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    } else {
+      state.streak = 0;
+    }
+
     const result = {
       item: item,
       originalText: originalText,
@@ -1688,6 +2356,7 @@
     renderCardHeader();
     renderStep2Options();
     renderStampedFeedback(result);
+    updateMidNotesBar();
     announce(step2Correct
       ? 'Sent to press. Word count trimmed by ' + wordCutPct + ' percent using ' + item.c1Device + '.'
       : 'Held on sub-desk. Review the press-ready C1 rewrite and Belfast Desk note.');
@@ -1695,10 +2364,13 @@
 
   function advanceCard() {
     if (state.currentIndex + 1 < state.items.length) {
+      playTypewriterStampClick(false);
       state.currentIndex += 1;
       loadCurrentCard();
       const arena = getEl('se-arena-section');
-      if (arena) arena.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (arena) {
+        arena.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      }
     } else {
       finishRound();
     }
@@ -1774,9 +2446,33 @@
       deskSummary = 'You caught most of the dead weight, with only a few stiff phrases slipping through. Switch to Open Desk mode to drill whichever desk tripped you up most.';
     }
 
-    const deskLabel = state.mode === 'daily'
-      ? 'Daily Copy Desk (' + state.todayKey + ')'
-      : (DESKS.find(function (d) { return d.id === state.openDeskFilter; }) || DESKS[0]).label;
+    const deskLabel = state.isRetryPass
+      ? 'Recovery Pass (' + state.results.length + ' Missed ' + (state.results.length === 1 ? 'Edit' : 'Edits') + ')'
+      : (state.mode === 'daily'
+        ? 'Daily Copy Desk (' + state.todayKey + ')'
+        : (DESKS.find(function (d) { return d.id === state.openDeskFilter; }) || DESKS[0]).label);
+
+    const missedItems = state.results
+      .filter(function (r) { return r.totalPoints < 2; })
+      .map(function (r) { return r.item; });
+    state.lastMissedItems = missedItems;
+
+    const retryBtn = getEl('se-retry-missed-btn');
+    const cleanPill = getEl('se-clean-sweep-pill');
+    if (retryBtn) {
+      if (missedItems.length > 0) {
+        retryBtn.hidden = false;
+        retryBtn.textContent = 'Retry Missed Edits (' + missedItems.length + ')';
+      } else {
+        retryBtn.hidden = true;
+      }
+    }
+    if (cleanPill) {
+      cleanPill.hidden = missedItems.length > 0;
+      cleanPill.textContent = state.isRetryPass
+        ? 'Recovery Complete: All Missed Edits Cleared'
+        : 'Clean Sweep: 0 Missed Edits';
+    }
 
     const timeDisplay = !state.timerEnabled
       ? 'Untimed'
@@ -1850,7 +2546,30 @@
       copyTarget.textContent = shareText;
     }
 
-    if (state.mode === 'daily') {
+    const bestOutcome = recordPersonalBest(earnedScore, maxScore, scorePct, state.bestStreak);
+    recordStudyDay(state.todayKey);
+    const badgesEl = getEl('se-verdict-badges');
+    if (badgesEl) {
+      const badges = [];
+      if (bestOutcome.isNewBest) {
+        badges.push('<span class="se-mastery-badge is-new-best">New Personal Best!</span>');
+      }
+      if (bestOutcome.isMasteredNow) {
+        badges.push('<span class="se-mastery-badge is-mastered">Press Standard Mastered</span>');
+      }
+      if (bestOutcome.record) {
+        badges.push('<span class="se-mastery-badge is-record">Best: ' + bestOutcome.record.bestAccuracy + '% &middot; Streak ' + (bestOutcome.record.bestStreak || 0) + '</span>');
+      }
+      badgesEl.innerHTML = badges.join('');
+      badgesEl.hidden = badges.length === 0;
+    }
+
+    const notesPre = getEl('se-study-notes-pre');
+    if (notesPre) {
+      notesPre.textContent = buildStudyNotesText();
+    }
+
+    if (state.mode === 'daily' && !state.isRetryPass) {
       saveDailyRecord({
         date: state.todayKey,
         scoreDisplay: formatScore(earnedScore) + ' / ' + maxScore,
@@ -1861,15 +2580,27 @@
     }
 
     trackSafe('subeditor_round_complete', {
-      mode: state.mode,
+      mode: state.isRetryPass ? 'retry_missed' : state.mode,
       score: earnedScore,
       max_score: maxScore,
       avg_cut_pct: avgCutPct,
       precision_pct: precisionPct
     });
 
+    try {
+      if (window.CandidateDossier && typeof window.CandidateDossier.recordGameCompletion === 'function') {
+        window.CandidateDossier.recordGameCompletion({
+          gameName: 'The Belfast Sub-Editor',
+          score: earnedScore,
+          total: maxScore,
+          pct: scorePct,
+          category: 'register_shift'
+        });
+      }
+    } catch (_) {}
+
     if (verdict) {
-      verdict.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      verdict.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }
     announce('Edition filed. Score ' + formatScore(earnedScore) + ' out of ' + maxScore + '. Average word cut ' + avgCutPct + ' percent.');
   }
@@ -1934,16 +2665,103 @@
     }
 
     const soundBtn = getEl('se-sound-btn');
+    function toggleMute() {
+      isMuted = !isMuted;
+      try {
+        localStorage.setItem(SFX_STORAGE_KEY, isMuted ? '1' : '0');
+      } catch (_) {}
+      renderSoundToggle();
+      if (!isMuted) playPencilSlash();
+      announce(isMuted ? 'Desk sound effects muted.' : 'Desk sound effects on.');
+    }
     if (soundBtn) {
-      soundBtn.addEventListener('click', function () {
-        isMuted = !isMuted;
-        try {
-          localStorage.setItem(SFX_STORAGE_KEY, isMuted ? '1' : '0');
-        } catch (_) {}
-        renderSoundToggle();
-        if (!isMuted) playPencilSlash();
+      soundBtn.addEventListener('click', toggleMute);
+    }
+
+    const retryMissedBtn = getEl('se-retry-missed-btn');
+    if (retryMissedBtn) {
+      retryMissedBtn.addEventListener('click', startRetryMissedRound);
+    }
+
+    const copyNotesBtn = getEl('se-copy-notes-btn');
+    if (copyNotesBtn) {
+      copyNotesBtn.addEventListener('click', function () {
+        copyStudyNotes(copyNotesBtn, getEl('se-notes-status'));
       });
     }
+
+    const shareResultBtn = getEl('se-share-result-btn');
+    if (shareResultBtn) {
+      shareResultBtn.addEventListener('click', function () {
+        copyShareResult(shareResultBtn, getEl('se-share-status'));
+      });
+    }
+
+    const midCopyNotesBtn = getEl('se-mid-copy-notes-btn');
+    if (midCopyNotesBtn) {
+      midCopyNotesBtn.addEventListener('click', function () {
+        copyStudyNotes(midCopyNotesBtn, getEl('se-mid-notes-status'));
+      });
+    }
+
+    /* Keyboard shortcuts: 1-4 option pick, Enter submit/next, N/ArrowRight next, M mute SFX */
+    document.addEventListener('keydown', function (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      const tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) {
+        return;
+      }
+
+      const key = event.key;
+      if (key === 'm' || key === 'M') {
+        event.preventDefault();
+        toggleMute();
+        return;
+      }
+
+      const arena = getEl('se-arena-section');
+      if (!arena || arena.hidden) return;
+
+      if ((key === 'n' || key === 'N' || key === 'ArrowRight') && state.phase === 'stamped') {
+        event.preventDefault();
+        advanceCard();
+        return;
+      }
+
+      if (state.phase === 'upgrade' && /^[1-4]$/.test(key)) {
+        const optIdx = Number(key) - 1;
+        const opt = state.currentOptions[optIdx];
+        if (opt) {
+          event.preventDefault();
+          selectOption(opt.id);
+          announce('Selected option ' + key + '. Press Enter to Send to Press.');
+        }
+        return;
+      }
+
+      if (key === 'Enter') {
+        const isInteractive = Boolean(target && target.closest && target.closest('button, a, summary, [tabindex="0"]'));
+        if (state.phase === 'slash') {
+          if (!isInteractive && state.selectedTokens.size > 0) {
+            event.preventDefault();
+            lockSlashes();
+          }
+        } else if (state.phase === 'upgrade') {
+          const onOption = Boolean(target && target.closest && target.closest('button.se-option-btn'));
+          if ((!isInteractive || onOption) && state.selectedOptionId) {
+            event.preventDefault();
+            sendToPress();
+          }
+        } else if (state.phase === 'stamped') {
+          const onNext = Boolean(target && target.closest && target.closest('#se-next-card-btn'));
+          if (!isInteractive || onNext) {
+            event.preventDefault();
+            advanceCard();
+          }
+        }
+      }
+    });
 
     const tokenArena = getEl('se-token-arena');
     if (tokenArena) {
@@ -1966,6 +2784,7 @@
           : Math.max(0, pos - 1);
         if (nextPos !== pos) {
           event.preventDefault();
+          event.stopPropagation();
           all[nextPos].focus();
         }
       });
@@ -2011,7 +2830,14 @@
     DESKS: DESKS,
     buildDailySet: buildDailySet,
     buildOpenDeskSet: buildOpenDeskSet,
-    computeSlashStats: computeSlashStats
+    computeSlashStats: computeSlashStats,
+    buildStudyNotesText: buildStudyNotesText,
+    buildShareResultText: buildShareResultText,
+    recordStudyDay: recordStudyDay,
+    loadPersonalBest: loadPersonalBest,
+    playTypewriterStampClick: playTypewriterStampClick,
+    isAudioMuted: function () { return isMuted; },
+    hasAudioContext: function () { return audioCtx !== null; }
   };
 
   document.addEventListener('DOMContentLoaded', function () {

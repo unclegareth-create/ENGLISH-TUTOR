@@ -13,9 +13,13 @@
   }
 
   const STORAGE_KEY = 'gm_connected_speech_state_v1';
+  const BEST_STORAGE_KEY = 'gm_speech_best_v1';
+  const STUDY_DAYS_KEY = 'gm_study_days_v1';
+  const SFX_PREF_KEY = 'gm_connected_speech_sfx_v1';
   const CLEAN_KEY = 'gm_teacher_clean_screenshare';
   const SHARE_BASE_URL = 'https://garethenglish.com/connected-speech-lab.html';
   const BUNDLE_URL = 'assets/audio/tts/connected-speech-bundle.js';
+  const ROMAN_ACTS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
   const ENVELOPE_BUCKETS = 120;
   const SPEC_COLS = 96;
@@ -32,16 +36,47 @@
     lastDailyDate: '',
     lastDailyGrid: '',
     completedIds: [],
+    missedIds: [],
     bestScores: {},
     playerName: ''
   };
+
+  let personalBest = {
+    bestAccuracy: 0,
+    bestRunAvg: 0,
+    bestStreak: 0,
+    completedActs: [],
+    updatedAt: ''
+  };
+  let sessionNewBest = { accuracy: false, streak: false };
+  let fieldGuideReturnFocus = null;
 
   let currentDrill = D.allDrills[0];
   let renderGen = 0;
   let playbackSpeed = 1.0;
   let quietMode = false;
-  let soundEnabled = false;
+  let soundEnabled = true;
   let inSelfTest = false;
+
+  // Session prosody history (drillId -> { pct, peakPct, valleyPct, passed, attempts })
+  const sessionHistory = new Map();
+
+  // Retina DPR logical canvas dimensions
+  let canvasLogicalW = 760;
+  let canvasLogicalH = 260;
+  let canvasDpr = 1;
+  let currentPlayheadNorm = 0;
+
+  // Tap-rhythm musical timing, beat pulse strip & canvas ripples
+  let tapSeqStartTs = 0;
+  let tapFirstPos = 0;
+  let tapLastPadIdx = -1;
+  let activeCanvasRipples = [];
+  let rippleRafId = null;
+  let currentActiveTokenIdx = -1;
+  let currentBeatTimeline = [];
+  let activeBeatIdx = -1;
+  let beatPulseTapTimer = null;
 
   // Audio contexts & bundle state
   let decodeCtx = null;
@@ -87,6 +122,7 @@
   let takeSolveSfxPlayed = false;
   let takeDailyWritten = false;
   let takeDuelWritten = false;
+  let takeWeakestWritten = false;
   let takeFinalized = false;
 
   // Modes
@@ -103,10 +139,52 @@
   let duelTurnStartedAt = null;
   let duelTimerInterval = null;
 
+  let weakestActive = false;
+  let weakestSteps = [];
+  let weakestStep = 0;
+  let weakestResults = [];
+
   let activeRecapMode = null;
   let recapReturnFocus = null;
 
-  /* ---------------- GENTLE UI SFX (DEFAULT OFF) ---------------- */
+  function prefersReducedMotion() {
+    try {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /* ---------------- STUDIO WEB AUDIO MICRO-SFX (MUTEABLE) ---------------- */
+  function loadSfxPreference() {
+    try {
+      const saved = localStorage.getItem(SFX_PREF_KEY);
+      if (saved === 'off') soundEnabled = false;
+      else if (saved === 'on') soundEnabled = true;
+    } catch (_) {}
+  }
+
+  function saveSfxPreference() {
+    if (inSelfTest) return;
+    try {
+      localStorage.setItem(SFX_PREF_KEY, soundEnabled ? 'on' : 'off');
+    } catch (_) {}
+  }
+
+  function syncSoundToggleUI() {
+    const btn = $('audio-toggle');
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+    btn.textContent = soundEnabled ? '🔊 SFX On' : '🔇 SFX Muted';
+  }
+
+  function toggleStudioSound() {
+    soundEnabled = !soundEnabled;
+    saveSfxPreference();
+    syncSoundToggleUI();
+    if (soundEnabled) sfx('switch');
+  }
+
   function getPlayCtx() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
@@ -127,7 +205,7 @@
     return getPlayCtx();
   }
 
-  function playUiTone(freq, dur, vol, type = 'sine', delay = 0) {
+  function playUiTone(freq, dur, vol, type = 'sine', delay = 0, endFreq = null) {
     if (!soundEnabled || inSelfTest) return;
     const ctx = getPlayCtx();
     if (!ctx) return;
@@ -137,8 +215,11 @@
       const gain = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq > 0) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+      }
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(vol, t + 0.008);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.004);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -149,11 +230,28 @@
 
   function sfx(kind) {
     if (!soundEnabled || inSelfTest) return;
-    if (kind === 'stress') playUiTone(520, 0.06, 0.032, 'triangle');
-    else if (kind === 'weak') playUiTone(310, 0.04, 0.015, 'sine');
-    else if (kind === 'solve') {
-      playUiTone(523.25, 0.11, 0.03, 'sine', 0);
-      playUiTone(659.25, 0.14, 0.03, 'sine', 0.08);
+    if (kind === 'stress') {
+      // Crisp accented wooden studio metronome block
+      playUiTone(880, 0.032, 0.042, 'triangle', 0, 520);
+      playUiTone(2350, 0.012, 0.014, 'sine', 0, 1400);
+    } else if (kind === 'weak') {
+      // Soft unstressed wood tap for /ə/ valleys
+      playUiTone(460, 0.024, 0.02, 'sine', 0, 300);
+    } else if (kind === 'locked') {
+      // Subtle harmonic shimmer on Locked In timing
+      playUiTone(1318.5, 0.048, 0.012, 'sine', 0.006);
+    } else if (kind === 'switch') {
+      // Clean broadcast console switch click
+      playUiTone(1680, 0.01, 0.016, 'triangle', 0, 820);
+    } else if (kind === 'nudge') {
+      // Gentle neutral two-step cue for developing takes
+      playUiTone(440, 0.08, 0.018, 'sine', 0);
+      playUiTone(392, 0.11, 0.016, 'sine', 0.075);
+    } else if (kind === 'solve') {
+      // Warm BBC-style studio triad chime on nailed prosody
+      playUiTone(523.25, 0.14, 0.028, 'sine', 0);
+      playUiTone(659.25, 0.16, 0.026, 'sine', 0.075);
+      playUiTone(783.99, 0.22, 0.024, 'sine', 0.15);
     }
   }
 
@@ -175,6 +273,7 @@
       lastDailyDate: '',
       lastDailyGrid: '',
       completedIds: [],
+      missedIds: [],
       bestScores: {},
       playerName: ''
     };
@@ -187,6 +286,9 @@
       out.lastDailyGrid = typeof raw.lastDailyGrid === 'string' ? raw.lastDailyGrid : '';
       if (Array.isArray(raw.completedIds)) {
         out.completedIds = [...new Set(raw.completedIds.filter((id) => Boolean(D.findById(id))))];
+      }
+      if (Array.isArray(raw.missedIds)) {
+        out.missedIds = [...new Set(raw.missedIds.filter((id) => Boolean(D.findById(id))))];
       }
       if (raw.bestScores && typeof raw.bestScores === 'object') {
         Object.keys(raw.bestScores).forEach((k) => {
@@ -216,6 +318,185 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (_) {}
+  }
+
+  function getLocalIsoDate(dateObj) {
+    const d = dateObj || new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function recordStudyDay(dateStr) {
+    if (inSelfTest || /[?&]selftest=1\b/.test(location.search)) return;
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : getLocalIsoDate();
+    try {
+      const raw = localStorage.getItem(STUDY_DAYS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const list = Array.isArray(parsed)
+        ? parsed.filter((item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+        : [];
+      if (list.indexOf(day) === -1) list.push(day);
+      list.sort();
+      localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-30)));
+    } catch (_) {}
+  }
+
+  /* ---------------- PERSISTED PERSONAL BEST & MASTERY SEAL (gm_speech_best_v1) ---------------- */
+  function ensurePersonalBest(raw) {
+    const out = {
+      bestAccuracy: 0,
+      bestRunAvg: 0,
+      bestStreak: 0,
+      completedActs: [],
+      updatedAt: ''
+    };
+    if (raw && typeof raw === 'object') {
+      out.bestAccuracy = Math.max(0, Math.min(100, Math.round(Number(raw.bestAccuracy) || 0)));
+      out.bestRunAvg = Math.max(0, Math.min(100, Math.round(Number(raw.bestRunAvg) || 0)));
+      out.bestStreak = Math.max(0, Math.round(Number(raw.bestStreak) || 0));
+      if (Array.isArray(raw.completedActs)) {
+        out.completedActs = [...new Set(
+          raw.completedActs
+            .map((a) => parseInt(a, 10))
+            .filter((a) => !Number.isNaN(a) && a >= 1 && a <= D.acts.length)
+        )].sort((a, b) => a - b);
+      }
+      if (typeof raw.updatedAt === 'string') out.updatedAt = raw.updatedAt;
+    }
+    return out;
+  }
+
+  function computeCompletedActsFromState() {
+    const cleared = [];
+    D.acts.forEach((actMeta) => {
+      const drills = D.allDrills.filter((d) => d.act === actMeta.act);
+      if (!drills.length) return;
+      const allPassed = drills.every((d) => (state.bestScores[d.id] || 0) >= 75 || state.completedIds.includes(d.id));
+      if (allPassed) cleared.push(actMeta.act);
+    });
+    return cleared;
+  }
+
+  function loadPersonalBest() {
+    try {
+      const raw = localStorage.getItem(BEST_STORAGE_KEY);
+      personalBest = ensurePersonalBest(raw ? JSON.parse(raw) : null);
+    } catch (_) {
+      personalBest = ensurePersonalBest(null);
+    }
+    // Reconcile any prior progress already stored in state
+    const maxScore = Object.values(state.bestScores || {}).reduce((acc, v) => Math.max(acc, Number(v) || 0), 0);
+    if (maxScore > personalBest.bestAccuracy) personalBest.bestAccuracy = maxScore;
+    if (state.streak > personalBest.bestStreak) personalBest.bestStreak = state.streak;
+    const derivedActs = computeCompletedActsFromState();
+    personalBest.completedActs = [...new Set([...personalBest.completedActs, ...derivedActs])].sort((a, b) => a - b);
+  }
+
+  function savePersonalBest() {
+    if (inSelfTest) return;
+    try {
+      personalBest.updatedAt = new Date().toISOString();
+      localStorage.setItem(BEST_STORAGE_KEY, JSON.stringify(personalBest));
+    } catch (_) {}
+  }
+
+  function updatePersonalBestFromTake(drill, res) {
+    let changed = false;
+    let isNewAcc = false;
+    let isNewStreak = false;
+    let actClearedNow = false;
+
+    if (res && res.overallPct > personalBest.bestAccuracy) {
+      personalBest.bestAccuracy = res.overallPct;
+      sessionNewBest.accuracy = true;
+      isNewAcc = true;
+      changed = true;
+    }
+    if (state.streak > personalBest.bestStreak) {
+      personalBest.bestStreak = state.streak;
+      sessionNewBest.streak = true;
+      isNewStreak = true;
+      changed = true;
+    }
+
+    const actNum = drill ? drill.act : 0;
+    const actDrills = actNum ? D.allDrills.filter((d) => d.act === actNum) : [];
+    const actAllPassed = actDrills.length > 0 && actDrills.every(
+      (d) => (state.bestScores[d.id] || 0) >= 75 || state.completedIds.includes(d.id)
+    );
+    const actAvg = actDrills.length > 0
+      ? Math.round(actDrills.reduce((sum, d) => sum + (state.bestScores[d.id] || 0), 0) / actDrills.length)
+      : 0;
+
+    if (actAllPassed && actNum >= 1 && !personalBest.completedActs.includes(actNum)) {
+      personalBest.completedActs = [...personalBest.completedActs, actNum].sort((a, b) => a - b);
+      actClearedNow = true;
+      changed = true;
+    }
+    if (actAllPassed && actAvg > personalBest.bestRunAvg) {
+      personalBest.bestRunAvg = actAvg;
+      changed = true;
+    }
+    if (changed) savePersonalBest();
+    syncPersonalBestUI();
+
+    return {
+      isNewAcc,
+      isNewStreak,
+      actClearedNow,
+      actAllPassed,
+      actNum,
+      actAvg
+    };
+  }
+
+  function updatePersonalBestFromRun(avgPct) {
+    if (avgPct > personalBest.bestRunAvg) {
+      personalBest.bestRunAvg = Math.min(100, Math.round(avgPct));
+      savePersonalBest();
+      syncPersonalBestUI();
+    }
+  }
+
+  function syncPersonalBestUI() {
+    const badge = $('hud-best-badge');
+    if (badge) {
+      const clearedCount = personalBest.completedActs.length;
+      const totalActs = D.acts.length;
+      badge.classList.toggle('has-mastery', clearedCount > 0);
+      if (personalBest.bestAccuracy > 0) {
+        badge.textContent = clearedCount > 0
+          ? `🏆 Best ${personalBest.bestAccuracy}% · ${clearedCount}/${totalActs} Acts`
+          : `🏆 Best ${personalBest.bestAccuracy}% · 🔥 ${personalBest.bestStreak}`;
+      } else {
+        badge.textContent = '🏆 Best --%';
+      }
+      badge.title = `Personal Best: ${personalBest.bestAccuracy || 0}% match, ${personalBest.bestStreak || 0} best streak, ${clearedCount}/${totalActs} Acts cleared (click for Prosody Report)`;
+    }
+    document.querySelectorAll('#act-jump-bar .act-pill[data-act]').forEach((btn) => {
+      const actNum = parseInt(btn.dataset.act || '', 10);
+      if (!Number.isNaN(actNum)) {
+        btn.dataset.cleared = personalBest.completedActs.includes(actNum) ? 'true' : 'false';
+      }
+    });
+  }
+
+  function renderMasterySeal(sealEl, eyebrowEl, titleEl, opts) {
+    if (!sealEl) return;
+    if (!opts || !opts.show) {
+      sealEl.classList.add('hidden');
+      sealEl.classList.remove('is-stamped');
+      return;
+    }
+    if (eyebrowEl && opts.eyebrow) eyebrowEl.textContent = opts.eyebrow;
+    if (titleEl && opts.title) titleEl.textContent = opts.title;
+    sealEl.classList.remove('hidden', 'is-stamped');
+    if (!prefersReducedMotion()) {
+      void sealEl.offsetWidth;
+      sealEl.classList.add('is-stamped');
+    }
   }
 
   /* ---------------- CLEAN SCREENSHARE / WHITE-LABEL GUARD ---------------- */
@@ -500,20 +781,179 @@
     };
   }
 
+  function synthesizeProsodyBuffer(drill) {
+    const profile = drill.synthProfile || {};
+    const sampleRate = 22050;
+    const durationSec = Math.max(1.8, Math.min(4.5, Number(profile.durationSec) || 2.8));
+    const leadSec = 0.08;
+    const tailSec = 0.1;
+    const activeSec = Math.max(1.2, durationSec - leadSec - tailSec);
+    const totalSamples = Math.round(durationSec * sampleRate);
+    const samples = new Float32Array(totalSamples);
+    const baseHz = Number(profile.baseHz) || 156;
+    const intonation = profile.intonation || 'broadcast_fall';
+    const peaks = drill.peaks || [];
+    const valleys = drill.valleys || [];
+
+    let phase = 0;
+    let maxAbs = 1e-4;
+
+    for (let i = 0; i < totalSamples; i++) {
+      const t = i / sampleRate;
+      if (t < leadSec || t > leadSec + activeSec) {
+        samples[i] = 0;
+        continue;
+      }
+      const pos = (t - leadSec) / activeSec;
+
+      // Soft phrasing boundary taper at start and end of active speech
+      const edgeFade = Math.min(1, pos / 0.045, (1 - pos) / 0.055);
+
+      // Compute stress-peak envelope and schwa-valley dips
+      let env = 0.24;
+      for (let p = 0; p < peaks.length; p++) {
+        const d = (pos - peaks[p].pos) / 0.056;
+        env += (peaks[p].amp - 0.2) * Math.exp(-0.5 * d * d);
+      }
+      for (let v = 0; v < valleys.length; v++) {
+        const d = (pos - valleys[v].pos) / 0.042;
+        env -= 0.14 * Math.exp(-0.5 * d * d);
+      }
+      env = Math.min(0.98, Math.max(0.06, env)) * edgeFade;
+
+      // Natural British pitch declination with stressed-syllable pitch accents
+      let f0 = baseHz * (1.08 - 0.26 * pos);
+      if (intonation === 'rising_question' && pos > 0.78) {
+        f0 += baseHz * 0.24 * ((pos - 0.78) / 0.22);
+      } else if (intonation === 'lecture_pivot' && pos > 0.34 && pos < 0.5) {
+        f0 += baseHz * 0.08 * Math.sin(((pos - 0.34) / 0.16) * Math.PI);
+      }
+      for (let p = 0; p < peaks.length; p++) {
+        const d = (pos - peaks[p].pos) / 0.052;
+        f0 += 32 * peaks[p].amp * Math.exp(-0.5 * d * d);
+      }
+
+      phase += (2 * Math.PI * f0) / sampleRate;
+
+      // Warm vocal-formant harmonic stack lighting 300 Hz - 3.6 kHz STFT bands cleanly
+      const bright = 0.35 + 0.65 * env;
+      const wave =
+        Math.sin(phase) * 0.52 +
+        Math.sin(phase * 2 + 0.2) * (0.28 * bright) +
+        Math.sin(phase * 3 + 0.4) * (0.22 * bright) +
+        Math.sin(phase * 5 + 0.7) * (0.14 * bright * bright) +
+        Math.sin(phase * 8 + 1.1) * (0.09 * bright * bright) +
+        Math.sin(phase * 12 + 0.3) * (0.05 * bright * bright);
+
+      const out = wave * env;
+      samples[i] = out;
+      const abs = Math.abs(out);
+      if (abs > maxAbs) maxAbs = abs;
+    }
+
+    const norm = 0.52 / maxAbs;
+    for (let i = 0; i < totalSamples; i++) {
+      samples[i] *= norm;
+    }
+
+    const ctx = getDecodeCtx() || getPlayCtx();
+    if (ctx && typeof ctx.createBuffer === 'function') {
+      const buf = ctx.createBuffer(1, totalSamples, sampleRate);
+      buf.getChannelData(0).set(samples);
+      return buf;
+    }
+    return {
+      sampleRate,
+      duration: totalSamples / sampleRate,
+      length: totalSamples,
+      getChannelData: () => samples
+    };
+  }
+
+  function getSpeedLabel(spd) {
+    return Number(spd) <= 0.9 ? '0.8x Slow Studio' : '1.0x Natural British';
+  }
+
+  function encodeBufferToWavBlobUrl(audioBuffer) {
+    if (!audioBuffer || typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+      return '';
+    }
+    try {
+      const samples = audioBuffer.getChannelData(0);
+      const sampleRate = Math.round(audioBuffer.sampleRate || 22050);
+      const numSamples = samples.length;
+      const bytesPerSample = 2;
+      const dataSize = numSamples * bytesPerSample;
+      const buf = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buf);
+      const writeStr = (off, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * bytesPerSample, true);
+      view.setUint16(32, bytesPerSample, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+      let offset = 44;
+      for (let i = 0; i < numSamples; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        offset += 2;
+      }
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function configurePitchPreservingAudio(audioEl, rate) {
+    if (!audioEl) return;
+    const safeRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0));
+    if ('preservesPitch' in audioEl) audioEl.preservesPitch = true;
+    if ('mozPreservesPitch' in audioEl) audioEl.mozPreservesPitch = true;
+    if ('webkitPreservesPitch' in audioEl) audioEl.webkitPreservesPitch = true;
+    audioEl.defaultPlaybackRate = safeRate;
+    audioEl.playbackRate = safeRate;
+  }
+
   async function ensureDrillAnalysis(drill) {
     if (analysisCache.has(drill.id)) {
       return analysisCache.get(drill.id);
+    }
+    if (drill.audioMode === 'prosody_synth' || !drill.audioSrc) {
+      const synthBuf = synthesizeProsodyBuffer(drill);
+      const analysis = analyzeAudioBuffer(synthBuf, drill);
+      analysis.isSynth = true;
+      analysis.mediaUrl = encodeBufferToWavBlobUrl(synthBuf);
+      analysisCache.set(drill.id, analysis);
+      return analysis;
     }
     try {
       const arr = await fetchOrBundleArrayBuffer(drill.audioSrc);
       const buf = await decodeBytesSafe(arr);
       const analysis = analyzeAudioBuffer(buf, drill);
+      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        try {
+          analysis.mediaUrl = URL.createObjectURL(new Blob([arr], { type: 'audio/mpeg' }));
+        } catch (_) {
+          analysis.mediaUrl = '';
+        }
+      }
       analysisCache.set(drill.id, analysis);
       return analysis;
     } catch (err) {
       const fallback = {
         drillId: drill.id,
         buffer: null,
+        mediaUrl: '',
         sampleRate: 22050,
         durationSec: 2.4,
         activeStartSec: 0,
@@ -528,7 +968,68 @@
     }
   }
 
-  /* ---------------- DUAL-LAYER CANVAS RENDERING ---------------- */
+  /* ---------------- DUAL-LAYER RETINA CANVAS RENDERING ---------------- */
+  function resizeStudioCanvases() {
+    const stack = $('canvas-stack') || document.querySelector('.canvas-stack');
+    const refCanvas = $('cs-ref-canvas');
+    const liveCanvas = $('cs-live-canvas');
+    if (!refCanvas || !liveCanvas) return;
+
+    const cssW = Math.max(260, Math.round((stack && stack.clientWidth) || refCanvas.clientWidth || 760));
+    const cssH = Math.max(180, Math.round((stack && stack.clientHeight) || refCanvas.clientHeight || 260));
+    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2.5));
+
+    canvasLogicalW = cssW;
+    canvasLogicalH = cssH;
+    canvasDpr = dpr;
+
+    [refCanvas, liveCanvas].forEach((c) => {
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (c.width !== targetW || c.height !== targetH) {
+        c.width = targetW;
+        c.height = targetH;
+      }
+      const ctx = c.getContext('2d');
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
+
+    drawReferenceLayer();
+    drawLiveLayer(currentPlayheadNorm);
+  }
+
+  function getCanvasMetrics() {
+    const W = canvasLogicalW;
+    const H = canvasLogicalH;
+    const isNarrow = W < 460;
+    const padTop = isNarrow ? 26 : 30;
+    const padBot = isNarrow ? 34 : 38;
+    const padLeft = isNarrow ? 10 : 16;
+    const padRight = isNarrow ? 20 : 28;
+    const usableW = Math.max(80, W - padLeft - padRight);
+    const usableH = Math.max(60, H - padTop - padBot);
+    const baseLineY = H - padBot;
+    return { W, H, isNarrow, padTop, padBot, padLeft, padRight, usableW, usableH, baseLineY };
+  }
+
+  function traceSmoothEnvelope(ctx, env, padLeft, usableW, baseLineY, scaleH) {
+    const len = env.length;
+    for (let b = 0; b < len; b++) {
+      const x = padLeft + (b / (len - 1)) * usableW;
+      const y = baseLineY - env[b] * scaleH;
+      if (b === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        const prevX = padLeft + ((b - 1) / (len - 1)) * usableW;
+        const prevY = baseLineY - env[b - 1] * scaleH;
+        const midX = (prevX + x) * 0.5;
+        const midY = (prevY + y) * 0.5;
+        ctx.quadraticCurveTo(prevX, prevY, midX, midY);
+        if (b === len - 1) ctx.lineTo(x, y);
+      }
+    }
+  }
+
   function roundRectPath(ctx, x, y, w, h, r) {
     const rad = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
@@ -541,7 +1042,7 @@
   }
 
   function heatColor(t) {
-    // Deep navy -> teal -> warm amber -> bright gold
+    // Deep studio navy -> cyan-teal -> warm broadcast amber -> bright gold
     const x = Math.max(0, Math.min(1, t));
     let r, g, b;
     if (x < 0.35) {
@@ -567,8 +1068,9 @@
     const canvas = $('cs-ref-canvas');
     if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext('2d');
-    const W = canvas.width;
-    const H = canvas.height;
+    ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+
+    const { W, H, isNarrow, padTop, padLeft, padRight, usableW, usableH, baseLineY } = getCanvasMetrics();
     const drill = currentDrill;
     const cached = analysisCache.get(drill.id);
     const refEnv = cached ? cached.envelope : buildFallbackEnvelope(drill);
@@ -576,17 +1078,11 @@
 
     ctx.clearRect(0, 0, W, H);
 
-    const padTop = 26;
-    const padBot = 30;
-    const padX = 14;
-    const usableW = W - padX * 2;
-    const usableH = H - padTop - padBot;
-    const baseLineY = H - padBot;
-
-    // 1. Dark well backdrop
+    // 1. Broadcast studio backdrop
     const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-    bgGrad.addColorStop(0, '#091225');
-    bgGrad.addColorStop(1, '#020617');
+    bgGrad.addColorStop(0, '#0a1326');
+    bgGrad.addColorStop(0.75, '#040a18');
+    bgGrad.addColorStop(1, '#020612');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
@@ -595,43 +1091,62 @@
       const cellW = usableW / spec.cols;
       const cellH = usableH / spec.bands;
       for (let col = 0; col < spec.cols; col++) {
-        const x = padX + col * cellW;
+        const x = padLeft + col * cellW;
         for (let band = 0; band < spec.bands; band++) {
           const val = spec.grid[col * spec.bands + band];
           if (val < 0.08) continue;
           const y = baseLineY - (band + 1) * cellH;
           ctx.fillStyle = heatColor(val);
-          ctx.globalAlpha = 0.22 + val * 0.56;
-          ctx.fillRect(x, y, Math.ceil(cellW), Math.ceil(cellH));
+          ctx.globalAlpha = 0.2 + val * 0.54;
+          ctx.fillRect(x, y, Math.ceil(cellW + 0.5), Math.ceil(cellH + 0.5));
         }
       }
       ctx.globalAlpha = 1;
     }
 
-    // 3. Subtle grid & Hz guides
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+    // 3. Precision horizontal frequency graticule & vertical quarter-beat grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
     ctx.lineWidth = 1;
     for (let i = 1; i <= 3; i++) {
       const y = padTop + (usableH * i) / 4;
       ctx.beginPath();
-      ctx.moveTo(padX, y);
-      ctx.lineTo(W - padX, y);
+      ctx.moveTo(padLeft, y);
+      ctx.lineTo(W - padRight, y);
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.58)';
+    for (let q = 1; q <= 3; q++) {
+      const qx = padLeft + usableW * (q * 0.25);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      ctx.moveTo(qx, padTop);
+      ctx.lineTo(qx, baseLineY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
     ctx.font = '600 9px "JetBrains Mono", monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('4 kHz', padX + 4, padTop + 10);
-    ctx.fillText('1.5 kHz', padX + 4, padTop + usableH * 0.52);
+    ctx.fillText('4 kHz', padLeft + 4, padTop + 10);
+    ctx.fillText('1.5 kHz', padLeft + 4, padTop + usableH * 0.5);
+    if (!isNarrow) {
+      ctx.fillText('300 Hz', padLeft + 4, baseLineY - 26);
+    }
 
-    // 4. Weak-Form /ə/ Valley Zones (shaded vertical bands + labels at bottom)
+    // 4. Weak-Form /ə/ Valley Zones
     drill.valleys.forEach((v) => {
-      const vx = padX + v.pos * usableW;
-      const bandW = usableW * 0.07;
+      const vx = padLeft + v.pos * usableW;
+      const bandW = Math.max(18, usableW * 0.068);
       ctx.save();
-      ctx.fillStyle = 'rgba(52, 211, 153, 0.11)';
+      const vGrad = ctx.createLinearGradient(0, padTop, 0, baseLineY);
+      vGrad.addColorStop(0, 'rgba(52, 211, 153, 0.03)');
+      vGrad.addColorStop(1, 'rgba(52, 211, 153, 0.16)');
+      ctx.fillStyle = vGrad;
       ctx.fillRect(vx - bandW * 0.5, padTop, bandW, usableH);
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.42)';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
       ctx.moveTo(vx, padTop + 14);
@@ -640,14 +1155,14 @@
       ctx.restore();
 
       // Valley pill along floor
-      const label = v.label;
-      ctx.font = '700 9.5px "JetBrains Mono", monospace';
+      const label = isNarrow && v.label.length > 10 ? v.label.split(' ')[0] : v.label;
+      ctx.font = `700 ${isNarrow ? '8.5px' : '9.5px'} "JetBrains Mono", monospace`;
       const tw = ctx.measureText(label).width + 10;
-      const clampedX = Math.max(padX + tw / 2, Math.min(W - padX - tw / 2, vx));
-      ctx.fillStyle = 'rgba(6, 78, 59, 0.85)';
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)';
+      const clampedX = Math.max(padLeft + tw / 2, Math.min(W - padRight - tw / 2, vx));
+      ctx.fillStyle = 'rgba(6, 78, 59, 0.88)';
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.72)';
       ctx.lineWidth = 1;
-      roundRectPath(ctx, clampedX - tw / 2, baseLineY - 21, tw, 16, 4);
+      roundRectPath(ctx, clampedX - tw / 2, baseLineY - 20, tw, 15, 4);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#a7f3d0';
@@ -655,56 +1170,93 @@
       ctx.fillText(label, clampedX, baseLineY - 9.5);
     });
 
-    // 5. Gold Reference Rhythm Envelope
+    // 5. Glowing Stress-Peak Pillars (rising from floor to peak crest)
+    const envScaleH = usableH * 0.86;
+    const pillarW = isNarrow ? 12 : 18;
+    drill.peaks.forEach((p) => {
+      const px = padLeft + p.pos * usableW;
+      const envIdx = Math.min(refEnv.length - 1, Math.max(0, Math.round(p.pos * (refEnv.length - 1))));
+      const envVal = Math.max(refEnv[envIdx], p.amp * 0.68);
+      const py = baseLineY - envVal * envScaleH;
+
+      // Luminous amber-gold vertical pillar
+      ctx.save();
+      const pilGrad = ctx.createLinearGradient(0, py, 0, baseLineY);
+      pilGrad.addColorStop(0, 'rgba(251, 191, 36, 0.44)');
+      pilGrad.addColorStop(0.55, 'rgba(245, 158, 11, 0.16)');
+      pilGrad.addColorStop(1, 'rgba(245, 158, 11, 0.02)');
+      ctx.fillStyle = pilGrad;
+      roundRectPath(ctx, px - pillarW * 0.5, py, pillarW, baseLineY - py, 6);
+      ctx.fill();
+
+      // Subtle vertical centre hairline inside pillar
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.34)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px, py + 4);
+      ctx.lineTo(px, baseLineY);
+      ctx.stroke();
+
+      // Soft crest halo glow
+      const halo = ctx.createRadialGradient(px, py, 1, px, py, isNarrow ? 14 : 20);
+      halo.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+      halo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(px, py, isNarrow ? 14 : 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // 6. Smooth Gold Reference Stress Envelope
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(padX, baseLineY);
-    for (let b = 0; b < refEnv.length; b++) {
-      const x = padX + (b / (refEnv.length - 1)) * usableW;
-      const y = baseLineY - refEnv[b] * (usableH * 0.88);
-      ctx.lineTo(x, y);
-    }
-    ctx.lineTo(W - padX, baseLineY);
+    ctx.moveTo(padLeft, baseLineY);
+    traceSmoothEnvelope(ctx, refEnv, padLeft, usableW, baseLineY, envScaleH);
+    ctx.lineTo(padLeft + usableW, baseLineY);
     ctx.closePath();
     const areaGrad = ctx.createLinearGradient(0, padTop, 0, baseLineY);
     areaGrad.addColorStop(0, 'rgba(251, 191, 36, 0.28)');
-    areaGrad.addColorStop(1, 'rgba(251, 191, 36, 0.03)');
+    areaGrad.addColorStop(1, 'rgba(251, 191, 36, 0.02)');
     ctx.fillStyle = areaGrad;
     ctx.fill();
 
     ctx.beginPath();
-    for (let b = 0; b < refEnv.length; b++) {
-      const x = padX + (b / (refEnv.length - 1)) * usableW;
-      const y = baseLineY - refEnv[b] * (usableH * 0.88);
-      if (b === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
+    traceSmoothEnvelope(ctx, refEnv, padLeft, usableW, baseLineY, envScaleH);
     ctx.strokeStyle = '#fbbf24';
     ctx.lineWidth = 2.4;
+    ctx.shadowColor = 'rgba(251, 191, 36, 0.45)';
+    ctx.shadowBlur = 6;
     ctx.stroke();
     ctx.restore();
 
-    // 6. Stress Peak Callouts
+    // 7. Stress Peak Nodes & Non-Overlapping Broadcast Callout Pills
+    let lastLabelRight = padLeft - 4;
     drill.peaks.forEach((p) => {
-      const px = padX + p.pos * usableW;
+      const px = padLeft + p.pos * usableW;
       const envIdx = Math.min(refEnv.length - 1, Math.max(0, Math.round(p.pos * (refEnv.length - 1))));
-      const envVal = Math.max(refEnv[envIdx], p.amp * 0.65);
-      const py = baseLineY - envVal * (usableH * 0.88);
+      const envVal = Math.max(refEnv[envIdx], p.amp * 0.68);
+      const py = baseLineY - envVal * envScaleH;
 
       ctx.beginPath();
       ctx.arc(px, py, 4.5, 0, Math.PI * 2);
       ctx.fillStyle = '#fde047';
       ctx.fill();
       ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      ctx.font = '700 10px "JetBrains Mono", monospace';
-      const tw = ctx.measureText(p.label).width + 10;
-      const lx = Math.max(padX + tw / 2, Math.min(W - padX - tw / 2, px));
-      const ly = Math.max(6, py - 24);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+      ctx.font = `700 ${isNarrow ? '9px' : '10px'} "JetBrains Mono", monospace`;
+      const tw = ctx.measureText(p.label).width + (isNarrow ? 8 : 11);
+      let lx = Math.max(padLeft + tw / 2, Math.min(W - padRight - tw / 2, px));
+      let ly = Math.max(5, py - 24);
+      if (lx - tw / 2 < lastLabelRight + 3) {
+        ly = Math.min(padTop + 16, ly + 17);
+      }
+      lastLabelRight = lx + tw / 2;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
       ctx.lineWidth = 1;
       roundRectPath(ctx, lx - tw / 2, ly, tw, 16, 4);
       ctx.fill();
@@ -714,51 +1266,139 @@
       ctx.fillText(p.label, lx, ly + 11.5);
     });
 
-    // 7. Bottom Time Axis
+    // 8. Visual Rhythm Beat Track along baseline
+    const beatTrackY = baseLineY + 7;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padLeft, beatTrackY);
+    ctx.lineTo(padLeft + usableW, beatTrackY);
+    ctx.stroke();
+
+    // Valley circles on beat track
+    drill.valleys.forEach((v) => {
+      const vx = padLeft + v.pos * usableW;
+      ctx.beginPath();
+      ctx.arc(vx, beatTrackY, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#064e3b';
+      ctx.fill();
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    });
+
+    // Stress peak diamonds on beat track
+    drill.peaks.forEach((p) => {
+      const px = padLeft + p.pos * usableW;
+      ctx.save();
+      ctx.translate(px, beatTrackY);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(-3.4, -3.4, 6.8, 6.8);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-3.4, -3.4, 6.8, 6.8);
+      ctx.restore();
+    });
+
+    // Subtle right-edge VU meter housing track
+    const vuX = W - padRight + 8;
+    const vuW = isNarrow ? 6 : 10;
+    const vuH = usableH;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.strokeStyle = 'rgba(51, 65, 85, 0.7)';
+    ctx.lineWidth = 1;
+    roundRectPath(ctx, vuX, padTop, vuW, vuH, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // 9. Bottom Time Axis
     const span = (cached ? cached.activeSpanSec : 2.1) / playbackSpeed;
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.font = `600 ${isNarrow ? '9px' : '10px'} "JetBrains Mono", monospace`;
     ctx.textAlign = 'left';
-    ctx.fillText('0.0s', padX, H - 9);
+    ctx.fillText('0.0s', padLeft, H - 8);
     ctx.textAlign = 'center';
-    ctx.fillText(`${(span * 0.25).toFixed(1)}s`, padX + usableW * 0.25, H - 9);
-    ctx.fillText(`${(span * 0.5).toFixed(1)}s`, padX + usableW * 0.5, H - 9);
-    ctx.fillText(`${(span * 0.75).toFixed(1)}s`, padX + usableW * 0.75, H - 9);
+    if (!isNarrow) {
+      ctx.fillText(`${(span * 0.25).toFixed(1)}s`, padLeft + usableW * 0.25, H - 8);
+    }
+    ctx.fillText(`${(span * 0.5).toFixed(1)}s`, padLeft + usableW * 0.5, H - 8);
+    if (!isNarrow) {
+      ctx.fillText(`${(span * 0.75).toFixed(1)}s`, padLeft + usableW * 0.75, H - 8);
+    }
     ctx.textAlign = 'right';
-    ctx.fillText(`${span.toFixed(1)}s (${playbackSpeed.toFixed(playbackSpeed === 1 ? 1 : 2)}x)`, W - padX, H - 9);
+    ctx.fillText(`${span.toFixed(1)}s (${playbackSpeed.toFixed(1)}x)`, padLeft + usableW, H - 8);
+  }
+
+  function spawnCanvasRipple(posNorm, amp, kind = 'locked') {
+    if (inSelfTest || prefersReducedMotion()) return;
+    const color = kind === 'early' ? '#38bdf8' : (kind === 'late' ? '#fbbf24' : '#34d399');
+    activeCanvasRipples.push({
+      pos: Math.max(0.03, Math.min(0.97, posNorm)),
+      amp: Math.max(0.18, Math.min(0.95, amp || 0.75)),
+      startTs: performance.now(),
+      durMs: 560,
+      color
+    });
+    if (!rippleRafId && !rafId) {
+      const tickRipple = () => {
+        const now = performance.now();
+        activeCanvasRipples = activeCanvasRipples.filter((r) => now - r.startTs < r.durMs);
+        drawLiveLayer(currentPlayheadNorm);
+        if (activeCanvasRipples.length > 0 && !rafId) {
+          rippleRafId = requestAnimationFrame(tickRipple);
+        } else {
+          rippleRafId = null;
+        }
+      };
+      rippleRafId = requestAnimationFrame(tickRipple);
+    }
+  }
+
+  function drawVuMeter(ctx, levelNorm, metrics) {
+    const { W, isNarrow, padTop, padRight, usableH } = metrics;
+    const vuX = W - padRight + 8;
+    const vuW = isNarrow ? 6 : 10;
+    const segs = 12;
+    const gap = 2;
+    const segH = (usableH - gap * (segs + 1)) / segs;
+    const litCount = Math.round(Math.max(0, Math.min(1, levelNorm)) * segs);
+    for (let i = 0; i < segs; i++) {
+      const sy = padTop + usableH - (i + 1) * (segH + gap);
+      const isLit = i < litCount;
+      if (i >= 10) ctx.fillStyle = isLit ? '#ef4444' : 'rgba(239, 68, 68, 0.14)';
+      else if (i >= 7) ctx.fillStyle = isLit ? '#fbbf24' : 'rgba(251, 191, 36, 0.14)';
+      else ctx.fillStyle = isLit ? '#34d399' : 'rgba(52, 211, 153, 0.14)';
+      ctx.fillRect(vuX + 1, sy, Math.max(2, vuW - 2), Math.max(2, segH));
+    }
   }
 
   function drawLiveLayer(playheadNorm = 0) {
+    currentPlayheadNorm = playheadNorm;
     const canvas = $('cs-live-canvas');
     if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext('2d');
-    const W = canvas.width;
-    const H = canvas.height;
+    ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+
+    const metrics = getCanvasMetrics();
+    const { W, H, padTop, padLeft, usableW, usableH, baseLineY } = metrics;
+    const envScaleH = usableH * 0.86;
     ctx.clearRect(0, 0, W, H);
 
-    const padTop = 26;
-    const padBot = 30;
-    const padX = 14;
-    const usableW = W - padX * 2;
-    const usableH = H - padTop - padBot;
-    const baseLineY = H - padBot;
-
-    // 1. Live / Captured Student Vocal Envelope (Cyan)
+    // 1. Live / Captured Student Vocal Envelope (Smooth Cyan Bézier)
     if (hasStudentTrace || isRecording) {
       ctx.save();
       ctx.beginPath();
-      for (let b = 0; b < ENVELOPE_BUCKETS; b++) {
-        const x = padX + (b / (ENVELOPE_BUCKETS - 1)) * usableW;
-        const y = baseLineY - studentEnvelope[b] * (usableH * 0.86);
-        if (b === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
+      traceSmoothEnvelope(ctx, studentEnvelope, padLeft, usableW, baseLineY, envScaleH);
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2.6;
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.45)';
+      ctx.shadowBlur = 6;
       ctx.stroke();
 
-      ctx.lineTo(W - padX, baseLineY);
-      ctx.lineTo(padX, baseLineY);
+      ctx.shadowBlur = 0;
+      ctx.lineTo(padLeft + usableW, baseLineY);
+      ctx.lineTo(padLeft, baseLineY);
       ctx.closePath();
       const cyanGrad = ctx.createLinearGradient(0, padTop, 0, baseLineY);
       cyanGrad.addColorStop(0, 'rgba(56, 189, 248, 0.30)');
@@ -768,52 +1408,139 @@
       ctx.restore();
     }
 
-    // 2. Live 60fps Oscilloscope Waveform during Recording or Playback
+    // 2. Active Stress-Peak Pillar Highlight as Playhead Sweeps Across
+    let liveLevel = 0;
+    const cached = analysisCache.get(currentDrill.id);
+    const activeEnv = (playSweepMode === 'mine' && hasStudentTrace)
+      ? studentEnvelope
+      : (cached ? cached.envelope : buildFallbackEnvelope(currentDrill));
+
+    if (playheadNorm > 0 && playheadNorm <= 1 && (isPlayingRef || isPlayingMine || isRecording)) {
+      const idx = Math.min(activeEnv.length - 1, Math.max(0, Math.round(playheadNorm * (activeEnv.length - 1))));
+      liveLevel = activeEnv[idx] || 0.2;
+
+      currentDrill.peaks.forEach((p) => {
+        const dist = Math.abs(playheadNorm - p.pos);
+        if (dist < 0.06) {
+          const intensity = 1 - dist / 0.06;
+          const px = padLeft + p.pos * usableW;
+          const py = baseLineY - Math.max(activeEnv[idx] || 0.5, p.amp * 0.68) * envScaleH;
+          ctx.save();
+          const burst = ctx.createRadialGradient(px, py, 2, px, py, 26);
+          burst.addColorStop(0, `rgba(254, 240, 138, ${(0.55 * intensity).toFixed(3)})`);
+          burst.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = burst;
+          ctx.beginPath();
+          ctx.arc(px, py, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+    }
+
+    // 3. Live 60fps Oscilloscope Waveform during Recording or Playback
     if (isRecording && analyser && timeData && !quietMode) {
       ctx.save();
       analyser.getByteTimeDomainData(timeData);
-      const midY = padTop + usableH * 0.55;
+      const midY = padTop + usableH * 0.54;
+      let peakMic = 0;
       ctx.beginPath();
       for (let i = 0; i < timeData.length; i++) {
-        const x = padX + (i / (timeData.length - 1)) * usableW;
+        const x = padLeft + (i / (timeData.length - 1)) * usableW;
         const v = (timeData[i] - 128) / 128;
+        if (Math.abs(v) > peakMic) peakMic = Math.abs(v);
         const y = midY + v * (usableH * 0.42);
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.9)';
+      liveLevel = Math.min(1, peakMic * 2.2);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.92)';
       ctx.lineWidth = 1.6;
       ctx.stroke();
       ctx.restore();
-    } else if (isPlayingRef || isPlayingMine) {
-      const midY = padTop + usableH * 0.56;
-      const envArr = isPlayingMine ? studentEnvelope : (analysisCache.get(currentDrill.id)?.envelope || buildFallbackEnvelope(currentDrill));
-      const idx = Math.min(envArr.length - 1, Math.max(0, Math.round(playheadNorm * (envArr.length - 1))));
-      const amp = envArr[idx] || 0.3;
+    } else if ((isPlayingRef || isPlayingMine) && !prefersReducedMotion()) {
+      const midY = padTop + usableH * 0.55;
       const now = performance.now() * 0.015;
       ctx.save();
       ctx.beginPath();
-      for (let px = padX; px <= W - padX; px += 4) {
-        const wave = Math.sin(px * 0.05 + now) * Math.cos(px * 0.021 - now * 0.7) * amp * (usableH * 0.22);
+      for (let px = padLeft; px <= padLeft + usableW; px += 4) {
+        const wave = Math.sin(px * 0.05 + now) * Math.cos(px * 0.021 - now * 0.7) * liveLevel * (usableH * 0.2);
         const y = midY + wave;
-        if (px === padX) ctx.moveTo(px, y);
+        if (px === padLeft) ctx.moveTo(px, y);
         else ctx.lineTo(px, y);
       }
-      ctx.strokeStyle = isPlayingMine ? 'rgba(56, 189, 248, 0.85)' : 'rgba(251, 191, 36, 0.85)';
+      ctx.strokeStyle = isPlayingMine ? 'rgba(56, 189, 248, 0.85)' : 'rgba(251, 191, 36, 0.82)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.restore();
     }
 
-    // 3. Playhead Beam
+    // 4. Broadcast VU Level Bar
+    drawVuMeter(ctx, liveLevel, metrics);
+
+    // 5. Expanding Canvas Beat Ripples on Rhythm Pad Taps
+    if (activeCanvasRipples.length > 0) {
+      const now = performance.now();
+      activeCanvasRipples = activeCanvasRipples.filter((r) => now - r.startTs < r.durMs);
+      activeCanvasRipples.forEach((r) => {
+        const t = Math.min(1, (now - r.startTs) / r.durMs);
+        const rx = padLeft + r.pos * usableW;
+        const ry = baseLineY - r.amp * envScaleH;
+        const radius = 6 + t * 30;
+        ctx.save();
+        ctx.globalAlpha = (1 - t) * 0.85;
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 2.2 * (1 - t * 0.5);
+        ctx.beginPath();
+        ctx.arc(rx, ry, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // 6. Broadcast Playhead Scrub Beam + Trailing Wash + Envelope Tracking Bead
     if (playheadNorm > 0 && playheadNorm <= 1) {
-      const playX = padX + playheadNorm * usableW;
+      const playX = padLeft + playheadNorm * usableW;
+      const beamColor = isRecording ? '#ef4444' : (playSweepMode === 'mine' ? '#38bdf8' : '#fbbf24');
+      const trailRgb = isRecording ? '239, 68, 68' : (playSweepMode === 'mine' ? '56, 189, 248' : '251, 191, 36');
+
+      // Trailing luminous sweep gradient behind playhead
+      const trailW = Math.min(28, playX - padLeft);
+      if (trailW > 2) {
+        const trailGrad = ctx.createLinearGradient(playX - trailW, 0, playX, 0);
+        trailGrad.addColorStop(0, `rgba(${trailRgb}, 0)`);
+        trailGrad.addColorStop(1, `rgba(${trailRgb}, 0.22)`);
+        ctx.fillStyle = trailGrad;
+        ctx.fillRect(playX - trailW, padTop - 4, trailW, baseLineY - (padTop - 4));
+      }
+
+      // Vertical scrub hairline
       ctx.save();
-      ctx.strokeStyle = isRecording ? '#ef4444' : (playSweepMode === 'mine' ? '#38bdf8' : '#fbbf24');
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = beamColor;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(playX, padTop - 4);
-      ctx.lineTo(playX, baseLineY);
+      ctx.lineTo(playX, baseLineY + 7);
+      ctx.stroke();
+
+      // Top broadcast caret triangle
+      ctx.fillStyle = beamColor;
+      ctx.beginPath();
+      ctx.moveTo(playX - 5, padTop - 9);
+      ctx.lineTo(playX + 5, padTop - 9);
+      ctx.lineTo(playX, padTop - 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tracking bead riding smoothly along the active envelope
+      const envIdx = Math.min(activeEnv.length - 1, Math.max(0, Math.round(playheadNorm * (activeEnv.length - 1))));
+      const beadY = baseLineY - (activeEnv[envIdx] || 0.15) * envScaleH;
+      ctx.beginPath();
+      ctx.arc(playX, beadY, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = beamColor;
+      ctx.lineWidth = 2;
       ctx.stroke();
       ctx.restore();
     }
@@ -906,7 +1633,7 @@
         valleyPct: 0,
         contrast: 0,
         passed: false,
-        feedback: 'I could not pick up enough vocal energy — check your microphone or tap the rhythm pads below.'
+        feedback: 'I could not pick up enough vocal energy: check your microphone or tap the rhythm pads below.'
       };
     }
 
@@ -917,7 +1644,7 @@
     } else if (peakMean < 0.58 || peakCov < 1) {
       feedback = `Good light valleys, though your main stress peaks need a firmer lift. Lean harder into the capitalised beats: ${drill.peaks.map((p) => p.label).join(' · ')}.`;
     } else {
-      feedback = `Solid C1 rhythm (${overallPct}%). Listen once more at 0.85x and try exaggerating the gap between the loud peaks and the relaxed schwa valleys.`;
+      feedback = `Solid C1 rhythm (${overallPct}%). Listen once more at 0.8x Slow Studio and try exaggerating the gap between the loud peaks and the relaxed schwa valleys.`;
     }
 
     return { overallPct, peakPct, valleyPct, contrast, passed, feedback };
@@ -957,22 +1684,63 @@
       }
       if (res.passed) {
         state.streak = takeBaseStreak + 1;
-        if (!inSelfTest && !state.completedIds.includes(currentDrill.id)) {
+        if (!state.completedIds.includes(currentDrill.id)) {
           state.completedIds.push(currentDrill.id);
+        }
+        if (res.overallPct >= 82) {
+          state.missedIds = state.missedIds.filter((id) => id !== currentDrill.id);
         }
       } else {
         state.streak = 0;
+        if (!state.missedIds.includes(currentDrill.id)) {
+          state.missedIds.push(currentDrill.id);
+        }
       }
+      const prevBest = state.bestScores[currentDrill.id] || 0;
+      if (res.overallPct > prevBest) state.bestScores[currentDrill.id] = res.overallPct;
+      const prevSess = sessionHistory.get(currentDrill.id);
+      sessionHistory.set(currentDrill.id, {
+        pct: prevSess ? Math.max(prevSess.pct, res.overallPct) : res.overallPct,
+        lastPct: res.overallPct,
+        lowestPct: prevSess ? Math.min(prevSess.lowestPct, res.overallPct) : res.overallPct,
+        peakPct: res.peakPct,
+        valleyPct: res.valleyPct,
+        passed: Boolean((prevSess && prevSess.passed) || res.passed),
+        hadMiss: Boolean((prevSess && prevSess.hadMiss) || !res.passed),
+        attempts: (prevSess ? prevSess.attempts : 0) + 1
+      });
       if (!inSelfTest) {
-        const prevBest = state.bestScores[currentDrill.id] || 0;
-        if (res.overallPct > prevBest) state.bestScores[currentDrill.id] = res.overallPct;
         saveState();
+      }
+      const bestOutcome = updatePersonalBestFromTake(currentDrill, res);
+      if (bestOutcome.actClearedNow || (bestOutcome.actAllPassed && res.passed)) {
+        recordStudyDay();
+      }
+      const inlineSeal = $('act-mastery-seal');
+      if (bestOutcome.actAllPassed && res.passed) {
+        const roman = ROMAN_ACTS[bestOutcome.actNum - 1] || String(bestOutcome.actNum);
+        const eyebrow = bestOutcome.actNum === 6
+          ? `ACT ${roman} CLEARED · C2 EAR TRAINING (${bestOutcome.actAvg}% AVG)`
+          : (bestOutcome.actNum === 5
+            ? `ACT ${roman} CLEARED · C2 MASTERY (${bestOutcome.actAvg}% AVG)`
+            : `ACT ${roman} CLEARED · 6/6 CLEAN CONTRAST (${bestOutcome.actAvg}% AVG)`);
+        renderMasterySeal(
+          inlineSeal,
+          $('act-mastery-eyebrow'),
+          $('act-mastery-title'),
+          { show: true, eyebrow, title: 'STUDIO MASTER · BBC BROADCAST READY' }
+        );
+      } else {
+        renderMasterySeal(inlineSeal, null, null, { show: false });
       }
       updateHudUI();
 
       if (res.passed && !takeSolveSfxPlayed) {
         takeSolveSfxPlayed = true;
         sfx('solve');
+      } else if (!res.passed && !takeSolveSfxPlayed) {
+        takeSolveSfxPlayed = true;
+        sfx('nudge');
       }
 
       if (!takeAttemptRecorded) {
@@ -998,6 +1766,15 @@
         };
         takeDuelWritten = true;
         if (res.passed) pauseDuelTimer();
+      }
+      if (weakestActive && (weakestResults[weakestStep] == null || takeWeakestWritten)) {
+        weakestResults[weakestStep] = {
+          id: currentDrill.id,
+          pct: res.overallPct,
+          passed: res.passed,
+          simulated: isSimulatedTake
+        };
+        takeWeakestWritten = true;
       }
     }
   }
@@ -1061,6 +1838,7 @@
   function ensureFallbackAudioEl() {
     if (!fallbackAudioEl && typeof Audio !== 'undefined') {
       fallbackAudioEl = new Audio();
+      fallbackAudioEl.preload = 'none';
       fallbackAudioEl.addEventListener('error', () => {
         if (isPlayingRef || isPlayingMine) {
           updateWellStatus('Audio unavailable · Rhythm envelope sweep active.', 'play');
@@ -1068,6 +1846,182 @@
       });
     }
     return fallbackAudioEl;
+  }
+
+  function buildBeatTimeline(drill) {
+    const items = [];
+    (drill.peaks || []).forEach((p) => {
+      items.push({ pos: Number(p.pos) || 0, role: 'stress', label: String(p.label || 'BEAT'), amp: Number(p.amp) || 0.9 });
+    });
+    (drill.valleys || []).forEach((v) => {
+      const raw = String(v.label || '/ə/');
+      const shortLbl = raw.length > 18 ? raw.split(' ')[0] : raw;
+      items.push({ pos: Number(v.pos) || 0, role: 'weak', label: shortLbl, fullLabel: raw, amp: 0.22 });
+    });
+    items.sort((a, b) => a.pos - b.pos);
+    return items;
+  }
+
+  function renderBeatPulseStrip(drill) {
+    currentBeatTimeline = buildBeatTimeline(drill);
+    activeBeatIdx = -1;
+    clearTimeout(beatPulseTapTimer);
+    const wrap = $('beat-pulse-nodes');
+    const prog = $('beat-pulse-progress');
+    const liveLbl = $('beat-pulse-live-label');
+    if (prog) prog.style.width = '0%';
+    if (liveLbl) {
+      liveLbl.textContent = 'Ready';
+      liveLbl.classList.remove('is-stress-now', 'is-weak-now');
+    }
+    if (!wrap) return;
+    wrap.textContent = '';
+    currentBeatTimeline.forEach((beat, idx) => {
+      const node = document.createElement('span');
+      node.className = `beat-node ${beat.role === 'stress' ? 'is-stress' : 'is-weak'}`;
+      node.dataset.beatIdx = String(idx);
+      node.dataset.role = beat.role;
+      node.dataset.pos = String(beat.pos);
+      const bar = document.createElement('span');
+      bar.className = 'beat-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      const txt = document.createElement('span');
+      txt.className = 'beat-text';
+      txt.textContent = beat.label;
+      node.append(bar, txt);
+      wrap.appendChild(node);
+    });
+  }
+
+  function clearBeatPulseActive(clearTapped = false) {
+    clearTimeout(beatPulseTapTimer);
+    activeBeatIdx = -1;
+    const prog = $('beat-pulse-progress');
+    const liveLbl = $('beat-pulse-live-label');
+    if (prog && (clearTapped || !hasStudentTrace)) prog.style.width = '0%';
+    if (liveLbl) {
+      liveLbl.textContent = hasStudentTrace && !clearTapped ? 'Take captured' : 'Ready';
+      liveLbl.classList.remove('is-stress-now', 'is-weak-now');
+    }
+    document.querySelectorAll('#beat-pulse-nodes .beat-node').forEach((el) => {
+      el.classList.remove('is-pulsing', 'is-passed');
+      if (clearTapped) el.classList.remove('is-tapped');
+    });
+  }
+
+  function syncBeatPulseStrip(progressNorm) {
+    const nodes = document.querySelectorAll('#beat-pulse-nodes .beat-node');
+    const prog = $('beat-pulse-progress');
+    const liveLbl = $('beat-pulse-live-label');
+    if (!nodes.length || !currentBeatTimeline.length) return;
+    if (progressNorm <= 0 || progressNorm >= 1) {
+      if (prog) prog.style.width = '0%';
+      if (activeBeatIdx !== -1) {
+        nodes.forEach((el) => el.classList.remove('is-pulsing', 'is-passed'));
+        activeBeatIdx = -1;
+      }
+      if (liveLbl) {
+        liveLbl.textContent = 'Ready';
+        liveLbl.classList.remove('is-stress-now', 'is-weak-now');
+      }
+      return;
+    }
+    if (prog) prog.style.width = `${Math.max(0, Math.min(100, progressNorm * 100)).toFixed(1)}%`;
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < currentBeatTimeline.length; i++) {
+      const dist = Math.abs(currentBeatTimeline[i].pos - progressNorm);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+    const targetIdx = bestDist <= 0.16 ? bestIdx : -1;
+    nodes.forEach((el, i) => {
+      el.classList.toggle('is-passed', currentBeatTimeline[i].pos < progressNorm - 0.04);
+      el.classList.toggle('is-pulsing', i === targetIdx);
+    });
+    if (targetIdx !== activeBeatIdx) {
+      activeBeatIdx = targetIdx;
+      if (liveLbl) {
+        if (targetIdx >= 0) {
+          const b = currentBeatTimeline[targetIdx];
+          liveLbl.textContent = b.role === 'stress' ? `● BEAT: ${b.label}` : `○ /ə/: ${b.label}`;
+          liveLbl.classList.toggle('is-stress-now', b.role === 'stress');
+          liveLbl.classList.toggle('is-weak-now', b.role !== 'stress');
+        } else {
+          liveLbl.textContent = 'Tracking rhythm...';
+          liveLbl.classList.remove('is-stress-now', 'is-weak-now');
+        }
+      }
+    }
+  }
+
+  function pulseBeatStripForTap(posNorm, role, assignedPeaks) {
+    const nodes = document.querySelectorAll('#beat-pulse-nodes .beat-node');
+    const prog = $('beat-pulse-progress');
+    const liveLbl = $('beat-pulse-live-label');
+    if (!nodes.length || !currentBeatTimeline.length) return;
+
+    const hitIndices = new Set();
+    if (role === 'stress' && Array.isArray(assignedPeaks) && assignedPeaks.length > 0) {
+      assignedPeaks.forEach((p) => {
+        const idx = currentBeatTimeline.findIndex((b) => b.role === 'stress' && Math.abs(b.pos - p.pos) < 0.02);
+        if (idx >= 0) hitIndices.add(idx);
+      });
+    }
+    if (hitIndices.size === 0) {
+      let bestIdx = -1;
+      let bestDist = Infinity;
+      for (let i = 0; i < currentBeatTimeline.length; i++) {
+        const b = currentBeatTimeline[i];
+        const rolePenalty = b.role === role ? 0 : 0.08;
+        const d = Math.abs(b.pos - posNorm) + rolePenalty;
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      }
+      if (bestIdx >= 0) hitIndices.add(bestIdx);
+    }
+
+    if (prog) prog.style.width = `${Math.max(4, Math.min(100, posNorm * 100)).toFixed(1)}%`;
+    nodes.forEach((el, i) => {
+      const hit = hitIndices.has(i);
+      el.classList.toggle('is-pulsing', hit);
+      if (hit) el.classList.add('is-tapped');
+    });
+
+    const firstHit = hitIndices.size > 0 ? currentBeatTimeline[[...hitIndices][0]] : null;
+    if (liveLbl && firstHit) {
+      liveLbl.textContent = firstHit.role === 'stress' ? `● BEAT: ${firstHit.label}` : `○ /ə/: ${firstHit.label}`;
+      liveLbl.classList.toggle('is-stress-now', firstHit.role === 'stress');
+      liveLbl.classList.toggle('is-weak-now', firstHit.role !== 'stress');
+    }
+
+    clearTimeout(beatPulseTapTimer);
+    beatPulseTapTimer = setTimeout(() => {
+      if (!isPlayingRef && !isPlayingMine && !isRecording) {
+        nodes.forEach((el) => el.classList.remove('is-pulsing'));
+      }
+    }, 520);
+  }
+
+  function highlightActiveWordToken(progressNorm) {
+    const tokens = document.querySelectorAll('#sentence-segments .word-token');
+    if (!tokens.length) return;
+    if (progressNorm <= 0 || progressNorm >= 1) {
+      if (currentActiveTokenIdx !== -1) {
+        tokens.forEach((el) => el.classList.remove('is-active-token'));
+        currentActiveTokenIdx = -1;
+      }
+      return;
+    }
+    const idx = Math.min(tokens.length - 1, Math.max(0, Math.floor(progressNorm * tokens.length)));
+    if (idx !== currentActiveTokenIdx) {
+      tokens.forEach((el, i) => el.classList.toggle('is-active-token', i === idx));
+      currentActiveTokenIdx = idx;
+    }
   }
 
   function stopAllAudioAndAnim() {
@@ -1082,6 +2036,12 @@
       cancelAnimationFrame(rafId);
       rafId = null;
     }
+    if (rippleRafId) {
+      cancelAnimationFrame(rippleRafId);
+      rippleRafId = null;
+    }
+    highlightActiveWordToken(0);
+    clearBeatPulseActive(false);
     if (activeSourceNode) {
       try { activeSourceNode.onended = null; activeSourceNode.stop(); } catch (_) {}
       activeSourceNode = null;
@@ -1106,15 +2066,56 @@
       const elapsed = performance.now() - playStartTs;
       const progress = Math.min(1, elapsed / Math.max(200, playTotalMs));
       if (onTick) onTick(progress, elapsed);
+      highlightActiveWordToken(progress);
+      syncBeatPulseStrip(progress);
       drawLiveLayer(progress);
       if (progress >= 1) {
         rafId = null;
+        highlightActiveWordToken(0);
+        syncBeatPulseStrip(0);
         if (onDone) onDone();
         return;
       }
       rafId = requestAnimationFrame(tick);
     };
     rafId = requestAnimationFrame(tick);
+  }
+
+  function playPitchPreservedMedia(url, startOffset, rate, onFallback) {
+    if (!url || typeof Audio === 'undefined') return false;
+    try {
+      const audioEl = ensureFallbackAudioEl();
+      if (!audioEl) return false;
+      audioEl.pause();
+      if (audioEl.src !== url) {
+        audioEl.src = url;
+      }
+      configurePitchPreservingAudio(audioEl, rate);
+      const startAtOffset = () => {
+        configurePitchPreservingAudio(audioEl, rate);
+        try {
+          if (startOffset > 0 && Number.isFinite(audioEl.duration) && startOffset < audioEl.duration - 0.15) {
+            audioEl.currentTime = startOffset;
+          } else {
+            audioEl.currentTime = 0;
+          }
+        } catch (_) {}
+      };
+      if (audioEl.readyState >= 1) {
+        startAtOffset();
+      } else {
+        audioEl.addEventListener('loadedmetadata', startAtOffset, { once: true });
+      }
+      const playPromise = audioEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          if (onFallback) onFallback();
+        });
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   async function playReferenceClip(onFinishedCallback) {
@@ -1129,6 +2130,10 @@
 
     const mySeq = ++playRefSeq;
     isPlayRefPending = true;
+    const needsDecode = !analysisCache.has(currentDrill.id);
+    if (needsDecode) {
+      updateWellStatus('Loading British audio & STFT spectrogram...', 'play');
+    }
     let analysis;
     try {
       analysis = await ensureDrillAnalysis(currentDrill);
@@ -1136,11 +2141,16 @@
       isPlayRefPending = false;
     }
     if (mySeq !== playRefSeq || (onFinishedCallback && compareAbort)) return;
+    if (needsDecode) {
+      drawReferenceLayer();
+      updateWellTimer(0, (analysis.activeSpanSec || 2.1) / playbackSpeed);
+    }
 
     const ctx = getPlayCtx();
     const startOffset = Math.max(0, (analysis.activeStartSec || 0) - 0.02);
     const activeDur = Math.max(0.5, (analysis.activeEndSec || analysis.durationSec) - startOffset);
     const scaledMs = (activeDur / playbackSpeed) * 1000;
+    const speedLbl = getSpeedLabel(playbackSpeed);
 
     isPlayingRef = true;
     playSweepMode = 'ref';
@@ -1151,32 +2161,54 @@
     const playBtn = $('btn-play-ref');
     if (playLbl) playLbl.textContent = 'Stop Model';
     if (playBtn) playBtn.classList.add('is-playing');
-    updateWellStatus(`Playing British model (${playbackSpeed.toFixed(playbackSpeed === 1 ? 1 : 2)}x)...`, 'play');
+    updateWellStatus(
+      currentDrill.audioMode === 'prosody_synth'
+        ? `Playing Studio Prosody Synth contour (${speedLbl})...`
+        : `Playing British model (${speedLbl})...`,
+      'play'
+    );
 
+    const startBufferFallback = () => {
+      if (!isPlayingRef || mySeq !== playRefSeq) return false;
+      if (ctx && analysis.buffer && typeof ctx.createBufferSource === 'function') {
+        try {
+          const src = ctx.createBufferSource();
+          src.buffer = analysis.buffer;
+          src.playbackRate.value = playbackSpeed;
+          src.connect(ctx.destination);
+          activeSourceNode = src;
+          src.start(0, startOffset, activeDur + 0.05);
+          return true;
+        } catch (_) {}
+      }
+      return false;
+    };
+
+    let playedViaMedia = false;
     let playedViaNode = false;
-    if (ctx && analysis.buffer) {
-      try {
-        const src = ctx.createBufferSource();
-        src.buffer = analysis.buffer;
-        src.playbackRate.value = playbackSpeed;
-        src.connect(ctx.destination);
-        activeSourceNode = src;
-        src.start(0, startOffset, activeDur + 0.05);
-        playedViaNode = true;
-      } catch (_) {}
+    const usePitchPreservedSlow = Math.abs(playbackSpeed - 1.0) > 0.005 && Boolean(analysis.mediaUrl);
+    if (usePitchPreservedSlow) {
+      playedViaMedia = playPitchPreservedMedia(analysis.mediaUrl, startOffset, playbackSpeed, () => {
+        if (!activeSourceNode) startBufferFallback();
+      });
     }
-    if (!playedViaNode && typeof Audio !== 'undefined') {
+    if (!playedViaMedia) {
+      playedViaNode = startBufferFallback();
+    }
+    if (!playedViaMedia && !playedViaNode && (analysis.mediaUrl || currentDrill.audioSrc) && typeof Audio !== 'undefined') {
       try {
         const audioEl = ensureFallbackAudioEl();
         if (audioEl) {
-          audioEl.src = currentDrill.audioSrc;
-          audioEl.playbackRate = playbackSpeed;
+          audioEl.src = analysis.mediaUrl || currentDrill.audioSrc;
+          configurePitchPreservingAudio(audioEl, playbackSpeed);
           audioEl.onloadedmetadata = () => {
+            configurePitchPreservingAudio(audioEl, playbackSpeed);
             if (isPlayingRef && Number.isFinite(audioEl.duration) && audioEl.duration > 0.4) {
               playTotalMs = (audioEl.duration / playbackSpeed) * 1000;
             }
           };
           audioEl.play().catch(() => {});
+          playedViaMedia = true;
         }
       } catch (_) {}
     }
@@ -1186,7 +2218,7 @@
       () => {
         isPlayingRef = false;
         activeSourceNode = null;
-        if (!playedViaNode && fallbackAudioEl) {
+        if (playedViaMedia && fallbackAudioEl) {
           try { fallbackAudioEl.pause(); fallbackAudioEl.currentTime = 0; } catch (_) {}
         }
         if (playLbl) playLbl.textContent = 'Listen to British Model';
@@ -1210,7 +2242,10 @@
     let durMs = Math.max(900, (refSpan / playbackSpeed) * 1000);
     let playedAudio = false;
 
-    if (userAudioBuffer) {
+    if (userAudioUrl && Math.abs(playbackSpeed - 1.0) > 0.005 && typeof Audio !== 'undefined') {
+      playedAudio = playPitchPreservedMedia(userAudioUrl, 0, playbackSpeed);
+    }
+    if (!playedAudio && userAudioBuffer) {
       const ctx = getPlayCtx();
       if (ctx) {
         try {
@@ -1228,13 +2263,15 @@
           playedAudio = true;
         } catch (_) {}
       }
-    } else if (userAudioUrl && typeof Audio !== 'undefined') {
+    } else if (!playedAudio && userAudioUrl && typeof Audio !== 'undefined') {
       try {
-        if (!fallbackAudioEl) fallbackAudioEl = new Audio();
-        fallbackAudioEl.src = userAudioUrl;
-        fallbackAudioEl.playbackRate = playbackSpeed;
-        fallbackAudioEl.play().catch(() => {});
-        playedAudio = true;
+        const audioEl = ensureFallbackAudioEl();
+        if (audioEl) {
+          audioEl.src = userAudioUrl;
+          configurePitchPreservingAudio(audioEl, playbackSpeed);
+          audioEl.play().catch(() => {});
+          playedAudio = true;
+        }
       } catch (_) {}
     }
 
@@ -1300,7 +2337,11 @@
     stopAllAudioAndAnim();
     resetStudentTraceOnly();
 
+    const needsDecode = !analysisCache.has(currentDrill.id);
     const analysis = await ensureDrillAnalysis(currentDrill);
+    if (needsDecode) {
+      drawReferenceLayer();
+    }
     const refSpan = analysis ? analysis.activeSpanSec : 2.2;
     recordWindowMs = Math.max(2500, Math.round((refSpan / playbackSpeed) * 1000) + 950);
 
@@ -1378,6 +2419,7 @@
         if (rms > 0.03) hasStudentTrace = true;
       }
 
+      syncBeatPulseStrip(prog);
       drawLiveLayer(prog);
       if (elapsed >= recordWindowMs) {
         finishMicRecording(false);
@@ -1510,18 +2552,114 @@
     });
   }
 
+  function computeTapTimingVerdict(chunk, idx) {
+    const cached = analysisCache.get(currentDrill.id);
+    const spanMs = ((cached ? cached.activeSpanSec : 2.1) / playbackSpeed) * 1000;
+    const now = performance.now();
+
+    // Case A: Tapping live while British model or recording sweep is running
+    if ((isPlayingRef || isRecording) && currentPlayheadNorm > 0 && currentPlayheadNorm <= 1) {
+      const deltaMs = Math.round((currentPlayheadNorm - chunk.pos) * spanMs);
+      if (Math.abs(deltaMs) <= 170) return { kind: 'locked', label: 'Locked In', deltaMs };
+      if (deltaMs < -170) return { kind: 'early', label: 'Slightly Early', deltaMs };
+      return { kind: 'late', label: 'Slightly Late', deltaMs };
+    }
+
+    // Case B: Free-tempo tapping anchored to the first pad hit
+    if (tapSeqStartTs === 0 || idx <= tapLastPadIdx) {
+      tapSeqStartTs = now;
+      tapFirstPos = chunk.pos;
+      tapLastPadIdx = idx;
+      return { kind: 'locked', label: 'Locked In', deltaMs: 0, isAnchor: true };
+    }
+
+    const expectedMs = Math.max(140, (chunk.pos - tapFirstPos) * spanMs);
+    const actualMs = now - tapSeqStartTs;
+    const deltaMs = Math.round(actualMs - expectedMs);
+    tapLastPadIdx = idx;
+
+    if (Math.abs(deltaMs) <= 220) return { kind: 'locked', label: 'Locked In', deltaMs };
+    if (deltaMs < -220) return { kind: 'early', label: 'Slightly Early', deltaMs };
+    return { kind: 'late', label: 'Slightly Late', deltaMs };
+  }
+
+  function showTimingFeedback(verdict, btnEl) {
+    if (inSelfTest || !verdict) return;
+
+    const badge = $('rhythm-timing-badge');
+    if (badge) {
+      badge.classList.remove('hidden', 'is-locked', 'is-early', 'is-late');
+      badge.classList.add(
+        verdict.kind === 'early' ? 'is-early' : (verdict.kind === 'late' ? 'is-late' : 'is-locked')
+      );
+      const msNote = verdict.isAnchor || Math.abs(verdict.deltaMs) < 25
+        ? ''
+        : ` (${verdict.deltaMs > 0 ? '+' : ''}${verdict.deltaMs}ms)`;
+      const icon = verdict.kind === 'locked' ? '✓' : (verdict.kind === 'early' ? '⏪' : '⏩');
+      badge.textContent = `${icon} ${verdict.label}${msNote}`;
+    }
+
+    if (btnEl && !prefersReducedMotion()) {
+      // Expanding radial ring ripple on pad
+      const ripple = document.createElement('span');
+      ripple.className = `pad-ripple ripple-${verdict.kind}`;
+      ripple.setAttribute('aria-hidden', 'true');
+      btnEl.appendChild(ripple);
+      setTimeout(() => {
+        if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+      }, 560);
+
+      // Transient floating micro timing badge above pad
+      const oldToast = btnEl.querySelector('.pad-timing-toast');
+      if (oldToast) oldToast.remove();
+      const toast = document.createElement('span');
+      toast.className = `pad-timing-toast is-${verdict.kind}`;
+      toast.setAttribute('aria-hidden', 'true');
+      toast.textContent = verdict.label;
+      btnEl.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 980);
+    }
+  }
+
+  function updateNextPadHighlight() {
+    const pads = Array.from(document.querySelectorAll('#rhythm-pads .rhythm-pad'));
+    let nextIdx = pads.findIndex((p) => !p.classList.contains('is-hit'));
+    pads.forEach((p, i) => p.classList.toggle('is-next-pad', i === nextIdx));
+  }
+
+  function tapNextRhythmPad() {
+    const pads = Array.from(document.querySelectorAll('#rhythm-pads .rhythm-pad'));
+    if (!pads.length) return;
+    let nextIdx = pads.findIndex((p) => !p.classList.contains('is-hit'));
+    if (nextIdx < 0) {
+      resetStudentTraceOnly();
+      nextIdx = 0;
+    }
+    const targetBtn = pads[nextIdx];
+    const chunk = (currentDrill.rhythmChunks || [])[nextIdx];
+    if (targetBtn && chunk) {
+      handleRhythmPadTap(chunk, targetBtn, nextIdx);
+    }
+  }
+
   function handleRhythmPadTap(chunk, btnEl, chunkIdx) {
     if (btnEl) btnEl.classList.add('is-hit');
     const chunks = currentDrill.rhythmChunks || [];
     const idx = typeof chunkIdx === 'number' ? chunkIdx : chunks.indexOf(chunk);
+    const verdict = computeTapTimingVerdict(chunk, idx);
+    showTimingFeedback(verdict, btnEl);
+
     const spanStart = idx > 0 ? (chunks[idx - 1].pos + chunk.pos) / 2 : 0;
     const spanEnd = idx >= 0 && idx < chunks.length - 1 ? (chunk.pos + chunks[idx + 1].pos) / 2 : 1;
 
     injectEnvelopeSpanFloor(spanStart, spanEnd, 0.15);
 
     const isStress = chunk.role === 'stress';
+    let assignedPeaks = [];
     if (isStress) {
-      const assignedPeaks = idx >= 0 ? getStressChunkPeaks(currentDrill, idx) : [];
+      assignedPeaks = idx >= 0 ? getStressChunkPeaks(currentDrill, idx) : [];
       const pulseAmp = chunk.amp || 0.9;
       if (assignedPeaks.length > 0) {
         assignedPeaks.forEach((p) => injectEnvelopeGaussian(p.pos, pulseAmp, 5));
@@ -1533,8 +2671,16 @@
     }
 
     sfx(isStress ? 'stress' : 'weak');
+    if (verdict.kind === 'locked' && !verdict.isAnchor) {
+      sfx('locked');
+    }
+
     isSimulatedTake = true;
     syncActionButtons();
+    updateNextPadHighlight();
+    spawnCanvasRipple(chunk.pos, isStress ? (chunk.amp || 0.85) : 0.25, verdict.kind);
+    highlightActiveWordToken(chunk.pos);
+    pulseBeatStripForTap(chunk.pos, chunk.role, assignedPeaks);
     drawLiveLayer(chunk.pos);
 
     const hitCount = document.querySelectorAll('#rhythm-pads .rhythm-pad.is-hit').length;
@@ -1543,11 +2689,13 @@
       const res = scoreStudentTrace(currentDrill, studentEnvelope);
       applyScoreToUI(res, '✓ Tap-rhythm pattern scored', { finalizeTake: isFinalPad });
       updateWellStatus(
-        isFinalPad ? `Rhythm tapped · ${res.overallPct}% Match` : `Preview · ${res.overallPct}% Match (tap remaining pad)`,
+        isFinalPad
+          ? `Rhythm tapped (${verdict.label}) · ${res.overallPct}% Match`
+          : `Preview (${verdict.label}) · ${res.overallPct}% Match (tap remaining pad)`,
         isFinalPad && res.passed ? 'ok' : 'ready'
       );
     } else {
-      updateWellStatus(`Tapped "${chunk.text}" (${hitCount}/${chunks.length})`, 'ready');
+      updateWellStatus(`Tapped "${chunk.text}" · ${verdict.label} (${hitCount}/${chunks.length})`, 'ready');
     }
   }
 
@@ -1593,15 +2741,32 @@
     takeSolveSfxPlayed = false;
     takeDailyWritten = false;
     takeDuelWritten = false;
+    takeWeakestWritten = false;
     takeFinalized = false;
+    tapSeqStartTs = 0;
+    tapFirstPos = 0;
+    tapLastPadIdx = -1;
+    activeCanvasRipples = [];
     userAudioBuffer = null;
     if (userAudioUrl) {
       try { URL.revokeObjectURL(userAudioUrl); } catch (_) {}
       userAudioUrl = '';
     }
-    document.querySelectorAll('#rhythm-pads .rhythm-pad').forEach((b) => b.classList.remove('is-hit'));
+    document.querySelectorAll('#rhythm-pads .rhythm-pad').forEach((b) => {
+      b.classList.remove('is-hit');
+      b.querySelectorAll('.pad-ripple, .pad-timing-toast').forEach((el) => el.remove());
+    });
+    const timingBadge = $('rhythm-timing-badge');
+    if (timingBadge) {
+      timingBadge.classList.add('hidden');
+      timingBadge.textContent = '';
+    }
+    updateNextPadHighlight();
+    highlightActiveWordToken(0);
+    clearBeatPulseActive(true);
     const card = $('score-card');
     if (card) card.classList.add('hidden');
+    renderMasterySeal($('act-mastery-seal'), null, null, { show: false });
     syncActionButtons();
     drawLiveLayer(0);
   }
@@ -1614,7 +2779,11 @@
     }
     const pill = $('engine-status-pill');
     if (pill) {
-      pill.textContent = quietMode ? 'Quiet-Room Tap Rhythm Mode' : 'British Neural Audio Ready';
+      pill.textContent = quietMode
+        ? 'Quiet-Room Tap Rhythm Mode'
+        : (currentDrill && currentDrill.audioMode === 'prosody_synth'
+          ? 'Studio Prosody Synth Ready'
+          : 'British Neural Audio Ready');
     }
   }
 
@@ -1627,6 +2796,8 @@
         prog.textContent = `Duel ${duelStep + 1}/${duelSpec.steps.length}`;
       } else if (dailyActive && dailyData) {
         prog.textContent = `Daily ${dailyStep + 1}/${dailyData.steps.length}`;
+      } else if (weakestActive && weakestSteps.length) {
+        prog.textContent = `Focus ${weakestStep + 1}/${weakestSteps.length}`;
       } else {
         prog.textContent = `Clip ${state.currentIdx + 1}/${D.allDrills.length}`;
       }
@@ -1641,8 +2812,116 @@
       let active = false;
       if (duelActive) active = mode === 'duel';
       else if (dailyActive) active = mode === 'daily';
+      else if (weakestActive) active = false;
       else if (!Number.isNaN(actNum)) active = actNum === currentDrill.act;
       btn.classList.toggle('active', active);
+    });
+  }
+
+  function buildSegmentWordContent(text, hasIncomingGlideBridge = false) {
+    const frag = document.createDocumentFragment();
+    let remaining = String(text || '');
+
+    // Highlight leading intrusive/linking glide prefixes (-r-, w-, j-)
+    const glideMatch = /^(?:-([rwj])-|([wj])-)(.+)$/i.exec(remaining);
+    if (glideMatch) {
+      if (!hasIncomingGlideBridge) {
+        const glideChar = (glideMatch[1] || glideMatch[2]).toLowerCase();
+        const glideTag = document.createElement('span');
+        glideTag.className = 'glide-prefix-tag';
+        glideTag.textContent = `/${glideChar}/`;
+        glideTag.title = `Linking /${glideChar}/ glide`;
+        frag.appendChild(glideTag);
+      }
+      remaining = glideMatch[3];
+    }
+
+    // Parse inline elision (t)/(d) and catenation underscore _
+    const tokenRx = /\(([td])\)|(_)/gi;
+    let lastIndex = 0;
+    let match;
+    while ((match = tokenRx.exec(remaining)) !== null) {
+      if (match.index > lastIndex) {
+        frag.appendChild(document.createTextNode(remaining.slice(lastIndex, match.index)));
+      }
+      if (match[1]) {
+        const elided = document.createElement('span');
+        elided.className = 'elided-char';
+        elided.textContent = match[1];
+        elided.title = `Elided /${match[1].toLowerCase()}/ in consonant cluster`;
+        elided.setAttribute('aria-label', `elided ${match[1]}`);
+        frag.appendChild(elided);
+      } else if (match[2]) {
+        const arc = document.createElement('span');
+        arc.className = 'inline-catenation-arc';
+        arc.title = 'Consonant-to-vowel catenation link';
+        arc.setAttribute('aria-hidden', 'true');
+        arc.appendChild(buildTieArcSvg('inline-catenation-svg'));
+        frag.appendChild(arc);
+      }
+      lastIndex = tokenRx.lastIndex;
+    }
+    if (lastIndex < remaining.length) {
+      frag.appendChild(document.createTextNode(remaining.slice(lastIndex)));
+    }
+    return frag;
+  }
+
+  function buildTieArcSvg(className) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', className);
+    svg.setAttribute('viewBox', '0 0 20 9');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', 'M2 2 Q10 9.5 18 2');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function buildLinkingBridgeEl(cue) {
+    const bridge = document.createElement('span');
+    bridge.className = `link-bridge bridge-${cue.type}`;
+    bridge.dataset.cueIndices = `${cue.fromIdx},${cue.toIdx}`;
+    bridge.title = cue.label;
+    bridge.setAttribute('aria-label', cue.label);
+
+    const pill = document.createElement('span');
+    pill.className = 'link-bridge-pill';
+    pill.textContent = cue.glyph;
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'link-bridge-arc');
+    svg.setAttribute('viewBox', '0 0 36 12');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', 'M3 2 Q18 12 33 2');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2.2');
+    path.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(path);
+
+    bridge.append(pill, svg);
+    return bridge;
+  }
+
+  function setCueFocus(indices, active) {
+    const idxSet = new Set(indices || []);
+    document.querySelectorAll('#sentence-segments .word-token').forEach((el) => {
+      const idx = Number(el.dataset.segIdx);
+      el.classList.toggle('is-cue-focus', Boolean(active && idxSet.has(idx)));
+    });
+    document.querySelectorAll('#sentence-segments .link-bridge').forEach((el) => {
+      const parts = (el.dataset.cueIndices || '').split(',').map(Number);
+      const hit = parts.length === 2 && idxSet.has(parts[0]) && idxSet.has(parts[1]);
+      el.classList.toggle('is-cue-focus', Boolean(active && hit));
     });
   }
 
@@ -1666,36 +2945,152 @@
     const globalNum = Math.max(1, D.allDrills.findIndex((item) => item.id === d.id) + 1);
     updateHudUI();
     syncActPills();
+    syncQuietModeUI();
+    syncPersonalBestUI();
     updateModeBadge();
 
     if ($('drill-meta-tag')) {
       const stepLabel = duelActive && duelSpec
         ? `DUEL ${duelStep + 1}/${duelSpec.steps.length}`
-        : (dailyActive && dailyData ? `DAILY ${dailyStep + 1}/${dailyData.steps.length}` : `CLIP ${String(globalNum).padStart(2, '0')}/${D.allDrills.length}`);
+        : (dailyActive && dailyData
+          ? `DAILY ${dailyStep + 1}/${dailyData.steps.length}`
+          : (weakestActive && weakestSteps.length
+            ? `FOCUS ${weakestStep + 1}/${weakestSteps.length}`
+            : `CLIP ${String(globalNum).padStart(2, '0')}/${D.allDrills.length}`));
       $('drill-meta-tag').textContent = `ACT ${d.act} · ${d.cefr} · ${stepLabel}`;
     }
     if ($('drill-title')) $('drill-title').textContent = `${globalNum}. ${d.title.replace(/^\d+\.\s*/, '')}`;
     if ($('scene-context')) $('scene-context').textContent = d.context;
     if ($('target-feature-badge')) $('target-feature-badge').textContent = d.targetFeature;
 
-    // Sentence segments
+    // Sentence segments with visual linking arcs, elision highlights, and schwa badges
     const segWrap = $('sentence-segments');
+    const cues = Array.isArray(d.cues) ? d.cues : [];
+    const boundaryMap = new Map();
+    const tokenCueMap = new Map();
+    cues.forEach((c) => {
+      if (typeof c.fromIdx === 'number' && typeof c.toIdx === 'number') {
+        boundaryMap.set(c.fromIdx, c);
+      } else if (typeof c.segIdx === 'number') {
+        tokenCueMap.set(c.segIdx, c);
+      }
+    });
+
     if (segWrap) {
       segWrap.textContent = '';
-      d.segments.forEach((seg) => {
+      d.segments.forEach((seg, segIdx) => {
+        const hasElision = /\([td]\)/i.test(seg.text);
+        const hasCatenation = /_/.test(seg.text);
+        const hasSchwa = seg.role === 'weak' && /ə/.test(seg.ipa);
+        const tokenCue = tokenCueMap.get(segIdx);
+        const incomingBridge = boundaryMap.get(segIdx - 1);
+        const hasIncomingGlideBridge = Boolean(
+          incomingBridge && incomingBridge.toIdx === segIdx && incomingBridge.type === 'intrusion'
+        );
+
         const chip = document.createElement('span');
-        chip.className = `word-token ${seg.role === 'stress' ? 'is-stress' : 'is-weak'}`;
-        const wordSpan = document.createElement('span');
-        wordSpan.textContent = seg.text;
+        chip.className = `word-token ${seg.role === 'stress' ? 'is-stress' : 'is-weak'}${hasElision ? ' is-elision' : ''}`;
+        chip.dataset.segIdx = String(segIdx);
+
+        const wordRow = document.createElement('span');
+        wordRow.className = 'token-word-row';
+        wordRow.appendChild(buildSegmentWordContent(seg.text, hasIncomingGlideBridge));
+
         const ipaSpan = document.createElement('span');
         ipaSpan.className = 'token-ipa';
         ipaSpan.textContent = seg.ipa;
-        chip.append(wordSpan, ipaSpan);
+
+        chip.append(wordRow, ipaSpan);
+
+        // Concise visual role pill when highlighting a specific connected-speech mechanism
+        if (hasElision) {
+          const rolePill = document.createElement('span');
+          rolePill.className = 'token-role-pill pill-elision';
+          rolePill.textContent = 'Elision';
+          chip.appendChild(rolePill);
+        } else if (hasCatenation) {
+          const rolePill = document.createElement('span');
+          rolePill.className = 'token-role-pill pill-link';
+          rolePill.textContent = 'Link';
+          rolePill.appendChild(buildTieArcSvg('pill-tie-svg'));
+          chip.appendChild(rolePill);
+        } else if (tokenCue && tokenCue.type === 'assimilation') {
+          const rolePill = document.createElement('span');
+          rolePill.className = 'token-role-pill pill-assim';
+          rolePill.textContent = 'Blend';
+          chip.appendChild(rolePill);
+        } else if (tokenCue && tokenCue.type === 'intrusion') {
+          const rolePill = document.createElement('span');
+          rolePill.className = 'token-role-pill pill-link';
+          rolePill.textContent = `Glide ${tokenCue.glyph}`;
+          chip.appendChild(rolePill);
+        } else if (hasSchwa) {
+          const rolePill = document.createElement('span');
+          rolePill.className = 'token-role-pill pill-schwa';
+          rolePill.textContent = 'Weak /ə/';
+          chip.appendChild(rolePill);
+        }
+
         segWrap.appendChild(chip);
+
+        // Insert crisp SVG linking arc between adjacent bridged tokens
+        const bridgeCue = boundaryMap.get(segIdx);
+        if (bridgeCue && bridgeCue.toIdx === segIdx + 1) {
+          segWrap.appendChild(buildLinkingBridgeEl(bridgeCue));
+        }
       });
     }
 
-    // Rhythm pads
+    // Interactive Active Cues Bar
+    const cuesBar = $('active-cues-bar');
+    if (cuesBar) {
+      cuesBar.textContent = '';
+      const cueTypeNames = {
+        elision: 'Elision',
+        intrusion: 'Glide',
+        linking: 'Linking',
+        assimilation: 'Blend',
+        weak: 'Schwa'
+      };
+      cues.forEach((cue) => {
+        const chipBtn = document.createElement('button');
+        chipBtn.type = 'button';
+        chipBtn.className = `cue-chip cue-${cue.type}`;
+        const indices = typeof cue.fromIdx === 'number' ? [cue.fromIdx, cue.toIdx] : [cue.segIdx];
+        const tag = document.createElement('span');
+        tag.className = 'cue-type-tag';
+        tag.textContent = cueTypeNames[cue.type] || 'Cue';
+        const lbl = document.createElement('span');
+        lbl.className = 'cue-label';
+        String(cue.label).split('\u25e1').forEach((part, partIdx) => {
+          if (partIdx > 0) {
+            const tie = document.createElement('span');
+            tie.className = 'cue-tie';
+            tie.setAttribute('aria-hidden', 'true');
+            tie.appendChild(buildTieArcSvg('cue-tie-svg'));
+            lbl.appendChild(tie);
+          }
+          if (part) lbl.appendChild(document.createTextNode(part));
+        });
+        chipBtn.setAttribute('aria-label', `${tag.textContent}: ${String(cue.label).replace(/\s*\u25e1\s*/g, ' linked to ')}`);
+        chipBtn.append(tag, lbl);
+        chipBtn.addEventListener('mouseenter', () => setCueFocus(indices, true));
+        chipBtn.addEventListener('mouseleave', () => setCueFocus(indices, false));
+        chipBtn.addEventListener('focus', () => setCueFocus(indices, true));
+        chipBtn.addEventListener('blur', () => setCueFocus(indices, false));
+        chipBtn.addEventListener('click', () => {
+          sfx('switch');
+          setCueFocus(indices, true);
+          setTimeout(() => setCueFocus(indices, false), 1100);
+        });
+        cuesBar.appendChild(chipBtn);
+      });
+    }
+
+    // Live Stress-Timing Beat Pulse Strip beneath the spectrogram
+    renderBeatPulseStrip(d);
+
+    // Tactile Rhythm Beat Pads (>= 56px tall with keycap badges & role indicators)
     const padsWrap = $('rhythm-pads');
     if (padsWrap) {
       padsWrap.textContent = '';
@@ -1703,10 +3098,29 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `rhythm-pad ${chunk.role === 'stress' ? 'pad-stress' : 'pad-weak'}`;
-        btn.textContent = chunk.text;
+        btn.setAttribute(
+          'aria-label',
+          `Beat ${idx + 1}: ${chunk.text}, ${chunk.role === 'stress' ? 'stressed peak' : 'weak schwa valley'}`
+        );
+
+        const keycap = document.createElement('span');
+        keycap.className = 'pad-keycap';
+        keycap.setAttribute('aria-hidden', 'true');
+        keycap.textContent = String(idx + 1);
+
+        const lbl = document.createElement('span');
+        lbl.className = 'pad-label';
+        lbl.textContent = chunk.text;
+
+        const roleTag = document.createElement('span');
+        roleTag.className = 'pad-role-tag';
+        roleTag.textContent = chunk.role === 'stress' ? '● Peak Beat' : '○ /ə/ Valley';
+
+        btn.append(keycap, lbl, roleTag);
         btn.addEventListener('click', () => handleRhythmPadTap(chunk, btn, idx));
         padsWrap.appendChild(btn);
       });
+      updateNextPadHighlight();
     }
 
     // Phonetic Blueprint fields
@@ -1723,23 +3137,31 @@
         $('btn-next').textContent = 'Finish Duel →';
       } else if (dailyActive && dailyData && dailyStep === dailyData.steps.length - 1) {
         $('btn-next').textContent = 'Finish Daily 5 →';
-      } else if (!dailyActive && !duelActive && state.currentIdx === D.allDrills.length - 1) {
+      } else if (weakestActive && weakestSteps.length && weakestStep === weakestSteps.length - 1) {
+        $('btn-next').textContent = 'Finish Focus Drill →';
+      } else if (!dailyActive && !duelActive && !weakestActive && state.currentIdx === D.allDrills.length - 1) {
         $('btn-next').textContent = `Finish All ${D.allDrills.length} Clips →`;
       } else {
         $('btn-next').textContent = 'Next Clip →';
       }
     }
 
+    const cached = analysisCache.get(d.id);
     drawReferenceLayer();
     drawLiveLayer(0);
-    updateWellTimer(0, 2.1 / playbackSpeed);
-    updateWellStatus('Decoding British spectrogram...', 'ready');
-
-    const analysis = await ensureDrillAnalysis(d);
-    if (gen === renderGen && currentDrill.id === d.id) {
-      drawReferenceLayer();
-      updateWellTimer(0, (analysis.activeSpanSec || 2.1) / playbackSpeed);
+    if (cached) {
+      updateWellTimer(0, (cached.activeSpanSec || 2.1) / playbackSpeed);
       updateWellStatus('Spectrogram ready · Listen to the British model, then shadow.', 'ready');
+    } else if (d.audioMode === 'prosody_synth' || !d.audioSrc) {
+      const analysis = await ensureDrillAnalysis(d);
+      if (gen === renderGen && currentDrill.id === d.id) {
+        drawReferenceLayer();
+        updateWellTimer(0, (analysis.activeSpanSec || 2.1) / playbackSpeed);
+        updateWellStatus('Spectrogram ready · Listen to the British model, then shadow.', 'ready');
+      }
+    } else {
+      updateWellTimer(0, 2.1 / playbackSpeed);
+      updateWellStatus('Ready · Click Listen to load British audio & spectrogram, or tap rhythm.', 'ready');
     }
   }
 
@@ -1795,6 +3217,25 @@
       return;
     }
 
+    if (weakestActive && weakestSteps.length) {
+      if (weakestResults[weakestStep] == null) {
+        weakestResults[weakestStep] = {
+          id: currentDrill.id,
+          pct: committedScore ? committedScore.overallPct : 0,
+          passed: Boolean(committedScore && committedScore.passed),
+          simulated: isSimulatedTake
+        };
+      }
+      if (weakestStep + 1 < weakestSteps.length) {
+        weakestStep += 1;
+        currentDrill = weakestSteps[weakestStep].drill;
+        renderCurrentDrill();
+      } else {
+        openRecapModal('weakest');
+      }
+      return;
+    }
+
     if (state.currentIdx + 1 < D.allDrills.length) {
       state.currentIdx += 1;
       currentDrill = D.allDrills[state.currentIdx];
@@ -1827,17 +3268,22 @@
     if (!badge || !exitBtn) return;
 
     if (duelActive && duelSpec) {
-      badge.classList.remove('hidden', 'daily-active');
+      badge.classList.remove('hidden', 'daily-active', 'weakest-active');
       exitBtn.classList.remove('hidden');
       badge.textContent = `⚔️ Duel ${duelStep + 1}/${duelSpec.steps.length} · ${formatClock(currentDuelSeconds())}`;
     } else if (dailyActive && dailyData) {
-      badge.classList.remove('hidden');
+      badge.classList.remove('hidden', 'weakest-active');
       badge.classList.add('daily-active');
       exitBtn.classList.remove('hidden');
       badge.textContent = `🎲 Daily ${dailyStep + 1}/${dailyData.steps.length}`;
+    } else if (weakestActive && weakestSteps.length) {
+      badge.classList.remove('hidden', 'daily-active');
+      badge.classList.add('weakest-active');
+      exitBtn.classList.remove('hidden');
+      badge.textContent = `🎯 Focus Drill ${weakestStep + 1}/${weakestSteps.length}`;
     } else {
       badge.classList.add('hidden');
-      badge.classList.remove('daily-active');
+      badge.classList.remove('daily-active', 'weakest-active');
       exitBtn.classList.add('hidden');
       badge.textContent = '';
     }
@@ -1875,12 +3321,41 @@
     duelStep = 0;
     duelResults = [];
     duelElapsedMs = 0;
+    weakestActive = false;
+    weakestSteps = [];
+    weakestStep = 0;
+    weakestResults = [];
     const banner = $('duel-target-banner');
     if (banner) {
       banner.classList.add('hidden');
       banner.textContent = '';
     }
     updateModeBadge();
+  }
+
+  function startWeakestDrill(clipItems) {
+    const items = (clipItems || [])
+      .map((item) => {
+        const drill = typeof item === 'string' ? D.findById(item) : (item && item.drill ? item.drill : D.findById(item && item.id));
+        if (!drill) return null;
+        const prevPct = typeof item === 'object' && item !== null && Number.isFinite(item.pct)
+          ? item.pct
+          : (state.bestScores[drill.id] || 0);
+        return { id: drill.id, drill, prevPct };
+      })
+      .filter(Boolean)
+      .slice(0, 5);
+    if (!items.length) return false;
+
+    exitSpecialModes();
+    toggleDuelDrawer(false);
+    weakestActive = true;
+    weakestSteps = items;
+    weakestStep = 0;
+    weakestResults = [];
+    currentDrill = weakestSteps[0].drill;
+    renderCurrentDrill();
+    return true;
   }
 
   function startDailyMode() {
@@ -2009,27 +3484,352 @@
     if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
   }
 
+  function stripEmDashes(str) {
+    return String(str || '').replace(new RegExp(String.fromCharCode(8212), 'g'), ' - ');
+  }
+
+  let copyToastTimer = null;
+  function showCopyToast(message) {
+    const toast = $('copy-study-toast');
+    if (!toast) return;
+    clearTimeout(copyToastTimer);
+    toast.textContent = stripEmDashes(message || 'Copied!');
+    toast.classList.add('is-visible');
+    copyToastTimer = setTimeout(() => {
+      toast.classList.remove('is-visible');
+    }, 2300);
+  }
+
   function copyTextWithFallback(text, onDone) {
+    const cleanText = stripEmDashes(text);
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+      navigator.clipboard.writeText(cleanText)
+        .then(() => { if (onDone) onDone(cleanText); })
+        .catch(() => fallbackCopy(cleanText, onDone));
     } else {
-      fallbackCopy(text, onDone);
+      fallbackCopy(cleanText, onDone);
     }
   }
 
   function fallbackCopy(text, onDone) {
+    const prevFocus = document.activeElement;
+    let ta = null;
     try {
-      const ta = document.createElement('textarea');
+      ta = document.createElement('textarea');
       ta.value = text;
       ta.setAttribute('readonly', '');
+      ta.setAttribute('aria-hidden', 'true');
       ta.style.position = 'fixed';
       ta.style.left = '-9999px';
+      ta.style.top = '0';
+      ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
+      if (typeof ta.setSelectionRange === 'function') {
+        ta.setSelectionRange(0, text.length);
+      }
       document.execCommand('copy');
-      document.body.removeChild(ta);
-      if (onDone) onDone();
-    } catch (_) {}
+    } catch (_) {
+      // Clipboard fallback attempted
+    } finally {
+      if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+      if (prevFocus && document.contains(prevFocus) && typeof prevFocus.focus === 'function') {
+        try { prevFocus.focus(); } catch (_) {}
+      }
+      if (onDone) onDone(text);
+    }
+  }
+
+  function formatClearedActsSummary() {
+    const cleared = personalBest.completedActs || [];
+    if (!cleared.length) return `0/${D.acts.length}`;
+    const romans = cleared.map((a) => ROMAN_ACTS[a - 1] || String(a)).join(', ');
+    return `${romans} (${cleared.length}/${D.acts.length})`;
+  }
+
+  function formatClipStudyEntry(drill, idx, scoreNote) {
+    const roman = ROMAN_ACTS[drill.act - 1] || String(drill.act);
+    const featMeta = D.FEATURE_META[drill.featureGroup];
+    const mechanism = featMeta
+      ? `${featMeta.shortLabel} (${drill.targetFeature})`
+      : drill.targetFeature;
+    const headerScore = scoreNote ? ` | ${scoreNote}` : '';
+    return [
+      `${idx + 1}. [Clip ${drill.num} | Act ${roman} | ${drill.cefr}${headerScore}] "${drill.writtenText}"`,
+      `   British Stress-Timing: ${drill.phoneticRespelling}`,
+      `   IPA Transcription: ${drill.weakIpa}`,
+      `   Connected-Speech Mechanism: ${mechanism}`,
+      `   Rhythm Formula: ${drill.formula}`
+    ];
+  }
+
+  function buildStudyNotesText(modeOverride) {
+    const mode = modeOverride || activeRecapMode || (
+      duelActive ? 'duel' : (dailyActive ? 'daily' : (weakestActive ? 'weakest' : 'session'))
+    );
+    const stats = getRecapStats(mode);
+    const today = new Date().toISOString().slice(0, 10);
+    const curAct = currentDrill ? currentDrill.act : 1;
+    const curActMeta = D.acts.find((a) => a.act === curAct);
+    const curActRoman = ROMAN_ACTS[curAct - 1] || String(curAct);
+    const curActLabel = curActMeta
+      ? `Act ${curActRoman}: ${curActMeta.shortTitle}`
+      : `Act ${curActRoman}`;
+
+    const modeLabel = mode === 'daily'
+      ? `Daily 5 (${stats.seed || today})`
+      : (mode === 'duel'
+        ? `Rhythm Duel (${stats.maxScore} Clips, ${formatClock(stats.sec)})`
+        : (mode === 'weakest'
+          ? `Weakest-Clips Focus Drill (${stats.maxScore} Clips)`
+          : (mode === 'campaign'
+            ? `Full ${D.acts.length}-Act Studio (All ${D.allDrills.length} Clips)`
+            : `Standard Studio (${curActLabel})`)));
+
+    const scoreSummary = (mode === 'session' || mode === 'campaign')
+      ? (stats.practicedCount > 0
+        ? `${stats.avgPct}% avg across ${stats.practicedCount} practised (${stats.score}/${stats.maxScore} mastered)`
+        : `0/${stats.maxScore} clips practised yet`)
+      : `${stats.avgPct}% avg (${stats.score}/${stats.maxScore} clean contrast)`;
+
+    const pbParts = [
+      `Best Clip ${personalBest.bestAccuracy || 0}%`,
+      `Best Run ${personalBest.bestRunAvg || 0}%`,
+      `Best Streak ${personalBest.bestStreak || 0}`,
+      `Acts Cleared ${formatClearedActsSummary()}`
+    ];
+
+    const lines = [
+      'Connected Speech Lab | British Prosody Study Notes',
+      `Mode / Act: ${modeLabel} | Date: ${today}`,
+      `Prosody Score: ${scoreSummary}`,
+      `Personal Best: ${pbParts.join(' | ')}`
+    ];
+
+    if (stats.prosody && (stats.prosody.strongest || stats.prosody.trickiest)) {
+      const insightBits = [];
+      if (stats.prosody.strongest) {
+        insightBits.push(`Strongest: ${stats.prosody.strongest.meta.shortLabel} (${stats.prosody.strongest.avg}% avg)`);
+      }
+      if (stats.prosody.trickiest) {
+        const tVal = stats.prosody.trickiest.practiced > 0
+          ? `${stats.prosody.trickiest.avg}% avg`
+          : 'next to practise';
+        insightBits.push(`Focus Area: ${stats.prosody.trickiest.meta.shortLabel} (${tVal})`);
+      }
+      if (insightBits.length) lines.push(insightBits.join(' | '));
+    }
+
+    lines.push('');
+
+    const isRunMode = mode === 'daily' || mode === 'duel' || mode === 'weakest';
+    let missedItems = [];
+    if (isRunMode) {
+      missedItems = (stats.steps || []).filter((st) => !st.passed && st.drill);
+    } else {
+      const missedMap = new Map();
+      (stats.steps || []).forEach((st) => {
+        if (!st.drill) return;
+        const sess = sessionHistory.get(st.id);
+        const isMissed = (st.pct > 0 && !st.passed) ||
+          state.missedIds.includes(st.id) ||
+          Boolean(sess && sess.hadMiss && st.pct < 82);
+        if (isMissed) missedMap.set(st.id, st);
+      });
+      missedItems = Array.from(missedMap.values()).sort((a, b) => a.pct - b.pct);
+    }
+
+    if (missedItems.length > 0) {
+      lines.push(`Missed or Tricky Clips (${missedItems.length}):`);
+      missedItems.forEach((st, idx) => {
+        const sess = sessionHistory.get(st.id);
+        const displayPct = st.pct > 0 ? st.pct : (sess ? sess.lastPct : 0);
+        const scoreNote = displayPct > 0 ? `${displayPct}% match` : 'needs take';
+        lines.push(...formatClipStudyEntry(st.drill, idx, scoreNote));
+      });
+    } else {
+      const practisedItems = isRunMode
+        ? (stats.steps || []).filter((st) => Boolean(st.drill))
+        : (stats.steps || []).filter((st) => st.pct > 0 && st.drill);
+
+      if (practisedItems.length > 0) {
+        lines.push('Missed Clips: None (Clean Sweep!)');
+        lines.push('');
+        const displayPractised = practisedItems.slice(0, 12);
+        lines.push(`Practised British Prosody Clips (${displayPractised.length}${practisedItems.length > displayPractised.length ? ` of ${practisedItems.length}` : ''}):`);
+        displayPractised.forEach((st, idx) => {
+          lines.push(...formatClipStudyEntry(st.drill, idx, `${st.pct}% match`));
+        });
+      } else if (currentDrill) {
+        lines.push('Missed Clips: None logged yet');
+        lines.push('');
+        lines.push('Current Studio Clip to Practise (1):');
+        lines.push(...formatClipStudyEntry(currentDrill, 0, 'Active clip'));
+      }
+    }
+
+    lines.push('');
+    lines.push(`Practice Studio: ${SHARE_BASE_URL}`);
+    return stripEmDashes(lines.join('\n'));
+  }
+
+  function buildFieldGuideSummaryText() {
+    const today = new Date().toISOString().slice(0, 10);
+    const curAct = currentDrill ? currentDrill.act : 1;
+    const curActMeta = D.acts.find((a) => a.act === curAct);
+    const curActRoman = ROMAN_ACTS[curAct - 1] || String(curAct);
+    const curActLabel = curActMeta
+      ? `Act ${curActRoman}: ${curActMeta.shortTitle}`
+      : `Act ${curActRoman}`;
+
+    const pbParts = [
+      `Best Clip ${personalBest.bestAccuracy || 0}%`,
+      `Best Run ${personalBest.bestRunAvg || 0}%`,
+      `Best Streak ${personalBest.bestStreak || 0}`,
+      `Acts Cleared ${formatClearedActsSummary()}`
+    ];
+
+    const lines = [
+      'Connected Speech Lab | British Connected Speech Field Guide Summary',
+      `Current Studio Act: ${curActLabel} | Date: ${today}`,
+      `Personal Best: ${pbParts.join(' | ')}`,
+      '',
+      '5 Core British Connected Speech Mechanisms:'
+    ];
+
+    (D.FIELD_GUIDE || []).forEach((fg) => {
+      lines.push('');
+      lines.push(`${fg.code}. ${fg.name} (${fg.badge})`);
+      lines.push(`   Rule: ${fg.rule}`);
+      (fg.examples || []).forEach((ex) => {
+        lines.push(`   - "${ex.written}" -> ${ex.spoken} | IPA: ${ex.ipa}`);
+      });
+    });
+
+    const trickyDrills = state.missedIds
+      .map((id) => D.findById(id))
+      .filter(Boolean)
+      .slice(0, 5);
+    if (trickyDrills.length > 0) {
+      lines.push('');
+      lines.push(`Your Current Tricky Clips to Re-Drill (${trickyDrills.length}):`);
+      trickyDrills.forEach((drill, idx) => {
+        const sess = sessionHistory.get(drill.id);
+        const pct = sess ? sess.lastPct : (state.bestScores[drill.id] || 0);
+        lines.push(...formatClipStudyEntry(drill, idx, pct > 0 ? `${pct}% match` : 'tricky clip'));
+      });
+    }
+
+    lines.push('');
+    lines.push(`Practice Studio: ${SHARE_BASE_URL}`);
+    return stripEmDashes(lines.join('\n'));
+  }
+
+  function flashCopyButton(btn, successText) {
+    if (!btn) return;
+    if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+    const origLabel = btn.dataset.origLabel;
+    btn.textContent = successText || '✓ Copied!';
+    btn.classList.add('is-copied');
+    if (btn._copyTimer) clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => {
+      if (btn) {
+        btn.textContent = origLabel;
+        btn.classList.remove('is-copied');
+      }
+    }, 2200);
+  }
+
+  function copyStudyNotes(btnId) {
+    const mode = activeRecapMode || (
+      duelActive ? 'duel' : (dailyActive ? 'daily' : (weakestActive ? 'weakest' : 'session'))
+    );
+    const notesText = buildStudyNotesText(mode);
+    const btn = $(btnId || 'btn-copy-speech-notes');
+    sfx('switch');
+    copyTextWithFallback(notesText, () => {
+      flashCopyButton(btn, '✓ Copied!');
+      showCopyToast('Copied! British prosody study notes ready to paste.');
+      trackEvent('connected_speech_study_notes_copied', {
+        mode,
+        missedCount: state.missedIds.length
+      });
+    });
+    return notesText;
+  }
+
+  function copyFieldGuideSummary(btnId) {
+    const summaryText = buildFieldGuideSummaryText();
+    const btn = $(btnId || 'btn-copy-field-guide');
+    sfx('switch');
+    copyTextWithFallback(summaryText, () => {
+      flashCopyButton(btn, '✓ Copied!');
+      showCopyToast('Copied! Field Guide summary ready to paste.');
+      trackEvent('connected_speech_field_guide_copied', {
+        missedCount: state.missedIds.length
+      });
+    });
+    return summaryText;
+  }
+
+  function chunkEmojiRow(squares, rowSize) {
+    const size = Math.max(1, rowSize || 10);
+    if (!squares.length) return '🟥';
+    const rows = [];
+    for (let i = 0; i < squares.length; i += size) {
+      rows.push(squares.slice(i, i + size).join(''));
+    }
+    return rows.join('\n');
+  }
+
+  function buildShareResultText(modeOverride) {
+    const mode = modeOverride || activeRecapMode || (
+      duelActive ? 'duel' : (dailyActive ? 'daily' : (weakestActive ? 'weakest' : 'session'))
+    );
+    const stats = getRecapStats(mode);
+    const today = getLocalIsoDate();
+    const stepsForGrid = mode === 'session' || mode === 'campaign'
+      ? (stats.steps.some((s) => s.pct > 0) ? stats.steps.filter((s) => s.pct > 0) : stats.steps.slice(0, 5))
+      : stats.steps;
+    const squares = stepsForGrid.map((s) => (s.passed ? '🟩' : (s.pct >= 55 ? '🟨' : '🟥')));
+
+    const header = mode === 'daily'
+      ? `Connected Speech Lab | Daily 5 (${stats.seed || today})`
+      : (mode === 'duel'
+        ? `Connected Speech Lab | Rhythm Duel (${today})`
+        : (mode === 'weakest'
+          ? `Connected Speech Lab | Weakest Clips Focus (${today})`
+          : `Connected Speech Lab | Prosody Report (${today})`));
+
+    const denom = mode === 'session' ? (stats.practicedCount || stats.maxScore) : stats.maxScore;
+    const tailMetric = mode === 'daily'
+      ? `🔥 ${Math.max(1, state.dailyStreak || 0)}d Streak`
+      : (mode === 'duel'
+        ? `⏱ ${formatClock(stats.sec || 0)}`
+        : `Streak: ${state.streak}`);
+
+    const lines = [
+      header,
+      chunkEmojiRow(squares, 10),
+      `${stats.score}/${denom} Clean · ${stats.avgPct}% Avg Match · ${tailMetric}`,
+      `${SHARE_BASE_URL}?daily=1`
+    ];
+    return stripEmDashes(lines.join('\n'));
+  }
+
+  function shareResultCard(btnId) {
+    const mode = activeRecapMode || (
+      duelActive ? 'duel' : (dailyActive ? 'daily' : (weakestActive ? 'weakest' : 'session'))
+    );
+    const shareText = buildShareResultText(mode);
+    const btn = $(btnId || 'btn-share-result');
+    sfx('switch');
+    copyTextWithFallback(shareText, () => {
+      flashCopyButton(btn, '✓ Copied!');
+      showCopyToast('Result copied!');
+      trackEvent('connected_speech_result_shared', { mode });
+    });
+    return shareText;
   }
 
   function buildDuelUrl(token) {
@@ -2039,12 +3839,329 @@
     return `${SHARE_BASE_URL}?duel=${encodeURIComponent(token)}`;
   }
 
-  /* ---------------- RECAP MODAL ---------------- */
+  /* ---------------- BRITISH CONNECTED SPEECH FIELD GUIDE DRAWER ---------------- */
+  function svgEl(tag, attrs, text) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    if (attrs) {
+      Object.keys(attrs).forEach((k) => el.setAttribute(k, String(attrs[k])));
+    }
+    if (typeof text === 'string') el.textContent = text;
+    return el;
+  }
+
+  function buildFieldGuideSvg(kind) {
+    const svg = svgEl('svg', {
+      class: 'fg-diagram-svg',
+      viewBox: '0 0 460 92',
+      role: 'img',
+      'aria-label': `Phonetic arc diagram for ${kind}`
+    });
+
+    if (kind === 'elision') {
+      svg.append(
+        svgEl('rect', { x: 18, y: 24, width: 96, height: 34, rx: 8, fill: '#fffbeb', stroke: '#fcd34d', 'stroke-width': 1.5 }),
+        svgEl('text', { x: 66, y: 46, 'text-anchor': 'middle', fill: '#78350f', 'font-family': 'EB Garamond, Georgia, serif', 'font-size': 18, 'font-weight': 700 }, 'pas'),
+        svgEl('rect', { x: 122, y: 26, width: 42, height: 30, rx: 7, fill: '#fff1f2', stroke: '#be123c', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }),
+        svgEl('text', { x: 143, y: 46, 'text-anchor': 'middle', fill: '#be123c', 'font-family': 'JetBrains Mono, monospace', 'font-size': 15, 'font-weight': 800 }, '(t)'),
+        svgEl('line', { x1: 128, y1: 50, x2: 158, y2: 32, stroke: '#be123c', 'stroke-width': 2 }),
+        svgEl('rect', { x: 172, y: 24, width: 88, height: 34, rx: 8, fill: '#f0f9ff', stroke: '#bae6fd', 'stroke-width': 1.5 }),
+        svgEl('text', { x: 216, y: 46, 'text-anchor': 'middle', fill: '#0369a1', 'font-family': 'EB Garamond, Georgia, serif', 'font-size': 18, 'font-weight': 700 }, 'the'),
+        svgEl('path', { d: 'M98 22 Q143 2 188 22', fill: 'none', stroke: '#be123c', 'stroke-width': 2.2, 'stroke-linecap': 'round' }),
+        svgEl('polygon', { points: '185,17 193,23 183,25', fill: '#be123c' }),
+        svgEl('text', { x: 143, y: 12, 'text-anchor': 'middle', fill: '#be123c', 'font-family': 'JetBrains Mono, monospace', 'font-size': 10, 'font-weight': 800 }, 'skip /t/'),
+        svgEl('text', { x: 282, y: 45, fill: '#475569', 'font-family': 'JetBrains Mono, monospace', 'font-size': 14, 'font-weight': 800 }, '->'),
+        svgEl('rect', { x: 312, y: 24, width: 130, height: 34, rx: 8, fill: '#ecfdf5', stroke: '#6ee7b7', 'stroke-width': 1.5 }),
+        svgEl('text', { x: 377, y: 46, 'text-anchor': 'middle', fill: '#047857', 'font-family': 'JetBrains Mono, monospace', 'font-size': 14, 'font-weight': 700 }, '/pɑːs ði/'),
+        svgEl('text', { x: 230, y: 80, 'text-anchor': 'middle', fill: '#475569', 'font-family': 'Plus Jakarta Sans, sans-serif', 'font-size': 11, 'font-weight': 600 }, 'Consonant + /t, d/ + Consonant -> drop the trapped middle stop')
+      );
+      return svg;
+    }
+
+    if (kind === 'assimilation') {
+      svg.append(
+        svgEl('rect', { x: 16, y: 20, width: 108, height: 34, rx: 8, fill: '#fdf2f8', stroke: '#f9a8d4', 'stroke-width': 1.5 }),
+        svgEl('text', { x: 70, y: 42, 'text-anchor': 'middle', fill: '#9d174d', 'font-family': 'EB Garamond, Georgia, serif', 'font-size': 17, 'font-weight': 700 }, 'Would /d/'),
+        svgEl('rect', { x: 148, y: 20, width: 92, height: 34, rx: 8, fill: '#fdf2f8', stroke: '#f9a8d4', 'stroke-width': 1.5 }),
+        svgEl('text', { x: 194, y: 42, 'text-anchor': 'middle', fill: '#9d174d', 'font-family': 'EB Garamond, Georgia, serif', 'font-size': 17, 'font-weight': 700 }, 'you /j/'),
+        svgEl('path', { d: 'M102 55 Q136 74 170 55', fill: 'none', stroke: '#9d174d', 'stroke-width': 2.3, 'stroke-linecap': 'round' }),
+        svgEl('rect', { x: 112, y: 58, width: 48, height: 18, rx: 9, fill: '#9d174d' }),
+        svgEl('text', { x: 136, y: 71, 'text-anchor': 'middle', fill: '#ffffff', 'font-family': 'JetBrains Mono, monospace', 'font-size': 10.5, 'font-weight': 800 }, '/dʒ/'),
+        svgEl('text', { x: 262, y: 42, fill: '#475569', 'font-family': 'JetBrains Mono, monospace', 'font-size': 14, 'font-weight': 800 }, '->'),
+        svgEl('rect', { x: 290, y: 20, width: 152, height: 34, rx: 8, fill: '#ecfdf5', stroke: '#6ee7b7', 'stroke-width': 1.5 }),
+        svgEl('text', { x: 366, y: 42, 'text-anchor': 'middle', fill: '#047857', 'font-family': 'JetBrains Mono, monospace', 'font-size': 13.5, 'font-weight': 700 }, '/wʊdʒə/ · /tem p/'),
+        svgEl('text', { x: 366, y: 78, 'text-anchor': 'middle', fill: '#475569', 'font-family': 'Plus Jakarta Sans, sans-serif', 'font-size': 11, 'font-weight': 600 }, '/d+j -> dʒ/ · /t+j -> tʃ/ · /n+p -> m p/')
+      );
+      return svg;
+    }
+
+    if (kind === 'intrusion') {
+      const bridges = [
+        { x: 14, left: 'data', glide: '/r/', right: 'on', note: 'open /ə/ + V' },
+        { x: 164, left: 'too', glide: '/w/', right: 'often', note: 'rounded /uː/ + V' },
+        { x: 314, left: 'way', glide: '/j/', right: 'out', note: 'front /eɪ/ + V' }
+      ];
+      bridges.forEach((b) => {
+        svg.append(
+          svgEl('rect', { x: b.x, y: 18, width: 56, height: 30, rx: 7, fill: '#fffbeb', stroke: '#fcd34d', 'stroke-width': 1.4 }),
+          svgEl('text', { x: b.x + 28, y: 38, 'text-anchor': 'middle', fill: '#78350f', 'font-family': 'EB Garamond, Georgia, serif', 'font-size': 15.5, 'font-weight': 700 }, b.left),
+          svgEl('rect', { x: b.x + 76, y: 18, width: 56, height: 30, rx: 7, fill: '#f0f9ff', stroke: '#bae6fd', 'stroke-width': 1.4 }),
+          svgEl('text', { x: b.x + 104, y: 38, 'text-anchor': 'middle', fill: '#0369a1', 'font-family': 'EB Garamond, Georgia, serif', 'font-size': 15.5, 'font-weight': 700 }, b.right),
+          svgEl('path', { d: `M${b.x + 48} 49 Q${b.x + 66} 66 ${b.x + 84} 49`, fill: 'none', stroke: '#6d28d9', 'stroke-width': 2.2, 'stroke-linecap': 'round' }),
+          svgEl('rect', { x: b.x + 51, y: 50, width: 30, height: 16, rx: 8, fill: '#f5f3ff', stroke: '#c4b5fd', 'stroke-width': 1.2 }),
+          svgEl('text', { x: b.x + 66, y: 61.5, 'text-anchor': 'middle', fill: '#6d28d9', 'font-family': 'JetBrains Mono, monospace', 'font-size': 10, 'font-weight': 800 }, b.glide),
+          svgEl('text', { x: b.x + 66, y: 82, 'text-anchor': 'middle', fill: '#475569', 'font-family': 'Plus Jakarta Sans, sans-serif', 'font-size': 10.5, 'font-weight': 600 }, b.note)
+        );
+      });
+      return svg;
+    }
+
+    if (kind === 'catenation') {
+      svg.append(
+        svgEl('rect', { x: 18, y: 22, width: 92, height: 34, rx: 8, fill: '#fffbeb', stroke: '#fcd34d', 'stroke-width': 1.5 }),
+        svgEl('text', { x: 54, y: 44, 'text-anchor': 'middle', fill: '#78350f', 'font-family': 'EB Garamond, Georgia, serif', 'font-size': 18, 'font-weight': 700 }, 'LOO'),
+        svgEl('rect', { x: 78, y: 27, width: 24, height: 24, rx: 5, fill: '#0284c7' }),
+        svgEl('text', { x: 90, y: 43.5, 'text-anchor': 'middle', fill: '#ffffff', 'font-family': 'JetBrains Mono, monospace', 'font-size': 13, 'font-weight': 800 }, 'k'),
+        svgEl('rect', { x: 132, y: 22, width: 72, height: 34, rx: 8, fill: '#f0f9ff', stroke: '#bae6fd', 'stroke-width': 1.5 }),
+        svgEl('text', { x: 168, y: 44, 'text-anchor': 'middle', fill: '#0369a1', 'font-family': 'EB Garamond, Georgia, serif', 'font-size': 18, 'font-weight': 700 }, 'at'),
+        svgEl('path', { d: 'M92 56 Q124 76 154 56', fill: 'none', stroke: '#0284c7', 'stroke-width': 2.3, 'stroke-linecap': 'round' }),
+        svgEl('polygon', { points: '150,53 159,54 154,62', fill: '#0284c7' }),
+        svgEl('text', { x: 226, y: 44, fill: '#475569', 'font-family': 'JetBrains Mono, monospace', 'font-size': 14, 'font-weight': 800 }, '->'),
+        svgEl('rect', { x: 254, y: 22, width: 186, height: 34, rx: 8, fill: '#ecfdf5', stroke: '#6ee7b7', 'stroke-width': 1.5 }),
+        svgEl('text', { x: 347, y: 44, 'text-anchor': 'middle', fill: '#047857', 'font-family': 'JetBrains Mono, monospace', 'font-size': 14, 'font-weight': 700 }, 'LOO · kuh · t  /ˈlʊk ət/'),
+        svgEl('text', { x: 230, y: 82, 'text-anchor': 'middle', fill: '#475569', 'font-family': 'Plus Jakarta Sans, sans-serif', 'font-size': 11, 'font-weight': 600 }, 'Final consonant hops onto the next vowel as its new syllable onset')
+      );
+      return svg;
+    }
+
+    // Default: weak_forms (stress-timing peaks over schwa /ə/ valleys)
+    svg.append(
+      svgEl('line', { x1: 20, y1: 64, x2: 440, y2: 64, stroke: '#cbd5e1', 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }),
+      svgEl('path', {
+        d: 'M24 62 Q58 62 84 60 Q114 58 136 22 Q158 58 198 60 Q238 62 264 20 Q290 58 338 60 Q374 62 406 24 Q426 52 438 60',
+        fill: 'none',
+        stroke: '#d97706',
+        'stroke-width': 2.6,
+        'stroke-linecap': 'round'
+      }),
+      svgEl('circle', { cx: 64, cy: 61, r: 5, fill: '#047857' }),
+      svgEl('text', { x: 64, y: 80, 'text-anchor': 'middle', fill: '#047857', 'font-family': 'JetBrains Mono, monospace', 'font-size': 10.5, 'font-weight': 700 }, 'As a /əz ə/'),
+      svgEl('circle', { cx: 136, cy: 22, r: 6, fill: '#f59e0b', stroke: '#78350f', 'stroke-width': 1.5 }),
+      svgEl('text', { x: 136, y: 12, 'text-anchor': 'middle', fill: '#78350f', 'font-family': 'JetBrains Mono, monospace', 'font-size': 10.5, 'font-weight': 800 }, 'MAT-ter'),
+      svgEl('circle', { cx: 200, cy: 60, r: 5, fill: '#047857' }),
+      svgEl('text', { x: 200, y: 80, 'text-anchor': 'middle', fill: '#047857', 'font-family': 'JetBrains Mono, monospace', 'font-size': 10.5, 'font-weight': 700 }, 'of /əv/'),
+      svgEl('circle', { cx: 264, cy: 20, r: 6, fill: '#f59e0b', stroke: '#78350f', 'stroke-width': 1.5 }),
+      svgEl('text', { x: 264, y: 11, 'text-anchor': 'middle', fill: '#78350f', 'font-family': 'JetBrains Mono, monospace', 'font-size': 10.5, 'font-weight': 800 }, 'FACT'),
+      svgEl('circle', { cx: 338, cy: 60, r: 5, fill: '#047857' }),
+      svgEl('text', { x: 338, y: 80, 'text-anchor': 'middle', fill: '#047857', 'font-family': 'JetBrains Mono, monospace', 'font-size': 10.5, 'font-weight': 700 }, 'to /tə/'),
+      svgEl('circle', { cx: 406, cy: 24, r: 6, fill: '#f59e0b', stroke: '#78350f', 'stroke-width': 1.5 }),
+      svgEl('text', { x: 406, y: 13, 'text-anchor': 'middle', fill: '#78350f', 'font-family': 'JetBrains Mono, monospace', 'font-size': 10.5, 'font-weight': 800 }, 're-FORM')
+    );
+    return svg;
+  }
+
+  function initFieldGuideUI() {
+    const nav = $('field-guide-nav');
+    const list = $('field-guide-list');
+    const entries = Array.isArray(D.FIELD_GUIDE) ? D.FIELD_GUIDE : [];
+    if (!list) return;
+
+    if (nav) nav.textContent = '';
+    list.textContent = '';
+
+    entries.forEach((fg) => {
+      if (nav) {
+        const navBtn = document.createElement('button');
+        navBtn.type = 'button';
+        navBtn.className = 'fg-nav-pill';
+        navBtn.textContent = `${fg.code} · ${fg.name.split(' ')[0]}`;
+        navBtn.addEventListener('click', () => {
+          sfx('switch');
+          const target = $(`fg-card-${fg.id}`);
+          if (target && typeof target.scrollIntoView === 'function') {
+            target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+          }
+        });
+        nav.appendChild(navBtn);
+      }
+
+      const card = document.createElement('article');
+      card.id = `fg-card-${fg.id}`;
+      card.className = `fg-card fg-tone-${fg.tone || 'linking'}`;
+
+      const top = document.createElement('div');
+      top.className = 'fg-card-top';
+      const titleGroup = document.createElement('div');
+      titleGroup.className = 'fg-title-group';
+      const code = document.createElement('span');
+      code.className = 'fg-code';
+      code.textContent = fg.code;
+      const heading = document.createElement('h3');
+      heading.className = 'fg-name';
+      heading.textContent = fg.name;
+      titleGroup.append(code, heading);
+
+      const badge = document.createElement('span');
+      badge.className = 'fg-badge';
+      badge.textContent = fg.badge;
+      top.append(titleGroup, badge);
+
+      const svgWrap = document.createElement('div');
+      svgWrap.className = 'fg-svg-wrap';
+      svgWrap.appendChild(buildFieldGuideSvg(fg.diagramKind));
+
+      const rule = document.createElement('p');
+      rule.className = 'fg-rule';
+      rule.textContent = fg.rule;
+
+      const exWrap = document.createElement('div');
+      exWrap.className = 'fg-examples';
+      (fg.examples || []).forEach((ex) => {
+        const row = document.createElement('div');
+        row.className = 'fg-example-row';
+
+        const line = document.createElement('div');
+        line.className = 'fg-ex-line';
+        const wrt = document.createElement('span');
+        wrt.className = 'fg-ex-written';
+        wrt.textContent = `“${ex.written}”`;
+        const arrow = document.createElement('span');
+        arrow.className = 'fg-ex-arrow';
+        arrow.textContent = '->';
+        const spk = document.createElement('span');
+        spk.className = 'fg-ex-spoken';
+        spk.textContent = ex.spoken;
+        line.append(wrt, arrow, spk);
+
+        const ipa = document.createElement('code');
+        ipa.className = 'fg-ex-ipa';
+        ipa.textContent = ex.ipa;
+
+        row.append(line, ipa);
+        exWrap.appendChild(row);
+      });
+
+      const footer = document.createElement('div');
+      footer.className = 'fg-card-footer';
+      const exDrill = D.findById(fg.exampleClipId);
+      if (exDrill) {
+        const jumpBtn = document.createElement('button');
+        jumpBtn.type = 'button';
+        jumpBtn.className = 'fg-jump-btn';
+        jumpBtn.dataset.jumpClip = exDrill.id;
+        jumpBtn.textContent = `Practise Clip ${exDrill.num} (Act ${ROMAN_ACTS[exDrill.act - 1] || exDrill.act}) →`;
+        jumpBtn.addEventListener('click', () => {
+          sfx('switch');
+          toggleFieldGuide(false);
+          exitSpecialModes();
+          const idx = D.allDrills.findIndex((item) => item.id === exDrill.id);
+          if (idx >= 0) {
+            state.currentIdx = idx;
+            currentDrill = D.allDrills[idx];
+            saveState();
+            renderCurrentDrill();
+          }
+        });
+        footer.appendChild(jumpBtn);
+      }
+
+      card.append(top, svgWrap, rule, exWrap, footer);
+      list.appendChild(card);
+    });
+  }
+
+  function isFieldGuideOpen() {
+    const modal = $('field-guide-modal');
+    return Boolean(modal && !modal.hidden);
+  }
+
+  function toggleFieldGuide(forceOpen) {
+    const modal = $('field-guide-modal');
+    const triggerBtn = $('field-guide-btn');
+    if (!modal) return;
+    const willOpen = typeof forceOpen === 'boolean' ? forceOpen : modal.hidden;
+    if (willOpen === !modal.hidden) return;
+
+    if (willOpen) {
+      fieldGuideReturnFocus = document.activeElement;
+      modal.hidden = false;
+      if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'true');
+      const closeBtn = $('btn-close-field-guide');
+      if (closeBtn && !inSelfTest) {
+        try { closeBtn.focus(); } catch (_) {}
+      }
+    } else {
+      modal.hidden = true;
+      if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
+      if (!inSelfTest && fieldGuideReturnFocus && document.contains(fieldGuideReturnFocus)) {
+        try { fieldGuideReturnFocus.focus(); } catch (_) {}
+      }
+      fieldGuideReturnFocus = null;
+    }
+  }
+
+  /* ---------------- PROSODY REPORT & RECAP MODAL ---------------- */
+  let lastRecapWeakestItems = [];
+
+  function computeProsodyFeatureReport(stepItems) {
+    const featureOrder = ['weak_forms', 'linking', 'stress_timing', 'rapid_delivery', 'uk_irish_rapid'];
+    const buckets = {};
+    featureOrder.forEach((key) => {
+      buckets[key] = { key, meta: D.FEATURE_META[key], total: 0, practiced: 0, sumPct: 0, passed: 0, items: [] };
+    });
+
+    (stepItems || []).forEach((st) => {
+      const drill = st.drill || D.findById(st.id);
+      if (!drill) return;
+      const group = D.getFeatureGroupForDrill(drill);
+      const b = buckets[group] || buckets.weak_forms;
+      b.total += 1;
+      if (st.pct > 0) {
+        b.practiced += 1;
+        b.sumPct += st.pct;
+      }
+      if (st.passed) b.passed += 1;
+      b.items.push({ id: drill.id, drill, pct: st.pct, passed: st.passed });
+    });
+
+    const summaries = featureOrder.map((key) => {
+      const b = buckets[key];
+      const avg = b.practiced > 0 ? Math.round(b.sumPct / b.practiced) : 0;
+      return { ...b, avg };
+    });
+
+    const practicedFeatures = summaries.filter((s) => s.practiced > 0);
+    let strongest = null;
+    let trickiest = null;
+    if (practicedFeatures.length > 0) {
+      const sorted = practicedFeatures.slice().sort((a, b) => b.avg - a.avg);
+      strongest = sorted[0];
+      trickiest = sorted[sorted.length - 1];
+      if (practicedFeatures.length === 1) {
+        const unpracticed = summaries.find((s) => s.practiced === 0);
+        if (unpracticed) trickiest = unpracticed;
+      }
+    }
+
+    // Select up to 5 weakest clips to drill next (prioritizing scored-below-85, then unpracticed)
+    const allItems = (stepItems || [])
+      .map((st) => ({ id: st.id, drill: st.drill || D.findById(st.id), pct: st.pct || 0, passed: Boolean(st.passed) }))
+      .filter((x) => Boolean(x.drill));
+
+    const scoredUnder85 = allItems.filter((x) => x.pct > 0 && x.pct < 85).sort((a, b) => a.pct - b.pct);
+    const unpracticedItems = allItems.filter((x) => x.pct === 0);
+    const remainingScored = allItems.filter((x) => x.pct >= 85).sort((a, b) => a.pct - b.pct);
+
+    const weakestClips = [...scoredUnder85, ...unpracticedItems, ...remainingScored].slice(0, 5);
+    return { summaries, strongest, trickiest, weakestClips };
+  }
+
   function getRecapStats(mode) {
     if (mode === 'daily' && dailyData) {
       const steps = dailyData.steps.map((st, idx) => {
         const res = dailyResults[idx] || { pct: 0, passed: false };
         return {
+          id: st.id,
+          drill: st.drill,
           emoji: res.passed ? '🟩' : (res.pct > 0 ? '🟨' : '⬜'),
           cefr: st.cefr,
           sentence: st.drill.writtenText,
@@ -2063,7 +4180,8 @@
         avgPct,
         score: cleanCount,
         maxScore: steps.length,
-        steps
+        steps,
+        prosody: computeProsodyFeatureReport(steps)
       };
     }
 
@@ -2072,6 +4190,8 @@
       const steps = duelSpec.steps.map((st, idx) => {
         const res = duelResults[idx] || { pct: 0, passed: false };
         return {
+          id: st.id,
+          drill: st.drill,
           emoji: res.passed ? '🟩' : (res.pct > 0 ? '🟨' : '⬜'),
           cefr: st.cefr,
           sentence: st.drill.writtenText,
@@ -2092,7 +4212,7 @@
           kind: won ? 'win' : 'loss',
           text: won
             ? `🏆 You beat ${duelSpec.by || 'the challenger'} (${avgPct}% vs ${duelSpec.avgPct}%)!`
-            : `Target was ${duelSpec.avgPct}%${timePart} — run again or copy a counter-duel!`
+            : `Target was ${duelSpec.avgPct}%${timePart}: run again or copy a counter-duel!`
         };
       }
       return {
@@ -2103,31 +4223,164 @@
         score: cleanCount,
         maxScore: steps.length,
         verdict,
-        steps
+        steps,
+        prosody: computeProsodyFeatureReport(steps)
+      };
+    }
+
+    if (mode === 'weakest' && weakestSteps.length) {
+      const steps = weakestSteps.map((st, idx) => {
+        const res = weakestResults[idx] || { pct: 0, passed: false };
+        const diff = res.pct - (st.prevPct || 0);
+        const diffTag = st.prevPct > 0 ? ` (${diff >= 0 ? '+' : ''}${diff}% vs prior)` : '';
+        return {
+          id: st.id,
+          drill: st.drill,
+          emoji: res.passed ? '🟩' : (res.pct > 0 ? '🟨' : '⬜'),
+          cefr: st.drill.cefr,
+          sentence: st.drill.writtenText,
+          note: `${res.pct}% match${diffTag} · ${st.drill.phoneticRespelling}`,
+          pct: res.pct,
+          passed: res.passed
+        };
+      });
+      const avgPct = Math.round(steps.reduce((a, b) => a + b.pct, 0) / Math.max(1, steps.length));
+      const cleanCount = steps.filter((s) => s.passed).length;
+      return {
+        mode: 'weakest',
+        ids: weakestSteps.map((s) => s.id),
+        avgPct,
+        score: cleanCount,
+        maxScore: steps.length,
+        steps,
+        prosody: computeProsodyFeatureReport(steps)
       };
     }
 
     const steps = D.allDrills.map((d) => {
-      const best = state.bestScores[d.id] || 0;
+      const sess = sessionHistory.get(d.id);
+      const best = Math.max(state.bestScores[d.id] || 0, sess ? sess.pct : 0);
       const passed = best >= 75;
       return {
+        id: d.id,
+        drill: d,
         emoji: passed ? '🟩' : (best > 0 ? '🟨' : '⬜'),
         cefr: d.cefr,
         sentence: d.writtenText,
-        note: `Best: ${best}% · ${d.phoneticRespelling}`,
+        note: best > 0 ? `Best: ${best}% · ${d.phoneticRespelling}` : `Not practised yet · ${d.phoneticRespelling}`,
         pct: best,
         passed
       };
     });
-    const avgPct = Math.round(steps.reduce((a, b) => a + b.pct, 0) / steps.length);
+    const practiced = steps.filter((s) => s.pct > 0);
+    const avgPct = practiced.length
+      ? Math.round(practiced.reduce((a, b) => a + b.pct, 0) / practiced.length)
+      : 0;
     const cleanCount = steps.filter((s) => s.passed).length;
     return {
-      mode: 'campaign',
+      mode: mode === 'session' ? 'session' : 'campaign',
       avgPct,
+      practicedCount: practiced.length,
       score: cleanCount,
       maxScore: steps.length,
-      steps
+      steps,
+      prosody: computeProsodyFeatureReport(steps)
     };
+  }
+
+  function renderProsodyReportSections(prosody) {
+    const insightsEl = $('recap-prosody-insights');
+    const barsEl = $('recap-feature-bars');
+    const replayBtn = $('btn-replay-weakest');
+    lastRecapWeakestItems = (prosody && prosody.weakestClips) ? prosody.weakestClips : [];
+
+    if (insightsEl) {
+      insightsEl.textContent = '';
+      if (prosody && (prosody.strongest || prosody.trickiest)) {
+        insightsEl.classList.remove('hidden');
+
+        if (prosody.strongest) {
+          const card = document.createElement('div');
+          card.className = 'insight-card is-strongest';
+          const k = document.createElement('span');
+          k.className = 'insight-kicker';
+          k.textContent = 'Strongest Feature';
+          const t = document.createElement('span');
+          t.className = 'insight-title';
+          t.textContent = `${prosody.strongest.meta.shortLabel} · ${prosody.strongest.avg}% avg`;
+          const n = document.createElement('p');
+          n.className = 'insight-note';
+          n.textContent = `${prosody.strongest.passed}/${prosody.strongest.practiced} clips nailed with crisp contrast between stressed beats and weak valleys.`;
+          card.append(k, t, n);
+          insightsEl.appendChild(card);
+        }
+
+        if (prosody.trickiest) {
+          const card = document.createElement('div');
+          card.className = 'insight-card is-trickiest';
+          const k = document.createElement('span');
+          k.className = 'insight-kicker';
+          k.textContent = 'Trickiest Feature';
+          const t = document.createElement('span');
+          t.className = 'insight-title';
+          t.textContent = prosody.trickiest.practiced > 0
+            ? `${prosody.trickiest.meta.shortLabel} · ${prosody.trickiest.avg}% avg`
+            : `${prosody.trickiest.meta.shortLabel} · Next to Practise`;
+          const n = document.createElement('p');
+          n.className = 'insight-note';
+          n.textContent = prosody.trickiest.meta.tip;
+          card.append(k, t, n);
+          insightsEl.appendChild(card);
+        }
+      } else {
+        insightsEl.classList.add('hidden');
+      }
+    }
+
+    if (barsEl) {
+      barsEl.textContent = '';
+      if (prosody && Array.isArray(prosody.summaries) && prosody.summaries.length) {
+        barsEl.classList.remove('hidden');
+        prosody.summaries.forEach((feat) => {
+          const row = document.createElement('div');
+          row.className = 'feature-bar-row';
+
+          const head = document.createElement('div');
+          head.className = 'feature-bar-head';
+          const lbl = document.createElement('span');
+          lbl.textContent = feat.meta.label;
+          const sc = document.createElement('span');
+          sc.className = 'feature-bar-score';
+          sc.textContent = feat.practiced > 0
+            ? `${feat.avg}% avg (${feat.practiced}/${feat.total} clips)`
+            : `Not tried yet (0/${feat.total})`;
+          head.append(lbl, sc);
+
+          const track = document.createElement('div');
+          track.className = 'feature-bar-track';
+          const fill = document.createElement('div');
+          fill.className = 'feature-bar-fill ' + (
+            feat.avg >= 82 ? 'is-strong' : (feat.avg >= 65 ? 'is-mid' : (feat.practiced > 0 ? 'is-weak' : ''))
+          );
+          fill.style.width = `${Math.max(feat.practiced > 0 ? 8 : 0, Math.min(100, feat.avg))}%`;
+          track.appendChild(fill);
+
+          row.append(head, track);
+          barsEl.appendChild(row);
+        });
+      } else {
+        barsEl.classList.add('hidden');
+      }
+    }
+
+    if (replayBtn) {
+      if (lastRecapWeakestItems.length > 0) {
+        replayBtn.classList.remove('hidden');
+        replayBtn.textContent = `🎯 Replay ${lastRecapWeakestItems.length} Weakest Clip${lastRecapWeakestItems.length === 1 ? '' : 's'}`;
+      } else {
+        replayBtn.classList.add('hidden');
+      }
+    }
   }
 
   function openRecapModal(mode) {
@@ -2157,12 +4410,12 @@
         state.lastDailyGrid = stats.grid;
         saveState();
       }
-      if (heading) heading.textContent = '🎲 Daily 5 Connected Speech Complete!';
+      if (heading) heading.textContent = '🎲 Daily 5 Prosody Report';
       if (summary) summary.textContent = `${stats.grid} · ${stats.score}/${stats.maxScore} Strong Contrast · Avg ${stats.avgPct}%`;
       if (copyDailyBtn) copyDailyBtn.classList.remove('hidden');
       if (copyDuelBtn) copyDuelBtn.classList.remove('hidden');
     } else if (mode === 'duel') {
-      if (heading) heading.textContent = '⚔️ Rhythm Duel Complete!';
+      if (heading) heading.textContent = '⚔️ Rhythm Duel Prosody Report';
       if (summary) summary.textContent = `Average Match: ${stats.avgPct}% (${stats.score}/${stats.maxScore} Clean) in ${formatClock(stats.sec)}`;
       if (verdictEl && stats.verdict) {
         verdictEl.classList.remove('hidden');
@@ -2171,6 +4424,20 @@
       }
       if (copyDailyBtn) copyDailyBtn.classList.add('hidden');
       if (copyDuelBtn) copyDuelBtn.classList.remove('hidden');
+    } else if (mode === 'weakest') {
+      if (heading) heading.textContent = '🎯 Weakest-Clips Focus Complete!';
+      if (summary) summary.textContent = `${stats.score}/${stats.maxScore} Clean Passes · Average Match: ${stats.avgPct}%`;
+      if (copyDailyBtn) copyDailyBtn.classList.add('hidden');
+      if (copyDuelBtn) copyDuelBtn.classList.add('hidden');
+    } else if (mode === 'session') {
+      if (heading) heading.textContent = '📊 Your Connected Speech Prosody Report';
+      if (summary) {
+        summary.textContent = stats.practicedCount > 0
+          ? `${stats.score}/${stats.maxScore} Clips Mastered · ${stats.practicedCount} Practised · Average Match: ${stats.avgPct}%`
+          : 'Shadow or tap rhythm on any clip to populate your live Weak Forms, Linking, and Stress Timing profile.';
+      }
+      if (copyDailyBtn) copyDailyBtn.classList.add('hidden');
+      if (copyDuelBtn) copyDuelBtn.classList.add('hidden');
     } else {
       if (heading) heading.textContent = `🏆 All ${D.allDrills.length} Connected Speech Clips Complete!`;
       if (summary) summary.textContent = `${stats.score}/${stats.maxScore} Clips Mastered · Average Match: ${stats.avgPct}%`;
@@ -2178,8 +4445,87 @@
       if (copyDuelBtn) copyDuelBtn.classList.add('hidden');
     }
 
+    renderProsodyReportSections(stats.prosody);
+
+    // Update persisted run best + log study habit day + render Personal Best Record Strip & Mastery Seal
+    if ((mode === 'daily' || mode === 'duel' || mode === 'weakest' || mode === 'campaign') && stats.avgPct > 0) {
+      updatePersonalBestFromRun(stats.avgPct);
+    }
+    if (mode === 'daily' || mode === 'duel' || mode === 'weakest' || mode === 'campaign' || (mode === 'session' && stats.practicedCount > 0)) {
+      recordStudyDay(mode === 'daily' && stats.seed ? stats.seed : undefined);
+    }
+
+    const pbStrip = $('recap-personal-best');
+    if (pbStrip) {
+      pbStrip.textContent = '';
+      const kicker = document.createElement('span');
+      kicker.className = 'pr-kicker';
+      kicker.textContent = 'Personal Best Record';
+
+      const items = document.createElement('div');
+      items.className = 'pr-items';
+
+      const accChip = document.createElement('span');
+      accChip.className = `pr-chip${sessionNewBest.accuracy ? ' is-new-record' : ''}`;
+      accChip.textContent = `Best Clip: ${personalBest.bestAccuracy || 0}%${sessionNewBest.accuracy ? ' · NEW' : ''}`;
+
+      const streakChip = document.createElement('span');
+      streakChip.className = `pr-chip${sessionNewBest.streak ? ' is-new-record' : ''}`;
+      streakChip.textContent = `Best Streak: 🔥 ${personalBest.bestStreak || 0}${sessionNewBest.streak ? ' · NEW' : ''}`;
+
+      const actsDots = document.createElement('span');
+      actsDots.className = 'pr-acts-dots';
+      actsDots.setAttribute('aria-label', `${personalBest.completedActs.length} of ${D.acts.length} Acts cleared`);
+      D.acts.forEach((a) => {
+        const dot = document.createElement('span');
+        const cleared = personalBest.completedActs.includes(a.act);
+        dot.className = `pr-act-badge${cleared ? ' is-cleared' : ''}`;
+        dot.textContent = ROMAN_ACTS[a.act - 1] || String(a.act);
+        dot.title = `${a.title}: ${cleared ? 'Cleared cleanly' : 'In progress'}`;
+        actsDots.appendChild(dot);
+      });
+
+      items.append(accChip, streakChip, actsDots);
+      pbStrip.append(kicker, items);
+    }
+
+    const recapSeal = $('recap-mastery-seal');
+    const cleanRun = (mode === 'daily' || mode === 'duel' || mode === 'weakest') && stats.maxScore > 0 && stats.score === stats.maxScore;
+    const hasClearedAct = (mode === 'session' || mode === 'campaign') && personalBest.completedActs.length > 0;
+    if (cleanRun) {
+      renderMasterySeal(
+        recapSeal,
+        $('recap-mastery-eyebrow'),
+        $('recap-mastery-title'),
+        {
+          show: true,
+          eyebrow: `${stats.score}/${stats.maxScore} CLEAN CONTRAST · ${stats.avgPct}% AVG`,
+          title: 'STUDIO MASTER · BBC BROADCAST READY'
+        }
+      );
+    } else if (hasClearedAct) {
+      const romanList = personalBest.completedActs.map((a) => ROMAN_ACTS[a - 1] || a).join(', ');
+      renderMasterySeal(
+        recapSeal,
+        $('recap-mastery-eyebrow'),
+        $('recap-mastery-title'),
+        {
+          show: true,
+          eyebrow: personalBest.completedActs.length === D.acts.length
+            ? `ALL ${D.acts.length} ACTS CLEARED · C2 COMPLETE`
+            : `ACT${personalBest.completedActs.length > 1 ? 'S' : ''} ${romanList} CLEARED`,
+          title: 'STUDIO MASTER · BBC BROADCAST READY'
+        }
+      );
+    } else {
+      renderMasterySeal(recapSeal, null, null, { show: false });
+    }
+
     if (listEl) {
-      stats.steps.forEach((st) => {
+      const displaySteps = mode === 'session'
+        ? stats.steps.slice().sort((a, b) => (b.pct > 0 ? 1 : 0) - (a.pct > 0 ? 1 : 0) || a.pct - b.pct)
+        : stats.steps;
+      displaySteps.forEach((st) => {
         const row = document.createElement('div');
         row.className = 'recap-step-row';
         const badge = document.createElement('span');
@@ -2208,7 +4554,7 @@
     const closedMode = activeRecapMode;
     modal.classList.remove('open');
     activeRecapMode = null;
-    if (restoreCampaign && (closedMode === 'daily' || closedMode === 'duel')) {
+    if (restoreCampaign && (closedMode === 'daily' || closedMode === 'duel' || closedMode === 'weakest')) {
       exitSpecialModes();
       currentDrill = D.allDrills[state.currentIdx] || D.allDrills[0];
       renderCurrentDrill();
@@ -2221,12 +4567,13 @@
   /* ---------------- URL ROUTING ---------------- */
   function applyUrlRoute() {
     const params = new URLSearchParams(location.search);
+    if (params.get('selftest') === '1') return false;
     const duelRaw = params.get('duel');
     if (duelRaw !== null) {
       const spec = D.decodeDuel(duelRaw);
       if (spec && startDuelMode(spec)) return true;
     }
-    if ((params.get('mode') || '').toLowerCase() === 'daily') {
+    if ((params.get('mode') || '').toLowerCase() === 'daily' || params.get('daily') === '1') {
       startDailyMode();
       return true;
     }
@@ -2242,7 +4589,7 @@
     }
     if (params.has('act')) {
       const actNum = parseInt(params.get('act'), 10);
-      if (actNum >= 1 && actNum <= 4) {
+      if (actNum >= 1 && actNum <= D.acts.length) {
         jumpToAct(actNum);
         return true;
       }
@@ -2260,8 +4607,15 @@
     };
 
     let savedRawStorage = null;
+    let savedBestStorage = null;
+    let savedStudyDaysStorage = null;
     try { savedRawStorage = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+    try { savedBestStorage = localStorage.getItem(BEST_STORAGE_KEY); } catch (_) {}
+    try { savedStudyDaysStorage = localStorage.getItem(STUDY_DAYS_KEY); } catch (_) {}
     const savedStateJson = JSON.stringify(state);
+    const savedBestJson = JSON.stringify(personalBest);
+    const savedSessionEntries = Array.from(sessionHistory.entries());
+    sessionHistory.clear();
     inSelfTest = true;
     exitSpecialModes();
 
@@ -2292,7 +4646,7 @@
         `${decodedOk}/${D.allDrills.length} decoded with ${SPEC_COLS}x${SPEC_BANDS} STFT (${window.location.protocol})${decodeErrors.length ? ' err=' + decodeErrors.join(',') : ''}`
       );
 
-      // Verify Act jumping (1..4) walks 6 sequential clips per Act
+      // Verify Act jumping (1..6) walks 6 sequential clips per Act
       let actJumpOk = true;
       const actSummary = [];
       for (let aNum = 1; aNum <= D.acts.length; aNum++) {
@@ -2313,9 +4667,25 @@
       currentDrill = D.allDrills[0];
       await renderCurrentDrill();
 
-      const speedBtn085 = document.querySelector('.speed-btn[data-speed="0.85"]');
-      if (speedBtn085) speedBtn085.click();
-      record('speedToggle', Math.abs(playbackSpeed - 0.85) < 0.01, `playbackSpeed=${playbackSpeed}`);
+      const speedBtn08 = document.querySelector('.speed-btn[data-speed="0.8"]');
+      if (speedBtn08) speedBtn08.click();
+      const cs1Analysis = analysisCache.get('cs1');
+      const cs25Analysis = analysisCache.get('cs25');
+      const cs31Analysis = analysisCache.get('cs31');
+      const beatNodeCount = document.querySelectorAll('#beat-pulse-nodes .beat-node').length;
+      const stressNodeCount = document.querySelectorAll('#beat-pulse-nodes .beat-node.is-stress').length;
+      const weakNodeCount = document.querySelectorAll('#beat-pulse-nodes .beat-node.is-weak').length;
+      syncBeatPulseStrip(0.24);
+      const pulsingCount = document.querySelectorAll('#beat-pulse-nodes .beat-node.is-pulsing').length;
+      syncBeatPulseStrip(0);
+      const speedAndBeatOk = Boolean(
+        Math.abs(playbackSpeed - 0.8) < 0.01 &&
+        cs1Analysis && cs1Analysis.buffer &&
+        cs25Analysis && cs25Analysis.buffer && cs25Analysis.isSynth &&
+        cs31Analysis && cs31Analysis.buffer && cs31Analysis.isSynth &&
+        beatNodeCount >= 2 && stressNodeCount >= 1 && weakNodeCount >= 1 && pulsingCount === 1
+      );
+      record('speedToggle', speedAndBeatOk, `playbackSpeed=${playbackSpeed} mp3Media=${Boolean(cs1Analysis && cs1Analysis.mediaUrl)} act5Synth=${Boolean(cs25Analysis && cs25Analysis.mediaUrl)} act6Synth=${Boolean(cs31Analysis && cs31Analysis.mediaUrl)} beats=${stressNodeCount}S+${weakNodeCount}W`);
       const speedBtn10 = document.querySelector('.speed-btn[data-speed="1.0"]');
       if (speedBtn10) speedBtn10.click();
 
@@ -2378,20 +4748,85 @@
         `${D.allDrills.length}/${D.allDrills.length} passed (${tapScores[0]}..${tapScores[tapScores.length - 1]}) streak=${state.streak} partial2=${partialRes.overallPct}%${tapFails.length ? ' fail=' + tapFails.join(',') : ''}`
       );
 
-      // Verify Daily 5
+      // Verify Daily 5 + Share Result Card format (zero em-dashes, ?daily=1, squares)
       startDailyMode();
-      record('daily5Mode', dailyActive && dailyData && dailyData.steps.length === 5, `seed=${dailyData ? dailyData.seed : ''}`);
+      const dailySharePreview = buildShareResultText('daily');
+      const dailyShareOk = dailySharePreview.includes('?daily=1') &&
+        /[🟩🟨🟥]/.test(dailySharePreview) &&
+        !dailySharePreview.includes(String.fromCharCode(8212));
+      record('daily5Mode', dailyActive && dailyData && dailyData.steps.length === 5 && dailyShareOk, `seed=${dailyData ? dailyData.seed : ''} shareCard=${dailyShareOk}`);
 
-      // Verify Duel mode + recap modal (including new cs13..cs24 IDs)
-      const tok = D.encodeDuel({ ids: ['cs1', 'cs13', 'cs16', 'cs19', 'cs24'], avgPct: 86, sec: 40, by: 'Igor' });
+      // Verify Duel mode + recap modal + Prosody Report + Copy Study Notes + Replay Weakest Clips (including Act V & VI clips)
+      const emChar = String.fromCharCode(8212);
+      const tok = D.encodeDuel({ ids: ['cs1', 'cs13', 'cs19', 'cs25', 'cs36'], avgPct: 86, sec: 40, by: 'Challenger' });
       const spec = D.decodeDuel(tok);
       startDuelMode(spec);
       simulateC1Shadowing();
-      const duelOk = duelActive && !$('duel-target-banner').classList.contains('hidden') && $('duel-target-banner').textContent.includes('Igor');
+      const duelOk = duelActive && !$('duel-target-banner').classList.contains('hidden') && $('duel-target-banner').textContent.includes('Challenger');
       openRecapModal('duel');
-      const recapOk = $('recap-modal').classList.contains('open') && !$('btn-copy-duel').classList.contains('hidden');
+      const copyNotesBtn = $('btn-copy-speech-notes');
+      const duelNotesText = buildStudyNotesText('duel');
+      const cleanSessionNotes = buildStudyNotesText('session');
+      if (copyNotesBtn) copyNotesBtn.click();
+      await new Promise((r) => setTimeout(r, 40));
+      const notesToastOk = Boolean($('copy-study-toast') && $('copy-study-toast').textContent.includes('Copied!'));
+      const notesValid = Boolean(
+        copyNotesBtn &&
+        !copyNotesBtn.classList.contains('hidden') &&
+        duelNotesText.includes('Mode / Act:') &&
+        duelNotesText.includes('Prosody Score:') &&
+        duelNotesText.includes('Personal Best:') &&
+        duelNotesText.includes('Missed or Tricky Clips') &&
+        duelNotesText.includes('British Stress-Timing:') &&
+        duelNotesText.includes('IPA Transcription:') &&
+        duelNotesText.includes('Connected-Speech Mechanism:') &&
+        !duelNotesText.includes(emChar) &&
+        cleanSessionNotes.includes('Clean Sweep!') &&
+        !cleanSessionNotes.includes(emChar) &&
+        notesToastOk
+      );
+      const recapOk = $('recap-modal').classList.contains('open') &&
+        !$('btn-copy-duel').classList.contains('hidden') &&
+        !$('recap-feature-bars').classList.contains('hidden') &&
+        !$('btn-replay-weakest').classList.contains('hidden') &&
+        notesValid;
+      const weakestStarted = startWeakestDrill(lastRecapWeakestItems);
       closeRecapModal(false);
-      record('duelModeAndRecap', duelOk && recapOk, `banner="${$('duel-target-banner').textContent}"`);
+      record('duelModeAndProsodyReport', duelOk && recapOk && weakestStarted && weakestActive, `banner="${$('duel-target-banner').textContent}" weakest=${weakestSteps.length} studyNotes=${duelNotesText.length}ch zeroEmDash=${!duelNotesText.includes(emChar)}`);
+
+      // Verify British Connected Speech Field Guide Drawer + Copy Field Guide Summary + Personal Best & Mastery Seal
+      toggleFieldGuide(true);
+      const fgCards = document.querySelectorAll('#field-guide-list .fg-card').length;
+      const fgSvgs = document.querySelectorAll('#field-guide-list .fg-diagram-svg').length;
+      const fgCopyBtn = $('btn-copy-field-guide');
+      const fgSummaryText = buildFieldGuideSummaryText();
+      if (fgCopyBtn) fgCopyBtn.click();
+      await new Promise((r) => setTimeout(r, 40));
+      const fgToastOk = Boolean($('copy-study-toast') && $('copy-study-toast').textContent.includes('Copied!'));
+      const fgSummaryOk = Boolean(
+        fgCopyBtn &&
+        fgSummaryText.includes('British Connected Speech Field Guide Summary') &&
+        fgSummaryText.includes('Personal Best:') &&
+        fgSummaryText.includes('Elision') &&
+        fgSummaryText.includes('Assimilation') &&
+        fgSummaryText.includes('Intrusion') &&
+        fgSummaryText.includes('Catenation') &&
+        fgSummaryText.includes('Schwa Weak Forms') &&
+        fgSummaryText.includes('IPA:') &&
+        !fgSummaryText.includes(emChar) &&
+        fgToastOk
+      );
+      const fgOpenOk = isFieldGuideOpen() && fgCards === 5 && fgSvgs === 5 && fgSummaryOk;
+      toggleFieldGuide(false);
+      const fgClosedOk = !isFieldGuideOpen();
+      const bestOk = personalBest.bestAccuracy >= 75 && personalBest.completedActs.includes(5) && personalBest.completedActs.includes(6) && Boolean($('hud-best-badge') && $('hud-best-badge').textContent.includes('%'));
+      record('fieldGuideAndPersonalBest', fgOpenOk && fgClosedOk && bestOk, `fgCards=${fgCards} fgSvgs=${fgSvgs} fgCopy=${fgSummaryText.length}ch bestAcc=${personalBest.bestAccuracy}% acts=[${personalBest.completedActs.join(',')}]`);
+
+      // Verify Retina DPR canvas & phonetic cues rendering
+      resizeStudioCanvases();
+      const refC = $('cs-ref-canvas');
+      const cueCount = document.querySelectorAll('#active-cues-bar .cue-chip').length;
+      record('retinaCanvasAndCues', Boolean(refC && refC.width >= canvasLogicalW && cueCount >= 1), `canvas=${refC ? refC.width + 'x' + refC.height : 'none'} dpr=${canvasDpr} cues=${cueCount}`);
 
       // Verify WL / Clean screenshare guard
       syncCleanModeUI(true);
@@ -2404,13 +4839,36 @@
 
     // Restore clean initial state without modifying real localStorage
     exitSpecialModes();
+    toggleFieldGuide(false);
+    clearTimeout(copyToastTimer);
+    if ($('copy-study-toast')) {
+      $('copy-study-toast').classList.remove('is-visible');
+      $('copy-study-toast').textContent = '';
+    }
+    ['btn-copy-speech-notes', 'btn-share-result', 'btn-copy-daily', 'btn-copy-field-guide'].forEach((btnId) => {
+      const b = $(btnId);
+      if (b) {
+        if (b._copyTimer) clearTimeout(b._copyTimer);
+        if (b.dataset.origLabel) b.textContent = b.dataset.origLabel;
+        b.classList.remove('is-copied');
+      }
+    });
     inSelfTest = false;
     state = ensureState(JSON.parse(savedStateJson));
+    personalBest = ensurePersonalBest(JSON.parse(savedBestJson));
+    sessionHistory.clear();
+    savedSessionEntries.forEach(([k, v]) => sessionHistory.set(k, v));
+    sessionNewBest = { accuracy: false, streak: false };
     try {
       if (savedRawStorage === null) localStorage.removeItem(STORAGE_KEY);
       else localStorage.setItem(STORAGE_KEY, savedRawStorage);
+      if (savedBestStorage === null) localStorage.removeItem(BEST_STORAGE_KEY);
+      else localStorage.setItem(BEST_STORAGE_KEY, savedBestStorage);
+      if (savedStudyDaysStorage === null) localStorage.removeItem(STUDY_DAYS_KEY);
+      else localStorage.setItem(STUDY_DAYS_KEY, savedStudyDaysStorage);
     } catch (_) {}
     syncCleanModeUI();
+    syncPersonalBestUI();
     currentDrill = D.allDrills[state.currentIdx] || D.allDrills[0];
     await renderCurrentDrill();
 
@@ -2429,11 +4887,31 @@
     document.body.appendChild(banner);
   }
 
+  function isTypingTarget(el) {
+    if (!el) return false;
+    const tag = (el.tagName || '').toUpperCase();
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
+  }
+
   /* ---------------- BOOT & EVENT WIRING ---------------- */
   document.addEventListener('DOMContentLoaded', async () => {
     loadState();
+    loadPersonalBest();
+    loadSfxPreference();
+    syncSoundToggleUI();
     syncCleanModeUI();
     syncQuietModeUI();
+    syncPersonalBestUI();
+    initFieldGuideUI();
+
+    resizeStudioCanvases();
+    const canvasStackEl = $('canvas-stack') || document.querySelector('.canvas-stack');
+    if (typeof ResizeObserver !== 'undefined' && canvasStackEl) {
+      try {
+        new ResizeObserver(() => resizeStudioCanvases()).observe(canvasStackEl);
+      } catch (_) {}
+    }
+    window.addEventListener('resize', resizeStudioCanvases);
 
     try {
       new MutationObserver(() => syncCleanModeUI()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
@@ -2453,20 +4931,64 @@
     }
 
     if ($('audio-toggle')) {
-      $('audio-toggle').addEventListener('click', () => {
-        soundEnabled = !soundEnabled;
-        $('audio-toggle').setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
-        $('audio-toggle').textContent = soundEnabled ? '🔊 Sound On' : '🔇 Sound Off';
-        if (soundEnabled) sfx('stress');
+      $('audio-toggle').addEventListener('click', toggleStudioSound);
+    }
+
+    if ($('prosody-report-btn')) {
+      $('prosody-report-btn').addEventListener('click', () => {
+        sfx('switch');
+        openRecapModal('session');
       });
     }
 
-    if ($('daily-seed-btn')) $('daily-seed-btn').addEventListener('click', startDailyMode);
-    if ($('duel-forge-btn')) $('duel-forge-btn').addEventListener('click', () => toggleDuelDrawer());
-    if ($('duel-forge-close')) $('duel-forge-close').addEventListener('click', () => toggleDuelDrawer(false));
+    if ($('hud-best-badge')) {
+      $('hud-best-badge').addEventListener('click', () => {
+        sfx('switch');
+        openRecapModal('session');
+      });
+    }
+
+    if ($('field-guide-btn')) {
+      $('field-guide-btn').addEventListener('click', () => {
+        sfx('switch');
+        toggleFieldGuide();
+      });
+    }
+
+    if ($('btn-close-field-guide')) {
+      $('btn-close-field-guide').addEventListener('click', () => {
+        sfx('switch');
+        toggleFieldGuide(false);
+      });
+    }
+
+    if ($('btn-done-field-guide')) {
+      $('btn-done-field-guide').addEventListener('click', () => {
+        sfx('switch');
+        toggleFieldGuide(false);
+      });
+    }
+
+    if ($('btn-copy-field-guide')) {
+      $('btn-copy-field-guide').addEventListener('click', () => copyFieldGuideSummary('btn-copy-field-guide'));
+    }
+
+    if ($('field-guide-modal')) {
+      $('field-guide-modal').addEventListener('click', (e) => {
+        if (e.target === $('field-guide-modal')) {
+          sfx('switch');
+          toggleFieldGuide(false);
+        }
+      });
+    }
+
+    if ($('daily-seed-btn')) $('daily-seed-btn').addEventListener('click', () => { sfx('switch'); startDailyMode(); });
+    if ($('duel-forge-btn')) $('duel-forge-btn').addEventListener('click', () => { sfx('switch'); toggleDuelDrawer(); });
+    if ($('duel-forge-close')) $('duel-forge-close').addEventListener('click', () => { sfx('switch'); toggleDuelDrawer(false); });
 
     if ($('exit-mode-btn')) {
       $('exit-mode-btn').addEventListener('click', () => {
+        sfx('switch');
         exitSpecialModes();
         currentDrill = D.allDrills[state.currentIdx] || D.allDrills[0];
         renderCurrentDrill();
@@ -2475,6 +4997,7 @@
 
     document.querySelectorAll('#act-jump-bar .act-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
+        sfx('switch');
         const actNum = parseInt(btn.dataset.act || '', 10);
         if (!Number.isNaN(actNum)) jumpToAct(actNum);
         else if (btn.dataset.mode === 'daily') startDailyMode();
@@ -2484,16 +5007,23 @@
 
     document.querySelectorAll('.speed-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        sfx('switch');
         const wasPlaying = isPlayingRef || isPlayingMine || isComparing || isPlayRefPending;
         if (wasPlaying) stopAllAudioAndAnim();
         const spd = Number(btn.dataset.speed) || 1.0;
         playbackSpeed = spd;
-        document.querySelectorAll('.speed-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        document.querySelectorAll('.speed-btn').forEach((b) => {
+          const isMatch = b === btn;
+          b.classList.toggle('is-active', isMatch);
+          b.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
         drawReferenceLayer();
         const cached = analysisCache.get(currentDrill.id);
         updateWellTimer(0, (cached ? cached.activeSpanSec : 2.1) / playbackSpeed);
         if (wasPlaying) {
-          updateWellStatus(`Speed set to ${spd.toFixed(spd === 1 ? 1 : 2)}x · Click Listen to replay.`, 'ready');
+          updateWellStatus(`Speed set to ${getSpeedLabel(spd)} · Click Listen to replay.`, 'ready');
+        } else {
+          updateWellStatus(`Studio speed: ${getSpeedLabel(spd)} · Click Listen to hear the British model.`, 'ready');
         }
       });
     });
@@ -2506,6 +5036,7 @@
 
     if ($('btn-mode-toggle')) {
       $('btn-mode-toggle').addEventListener('click', () => {
+        sfx('switch');
         stopAllAudioAndAnim();
         quietMode = !quietMode;
         syncQuietModeUI();
@@ -2514,6 +5045,7 @@
 
     if ($('btn-clear-trace')) {
       $('btn-clear-trace').addEventListener('click', () => {
+        sfx('switch');
         stopAllAudioAndAnim();
         resetStudentTraceOnly();
         updateWellStatus('Trace cleared · Listen, shadow with your mic, or tap rhythm.', 'ready');
@@ -2522,6 +5054,7 @@
 
     if ($('btn-reset')) {
       $('btn-reset').addEventListener('click', () => {
+        sfx('switch');
         stopAllAudioAndAnim();
         resetStudentTraceOnly();
         toggleBlueprint(false);
@@ -2530,11 +5063,17 @@
     }
 
     if ($('btn-blueprint')) {
-      $('btn-blueprint').addEventListener('click', () => toggleBlueprint());
+      $('btn-blueprint').addEventListener('click', () => {
+        sfx('switch');
+        toggleBlueprint();
+      });
     }
 
     if ($('btn-next')) {
-      $('btn-next').addEventListener('click', nextClip);
+      $('btn-next').addEventListener('click', () => {
+        sfx('switch');
+        nextClip();
+      });
     }
 
     document.querySelectorAll('[data-duel-preset]').forEach((btn) => {
@@ -2581,15 +5120,16 @@
       });
     }
 
+    if ($('btn-copy-speech-notes')) {
+      $('btn-copy-speech-notes').addEventListener('click', () => copyStudyNotes('btn-copy-speech-notes'));
+    }
+
+    if ($('btn-share-result')) {
+      $('btn-share-result').addEventListener('click', () => shareResultCard('btn-share-result'));
+    }
+
     if ($('btn-copy-daily')) {
-      $('btn-copy-daily').addEventListener('click', () => {
-        const stats = getRecapStats('daily');
-        const txt = `Connected Speech Lab · ${stats.seed} · ${stats.score}/${stats.maxScore} Clean (${stats.avgPct}%)\n${stats.grid}\n${SHARE_BASE_URL}?mode=daily`;
-        copyTextWithFallback(txt, () => {
-          $('btn-copy-daily').textContent = '✓ Copied!';
-          setTimeout(() => { if ($('btn-copy-daily')) $('btn-copy-daily').textContent = '📋 Copy Daily Result'; }, 2200);
-        });
-      });
+      $('btn-copy-daily').addEventListener('click', () => shareResultCard('btn-copy-daily'));
     }
 
     if ($('btn-copy-duel')) {
@@ -2630,14 +5170,99 @@
       });
     }
 
-    if ($('btn-close-recap')) $('btn-close-recap').addEventListener('click', () => closeRecapModal(true));
+    if ($('btn-replay-weakest')) {
+      $('btn-replay-weakest').addEventListener('click', () => {
+        const queue = lastRecapWeakestItems.slice();
+        if (!queue.length) return;
+        sfx('switch');
+        closeRecapModal(false);
+        startWeakestDrill(queue);
+      });
+    }
+
+    if ($('btn-close-recap')) $('btn-close-recap').addEventListener('click', () => { sfx('switch'); closeRecapModal(true); });
 
     document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const modal = $('recap-modal');
+      const modalOpen = Boolean(modal && modal.classList.contains('open'));
+      const guideOpen = isFieldGuideOpen();
+
       if (e.key === 'Escape') {
-        const modal = $('recap-modal');
-        if (modal && modal.classList.contains('open')) {
+        if (guideOpen) {
+          e.preventDefault();
+          toggleFieldGuide(false);
+          return;
+        }
+        if (modalOpen) {
           e.preventDefault();
           closeRecapModal(true);
+          return;
+        }
+        const drawer = $('duel-forge-drawer');
+        if (drawer && !drawer.classList.contains('hidden')) {
+          e.preventDefault();
+          toggleDuelDrawer(false);
+        }
+        return;
+      }
+
+      if (modalOpen || isTypingTarget(e.target)) return;
+
+      const key = e.key;
+      const lower = key.toLowerCase();
+
+      if (lower === 'g') {
+        e.preventDefault();
+        sfx('switch');
+        toggleFieldGuide();
+        return;
+      }
+
+      if (guideOpen) return;
+
+      if (e.code === 'Space' || key === ' ') {
+        e.preventDefault();
+        playReferenceClip();
+        return;
+      }
+
+      if (lower === 't') {
+        e.preventDefault();
+        tapNextRhythmPad();
+        return;
+      }
+
+      if (key >= '1' && key <= '4') {
+        const idx = Number(key) - 1;
+        const pads = document.querySelectorAll('#rhythm-pads .rhythm-pad');
+        const chunk = (currentDrill.rhythmChunks || [])[idx];
+        if (pads[idx] && chunk) {
+          e.preventDefault();
+          handleRhythmPadTap(chunk, pads[idx], idx);
+        }
+        return;
+      }
+
+      if (lower === 'm') {
+        e.preventDefault();
+        toggleStudioSound();
+        return;
+      }
+
+      if (key === 'Enter') {
+        const tag = (e.target && e.target.tagName || '').toUpperCase();
+        if (tag === 'BUTTON' || tag === 'A') return;
+        e.preventDefault();
+        if (isRecording) {
+          finishMicRecording(false);
+        } else if (hasStudentTrace && !takeFinalized) {
+          const res = scoreStudentTrace(currentDrill, studentEnvelope);
+          applyScoreToUI(res, '✓ Tap-rhythm pattern scored', { finalizeTake: true });
+          updateWellStatus(`Submitted · ${res.overallPct}% Match`, res.passed ? 'ok' : 'ready');
+        } else {
+          sfx('switch');
+          nextClip();
         }
       }
     });
@@ -2698,7 +5323,7 @@
         if (gotcha && gotcha.value.trim()) {
           if (statusEl) {
             statusEl.className = 'desk-form-status is-success';
-            statusEl.textContent = 'Sent to my desk — thank you.';
+            statusEl.textContent = 'Sent to my desk: thank you.';
           }
           return;
         }

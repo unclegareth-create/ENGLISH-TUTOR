@@ -43,7 +43,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237f1d1d'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='20' font-weight='700' text-anchor='middle' fill='%23f5ebd6'%3EG%3C/text%3E%3C/svg%3E" />
   <link rel="preload" href="assets/fonts/cormorant-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/eb-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="dark-academia.css">
+  <link rel="stylesheet" href="dark-academia.min.css?v=4">
   <style>
     .skip-link {
       position: fixed;
@@ -270,7 +270,7 @@
     /* Audio Listening Desk */
     .sample-audio-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
       gap: 1rem;
       margin-top: 1rem;
     }
@@ -366,7 +366,7 @@
     /* Reading Extracts & Grammar Formulas */
     .extract-pair {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
       gap: 1.15rem;
       margin: 1rem 0 1.25rem;
     }
@@ -814,6 +814,47 @@
       }
     }
 
+    .kwt-feedback.open,
+    .kwt-model-box.open,
+    .vocab-note.open {
+      display: block;
+      animation: daRevealSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (max-width: 768px) {
+      .sample-sound-btn,
+      .kwt-btn,
+      .bank-chip,
+      .vocab-slot,
+      .kwt-input,
+      .sample-btn-primary,
+      .sample-btn-secondary,
+      .sample-transcript summary,
+      .bridge-sub-links a {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sample-transcript summary {
+        justify-content: flex-start;
+      }
+      .vocab-slot {
+        padding: 0.4rem 0.75rem;
+        margin: 0.25rem 0.2rem;
+      }
+      .kwt-input {
+        flex: 1 1 100%;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .sample-topbar {
+        position: relative;
+        top: auto;
+      }
+    }
+
     @media (max-width: 480px) {
       body {
         padding: 0.9rem 0.65rem 2.5rem;
@@ -863,8 +904,9 @@
         <span style="color:#a69b8a;">Unit 1 (Jekyll &amp; Hyde) + Unit 13 (Poe)</span>
       </div>
       <div class="sample-topbar-right">
+        <span class="sample-score-chip" id="taster-canon-chip" hidden aria-live="polite">Canon: 0 / 16 Units</span>
         <span class="sample-score-chip" id="taster-score-chip" aria-live="polite">Score: 0 / 10</span>
-        <button type="button" class="sample-sound-btn" id="sound-toggle-btn" aria-pressed="true">Sound: On</button>
+        <button type="button" class="sample-sound-btn" id="sound-toggle-btn" aria-pressed="true" title="Toggle micro-SFX (Press M)">Sound: On (M)</button>
       </div>
     </div>
 
@@ -886,7 +928,7 @@
         </div>
       </div>
       <figure class="sample-hero-figure">
-        <img src="assets/gothic/jekyll_apothecary.webp" alt="Victorian London apothecary cabinet with glass vials and warm lamplight" width="600" height="400" loading="eager">
+        <img src="assets/gothic/jekyll_apothecary.webp" alt="Victorian London apothecary cabinet with glass vials and warm lamplight" width="600" height="400" loading="eager" decoding="async">
         <figcaption>
           <span>Soho (1886) &amp; Poe's Chamber (1843)</span>
           <span>No sign-up required</span>
@@ -1068,7 +1110,7 @@
 
       <div class="clinic-controls">
         <button type="button" class="sample-btn-primary" id="check-vocab-btn">Check Collocations</button>
-        <button type="button" class="kwt-btn" id="reveal-vocab-btn" aria-expanded="false">&#x1F441;&#xFE0F; Reveal Cambridge Model</button>
+        <button type="button" class="kwt-btn" id="reveal-vocab-btn" aria-expanded="false" aria-controls="vocab-list">&#x1F441;&#xFE0F; Reveal Cambridge Model</button>
         <button type="button" class="kwt-btn" id="reset-vocab-btn">Reset Clinic</button>
       </div>
     </section>
@@ -1161,14 +1203,17 @@
     'use strict';
 
     // -----------------------------------------------------------------------
-    // 1. Subtle Muteable Web Audio Micro-Clicks (Zero SpeechSynthesis)
+    // 1. Subtle Muteable Web Audio Micro-Clicks (Zero Browser Speech)
     // -----------------------------------------------------------------------
     let audioCtx = null;
     let soundEnabled = true;
+    try {
+      if (localStorage.getItem('da_sfx_muted') === '1') soundEnabled = false;
+    } catch (e) {}
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function playMicroClick(kind) {
-      if (!soundEnabled || reducedMotion) return;
+      if (!soundEnabled) return;
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
@@ -1211,14 +1256,33 @@
     }
 
     const soundBtn = document.getElementById('sound-toggle-btn');
-    if (soundBtn) {
-      soundBtn.addEventListener('click', function () {
-        soundEnabled = !soundEnabled;
-        soundBtn.setAttribute('aria-pressed', String(soundEnabled));
-        soundBtn.textContent = soundEnabled ? 'Sound: On' : 'Sound: Muted';
-        if (soundEnabled) playMicroClick('tap');
-      });
+    function syncSoundBtn() {
+      if (!soundBtn) return;
+      soundBtn.setAttribute('aria-pressed', String(soundEnabled));
+      soundBtn.textContent = soundEnabled ? 'Sound: On (M)' : 'Sound: Muted (M)';
     }
+    function toggleSampleSound() {
+      soundEnabled = !soundEnabled;
+      try {
+        localStorage.setItem('da_sfx_muted', soundEnabled ? '0' : '1');
+      } catch (e) {}
+      syncSoundBtn();
+      if (soundEnabled) playMicroClick('tap');
+    }
+    syncSoundBtn();
+    if (soundBtn) {
+      soundBtn.addEventListener('click', toggleSampleSound);
+    }
+    window.addEventListener('keydown', function (e) {
+      if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const el = document.activeElement;
+        const tag = el ? (el.tagName || '').toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el && el.isContentEditable)) {
+          return;
+        }
+        toggleSampleSound();
+      }
+    });
 
     // -----------------------------------------------------------------------
     // 2. Single-Track Audio Coordinator
@@ -1482,7 +1546,9 @@
       const usedSet = new Set(Object.values(slotValues));
       Array.prototype.forEach.call(vocabBankEl.querySelectorAll('.bank-chip'), function (btn) {
         const phrase = btn.dataset.phrase;
-        btn.classList.toggle('selected', selectedChip === phrase);
+        const isSel = selectedChip === phrase;
+        btn.classList.toggle('selected', isSel);
+        btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
         btn.classList.toggle('used', usedSet.has(phrase));
       });
     }
@@ -1706,7 +1772,7 @@
           '<div class="kwt-s1">' + item.s1Html + '</div>' +
           '<div class="kwt-key-row">' +
             '<span class="kwt-key">' + item.key + '</span>' +
-            '<button type="button" class="kwt-btn" data-strike-btn>Step 1: Strike Out Echoes</button>' +
+            '<button type="button" class="kwt-btn" data-strike-btn aria-pressed="false">Step 1: Strike Out Echoes</button>' +
           '</div>' +
           '<div class="kwt-s2">' +
             '<span>' + item.s2Before + '</span>' +
@@ -1720,10 +1786,10 @@
           '</div>' +
           '<div class="clinic-controls" style="margin-top:0.7rem;">' +
             '<button type="button" class="kwt-btn" data-check-btn>Check Answer</button>' +
-            '<button type="button" class="kwt-btn" data-reveal-btn aria-expanded="false">&#x1F441;&#xFE0F; Reveal Cambridge Model</button>' +
+            '<button type="button" class="kwt-btn" data-reveal-btn aria-expanded="false" aria-controls="model-' + item.id + '">&#x1F441;&#xFE0F; Reveal Cambridge Model</button>' +
           '</div>' +
           '<div class="kwt-feedback" data-feedback role="status" aria-live="polite"></div>' +
-          '<div class="kwt-model-box" data-model-box>' +
+          '<div class="kwt-model-box" id="model-' + item.id + '" data-model-box>' +
             '<div style="color:#fde68a; font-weight:700; margin-bottom:0.35rem;">Cambridge Model: ' + item.model + '</div>' +
             '<div>' + item.steps + '</div>' +
           '</div>';
@@ -1773,6 +1839,7 @@
           playMicroClick('tap');
           const active = card.classList.toggle('echoes-struck');
           strikeBtn.classList.toggle('active', active);
+          strikeBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
           strikeBtn.textContent = active ? 'Echoes Struck (Hide)' : 'Step 1: Strike Out Echoes';
         });
 
@@ -1831,6 +1898,38 @@
 
     renderKwtDrill();
     updateTotalScore();
+
+    function syncCanonProgressChip() {
+      const chip = document.getElementById('taster-canon-chip');
+      if (!chip) return;
+      let count = 0;
+      try {
+        const raw = localStorage.getItem('gm_gothic_units_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            count = parsed.filter(Boolean).length;
+          } else if (parsed && typeof parsed === 'object') {
+            if (Array.isArray(parsed.completedSlugs)) {
+              count = parsed.completedSlugs.length;
+            } else if (parsed.units && typeof parsed.units === 'object') {
+              count = Object.keys(parsed.units).filter(function (k) {
+                const v = parsed.units[k];
+                return v === true || (v && typeof v === 'object' && v.completed !== false);
+              }).length;
+            }
+          }
+        }
+      } catch (e) {}
+      if (count > 0) {
+        chip.hidden = false;
+        chip.textContent = 'Canon: ' + count + ' / 16 Units';
+      } else {
+        chip.hidden = true;
+      }
+    }
+    syncCanonProgressChip();
+    window.addEventListener('storage', syncCanonProgressChip);
   })();
   </script>
   <script src="analytics.min.js?v=14" defer></script>

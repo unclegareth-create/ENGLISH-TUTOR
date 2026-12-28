@@ -54,6 +54,8 @@
     const k = String(key || '').toLowerCase();
     if (!k) return null;
     const stem = k.replace(/e$/, '');
+    const last = k.slice(-1);
+    const yStem = k.endsWith('y') ? k.slice(0, -1) : null;
     return (
       tokens.find(
         (t) =>
@@ -64,7 +66,10 @@
             t === k + 'd' ||
             t === stem + 'ing' ||
             t === k + 'ing' ||
-            t === k + "'s")
+            t === k + "'s" ||
+            t === k + last + 'ed' ||
+            t === k + last + 'ing' ||
+            (yStem !== null && (t === yStem + 'ied' || t === yStem + 'ies')))
       ) || null
     );
   }
@@ -73,18 +78,19 @@
     const cleanKey = String(keyword || '').trim().toUpperCase();
     const cleanAns = normaliseAnswer(answer);
     if (!cleanKey) {
-      return { valid: false, wordCount: 0, keywordOk: false, reason: 'Enter a single uppercase keyword.' };
+      return { valid: false, wordCount: 0, keywordOk: false, mutatedForm: null, reason: 'Enter a single uppercase keyword.' };
     }
     if (/\s/.test(cleanKey) || !/^[A-Z]+$/.test(cleanKey)) {
       return {
         valid: false,
         wordCount: countCambridgeWords(cleanAns),
         keywordOk: false,
+        mutatedForm: null,
         reason: 'Keyword must be a single uppercase word with no spaces or punctuation.'
       };
     }
     if (!cleanAns) {
-      return { valid: false, wordCount: 0, keywordOk: false, reason: 'Type or assemble 3 to 6 words first.' };
+      return { valid: false, wordCount: 0, keywordOk: false, mutatedForm: null, reason: 'Type or assemble 3 to 6 words first.' };
     }
     const tokens = answerTokens(cleanAns);
     const wordCount = countCambridgeWords(cleanAns);
@@ -96,6 +102,7 @@
         valid: false,
         wordCount,
         keywordOk: false,
+        mutatedForm: mutated,
         reason: mutated
           ? `Do not alter the keyword ${cleanKey} ("${mutated}" scores zero marks).`
           : `Include the exact unchanged keyword ${cleanKey}.`
@@ -106,10 +113,11 @@
         valid: false,
         wordCount,
         keywordOk: true,
+        mutatedForm: null,
         reason: `Your answer has ${wordCount} Cambridge word${wordCount === 1 ? '' : 's'} (must be 3 to 6 words).`
       };
     }
-    return { valid: true, wordCount, keywordOk: true, reason: 'Valid 3–6 word Cambridge Part 4 frame.' };
+    return { valid: true, wordCount, keywordOk: true, mutatedForm: null, reason: 'Valid 3-6 word Cambridge Part 4 frame.' };
   }
 
   function evaluateRiddleAnswer(riddle, userAnswer) {
@@ -1502,7 +1510,7 @@
   function decodeCustomRoom(hashOrToken) {
     try {
       let token = String(hashOrToken || '').trim();
-      if (token.startsWith('#')) token = token.slice(1);
+      if (token.startsWith('#') || token.startsWith('?')) token = token.slice(1);
       if (token.startsWith('room=')) token = token.slice(5);
       if (!token || !/^[A-Za-z0-9_-]+$/.test(token)) return null;
       const parsed = JSON.parse(base64UrlDecode(token));
@@ -1608,6 +1616,67 @@
 
   function findClueForRoom(roomId) {
     return audioClues.find((c) => c.roomId === Number(roomId)) || audioClues[0];
+  }
+
+  function getLocalDateKey(dateObj) {
+    const dt = dateObj instanceof Date && !Number.isNaN(dateObj.getTime()) ? dateObj : new Date();
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function hashDateSeed(str) {
+    let h = 2166136261 >>> 0;
+    const text = String(str || '2026-01-01');
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function getDailyPart4Drill(dateInput, count = 5) {
+    const dateKey =
+      typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.trim())
+        ? dateInput.trim()
+        : getLocalDateKey(dateInput);
+    const targetCount = Math.max(1, Math.min(riddles.length, Number(count) || 5));
+
+    let seed = hashDateSeed('jsw-daily-part4-' + dateKey);
+    const nextRand = () => {
+      seed = (seed + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+
+    const pool = riddles.slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(nextRand() * (i + 1));
+      const tmp = pool[i];
+      pool[i] = pool[j];
+      pool[j] = tmp;
+    }
+
+    // Prefer distinct mansion rooms first so each 5-riddle sprint spans 5 C1 structures
+    const picked = [];
+    const usedRooms = new Set();
+    for (let i = 0; i < pool.length && picked.length < targetCount; i++) {
+      const rd = pool[i];
+      if (!usedRooms.has(rd.roomId)) {
+        picked.push(rd);
+        usedRooms.add(rd.roomId);
+      }
+    }
+    for (let i = 0; i < pool.length && picked.length < targetCount; i++) {
+      if (!picked.includes(pool[i])) picked.push(pool[i]);
+    }
+
+    return {
+      dateKey,
+      riddles: picked
+    };
   }
 
   // =========================================================================
@@ -1772,8 +1841,10 @@
     };
     const tok = encodeCustomRoom(sampleRoom);
     const dec = decodeCustomRoom('#room=' + tok);
+    const decQuery = decodeCustomRoom('?room=' + tok);
     if (
       !dec ||
+      !decQuery ||
       dec.name !== sampleRoom.name ||
       dec.border !== 5 ||
       dec.gridStrings.join('') !== sampleRoom.gridStrings.join('') ||
@@ -1782,7 +1853,28 @@
       !dec.riddle ||
       dec.riddle.targetAnswer !== 'no time did Willy step'
     ) {
-      fail('#room= encode/decode round-trip failed');
+      fail('#room= / ?room= encode/decode round-trip failed');
+    }
+    const xssSample = {
+      ...sampleRoom,
+      name: '<b>Evil</b><script>x</script>',
+      riddle: {
+        ...sampleRoom.riddle,
+        s1: 'Willy <img src=x onerror=alert(1)> stepped.',
+        targetAnswer: 'no time <svg> did Willy step',
+        formula: '<b>Formula</b>',
+        modelNote: '<script>bad</script>Note'
+      }
+    };
+    const xssDec = decodeCustomRoom('#room=' + encodeCustomRoom(xssSample));
+    if (
+      !xssDec ||
+      /[<>]/.test(xssDec.name) ||
+      /[<>]/.test(xssDec.riddle.targetAnswer) ||
+      /[<>]/.test(xssDec.riddle.formula) ||
+      /[<>]/.test(xssDec.riddle.modelNote)
+    ) {
+      fail('decodeCustomRoom failed to strip angle brackets');
     }
     if (decodeCustomRoom('#room=not!valid!!') !== null) fail('decodeCustomRoom accepted malformed hash');
 
@@ -1805,6 +1897,8 @@
     findRoom,
     findRiddle,
     findClueForRoom,
+    getLocalDateKey,
+    getDailyPart4Drill,
     buildEchoTokens,
     buildChipsForCustomRiddle,
     encodeCustomRoom,

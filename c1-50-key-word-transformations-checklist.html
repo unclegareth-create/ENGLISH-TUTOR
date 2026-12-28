@@ -95,7 +95,9 @@
   <link rel="stylesheet" href="style.min.css?v=15">
 
   <style>
+    [hidden] { display: none !important; }
     :focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
+    .bg-slate-900 :focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
     details > summary { cursor: pointer; list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
     .reveal-panel { display: none; }
@@ -245,13 +247,88 @@
     .kwt-drawer-filter-btn { padding: 0.45rem 0.8rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 700; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; cursor: pointer; transition: all 0.15s ease; }
     .kwt-drawer-filter-btn:hover { background: #f1f5f9; }
     .kwt-drawer-filter-btn.active { background: #0f172a; color: #fcd34d; border-color: #0f172a; }
-    @media (max-width: 640px) {
+    .gm-read-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; pointer-events: none; background: transparent; }
+    .gm-read-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4f46e5, #f59e0b); transition: width 0.12s linear; }
+    .gm-drawer-track { width: 100%; height: 8px; border-radius: 9999px; background: #1e293b; overflow: hidden; margin-top: 0.75rem; }
+    .gm-drawer-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #34d399, #fbbf24); transition: width 0.28s ease; }
+    .self-reveal-box:not(.hidden) { animation: fadeIn 0.2s ease-out; }
+    .gm-sfx-btn[aria-pressed="true"] { color: #94a3b8; border-color: #475569; }
+    @media (max-width: 768px) {
       .kwt-diag-grid { grid-template-columns: 1fr; }
+      header a:not(.hidden), nav a:not(.hidden), footer nav a:not(.hidden), main button:not(.hidden), .cat-filter-btn, .kwt-drawer-filter-btn, .strike-btn, .p4-check-btn, .reveal-btn, .self-reveal-btn, #self-test-toggle-btn, #jump-drawer-btn, #check-clear-btn, #copy-remaining-btn, #gm-sfx-toggle, #drawer-collapse-btn, #p4-reset-btn, #p4-retry-missed { min-height: 44px; }
+      header a:not(.hidden), nav a:not(.hidden) { display: inline-flex; align-items: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+    /* 60-Second Desk Check */
+    #gm-desk-check {
+      --dc-accent: #4338ca;
+      --dc-accent-dark: #3730a3;
+      --dc-tint: #eef2ff;
+      --dc-border: #c7d2fe;
+      --dc-card-bg: #faf8f4;
+      --dc-item-bg: #ffffff;
+      background: var(--dc-card-bg);
+      border: 1px solid #d6cfc3;
+      border-top: 4px solid var(--dc-accent);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin: 2.5rem 0;
+      box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.08);
+      color: #0f172a;
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    #gm-desk-check *, #gm-desk-check *::before, #gm-desk-check *::after { box-sizing: border-box; }
+    #gm-desk-check .gm-dc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.9rem; margin-bottom: 1.15rem; }
+    #gm-desk-check .gm-dc-kicker { display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dc-accent-dark); background: var(--dc-tint); border: 1px solid var(--dc-border); padding: 0.2rem 0.65rem; border-radius: 999px; margin: 0 0 0.45rem; }
+    #gm-desk-check .gm-dc-title { font-size: 1.35rem; font-weight: 800; line-height: 1.25; color: #0f172a; margin: 0 0 0.3rem; letter-spacing: -0.015em; }
+    #gm-desk-check .gm-dc-sub { font-size: 0.88rem; line-height: 1.5; color: #475569; margin: 0; max-width: 60ch; }
+    #gm-desk-check .gm-dc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; flex-shrink: 0; }
+    #gm-desk-check .gm-dc-score { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 0.85rem; border-radius: 10px; background: #0f172a; color: #f8fafc; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+    #gm-desk-check .gm-dc-reset { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.45rem 0.9rem; border-radius: 10px; background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #gm-desk-check .gm-dc-reset:hover { border-color: var(--dc-accent); background: var(--dc-tint); color: var(--dc-accent-dark); }
+    #gm-desk-check .gm-dc-list { display: flex; flex-direction: column; gap: 0.9rem; }
+    #gm-desk-check .gm-dc-item { background: var(--dc-item-bg); border: 1px solid #e2ddd4; border-radius: 12px; padding: 1.05rem; }
+    #gm-desk-check .gm-dc-tag { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dc-accent-dark); margin: 0 0 0.35rem; }
+    #gm-desk-check .gm-dc-q { font-size: 0.93rem; font-weight: 700; line-height: 1.45; color: #0f172a; margin: 0 0 0.75rem; }
+    #gm-desk-check .gm-dc-options { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+    #gm-desk-check .gm-dc-opt { display: flex; width: 100%; min-height: 44px; align-items: flex-start; justify-content: flex-start; gap: 0.65rem; padding: 0.68rem 0.85rem; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; font-size: 0.86rem; font-weight: 500; line-height: 1.42; text-align: left; cursor: pointer; overflow-wrap: anywhere; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #gm-desk-check .gm-dc-opt:hover:not(:disabled) { border-color: var(--dc-accent); background: var(--dc-tint); }
+    #gm-desk-check .gm-dc-opt:disabled { cursor: default; }
+    #gm-desk-check .gm-dc-opt.is-correct { border-color: #047857; background: #ecfdf5; color: #064e3b; }
+    #gm-desk-check .gm-dc-opt.is-wrong { border-color: #be123c; background: #fff1f2; color: #881337; }
+    #gm-desk-check .gm-dc-opt.is-muted { opacity: 0.62; }
+    #gm-desk-check .gm-dc-key { flex-shrink: 0; width: 1.45rem; height: 1.45rem; border-radius: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.72rem; font-weight: 800; color: #334155; display: inline-flex; align-items: center; justify-content: center; margin-top: 0.05rem; }
+    #gm-desk-check .gm-dc-opt.is-correct .gm-dc-key { background: #047857; border-color: #047857; color: #ffffff; }
+    #gm-desk-check .gm-dc-opt.is-wrong .gm-dc-key { background: #be123c; border-color: #be123c; color: #ffffff; }
+    #gm-desk-check .gm-dc-fb { margin: 0.7rem 0 0; padding: 0.65rem 0.85rem; border-radius: 9px; font-size: 0.83rem; line-height: 1.48; border: 1px solid #cbd5e1; }
+    #gm-desk-check .gm-dc-fb.is-correct { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
+    #gm-desk-check .gm-dc-fb.is-wrong { background: #fff1f2; border-color: #fda4af; color: #881337; }
+    #gm-desk-check .gm-dc-live-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    #gm-desk-check .gm-dc-summary { margin: 1rem 0 0; padding: 0.85rem 1rem; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #064e3b; font-size: 0.87rem; font-weight: 600; line-height: 1.48; }
+    #gm-desk-check .gm-dc-routes { margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid #e2ddd4; }
+    #gm-desk-check .gm-dc-routes-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #475569; margin: 0 0 0.6rem; }
+    #gm-desk-check .gm-dc-routes-grid { display: grid; grid-template-columns: 1fr; gap: 0.65rem; }
+    @media (min-width: 600px) {
+      #gm-desk-check .gm-dc-routes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    #gm-desk-check .gm-dc-route-link { display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; min-height: 44px; padding: 0.75rem 0.95rem; border-radius: 10px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; text-decoration: none; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #gm-desk-check .gm-dc-route-link:hover { border-color: var(--dc-accent); background: var(--dc-tint); }
+    #gm-desk-check .gm-dc-routes.is-ready .gm-dc-route-link { border-color: var(--dc-accent); }
+    #gm-desk-check .gm-dc-route-title { font-size: 0.88rem; font-weight: 800; color: var(--dc-accent-dark); line-height: 1.3; }
+    #gm-desk-check .gm-dc-route-desc { font-size: 0.78rem; color: #475569; line-height: 1.4; }
+    @media (max-width: 639px) {
+      #gm-desk-check { padding: 1.05rem; }
+      #gm-desk-check .gm-dc-item { padding: 0.85rem; }
     }
   </style>
 </head>
 <body class="ed-page font-sans text-slate-800 bg-white antialiased">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-brand-700 focus:font-semibold focus:shadow-lg">Skip to main content</a>
+  <div class="gm-read-progress" aria-hidden="true"><div id="gm-read-progress-fill" class="gm-read-progress-fill"></div></div>
 
   <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
@@ -304,11 +381,18 @@
             <button type="button" id="jump-drawer-btn" class="px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-xs font-extrabold text-slate-950 transition cursor-pointer">
               ⚡ Open 35-Item Quick-Fire Test Drawer &darr;
             </button>
+            <button type="button" id="gm-sfx-toggle" aria-pressed="false" title="Toggle subtle sound effects (M)" class="gm-sfx-btn px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-slate-700 transition cursor-pointer">
+              🔊 Sound (M)
+            </button>
+            <button type="button" id="copy-remaining-btn" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white border border-emerald-400/40 transition cursor-pointer">
+              Copy Remaining Items
+            </button>
             <button type="button" id="check-clear-btn" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
               Reset Progress
             </button>
           </div>
         </div>
+        <div id="copy-remaining-status" class="text-xs font-semibold text-emerald-300" role="status" aria-live="polite"></div>
 
         <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
           <div id="checklist-progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
@@ -394,21 +478,30 @@
 
       <!-- 35-Item Quick-Fire Interactive Test Drawer -->
       <section id="quickfire-test-drawer" class="not-prose my-10 rounded-3xl border-2 border-indigo-200 bg-slate-50 overflow-hidden shadow-md">
-        <div class="bg-slate-900 text-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono text-[11px] font-extrabold uppercase tracking-wider mb-1">Interactive Exam Workbench</span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-white"><span id="p4-drawer-count-title">35</span>-Item Quick-Fire Interactive Test Drawer (3–6 Words)</h2>
-            <p class="text-xs sm:text-sm text-slate-300 mt-1">Use <strong>✂️ Strike Out the Echoes</strong>, inspect Steps 2–3, watch the live 3–6 word counter, and click <strong>👁️ Reveal Cambridge Model</strong> to check the official <code>1 mark // 1 mark</code> split.</p>
+        <div class="bg-slate-900 text-white p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono text-[11px] font-extrabold uppercase tracking-wider mb-1">Interactive Exam Workbench</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white"><span id="p4-drawer-count-title">35</span>-Item Quick-Fire Interactive Test Drawer (3–6 Words)</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">Use <strong>✂️ Strike Out the Echoes</strong>, inspect Steps 2–3, watch the live 3–6 word counter, and click <strong>👁️ Reveal Cambridge Model</strong> to check the official <code>1 mark // 1 mark</code> split.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="p4-score-display" class="px-3.5 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 font-mono text-xs font-extrabold">0 / 70 Marks (0 / 35 Solved)</span>
+              <button type="button" id="p4-retry-missed" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-xs font-bold text-amber-300 border border-amber-400/30 transition cursor-pointer">
+                Retry Missed
+              </button>
+              <button type="button" id="drawer-collapse-btn" aria-expanded="true" aria-controls="quickfire-drawer-body" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition cursor-pointer">
+                Collapse Drawer &uarr;
+              </button>
+              <button type="button" id="p4-reset-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
+                Clear All Answers
+              </button>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="p4-score-display" class="px-3.5 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 font-mono text-xs font-extrabold">0 / 70 Marks (0 / 35 Solved)</span>
-            <button type="button" id="drawer-collapse-btn" aria-expanded="true" aria-controls="quickfire-drawer-body" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition cursor-pointer">
-              Collapse Drawer &uarr;
-            </button>
-            <button type="button" id="p4-reset-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
-              Clear All Answers
-            </button>
+          <div class="gm-drawer-track" role="progressbar" aria-label="35-Item Quick-Fire mastery" aria-valuemin="0" aria-valuemax="70" aria-valuenow="0" id="p4-progress-wrap">
+            <div id="p4-progress-bar" class="gm-drawer-fill"></div>
           </div>
+          <p id="p4-filter-status" class="hidden text-xs font-semibold text-emerald-300 mt-2 mb-0" role="status" aria-live="polite"></p>
         </div>
 
         <div id="quickfire-drawer-body" class="p-5 sm:p-6">
@@ -475,6 +568,187 @@
           <div id="c1-50-desk-err" class="belfast-desk-err" role="status" aria-live="polite"></div>
         </form>
       </section>
+
+      <section id="gm-desk-check" class="not-prose" aria-labelledby="gm-desk-check-heading">
+        <div class="gm-dc-head">
+          <div>
+            <p class="gm-dc-kicker">60-Second Desk Check &middot; 3 Part 4 Elimination Calls</p>
+            <h2 id="gm-desk-check-heading" class="gm-dc-title">60-Second Desk Check: Part 4 Elimination Rules</h2>
+            <p class="gm-dc-sub">Run three rapid Cambridge Use of English Part 4 checks on the unchanged key word rule, the 3 to 6 word ceiling (counting contractions as 2 words), and tense/voice echo strikes.</p>
+          </div>
+          <div class="gm-dc-controls">
+            <span id="gm-dc-score" class="gm-dc-score">Score: 0 / 3</span>
+            <button type="button" id="gm-dc-reset" class="gm-dc-reset">Reset Check</button>
+          </div>
+        </div>
+
+        <div class="gm-dc-list">
+          <div class="gm-dc-item" data-dc-q="0" data-correct="1">
+            <p class="gm-dc-tag">1 &middot; Unchanged Key Word Rule</p>
+            <p class="gm-dc-q">Sentence 1: &ldquo;It was pointless for Tom to argue with the referee.&rdquo; Key word: <strong>POINT</strong>. Complete: &ldquo;There _____ with the referee.&rdquo;</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 1 choices">
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>were no points in arguing</span></button>
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>was no point in arguing</span></button>
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>is no point in arguing</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-0" hidden></p>
+          </div>
+
+          <div class="gm-dc-item" data-dc-q="1" data-correct="1">
+            <p class="gm-dc-tag">2 &middot; 3 to 6 Word Ceiling (Contractions = 2 Words)</p>
+            <p class="gm-dc-q">Sentence 1: &ldquo;Liam did not mean to upset anyone during the briefing.&rdquo; Key word: <strong>INTENTION</strong>. Complete: &ldquo;Liam _____ anyone during the briefing.&rdquo;</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 2 choices">
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>didn&rsquo;t have any kind of intention of upsetting</span></button>
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>had no intention of upsetting</span></button>
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>didn&rsquo;t have any intention of upsetting</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-1" hidden></p>
+          </div>
+
+          <div class="gm-dc-item" data-dc-q="2" data-correct="2">
+            <p class="gm-dc-tag">3 &middot; Tense Harmony &amp; Voice Echo Strike</p>
+            <p class="gm-dc-q">Sentence 1: &ldquo;People believe that the architect designed the bridge in 1894.&rdquo; Key word: <strong>BELIEVED</strong>. Complete: &ldquo;The architect _____ the bridge in 1894.&rdquo;</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 3 choices">
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>is believed to design</span></button>
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>was believed to design</span></button>
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>is believed to have designed</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-2" hidden></p>
+          </div>
+        </div>
+
+        <p id="gm-dc-live" class="gm-dc-live-sr" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="gm-dc-summary" class="gm-dc-summary" hidden></div>
+
+        <div id="gm-dc-routes" class="gm-dc-routes">
+          <p class="gm-dc-routes-label">Next Step &middot; Matching Interactive Lab Desks</p>
+          <div class="gm-dc-routes-grid">
+            <a href="part4-elimination-workbench.html?daily=1" class="gm-dc-route-link">
+              <span class="gm-dc-route-title">Today&rsquo;s Part 4 Elimination Workbench &rarr;</span>
+              <span class="gm-dc-route-desc">Strike echoes interactively, track exact word limits, and clear today&rsquo;s seeded Part 4 set.</span>
+            </a>
+            <a href="c1-part4-deconstructor.html" class="gm-dc-route-link">
+              <span class="gm-dc-route-title">C1 Part 4 Deconstructor &rarr;</span>
+              <span class="gm-dc-route-desc">Break full transformations into tense harmony, voice shifts, and 1 + 1 split marks.</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <script>
+        (function () {
+          var root = document.getElementById('gm-desk-check');
+          if (!root) return;
+          var FEEDBACK = [
+            'Never inflect the key word: adding -s ("points") scores zero automatically, and switching to present "is" breaks past tense harmony with "was pointless". "was no point in arguing" hits 5 words cleanly.',
+            'Contractions count as two words in Cambridge marking, so "didn\'t have any intention of upsetting" is 7 words and loses marks. "had no intention of upsetting" sits cleanly at 5 words with INTENTION unchanged.',
+            'Striking the echoes ("the architect", "the bridge in 1894") isolates present belief ("People believe" -> "is believed") plus a finished past event ("designed" -> "to have designed"). Five words, key word unchanged.'
+          ];
+          var items = Array.prototype.slice.call(root.querySelectorAll('.gm-dc-item'));
+          var scoreEl = document.getElementById('gm-dc-score');
+          var resetBtn = document.getElementById('gm-dc-reset');
+          var liveEl = document.getElementById('gm-dc-live');
+          var summaryEl = document.getElementById('gm-dc-summary');
+          var routesEl = document.getElementById('gm-dc-routes');
+          var answered = [false, false, false];
+          var score = 0;
+
+          function recordStudyDay() {
+            try {
+              var d = new Date();
+              var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+              var raw = window.localStorage.getItem('gm_study_days_v1');
+              var arr = raw ? JSON.parse(raw) : [];
+              if (!Array.isArray(arr)) arr = [];
+              if (arr.indexOf(today) === -1) {
+                arr.push(today);
+                arr.sort();
+                if (arr.length > 90) arr = arr.slice(-90);
+                window.localStorage.setItem('gm_study_days_v1', JSON.stringify(arr));
+              }
+            } catch (_) {}
+          }
+
+          function handlePick(qIdx, optIdx) {
+            if (answered[qIdx]) return;
+            var card = items[qIdx];
+            if (!card) return;
+            var correctIdx = parseInt(card.getAttribute('data-correct'), 10);
+            var isCorrect = optIdx === correctIdx;
+            answered[qIdx] = true;
+            if (isCorrect) score += 1;
+
+            var btns = card.querySelectorAll('.gm-dc-opt');
+            btns.forEach(function (btn, idx) {
+              btn.disabled = true;
+              btn.setAttribute('aria-pressed', idx === optIdx ? 'true' : 'false');
+              if (idx === correctIdx) btn.classList.add('is-correct');
+              else if (idx === optIdx) btn.classList.add('is-wrong');
+              else btn.classList.add('is-muted');
+            });
+
+            var fb = document.getElementById('gm-dc-fb-' + qIdx);
+            if (fb) {
+              fb.hidden = false;
+              fb.className = 'gm-dc-fb ' + (isCorrect ? 'is-correct' : 'is-wrong');
+              fb.textContent = (isCorrect ? 'Spot on. ' : 'Not quite. ') + FEEDBACK[qIdx];
+            }
+
+            if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / 3';
+            var doneCount = answered.filter(Boolean).length;
+
+            if (doneCount === 3) {
+              recordStudyDay();
+              var verdict = score === 3
+                ? 'Spot on (3 / 3). Today\'s study check is logged. Take that Part 4 discipline straight into the two Lab desks below.'
+                : score === 2
+                  ? 'Solid read (2 / 3). Today\'s study check is logged. Review the missed elimination rule above, then drill live in the Lab desks below.'
+                  : 'Good warm-up (' + score + ' / 3). Today\'s study check is logged. Study the three Belfast-desk notes above, hit Reset Check for a clean 3 / 3, or jump into the Lab desks below.';
+              if (summaryEl) {
+                summaryEl.hidden = false;
+                summaryEl.textContent = verdict;
+              }
+              if (routesEl) routesEl.classList.add('is-ready');
+              if (liveEl) liveEl.textContent = verdict;
+            } else if (liveEl) {
+              liveEl.textContent = 'Question ' + (qIdx + 1) + ': ' + (isCorrect ? 'Correct. ' : 'Not quite. ') + FEEDBACK[qIdx];
+            }
+          }
+
+          root.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              handlePick(parseInt(btn.getAttribute('data-q'), 10), parseInt(btn.getAttribute('data-opt'), 10));
+            });
+          });
+
+          if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+              answered = [false, false, false];
+              score = 0;
+              items.forEach(function (card, idx) {
+                card.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+                  btn.disabled = false;
+                  btn.setAttribute('aria-pressed', 'false');
+                  btn.classList.remove('is-correct', 'is-wrong', 'is-muted');
+                });
+                var fb = document.getElementById('gm-dc-fb-' + idx);
+                if (fb) {
+                  fb.hidden = true;
+                  fb.textContent = '';
+                  fb.className = 'gm-dc-fb';
+                }
+              });
+              if (scoreEl) scoreEl.textContent = 'Score: 0 / 3';
+              if (summaryEl) {
+                summaryEl.hidden = true;
+                summaryEl.textContent = '';
+              }
+              if (routesEl) routesEl.classList.remove('is-ready');
+              if (liveEl) liveEl.textContent = 'Desk check reset. Ready for Question 1.';
+            });
+          }
+        })();
+      </script>
 
       <section class="not-prose my-10" aria-labelledby="c1-50-faq-heading">
         <h2 id="c1-50-faq-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4">Frequently Asked Questions: Cambridge Use of English Part 4</h2>
@@ -585,6 +859,92 @@
   <script>
     (function() {
       var STORAGE_KEY = 'gareth_c1_50_kwt_mastery_v1';
+
+      // Subtle muteable Web Audio micro-clicks (M shortcut, input-guarded)
+      var SFX_KEY = 'gm_guides_sfx_muted_v1';
+      var sfxMuted = false;
+      var audioCtx = null;
+      try { sfxMuted = localStorage.getItem(SFX_KEY) === '1'; } catch (_) {}
+
+      function playTone(freq, dur, vol, type, delay) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var now = audioCtx.currentTime + (delay || 0);
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.04, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (_) {}
+      }
+
+      function playSfx(kind) {
+        if (sfxMuted) return;
+        if (kind === 'ok') {
+          playTone(587.33, 0.09, 0.045, 'triangle', 0);
+          playTone(880, 0.13, 0.045, 'triangle', 0.07);
+        } else if (kind === 'partial') {
+          playTone(440, 0.09, 0.04, 'triangle', 0);
+          playTone(523.25, 0.1, 0.035, 'triangle', 0.07);
+        } else if (kind === 'err') {
+          playTone(210, 0.12, 0.04, 'sine', 0);
+        } else {
+          playTone(520, 0.045, 0.03, 'sine', 0);
+        }
+      }
+
+      var sfxBtn = document.getElementById('gm-sfx-toggle');
+      function syncSfxBtn() {
+        if (!sfxBtn) return;
+        sfxBtn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
+        sfxBtn.textContent = sfxMuted ? '🔇 Muted (M)' : '🔊 Sound (M)';
+      }
+      function toggleSfxMute() {
+        sfxMuted = !sfxMuted;
+        try { localStorage.setItem(SFX_KEY, sfxMuted ? '1' : '0'); } catch (_) {}
+        syncSfxBtn();
+        if (!sfxMuted) playSfx('tick');
+      }
+      if (sfxBtn) {
+        syncSfxBtn();
+        sfxBtn.addEventListener('click', toggleSfxMute);
+      }
+      document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleSfxMute();
+        }
+      });
+
+      var readFill = document.getElementById('gm-read-progress-fill');
+      if (readFill) {
+        var rafPending = false;
+        function updateReadProgress() {
+          rafPending = false;
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+          readFill.style.width = pct.toFixed(1) + '%';
+        }
+        window.addEventListener('scroll', function() {
+          if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(updateReadProgress);
+          }
+        }, { passive: true });
+        updateReadProgress();
+      }
       var PATTERNS = [
         // 1. Negative & Limiting Inversion (1-10)
         { id: 1, cat: 'inversion', kw: 'SOONER', formula: 'No sooner + had + Subject + Past Participle + than...', example: 'No sooner had the curtain risen than the fire alarm went off.' },
@@ -745,6 +1105,7 @@
             row.classList.toggle('checked-row', cb.checked);
             saveChecked();
             updateProgressUI();
+            playSfx(cb.checked ? 'ok' : 'tick');
             if (currentFilter === 'unmastered') renderPatterns();
           });
 
@@ -756,6 +1117,7 @@
               selfRevBox.classList.toggle('hidden', !hidden);
               selfRevBtn.setAttribute('aria-expanded', hidden ? 'true' : 'false');
               selfRevBtn.textContent = hidden ? '🙈 Hide Cambridge Model' : '👁️ Reveal Cambridge Model';
+              playSfx('tick');
             });
           }
 
@@ -777,6 +1139,7 @@
           btn.setAttribute('aria-pressed', 'true');
           currentFilter = btn.getAttribute('data-filter');
           renderPatterns();
+          playSfx('tick');
         });
       });
 
@@ -827,6 +1190,60 @@
           saveChecked();
           updateProgressUI();
           renderPatterns();
+        });
+      }
+
+      var copyRemBtn = document.getElementById('copy-remaining-btn');
+      var copyRemStatus = document.getElementById('copy-remaining-status');
+      function fallbackCopyText(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+      if (copyRemBtn) {
+        copyRemBtn.addEventListener('click', function() {
+          var remaining = PATTERNS.filter(function(p) { return !checkedMap[p.id]; });
+          var lines = [];
+          if (remaining.length === 0) {
+            lines.push('50 C1/C2 Key Word Transformations Checklist: All 50 / 50 patterns mastered!');
+            lines.push('Source: https://garethenglish.com/c1-50-key-word-transformations-checklist.html');
+          } else {
+            lines.push('Remaining C1/C2 Key Word Transformation Patterns (' + remaining.length + ' / ' + PATTERNS.length + ' to master):');
+            lines.push('Source: https://garethenglish.com/c1-50-key-word-transformations-checklist.html');
+            lines.push('');
+            remaining.forEach(function(p) {
+              lines.push('#' + p.id + ' [' + p.kw + '] (' + p.cat + '): ' + p.formula + ' | Example: "' + p.example + '"');
+            });
+          }
+          var payload = lines.join('\n');
+          var finish = function(ok) {
+            if (ok) {
+              var orig = 'Copy Remaining Items';
+              copyRemBtn.textContent = 'Copied!';
+              if (copyRemStatus) copyRemStatus.textContent = remaining.length === 0 ? 'Completion note copied to clipboard.' : ('Copied ' + remaining.length + ' remaining patterns to clipboard.');
+              playSfx('ok');
+              window.setTimeout(function() {
+                copyRemBtn.textContent = orig;
+                if (copyRemStatus) copyRemStatus.textContent = '';
+              }, 2200);
+            } else if (copyRemStatus) {
+              copyRemStatus.textContent = 'Copy blocked by browser settings.';
+            }
+          };
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(payload).then(function() { finish(true); }, function() { finish(fallbackCopyText(payload)); });
+          } else {
+            finish(fallbackCopyText(payload));
+          }
         });
       }
 
@@ -1373,6 +1790,10 @@
       var p4Container = document.getElementById('p4-drill-container');
       var p4FiltersEl = document.getElementById('p4-drawer-filters');
       var p4ScoreEl = document.getElementById('p4-score-display');
+      var p4BarEl = document.getElementById('p4-progress-bar');
+      var p4BarWrapEl = document.getElementById('p4-progress-wrap');
+      var p4FilterStatusEl = document.getElementById('p4-filter-status');
+      var p4RetryMissedBtn = document.getElementById('p4-retry-missed');
       var p4ResetBtn = document.getElementById('p4-reset-btn');
       var p4TitleCountEl = document.getElementById('p4-drawer-count-title');
       var p4NoteCountEl = document.getElementById('c1-50-drawer-count-note');
@@ -1478,7 +1899,14 @@
           if (m === 2) solvedC += 1;
         });
         var maxMarks = DRILL_ITEMS.length * 2;
+        var pct = maxMarks > 0 ? Math.round((totalM / maxMarks) * 100) : 0;
         if (p4ScoreEl) p4ScoreEl.textContent = totalM + ' / ' + maxMarks + ' Marks (' + solvedC + ' / ' + DRILL_ITEMS.length + ' Solved)';
+        if (p4BarEl) p4BarEl.style.width = pct + '%';
+        if (p4BarWrapEl) {
+          p4BarWrapEl.setAttribute('aria-valuemax', String(maxMarks));
+          p4BarWrapEl.setAttribute('aria-valuenow', String(totalM));
+        }
+        applyDrawerCategoryFilter();
       }
 
       function normalise(str) {
@@ -1495,34 +1923,64 @@
 
       function applyDrawerCategoryFilter() {
         if (!p4Container) return;
+        var shown = 0;
         p4Container.querySelectorAll('[data-drill-cat]').forEach(function(card) {
           var cat = card.getAttribute('data-drill-cat');
-          var show = drawerCategoryFilter === 'all' || cat === drawerCategoryFilter;
+          var num = parseInt(card.getAttribute('data-drill-num'), 10);
+          var show = true;
+          if (drawerCategoryFilter === 'incomplete') {
+            show = p4Marks[num] !== 2;
+          } else if (drawerCategoryFilter !== 'all') {
+            show = cat === drawerCategoryFilter;
+          }
           card.classList.toggle('hidden', !show);
+          if (show) shown += 1;
         });
+        if (p4FilterStatusEl) {
+          if (drawerCategoryFilter === 'incomplete' && shown === 0) {
+            p4FilterStatusEl.textContent = 'All ' + DRILL_ITEMS.length + ' Quick-Fire items are mastered (2/2 marks). Click All to review every item.';
+            p4FilterStatusEl.classList.remove('hidden');
+          } else if (drawerCategoryFilter === 'incomplete') {
+            p4FilterStatusEl.textContent = 'Showing ' + shown + ' incomplete Quick-Fire item' + (shown === 1 ? '' : 's') + '.';
+            p4FilterStatusEl.classList.remove('hidden');
+          } else {
+            p4FilterStatusEl.classList.add('hidden');
+            p4FilterStatusEl.textContent = '';
+          }
+        }
+      }
+
+      function setDrawerFilter(catKey) {
+        drawerCategoryFilter = catKey;
+        if (p4FiltersEl) {
+          p4FiltersEl.querySelectorAll('.kwt-drawer-filter-btn').forEach(function(b) {
+            var isSel = b.getAttribute('data-drawer-filter') === catKey;
+            b.classList.toggle('active', isSel);
+            b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+          });
+        }
+        applyDrawerCategoryFilter();
       }
 
       if (p4FiltersEl) {
-        var catOrder = ['all', 'inversion', 'unreal', 'passive', 'cleft', 'collocation'];
+        var catOrder = ['all', 'inversion', 'unreal', 'passive', 'cleft', 'collocation', 'incomplete'];
         catOrder.forEach(function(catKey) {
-          var count = catKey === 'all'
-            ? DRILL_ITEMS.length
-            : DRILL_ITEMS.filter(function(it) { return it.cat === catKey; }).length;
+          var labelText;
+          if (catKey === 'all') labelText = 'All (' + DRILL_ITEMS.length + ')';
+          else if (catKey === 'incomplete') labelText = 'Incomplete / Missed Only';
+          else {
+            var count = DRILL_ITEMS.filter(function(it) { return it.cat === catKey; }).length;
+            labelText = CAT_LABELS[catKey] + ' (' + count + ')';
+          }
           var fBtn = document.createElement('button');
           fBtn.type = 'button';
           fBtn.className = 'kwt-drawer-filter-btn' + (catKey === 'all' ? ' active' : '');
           fBtn.setAttribute('data-drawer-filter', catKey);
           fBtn.setAttribute('aria-pressed', catKey === 'all' ? 'true' : 'false');
-          fBtn.textContent = (catKey === 'all' ? 'All' : CAT_LABELS[catKey]) + ' (' + count + ')';
+          fBtn.textContent = labelText;
           fBtn.addEventListener('click', function() {
-            drawerCategoryFilter = catKey;
-            p4FiltersEl.querySelectorAll('.kwt-drawer-filter-btn').forEach(function(b) {
-              b.classList.remove('active');
-              b.setAttribute('aria-pressed', 'false');
-            });
-            fBtn.classList.add('active');
-            fBtn.setAttribute('aria-pressed', 'true');
-            applyDrawerCategoryFilter();
+            setDrawerFilter(catKey);
+            playSfx('tick');
           });
           p4FiltersEl.appendChild(fBtn);
         });
@@ -1535,6 +1993,7 @@
           var card = document.createElement('div');
           card.className = 'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm';
           card.setAttribute('data-drill-cat', item.cat);
+          card.setAttribute('data-drill-num', String(item.num));
           card.innerHTML =
             '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
               '<div class="flex flex-wrap items-center gap-2">' +
@@ -1596,6 +2055,7 @@
             deficits.forEach(function(el) { el.classList.toggle('highlighted', !isStruck); });
             strikeBtn.setAttribute('aria-pressed', !isStruck ? 'true' : 'false');
             strikeBtn.textContent = isStruck ? '✂️ Strike Out the Echoes' : '↺ Restore Sentence';
+            playSfx('tick');
           });
 
           input.addEventListener('input', function() {
@@ -1626,6 +2086,7 @@
               updateP4Score();
               fb.classList.add('text-rose-700');
               fb.textContent = 'Type 3 to 6 words including ' + item.kw + ' before checking.';
+              playSfx('err');
               return;
             }
             if (kwInfo.status !== 'intact') {
@@ -1635,6 +2096,7 @@
               fb.textContent = kwInfo.status === 'mutated'
                 ? '✗ 0 / 2 Marks · Keyword Guard: You altered "' + kwInfo.mutated + '" instead of "' + item.kw + '". Changing even one letter of the keyword scores 0 marks.'
                 : '✗ 0 / 2 Marks · Keyword Guard: You must include the exact unchanged keyword "' + item.kw + '".';
+              playSfx('err');
               return;
             }
             if (wc < 3 || wc > 6) {
@@ -1642,6 +2104,7 @@
               updateP4Score();
               fb.classList.add('text-rose-700');
               fb.textContent = '✗ 0 / 2 Marks · Word Count Violation: Your answer is ' + wc + ' Cambridge words (contractions like didn\'t count as 2 words; strictly 3 to 6 words required).';
+              playSfx('err');
               return;
             }
             var isMatch = item.accepted.some(function(ans) { return normalise(ans) === val; });
@@ -1656,6 +2119,7 @@
               p4Marks[item.num] = 2;
               fb.classList.add('text-emerald-700');
               fb.textContent = '✓ Full 2 / 2 Marks (1 mark // 1 mark)! ' + wc + ' Cambridge words, keyword ' + item.kw + ' unchanged.';
+              playSfx('ok');
             } else {
               var p1Exact = item.part1.some(function(p) {
                 var np = normalise(p);
@@ -1669,18 +2133,22 @@
                 p4Marks[item.num] = 1;
                 fb.classList.add('text-amber-700');
                 fb.textContent = '½ 1 / 2 Marks (Left half ✓ | Right half ✗): Check the preposition, verb form, or complement after the split.';
+                playSfx('partial');
               } else if (!p1Exact && p2Exact) {
                 p4Marks[item.num] = 1;
                 fb.classList.add('text-amber-700');
                 fb.textContent = '½ 1 / 2 Marks (Left half ✗ | Right half ✓): Check the opening structure, tense, or inversion before the split.';
+                playSfx('partial');
               } else if (p1Exact && p2Exact) {
                 p4Marks[item.num] = 1;
                 fb.classList.add('text-amber-700');
                 fb.textContent = '½ 1 / 2 Marks (Split frames ✓ | Middle join ✗): Both ends match, but check for extra or misplaced words between the two halves.';
+                playSfx('partial');
               } else {
                 p4Marks[item.num] = 0;
                 fb.classList.add('text-rose-700');
                 fb.textContent = '✗ 0 / 2 Marks: Valid word count (' + wc + ') and unchanged keyword (' + item.kw + '), but neither half matches the required C1 frame. Click "👁️ Reveal Cambridge Model" below.';
+                playSfx('err');
               }
             }
             updateP4Score();
@@ -1698,10 +2166,48 @@
         });
       }
 
+      if (p4RetryMissedBtn) {
+        p4RetryMissedBtn.addEventListener('click', function() {
+          if (drawerBody && drawerBody.classList.contains('hidden')) {
+            drawerBody.classList.remove('hidden');
+            if (drawerCollapseBtn) {
+              drawerCollapseBtn.setAttribute('aria-expanded', 'true');
+              drawerCollapseBtn.textContent = 'Collapse Drawer ↑';
+            }
+          }
+          var firstCard = null;
+          DRILL_ITEMS.forEach(function(item) {
+            var card = p4Container ? p4Container.querySelector('[data-drill-num="' + item.num + '"]') : null;
+            if (!card) return;
+            var m = p4Marks[item.num];
+            if (m !== 2) {
+              if (typeof m === 'number') {
+                delete p4Marks[item.num];
+                delete p4Attempts[item.num];
+                var inp = card.querySelector('.p4-input');
+                var fb = card.querySelector('.p4-feedback');
+                if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input')); }
+                if (fb) { fb.classList.add('hidden'); fb.textContent = ''; }
+              }
+              if (!firstCard) firstCard = card;
+            }
+          });
+          setDrawerFilter('incomplete');
+          updateP4Score();
+          if (firstCard) {
+            firstCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            var firstInp = firstCard.querySelector('.p4-input');
+            if (firstInp) firstInp.focus();
+          }
+          playSfx('tick');
+        });
+      }
+
       if (p4ResetBtn) {
         p4ResetBtn.addEventListener('click', function() {
           p4Marks = {};
           p4Attempts = {};
+          setDrawerFilter('all');
           updateP4Score();
           document.querySelectorAll('.p4-input').forEach(function(inp) {
             inp.value = '';
@@ -1721,6 +2227,7 @@
             btn.setAttribute('aria-expanded', 'false');
             btn.textContent = '👁️ Reveal Cambridge Model';
           });
+          playSfx('tick');
         });
       }
 
@@ -1739,6 +2246,7 @@
             btn.setAttribute('aria-expanded', 'true');
             btn.textContent = '🙈 Hide Cambridge Model';
           }
+          playSfx('tick');
         });
       });
 

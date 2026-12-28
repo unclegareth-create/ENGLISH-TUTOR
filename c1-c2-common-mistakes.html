@@ -96,7 +96,49 @@
   <link rel="stylesheet" href="style.min.css?v=15">
   
   <style>
+    [hidden] { display: none !important; }
     :focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
+    .bg-slate-900 :focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .mistake-mastery-bar {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #1e293b;
+      border-radius: 1rem;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0 1.25rem;
+    }
+    .mistake-card {
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .mistake-card.is-mastered {
+      background-color: #ecfdf5 !important;
+      border-color: #6ee7b7 !important;
+    }
+    .mistake-check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .mistake-card.is-mastered .mistake-check-pill {
+      border-color: #10b981;
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .mistake-mastery-cb {
+      width: 16px;
+      height: 16px;
+      accent-color: #059669;
+      cursor: pointer;
+    }
     details > summary { cursor: pointer; list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
     .sprint-clinic { --sprint-accent: #be123c; --sprint-accent-dark: #9f1239; --sprint-tint: #fff1f2; --sprint-border: #fda4af; background: #f8fafc; border: 2px solid var(--sprint-border); border-radius: 1rem; padding: 1.5rem; margin: 2rem 0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); }
@@ -135,10 +177,94 @@
     .desk-link-title { font-size: 0.9rem; font-weight: 800; line-height: 1.3; }
     .desk-link-desc { font-size: 0.76rem; color: #475569; line-height: 1.45; }
     .desk-link-card.is-primary .desk-link-desc { color: #cbd5e1; }
+    .gm-read-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; pointer-events: none; background: transparent; }
+    .gm-read-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #be123c, #0284c7); transition: width 0.12s linear; }
+    .gm-mastery-track { width: 100%; height: 8px; border-radius: 9999px; background: #1e293b; overflow: hidden; }
+    .gm-mastery-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #34d399, #fb7185); transition: width 0.28s ease; }
+    .gm-sprint-track { width: 100%; height: 6px; border-radius: 9999px; background: #e2e8f0; overflow: hidden; margin-bottom: 1rem; }
+    .gm-sprint-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #be123c, #fb7185); transition: width 0.25s ease; }
+    .clinic-model-drawer { display: none; }
+    .clinic-model-drawer.open { display: block; animation: cmFadeIn 0.22s ease-out; }
+    @keyframes cmFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .gm-sfx-btn[aria-pressed="true"] { color: #94a3b8; border-color: #475569; }
+    @media (max-width: 768px) {
+      header a:not(.hidden), nav a:not(.hidden), footer nav a:not(.hidden), main button:not(.hidden), .sprint-btn, .sprint-opt, .clinic-filter-btn, .clinic-action-btn, #clinic-retry-missed, #clinic-reset-btn, #gm-sfx-toggle, #cm-copy-remaining-btn, #cm-reset-btn, .mistake-check-pill { min-height: 44px; }
+      header a:not(.hidden), nav a:not(.hidden) { display: inline-flex; align-items: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+    /* 60-Second Desk Check */
+    #gm-desk-check {
+      --dc-accent: #be123c;
+      --dc-accent-dark: #9f1239;
+      --dc-tint: #fff1f2;
+      --dc-border: #fecdd3;
+      --dc-card-bg: #faf8f4;
+      --dc-item-bg: #ffffff;
+      background: var(--dc-card-bg);
+      border: 1px solid #d6cfc3;
+      border-top: 4px solid var(--dc-accent);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin: 2.5rem 0;
+      box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.08);
+      color: #0f172a;
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    #gm-desk-check *, #gm-desk-check *::before, #gm-desk-check *::after { box-sizing: border-box; }
+    #gm-desk-check .gm-dc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.9rem; margin-bottom: 1.15rem; }
+    #gm-desk-check .gm-dc-kicker { display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dc-accent-dark); background: var(--dc-tint); border: 1px solid var(--dc-border); padding: 0.2rem 0.65rem; border-radius: 999px; margin: 0 0 0.45rem; }
+    #gm-desk-check .gm-dc-title { font-size: 1.35rem; font-weight: 800; line-height: 1.25; color: #0f172a; margin: 0 0 0.3rem; letter-spacing: -0.015em; }
+    #gm-desk-check .gm-dc-sub { font-size: 0.88rem; line-height: 1.5; color: #475569; margin: 0; max-width: 60ch; }
+    #gm-desk-check .gm-dc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; flex-shrink: 0; }
+    #gm-desk-check .gm-dc-score { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 0.85rem; border-radius: 10px; background: #0f172a; color: #f8fafc; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+    #gm-desk-check .gm-dc-reset { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.45rem 0.9rem; border-radius: 10px; background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #gm-desk-check .gm-dc-reset:hover { border-color: var(--dc-accent); background: var(--dc-tint); color: var(--dc-accent-dark); }
+    #gm-desk-check .gm-dc-list { display: flex; flex-direction: column; gap: 0.9rem; }
+    #gm-desk-check .gm-dc-item { background: var(--dc-item-bg); border: 1px solid #e2ddd4; border-radius: 12px; padding: 1.05rem; }
+    #gm-desk-check .gm-dc-tag { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dc-accent-dark); margin: 0 0 0.35rem; }
+    #gm-desk-check .gm-dc-q { font-size: 0.93rem; font-weight: 700; line-height: 1.45; color: #0f172a; margin: 0 0 0.75rem; }
+    #gm-desk-check .gm-dc-options { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+    #gm-desk-check .gm-dc-opt { display: flex; width: 100%; min-height: 44px; align-items: flex-start; justify-content: flex-start; gap: 0.65rem; padding: 0.68rem 0.85rem; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; font-size: 0.86rem; font-weight: 500; line-height: 1.42; text-align: left; cursor: pointer; overflow-wrap: anywhere; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #gm-desk-check .gm-dc-opt:hover:not(:disabled) { border-color: var(--dc-accent); background: var(--dc-tint); }
+    #gm-desk-check .gm-dc-opt:disabled { cursor: default; }
+    #gm-desk-check .gm-dc-opt.is-correct { border-color: #047857; background: #ecfdf5; color: #064e3b; }
+    #gm-desk-check .gm-dc-opt.is-wrong { border-color: #be123c; background: #fff1f2; color: #881337; }
+    #gm-desk-check .gm-dc-opt.is-muted { opacity: 0.62; }
+    #gm-desk-check .gm-dc-key { flex-shrink: 0; width: 1.45rem; height: 1.45rem; border-radius: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.72rem; font-weight: 800; color: #334155; display: inline-flex; align-items: center; justify-content: center; margin-top: 0.05rem; }
+    #gm-desk-check .gm-dc-opt.is-correct .gm-dc-key { background: #047857; border-color: #047857; color: #ffffff; }
+    #gm-desk-check .gm-dc-opt.is-wrong .gm-dc-key { background: #be123c; border-color: #be123c; color: #ffffff; }
+    #gm-desk-check .gm-dc-fb { margin: 0.7rem 0 0; padding: 0.65rem 0.85rem; border-radius: 9px; font-size: 0.83rem; line-height: 1.48; border: 1px solid #cbd5e1; }
+    #gm-desk-check .gm-dc-fb.is-correct { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
+    #gm-desk-check .gm-dc-fb.is-wrong { background: #fff1f2; border-color: #fda4af; color: #881337; }
+    #gm-desk-check .gm-dc-live-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    #gm-desk-check .gm-dc-summary { margin: 1rem 0 0; padding: 0.85rem 1rem; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #064e3b; font-size: 0.87rem; font-weight: 600; line-height: 1.48; }
+    #gm-desk-check .gm-dc-routes { margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid #e2ddd4; }
+    #gm-desk-check .gm-dc-routes-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #475569; margin: 0 0 0.6rem; }
+    #gm-desk-check .gm-dc-routes-grid { display: grid; grid-template-columns: 1fr; gap: 0.65rem; }
+    @media (min-width: 600px) {
+      #gm-desk-check .gm-dc-routes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    #gm-desk-check .gm-dc-route-link { display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; min-height: 44px; padding: 0.75rem 0.95rem; border-radius: 10px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; text-decoration: none; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #gm-desk-check .gm-dc-route-link:hover { border-color: var(--dc-accent); background: var(--dc-tint); }
+    #gm-desk-check .gm-dc-routes.is-ready .gm-dc-route-link { border-color: var(--dc-accent); }
+    #gm-desk-check .gm-dc-route-title { font-size: 0.88rem; font-weight: 800; color: var(--dc-accent-dark); line-height: 1.3; }
+    #gm-desk-check .gm-dc-route-desc { font-size: 0.78rem; color: #475569; line-height: 1.4; }
+    @media (max-width: 639px) {
+      #gm-desk-check { padding: 1.05rem; }
+      #gm-desk-check .gm-dc-item { padding: 0.85rem; }
+    }
   </style>
 </head>
 <body class="ed-page font-sans text-slate-800 bg-white antialiased">
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="gm-read-progress" aria-hidden="true"><div id="gm-read-progress-fill" class="gm-read-progress-fill"></div></div>
   <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
       <a href="/" class="font-bold tracking-tight text-slate-900 flex items-center gap-2">
@@ -205,12 +331,36 @@
 
       <h2>The 10 Culprits &amp; The Linguistic Fix</h2>
 
-      <div class="not-prose space-y-6 my-8">
+      <div class="not-prose mistake-mastery-bar" aria-label="10 common mistakes mastery tracker">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-300 block">Your Saved Habit Tracker (localStorage)</span>
+            <span id="cm-progress-label" class="text-base font-extrabold text-white">0 / 10 mastered (0%)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="cm-copy-remaining-btn" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition cursor-pointer">
+              Copy Remaining Items
+            </button>
+            <button type="button" id="cm-reset-btn" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition cursor-pointer">
+              Reset
+            </button>
+          </div>
+        </div>
+        <div class="gm-mastery-track mt-2.5" role="progressbar" aria-label="Common mistakes mastery progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="cm-progress-wrap">
+          <div id="cm-progress-fill" class="gm-mastery-fill"></div>
+        </div>
+        <div id="cm-copy-status" class="text-xs font-semibold text-emerald-300 mt-1.5" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="not-prose space-y-6 my-8" id="common-mistakes-cards">
         <!-- Error 1 -->
-        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
-          <div class="flex items-center justify-between mb-2">
+        <div class="mistake-card p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Mistake 1: Preposition vs. Infinitive Marker</span>
-            <span class="text-xs text-slate-500">Grammar Category: Verb Patterns</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Verb Patterns</span>
+              <label class="mistake-check-pill"><input type="checkbox" class="mistake-mastery-cb" data-mistake-id="m1" data-mistake-text="Mistake 1: look forward to + -ing (not 'look forward to meet'; use 'look forward to meeting')" aria-label="Mark Mistake 1 mastered" /><span>Mastered</span></label>
+            </div>
           </div>
           <div class="space-y-1 text-sm font-mono mb-3">
             <p class="text-red-600 line-through">❌ I look forward to meet you next week.</p>
@@ -222,10 +372,13 @@
         </div>
 
         <!-- Error 2 -->
-        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
-          <div class="flex items-center justify-between mb-2">
+        <div class="mistake-card p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Mistake 2: The Transitive Verb Fallacy</span>
-            <span class="text-xs text-slate-500">Grammar Category: Prepositions</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Prepositions</span>
+              <label class="mistake-check-pill"><input type="checkbox" class="mistake-mastery-cb" data-mistake-id="m2" data-mistake-text="Mistake 2: discuss [topic] (not 'discuss about the budget'; use 'discuss the budget' or 'talk about')" aria-label="Mark Mistake 2 mastered" /><span>Mastered</span></label>
+            </div>
           </div>
           <div class="space-y-1 text-sm font-mono mb-3">
             <p class="text-red-600 line-through">❌ We need to discuss about the budget.</p>
@@ -237,10 +390,13 @@
         </div>
 
         <!-- Error 3 -->
-        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
-          <div class="flex items-center justify-between mb-2">
+        <div class="mistake-card p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Mistake 3: L1 Preposition Interference</span>
-            <span class="text-xs text-slate-500">Grammar Category: Dependent Prepositions</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Dependent Prepositions</span>
+              <label class="mistake-check-pill"><input type="checkbox" class="mistake-mastery-cb" data-mistake-id="m3" data-mistake-text="Mistake 3: depend on / upon (not 'depends of the weather'; use 'depends on the weather')" aria-label="Mark Mistake 3 mastered" /><span>Mastered</span></label>
+            </div>
           </div>
           <div class="space-y-1 text-sm font-mono mb-3">
             <p class="text-red-600 line-through">❌ The outcome depends of the weather.</p>
@@ -252,10 +408,13 @@
         </div>
 
         <!-- Error 4 -->
-        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
-          <div class="flex items-center justify-between mb-2">
+        <div class="mistake-card p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Mistake 4: Pluralising Mass/Uncountable Nouns</span>
-            <span class="text-xs text-slate-500">Grammar Category: Noun Morphology</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Noun Morphology</span>
+              <label class="mistake-check-pill"><input type="checkbox" class="mistake-mastery-cb" data-mistake-id="m4" data-mistake-text="Mistake 4: Uncountable nouns take no -s (pieces of advice / information, not 'advices' or 'informations')" aria-label="Mark Mistake 4 mastered" /><span>Mastered</span></label>
+            </div>
           </div>
           <div class="space-y-1 text-sm font-mono mb-3">
             <p class="text-red-600 line-through">❌ She gave me several useful advices and informations.</p>
@@ -267,10 +426,13 @@
         </div>
 
         <!-- Error 5 -->
-        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
-          <div class="flex items-center justify-between mb-2">
+        <div class="mistake-card p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Mistake 5: Suggesting With an Infinitive</span>
-            <span class="text-xs text-slate-500">Grammar Category: Subjunctive / Gerund</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Subjunctive / Gerund</span>
+              <label class="mistake-check-pill"><input type="checkbox" class="mistake-mastery-cb" data-mistake-id="m5" data-mistake-text="Mistake 5: suggest + -ing / suggest that [subject] + base verb (not 'suggested me to apply')" aria-label="Mark Mistake 5 mastered" /><span>Mastered</span></label>
+            </div>
           </div>
           <div class="space-y-1 text-sm font-mono mb-3">
             <p class="text-red-600 line-through">❌ He suggested me to apply for the job.</p>
@@ -282,10 +444,13 @@
         </div>
 
         <!-- Error 6 -->
-        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
-          <div class="flex items-center justify-between mb-2">
+        <div class="mistake-card p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Mistake 6: The "Despite Of" Blunder</span>
-            <span class="text-xs text-slate-500">Grammar Category: Concessive Linkers</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Concessive Linkers</span>
+              <label class="mistake-check-pill"><input type="checkbox" class="mistake-mastery-cb" data-mistake-id="m6" data-mistake-text="Mistake 6: despite + noun/-ing or in spite of (never 'despite of')" aria-label="Mark Mistake 6 mastered" /><span>Mastered</span></label>
+            </div>
           </div>
           <div class="space-y-1 text-sm font-mono mb-3">
             <p class="text-red-600 line-through">❌ Despite of working late, she finished on time.</p>
@@ -297,10 +462,13 @@
         </div>
 
         <!-- Error 7 -->
-        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
-          <div class="flex items-center justify-between mb-2">
+        <div class="mistake-card p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Mistake 7: Spatial Prepositions on Metaphors</span>
-            <span class="text-xs text-slate-500">Grammar Category: Fixed Idioms</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Fixed Idioms</span>
+              <label class="mistake-check-pill"><input type="checkbox" class="mistake-mastery-cb" data-mistake-id="m7" data-mistake-text="Mistake 7: on the other hand (not 'in the other hand')" aria-label="Mark Mistake 7 mastered" /><span>Mastered</span></label>
+            </div>
           </div>
           <div class="space-y-1 text-sm font-mono mb-3">
             <p class="text-red-600 line-through">❌ In the other hand, remote work has drawbacks.</p>
@@ -312,10 +480,13 @@
         </div>
 
         <!-- Error 8 -->
-        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
-          <div class="flex items-center justify-between mb-2">
+        <div class="mistake-card p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Mistake 8: The Redundant Tautology</span>
-            <span class="text-xs text-slate-500">Grammar Category: Stylistic Register</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Stylistic Register</span>
+              <label class="mistake-check-pill"><input type="checkbox" class="mistake-mastery-cb" data-mistake-id="m8" data-mistake-text="Mistake 8: Avoid double opinion markers (use 'In my view' or 'I would argue', not 'In my personal opinion, I think')" aria-label="Mark Mistake 8 mastered" /><span>Mastered</span></label>
+            </div>
           </div>
           <div class="space-y-1 text-sm font-mono mb-3">
             <p class="text-red-600 line-through">❌ In my personal opinion, I think that the policy is flawed.</p>
@@ -327,10 +498,13 @@
         </div>
 
         <!-- Error 9 -->
-        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
-          <div class="flex items-center justify-between mb-2">
+        <div class="mistake-card p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Mistake 9: Orphaned "As Far As"</span>
-            <span class="text-xs text-slate-500">Grammar Category: Clause Syntax</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Clause Syntax</span>
+              <label class="mistake-check-pill"><input type="checkbox" class="mistake-mastery-cb" data-mistake-id="m9" data-mistake-text="Mistake 9: as far as [X] is concerned / goes (or 'as for [X]'; never orphan 'as far as [X], ...')" aria-label="Mark Mistake 9 mastered" /><span>Mastered</span></label>
+            </div>
           </div>
           <div class="space-y-1 text-sm font-mono mb-3">
             <p class="text-red-600 line-through">❌ As far as the delivery, it was delayed.</p>
@@ -342,10 +516,13 @@
         </div>
 
         <!-- Error 10 -->
-        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
-          <div class="flex items-center justify-between mb-2">
+        <div class="mistake-card p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Mistake 10: Inversion Correlation Confusion</span>
-            <span class="text-xs text-slate-500">Grammar Category: Advanced Inversion</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Advanced Inversion</span>
+              <label class="mistake-check-pill"><input type="checkbox" class="mistake-mastery-cb" data-mistake-id="m10" data-mistake-text="Mistake 10: Hardly / Scarcely had I... when... vs No sooner had I... than..." aria-label="Mark Mistake 10 mastered" /><span>Mastered</span></label>
+            </div>
           </div>
           <div class="space-y-1 text-sm font-mono mb-3">
             <p class="text-red-600 line-through">❌ Hardly had I stepped outside than it began to rain.</p>
@@ -356,6 +533,122 @@
           </p>
         </div>
       </div>
+
+      <script>
+        (function () {
+          var STORAGE_KEY = 'gm_common_mistakes_v1';
+          var boxes = Array.prototype.slice.call(document.querySelectorAll('.mistake-mastery-cb[data-mistake-id]'));
+          var labelEl = document.getElementById('cm-progress-label');
+          var fillEl = document.getElementById('cm-progress-fill');
+          var wrapEl = document.getElementById('cm-progress-wrap');
+          var resetBtn = document.getElementById('cm-reset-btn');
+          var copyBtn = document.getElementById('cm-copy-remaining-btn');
+          var statusEl = document.getElementById('cm-copy-status');
+          var state = {};
+
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) state = parsed;
+            }
+          } catch (e) {
+            state = {};
+          }
+
+          function save() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          }
+
+          function syncUI() {
+            var done = 0;
+            boxes.forEach(function (cb) {
+              var id = cb.getAttribute('data-mistake-id');
+              var checked = Boolean(state[id]);
+              cb.checked = checked;
+              var card = cb.closest('.mistake-card');
+              if (card) card.classList.toggle('is-mastered', checked);
+              if (checked) done += 1;
+            });
+            var total = boxes.length;
+            var pct = total ? Math.round((done / total) * 100) : 0;
+            if (labelEl) labelEl.textContent = done + ' / ' + total + ' mastered (' + pct + '%)';
+            if (fillEl) fillEl.style.width = pct + '%';
+            if (wrapEl) wrapEl.setAttribute('aria-valuenow', String(done));
+          }
+
+          boxes.forEach(function (cb) {
+            cb.addEventListener('change', function () {
+              state[cb.getAttribute('data-mistake-id')] = cb.checked;
+              save();
+              syncUI();
+            });
+          });
+
+          if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+              state = {};
+              save();
+              syncUI();
+              if (statusEl) statusEl.textContent = 'Habit tracker reset.';
+              window.setTimeout(function () { if (statusEl) statusEl.textContent = ''; }, 1800);
+            });
+          }
+
+          function fallbackCopy(text) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            return ok;
+          }
+
+          if (copyBtn) {
+            copyBtn.addEventListener('click', function () {
+              var remaining = boxes.filter(function (cb) { return !state[cb.getAttribute('data-mistake-id')]; });
+              var lines = [];
+              if (remaining.length === 0) {
+                lines.push('10 Common C1/C2 Grammar Mistakes: All 10 / 10 habits mastered!');
+                lines.push('Source: https://garethenglish.com/c1-c2-common-mistakes.html');
+              } else {
+                lines.push('Remaining C1/C2 Grammar Habits to Fix (' + remaining.length + ' / ' + boxes.length + '):');
+                lines.push('Source: https://garethenglish.com/c1-c2-common-mistakes.html');
+                lines.push('');
+                remaining.forEach(function (cb) {
+                  lines.push('- ' + cb.getAttribute('data-mistake-text'));
+                });
+              }
+              var payload = lines.join('\n');
+              var doneCopy = function (ok) {
+                if (ok) {
+                  copyBtn.textContent = 'Copied!';
+                  if (statusEl) statusEl.textContent = remaining.length === 0 ? 'Completion note copied to clipboard.' : ('Copied ' + remaining.length + ' remaining habits to clipboard.');
+                  window.setTimeout(function () {
+                    copyBtn.textContent = 'Copy Remaining Items';
+                    if (statusEl) statusEl.textContent = '';
+                  }, 2200);
+                } else if (statusEl) {
+                  statusEl.textContent = 'Copy blocked by browser settings.';
+                }
+              };
+              if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(payload).then(function () { doneCopy(true); }, function () { doneCopy(fallbackCopy(payload)); });
+              } else {
+                doneCopy(fallbackCopy(payload));
+              }
+            });
+          }
+
+          syncUI();
+        })();
+      </script>
 
       <h2>How to Rewire a Fossilised Habit in 14 Days</h2>
       <p>Do not attempt to fix all ten simultaneously. If you try to police ten grammatical rules at once in the middle of a meeting, your train of thought will stall and you will freeze up. Instead, follow this simple ear-training routine:</p>
@@ -388,6 +681,7 @@
           </div>
         </div>
 
+        <div class="gm-sprint-track" aria-hidden="true"><div id="fossil-sprint-bar-fill" class="gm-sprint-fill"></div></div>
         <div id="fossil-sprint-stage" class="sprint-stage"></div>
         <div id="fossil-sprint-live" class="sprint-feedback is-info hidden" role="status" aria-live="polite" aria-atomic="true"></div>
       </section>
@@ -457,6 +751,7 @@
           var progressEl = document.getElementById('fossil-sprint-progress');
           var scoreEl = document.getElementById('fossil-sprint-score');
           var clockEl = document.getElementById('fossil-sprint-clock');
+          var barFillEl = document.getElementById('fossil-sprint-bar-fill');
           var timerBtn = document.getElementById('fossil-sprint-timer-btn');
           var replayBtn = document.getElementById('fossil-sprint-replay-btn');
           if (!stageEl || !liveEl) return;
@@ -473,6 +768,10 @@
           function updateHeader() {
             if (progressEl) progressEl.textContent = finished ? 'Sprint Complete' : 'Item ' + (idx + 1) + ' of ' + SPRINT_ITEMS.length;
             if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / ' + SPRINT_ITEMS.length;
+            if (barFillEl) {
+              var doneCount = finished ? SPRINT_ITEMS.length : (idx + (answered ? 1 : 0));
+              barFillEl.style.width = Math.round((doneCount / SPRINT_ITEMS.length) * 100) + '%';
+            }
             if (clockEl) {
               clockEl.textContent = secondsLeft + 's';
               clockEl.classList.toggle('is-low', secondsLeft <= 15);
@@ -543,6 +842,7 @@
             var item = SPRINT_ITEMS[idx];
             var isRight = choiceIdx === item.correct;
             if (isRight) score += 1;
+            if (typeof window.gmPlaySfx === 'function') window.gmPlaySfx(isRight ? 'ok' : 'err');
             updateHeader();
 
             var btns = stageEl.querySelectorAll('.sprint-opt');
@@ -649,34 +949,232 @@
         </div>
 
         <!-- Score Bar & Category Filters -->
-        <div class="my-6 p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-800 shadow-md">
-          <div class="flex items-center gap-3">
-            <span class="px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-400/30 text-rose-300 font-mono text-xs font-bold">RED-PEN CLINIC</span>
-            <span id="clinic-score-text" class="text-sm font-bold text-slate-100">0 / 15 Traps Eliminated</span>
+        <div class="my-6 p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-md space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-400/30 text-rose-300 font-mono text-xs font-bold">RED-PEN CLINIC</span>
+              <span id="clinic-score-text" class="text-sm font-bold text-slate-100">0 / 15 Traps Eliminated (0%)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="clinic-retry-missed" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 text-xs font-bold transition cursor-pointer">
+                Retry Missed
+              </button>
+              <button type="button" id="gm-sfx-toggle" aria-pressed="false" title="Toggle subtle sound effects (M)" class="gm-sfx-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-bold transition cursor-pointer">
+                🔊 Sound (M)
+              </button>
+              <button type="button" id="clinic-reset-btn" class="px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-700/50 text-xs font-bold transition cursor-pointer">
+                Reset All
+              </button>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" data-clinic-filter="all" class="clinic-filter-btn px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-extrabold transition cursor-pointer">
+          <div class="gm-mastery-track" role="progressbar" aria-label="15-Item Red-Pen Clinic mastery" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="clinic-progress-wrap">
+            <div id="clinic-progress-bar" class="gm-mastery-fill"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter clinic traps">
+            <button type="button" aria-pressed="true" data-clinic-filter="all" class="clinic-filter-btn px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-extrabold transition cursor-pointer">
               All (15)
             </button>
-            <button type="button" data-clinic-filter="verbs" class="clinic-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition cursor-pointer">
+            <button type="button" aria-pressed="false" data-clinic-filter="verbs" class="clinic-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition cursor-pointer">
               Verb Patterns &amp; Preps (6)
             </button>
-            <button type="button" data-clinic-filter="inversions" class="clinic-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition cursor-pointer">
+            <button type="button" aria-pressed="false" data-clinic-filter="inversions" class="clinic-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition cursor-pointer">
               Inversions &amp; Subjunctives (5)
             </button>
-            <button type="button" data-clinic-filter="nouns" class="clinic-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition cursor-pointer">
+            <button type="button" aria-pressed="false" data-clinic-filter="nouns" class="clinic-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition cursor-pointer">
               Uncountables &amp; Linkers (4)
             </button>
-            <button type="button" id="clinic-reset-btn" class="px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-700/50 text-xs font-bold transition cursor-pointer">
-              Reset All
+            <button type="button" aria-pressed="false" data-clinic-filter="incomplete" class="clinic-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 text-xs font-bold transition cursor-pointer">
+              Incomplete Only
             </button>
           </div>
+          <p id="clinic-filter-status" class="hidden text-xs font-semibold text-emerald-300 m-0" role="status" aria-live="polite"></p>
         </div>
 
         <div id="clinic-items-container" class="space-y-5">
           <!-- Populated dynamically by RedPenClinic -->
         </div>
       </section>
+
+      <section id="gm-desk-check" class="not-prose" aria-labelledby="gm-desk-check-heading">
+        <div class="gm-dc-head">
+          <div>
+            <p class="gm-dc-kicker">60-Second Desk Check &middot; 3 Fossilised Slip Traps</p>
+            <h2 id="gm-desk-check-heading" class="gm-dc-title">60-Second Desk Check: C1/C2 Common Mistakes</h2>
+            <p class="gm-dc-sub">Test your red-pen radar on three high-frequency fossilised slips that quietly cap C1/C2 drafts: <em>despite of</em>, uncountable nouns, and <em>suggest + that-clause</em>.</p>
+          </div>
+          <div class="gm-dc-controls">
+            <span id="gm-dc-score" class="gm-dc-score">Score: 0 / 3</span>
+            <button type="button" id="gm-dc-reset" class="gm-dc-reset">Reset Check</button>
+          </div>
+        </div>
+
+        <div class="gm-dc-list">
+          <div class="gm-dc-item" data-dc-q="0" data-correct="1">
+            <p class="gm-dc-tag">1 &middot; Despite vs In Spite Of</p>
+            <p class="gm-dc-q">Which opening sentence handles concession cleanly without a fossilised preposition slip?</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 1 choices">
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>Despite of the late budget cut, the museum opened its summer exhibition on schedule.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>Despite the late budget cut, the museum opened its summer exhibition on schedule.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>Despite that the budget was cut late, the museum opened its summer exhibition on schedule.</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-0" hidden></p>
+          </div>
+
+          <div class="gm-dc-item" data-dc-q="1" data-correct="2">
+            <p class="gm-dc-tag">2 &middot; Uncountable Equipment &amp; Research</p>
+            <p class="gm-dc-q">Which sentence keeps high-frequency uncountable academic nouns grammatically watertight?</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 2 choices">
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>Recent researches suggest that outdated lab equipments slow down clinical trials.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>The university ordered three new laboratory equipments to support its latest researches.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>Recent research suggests that outdated laboratory equipment slows down clinical trials.</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-1" hidden></p>
+          </div>
+
+          <div class="gm-dc-item" data-dc-q="2" data-correct="1">
+            <p class="gm-dc-tag">3 &middot; Suggest + That-Clause</p>
+            <p class="gm-dc-q">Which recommendation avoids the classic indirect-object trap after <em>suggest</em>?</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 3 choices">
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>Her supervisor suggested her to revise the literature review before Friday.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>Her supervisor suggested that she revise the literature review before Friday.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>Her supervisor suggested her revising the literature review before Friday.</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-2" hidden></p>
+          </div>
+        </div>
+
+        <p id="gm-dc-live" class="gm-dc-live-sr" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="gm-dc-summary" class="gm-dc-summary" hidden></div>
+
+        <div id="gm-dc-routes" class="gm-dc-routes">
+          <p class="gm-dc-routes-label">Next Step &middot; Matching Interactive Lab Desks</p>
+          <div class="gm-dc-routes-grid">
+            <a href="fossilised-c1-traps-drill.html" class="gm-dc-route-link">
+              <span class="gm-dc-route-title">Fossilised C1 Traps Drill &rarr;</span>
+              <span class="gm-dc-route-desc">Clear stubborn despite-of, uncountable, and verb-pattern slips across focused red-pen calls.</span>
+            </a>
+            <a href="red-pen-speedrun.html?daily=1" class="gm-dc-route-link">
+              <span class="gm-dc-route-title">Today&rsquo;s Red-Pen Speedrun &rarr;</span>
+              <span class="gm-dc-route-desc">Catch fossilised C1/C2 accuracy traps in today&rsquo;s seeded Belfast proofing run.</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <script>
+        (function () {
+          var root = document.getElementById('gm-desk-check');
+          if (!root) return;
+          var FEEDBACK = [
+            '"Despite" takes a noun phrase or -ing clause directly with zero "of" and zero bare "that"-clause. If you need a full clause, write "despite the fact that" or switch cleanly to "although".',
+            '"Research" and "equipment" are strictly uncountable in standard academic English: never add -s, and keep the verb singular. Count them with "studies" or "pieces of equipment".',
+            '"Suggest" never takes "someone + to-infinitive". Follow it with a that-clause ("suggested that she revise / should revise") or a direct gerund ("suggested revising").'
+          ];
+          var items = Array.prototype.slice.call(root.querySelectorAll('.gm-dc-item'));
+          var scoreEl = document.getElementById('gm-dc-score');
+          var resetBtn = document.getElementById('gm-dc-reset');
+          var liveEl = document.getElementById('gm-dc-live');
+          var summaryEl = document.getElementById('gm-dc-summary');
+          var routesEl = document.getElementById('gm-dc-routes');
+          var answered = [false, false, false];
+          var score = 0;
+
+          function recordStudyDay() {
+            try {
+              var d = new Date();
+              var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+              var raw = window.localStorage.getItem('gm_study_days_v1');
+              var arr = raw ? JSON.parse(raw) : [];
+              if (!Array.isArray(arr)) arr = [];
+              if (arr.indexOf(today) === -1) {
+                arr.push(today);
+                arr.sort();
+                if (arr.length > 90) arr = arr.slice(-90);
+                window.localStorage.setItem('gm_study_days_v1', JSON.stringify(arr));
+              }
+            } catch (_) {}
+          }
+
+          function handlePick(qIdx, optIdx) {
+            if (answered[qIdx]) return;
+            var card = items[qIdx];
+            if (!card) return;
+            var correctIdx = parseInt(card.getAttribute('data-correct'), 10);
+            var isCorrect = optIdx === correctIdx;
+            answered[qIdx] = true;
+            if (isCorrect) score += 1;
+
+            var btns = card.querySelectorAll('.gm-dc-opt');
+            btns.forEach(function (btn, idx) {
+              btn.disabled = true;
+              btn.setAttribute('aria-pressed', idx === optIdx ? 'true' : 'false');
+              if (idx === correctIdx) btn.classList.add('is-correct');
+              else if (idx === optIdx) btn.classList.add('is-wrong');
+              else btn.classList.add('is-muted');
+            });
+
+            var fb = document.getElementById('gm-dc-fb-' + qIdx);
+            if (fb) {
+              fb.hidden = false;
+              fb.className = 'gm-dc-fb ' + (isCorrect ? 'is-correct' : 'is-wrong');
+              fb.textContent = (isCorrect ? 'Spot on. ' : 'Not quite. ') + FEEDBACK[qIdx];
+            }
+
+            if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / 3';
+            var doneCount = answered.filter(Boolean).length;
+
+            if (doneCount === 3) {
+              recordStudyDay();
+              var verdict = score === 3
+                ? 'Spot on (3 / 3). Today\'s study check is logged. Take that clean red-pen eye into the two Lab desks below.'
+                : score === 2
+                  ? 'Solid read (2 / 3). Today\'s study check is logged. Review the missed fossilised trap above, then drill it live in the Lab desks below.'
+                  : 'Good warm-up (' + score + ' / 3). Today\'s study check is logged. Study the three Belfast-desk notes above, hit Reset Check for a clean 3 / 3, or jump into the Lab desks below.';
+              if (summaryEl) {
+                summaryEl.hidden = false;
+                summaryEl.textContent = verdict;
+              }
+              if (routesEl) routesEl.classList.add('is-ready');
+              if (liveEl) liveEl.textContent = verdict;
+            } else if (liveEl) {
+              liveEl.textContent = 'Question ' + (qIdx + 1) + ': ' + (isCorrect ? 'Correct. ' : 'Not quite. ') + FEEDBACK[qIdx];
+            }
+          }
+
+          root.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              handlePick(parseInt(btn.getAttribute('data-q'), 10), parseInt(btn.getAttribute('data-opt'), 10));
+            });
+          });
+
+          if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+              answered = [false, false, false];
+              score = 0;
+              items.forEach(function (card, idx) {
+                card.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+                  btn.disabled = false;
+                  btn.setAttribute('aria-pressed', 'false');
+                  btn.classList.remove('is-correct', 'is-wrong', 'is-muted');
+                });
+                var fb = document.getElementById('gm-dc-fb-' + idx);
+                if (fb) {
+                  fb.hidden = true;
+                  fb.textContent = '';
+                  fb.className = 'gm-dc-fb';
+                }
+              });
+              if (scoreEl) scoreEl.textContent = 'Score: 0 / 3';
+              if (summaryEl) {
+                summaryEl.hidden = true;
+                summaryEl.textContent = '';
+              }
+              if (routesEl) routesEl.classList.remove('is-ready');
+              if (liveEl) liveEl.textContent = 'Desk check reset. Ready for Question 1.';
+            });
+          }
+        })();
+      </script>
 
       <section class="not-prose my-10" aria-labelledby="mistakes-faq-heading">
         <h2 id="mistakes-faq-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4">Frequently Asked Questions: C1 &amp; C2 Grammar Accuracy</h2>
@@ -1012,32 +1510,199 @@
       ];
 
       var clinicSolved = {};
+      var clinicMissed = {};
       var currentCat = 'all';
       var containerEl = document.getElementById('clinic-items-container');
       var scoreEl = document.getElementById('clinic-score-text');
+      var barEl = document.getElementById('clinic-progress-bar');
+      var barWrapEl = document.getElementById('clinic-progress-wrap');
+      var statusEl = document.getElementById('clinic-filter-status');
+
+      // Subtle muteable Web Audio micro-clicks (M shortcut, input-guarded)
+      var SFX_KEY = 'gm_guides_sfx_muted_v1';
+      var sfxMuted = false;
+      var audioCtx = null;
+      try { sfxMuted = localStorage.getItem(SFX_KEY) === '1'; } catch (_) {}
+
+      function playTone(freq, dur, vol, type, delay) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var now = audioCtx.currentTime + (delay || 0);
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.04, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (_) {}
+      }
+
+      window.gmPlaySfx = function(kind) {
+        if (sfxMuted) return;
+        if (kind === 'ok') {
+          playTone(587.33, 0.09, 0.045, 'triangle', 0);
+          playTone(880, 0.13, 0.045, 'triangle', 0.07);
+        } else if (kind === 'err') {
+          playTone(210, 0.12, 0.04, 'sine', 0);
+        } else {
+          playTone(520, 0.045, 0.03, 'sine', 0);
+        }
+      };
+
+      var sfxBtn = document.getElementById('gm-sfx-toggle');
+      function syncSfxBtn() {
+        if (!sfxBtn) return;
+        sfxBtn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
+        sfxBtn.textContent = sfxMuted ? '🔇 Muted (M)' : '🔊 Sound (M)';
+      }
+      function toggleSfxMute() {
+        sfxMuted = !sfxMuted;
+        try { localStorage.setItem(SFX_KEY, sfxMuted ? '1' : '0'); } catch (_) {}
+        syncSfxBtn();
+        if (!sfxMuted) window.gmPlaySfx('tick');
+      }
+      if (sfxBtn) {
+        syncSfxBtn();
+        sfxBtn.addEventListener('click', toggleSfxMute);
+      }
+      document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleSfxMute();
+        }
+      });
+
+      var readFill = document.getElementById('gm-read-progress-fill');
+      if (readFill) {
+        var rafPending = false;
+        function updateReadProgress() {
+          rafPending = false;
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+          readFill.style.width = pct.toFixed(1) + '%';
+        }
+        window.addEventListener('scroll', function() {
+          if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(updateReadProgress);
+          }
+        }, { passive: true });
+        updateReadProgress();
+      }
+
+      var NON_POSSESSIVE_S = {
+        it: 1, he: 1, she: 1, that: 1, there: 1, here: 1, what: 1, who: 1,
+        where: 1, when: 1, why: 1, how: 1, let: 1, this: 1, someone: 1,
+        somebody: 1, everyone: 1, everybody: 1, nobody: 1, everything: 1
+      };
+
+      function countExamWords(str) {
+        var cleaned = (str || '').replace(/[\u2018\u2019\u02BC`]/g, "'").trim();
+        if (!cleaned) return 0;
+        var count = 0;
+        cleaned.split(/\s+/).forEach(function(rawTok) {
+          var tok = rawTok.toLowerCase().replace(/^[^a-z0-9'-]+|[^a-z0-9'-]+$/g, '');
+          if (!tok) return;
+          if (tok === 'cannot') count += 1;
+          else if (/[a-z]n't$/i.test(tok) || /[a-z]'(?:m|re|ve|ll|d)$/i.test(tok)) count += 2;
+          else if (/'s$/i.test(tok) && NON_POSSESSIVE_S[tok.slice(0, -2)]) count += 2;
+          else count += 1;
+        });
+        return count;
+      }
+
+      function cleanKwToken(rawTok) {
+        var t = String(rawTok || '').replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+        if (!t) return '';
+        t = t.replace(/'+$/, '');
+        if (!/^'(?:d|m|re|ve|ll|s)$/.test(t)) t = t.replace(/^'+/, '');
+        return t;
+      }
+
+      function inspectKeyword(str, kw) {
+        var tokens = (str || '').replace(/[\u2018\u2019\u02BC`]/g, "'").toLowerCase().split(/\s+/).map(cleanKwToken).filter(Boolean);
+        var target = kw.toLowerCase();
+        if (tokens.indexOf(target) !== -1) return { status: 'intact', mutated: null };
+        var stem = target.replace(/(er|est|ed|ing|e|s)$/, '');
+        var last = target.slice(-1);
+        var yStem = target.slice(-1) === 'y' ? target.slice(0, -1) : null;
+        var inflections = ['s', 'es', 'ed', 'd', 'ing', 'er', 'est', "'s"];
+        var mutated = tokens.find(function(t) {
+          if (t === target || t.length < 3) return false;
+          if (inflections.some(function(sx) { return t === target + sx; })) return true;
+          if (t === target + last + 'ed' || t === target + last + 'ing') return true;
+          if (yStem !== null && (t === yStem + 'ied' || t === yStem + 'ies')) return true;
+          if (stem.length >= 4 && (t === stem || t === stem + 'e' || inflections.some(function(sx) { return t === stem + sx; }))) return true;
+          return false;
+        });
+        return mutated ? { status: 'mutated', mutated: mutated } : { status: 'missing', mutated: null };
+      }
+
+      function applyClinicFilter() {
+        if (!containerEl) return;
+        var shown = 0;
+        containerEl.querySelectorAll('[data-clinic-card]').forEach(function(card) {
+          var id = parseInt(card.getAttribute('data-clinic-card'), 10);
+          var cat = card.getAttribute('data-clinic-cat');
+          var hide = false;
+          if (currentCat === 'incomplete') {
+            hide = Boolean(clinicSolved[id]);
+          } else if (currentCat !== 'all') {
+            hide = cat !== currentCat;
+          }
+          card.classList.toggle('hidden', hide);
+          if (!hide) shown += 1;
+        });
+        if (statusEl) {
+          if (currentCat === 'incomplete' && shown === 0) {
+            statusEl.textContent = 'All 15 fossilised traps eliminated. Click All (15) to review every card.';
+            statusEl.classList.remove('hidden');
+          } else if (currentCat === 'incomplete') {
+            statusEl.textContent = 'Showing ' + shown + ' incomplete trap' + (shown === 1 ? '' : 's') + '.';
+            statusEl.classList.remove('hidden');
+          } else {
+            statusEl.classList.add('hidden');
+            statusEl.textContent = '';
+          }
+        }
+      }
 
       function updateClinicScore() {
         var count = Object.keys(clinicSolved).filter(function(k) { return clinicSolved[k]; }).length;
+        var pct = Math.round((count / CLINIC_ITEMS.length) * 100);
         if (scoreEl) {
-          scoreEl.textContent = count + ' / ' + CLINIC_ITEMS.length + ' Traps Eliminated';
+          scoreEl.textContent = count + ' / ' + CLINIC_ITEMS.length + ' Traps Eliminated (' + pct + '%)';
         }
+        if (barEl) barEl.style.width = pct + '%';
+        if (barWrapEl) barWrapEl.setAttribute('aria-valuenow', String(count));
+        applyClinicFilter();
       }
 
       function renderClinicItems() {
         if (!containerEl) return;
-        var filtered = currentCat === 'all'
-          ? CLINIC_ITEMS
-          : CLINIC_ITEMS.filter(function(item) { return item.cat === currentCat; });
-
-        containerEl.innerHTML = filtered.map(function(item) {
+        containerEl.innerHTML = CLINIC_ITEMS.map(function(item) {
           return (
-            '<div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6 shadow-sm" id="clinic-card-' + item.id + '">' +
+            '<div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6 shadow-sm" data-clinic-card="' + item.id + '" data-clinic-cat="' + item.cat + '" id="clinic-card-' + item.id + '">' +
               '<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">' +
                 '<div class="flex items-center gap-2 flex-wrap">' +
                   '<span class="text-xs font-mono font-extrabold px-2.5 py-1 rounded-md bg-slate-900 text-amber-300 border border-slate-700">KEY WORD: ' + item.keyword + '</span>' +
                   '<span class="text-xs font-extrabold uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full">' + item.trapName + '</span>' +
                 '</div>' +
-                '<span id="clinic-count-' + item.id + '" class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">0 words (3–6 required)</span>' +
+                '<div class="flex flex-wrap items-center gap-1.5">' +
+                  '<span id="clinic-count-' + item.id + '" class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 border border-slate-300">0 / 3–6 words</span>' +
+                  '<span id="clinic-kw-' + item.id + '" class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 border border-slate-300">' + item.keyword + ': waiting</span>' +
+                '</div>' +
               '</div>' +
               '<div class="bg-slate-900 text-sky-300 font-mono text-xs p-3 rounded-xl mb-3 border border-slate-800">' +
                 '<strong>Blueprint:</strong> ' + item.formula +
@@ -1046,22 +1711,33 @@
               '<p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Red-Pen C1/C2 Correction (3–6 words including ' + item.keyword + '):</p>' +
               '<div class="flex flex-wrap items-center gap-2 text-sm sm:text-base text-slate-900 font-semibold bg-white p-3.5 rounded-xl border border-slate-300 mb-3.5">' +
                 '<span>' + item.pre + '</span>' +
-                '<input type="text" id="clinic-input-' + item.id + '" data-clinic-id="' + item.id + '" placeholder="3–6 words incl. ' + item.keyword + '..." class="flex-1 min-w-[210px] px-3 py-1.5 rounded-lg border border-sky-400 bg-sky-50/40 font-mono text-sm text-slate-900 focus:outline-none focus:border-sky-600" />' +
+                '<input type="text" id="clinic-input-' + item.id + '" data-clinic-id="' + item.id + '" aria-label="Red-pen correction for item ' + item.id + '" placeholder="3–6 words incl. ' + item.keyword + '..." class="flex-1 w-full sm:w-auto min-w-0 max-w-full px-3 py-1.5 rounded-lg border border-sky-400 bg-sky-50/40 font-mono text-sm text-slate-900 focus:outline-none focus:border-sky-600" />' +
                 '<span>' + item.post + '</span>' +
               '</div>' +
               '<div class="flex flex-wrap items-center gap-2">' +
-                '<button type="button" data-clinic-check="' + item.id + '" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition cursor-pointer">✓ Check Fix</button>' +
-                '<button type="button" data-clinic-reveal="' + item.id + '" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">👁️ Reveal Cambridge Model</button>' +
+                '<button type="button" data-clinic-check="' + item.id + '" class="clinic-action-btn px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition cursor-pointer">✓ Check Fix</button>' +
+                '<button type="button" data-clinic-reveal="' + item.id + '" aria-expanded="false" aria-controls="clinic-model-' + item.id + '" class="clinic-action-btn px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">👁️ Reveal Cambridge Model</button>' +
               '</div>' +
               '<div id="clinic-fb-' + item.id + '" class="hidden mt-3.5 p-4 rounded-xl border text-xs sm:text-sm leading-relaxed"></div>' +
+              '<div id="clinic-model-' + item.id + '" class="clinic-model-drawer mt-3.5 p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-xs sm:text-sm leading-relaxed">' +
+                '<div class="font-extrabold text-emerald-800 mb-1">👁️ Cambridge C1/C2 Model Fix:</div>' +
+                '<p class="font-mono text-xs sm:text-sm bg-white px-3 py-1 rounded-lg border border-emerald-200 inline-block mb-1.5"><strong>1 mark // 1 mark:</strong> ' + item.modelSplit + '</p>' +
+                '<p>' + item.note + '</p>' +
+              '</div>' +
             '</div>'
           );
         }).join('');
 
         containerEl.querySelectorAll('[data-clinic-id]').forEach(function(inp) {
+          var id = parseInt(inp.getAttribute('data-clinic-id'), 10);
           inp.addEventListener('input', function() {
-            var id = parseInt(inp.getAttribute('data-clinic-id'), 10);
             onClinicInput(id);
+          });
+          inp.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              checkClinicItem(id);
+            }
           });
         });
 
@@ -1075,35 +1751,45 @@
         containerEl.querySelectorAll('[data-clinic-reveal]').forEach(function(btn) {
           btn.addEventListener('click', function() {
             var id = parseInt(btn.getAttribute('data-clinic-reveal'), 10);
-            revealClinicItem(id);
+            revealClinicItem(id, btn);
           });
         });
+
+        applyClinicFilter();
       }
 
       function onClinicInput(id) {
         var item = CLINIC_ITEMS.find(function(i) { return i.id === id; });
         var inp = document.getElementById('clinic-input-' + id);
         var badge = document.getElementById('clinic-count-' + id);
-        if (!item || !inp || !badge) return;
+        var kwBadge = document.getElementById('clinic-kw-' + id);
+        if (!item || !inp || !badge || !kwBadge) return;
 
-        var raw = inp.value.trim();
-        var words = raw ? raw.split(/\s+/) : [];
-        var count = words.length;
-        var upper = words.map(function(w) { return w.replace(/[^a-zA-Z']/g, '').toUpperCase(); });
-        var hasKw = upper.indexOf(item.keyword) !== -1;
+        var raw = inp.value;
+        var count = countExamWords(raw);
+        var kwInfo = inspectKeyword(raw, item.keyword);
 
+        badge.textContent = count + ' / 3–6 words';
         if (count === 0) {
-          badge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700';
-          badge.textContent = '0 words (3–6 required)';
-        } else if (!hasKw) {
-          badge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
-          badge.textContent = count + 'w • Missing unchanged ' + item.keyword;
+          badge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 border border-slate-300';
         } else if (count >= 3 && count <= 6) {
           badge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
-          badge.textContent = count + ' words • ' + item.keyword + ' intact ✓';
         } else {
-          badge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300';
-          badge.textContent = count + ' words (Must be 3–6 words)';
+          badge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+        }
+
+        if (!raw.trim()) {
+          kwBadge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 border border-slate-300';
+          kwBadge.textContent = item.keyword + ': waiting';
+        } else if (kwInfo.status === 'intact') {
+          kwBadge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+          kwBadge.textContent = '✓ ' + item.keyword + ' intact';
+        } else if (kwInfo.status === 'mutated') {
+          kwBadge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+          kwBadge.textContent = '✗ ' + kwInfo.mutated + ' ≠ ' + item.keyword;
+        } else {
+          kwBadge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+          kwBadge.textContent = '✗ ' + item.keyword + ' missing';
         }
       }
 
@@ -1113,77 +1799,129 @@
         var fb = document.getElementById('clinic-fb-' + id);
         if (!item || !inp || !fb) return;
 
-        var clean = inp.value.trim().toLowerCase().replace(/\s+/g, ' ');
-        var words = clean ? clean.split(' ') : [];
-        var upper = words.map(function(w) { return w.replace(/[^a-z']/g, '').toUpperCase(); });
-        var hasKw = upper.indexOf(item.keyword) !== -1;
+        var raw = inp.value;
+        var clean = raw.replace(/[\u2018\u2019\u02BC`]/g, "'").trim().toLowerCase().replace(/[.,!?;:]+$/g, '').replace(/\s+/g, ' ');
+        var wc = countExamWords(raw);
+        var kwInfo = inspectKeyword(raw, item.keyword);
 
         fb.classList.remove('hidden');
 
-        if (!hasKw) {
-          fb.className = 'mt-3.5 p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm leading-relaxed';
-          fb.innerHTML = '<strong>Keyword Guard:</strong> Keep <code class="font-mono font-bold">' + item.keyword + '</code> completely unchanged inside your 3–6 word answer.';
+        if (!clean) {
+          fb.className = 'mt-3.5 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm leading-relaxed';
+          fb.innerHTML = 'Type 3 to 6 words including <code class="font-mono font-bold">' + item.keyword + '</code> before checking.';
+          window.gmPlaySfx('err');
           return;
         }
 
-        if (words.length < 3 || words.length > 6) {
+        if (kwInfo.status !== 'intact') {
+          clinicMissed[id] = true;
+          fb.className = 'mt-3.5 p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm leading-relaxed';
+          fb.innerHTML = kwInfo.status === 'mutated'
+            ? '<strong>Keyword Guard:</strong> You altered <code class="font-mono font-bold">' + kwInfo.mutated + '</code> instead of <code class="font-mono font-bold">' + item.keyword + '</code>. Keep the keyword unchanged.'
+            : '<strong>Keyword Guard:</strong> Keep <code class="font-mono font-bold">' + item.keyword + '</code> completely unchanged inside your 3–6 word answer.';
+          window.gmPlaySfx('err');
+          return;
+        }
+
+        if (wc < 3 || wc > 6) {
+          clinicMissed[id] = true;
           fb.className = 'mt-3.5 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm leading-relaxed';
-          fb.innerHTML = '<strong>Word Count Guard:</strong> You wrote <strong>' + words.length + ' words</strong>. Cambridge Part 4 requires strictly between <strong>3 and 6 words</strong>.';
+          fb.innerHTML = '<strong>Word Count Guard:</strong> You wrote <strong>' + wc + ' Cambridge words</strong>. Part 4 requires strictly between <strong>3 and 6 words</strong> (contractions count as 2).';
+          window.gmPlaySfx('err');
           return;
         }
 
         if (item.valid.indexOf(clean) !== -1) {
           clinicSolved[id] = true;
+          delete clinicMissed[id];
           updateClinicScore();
           fb.className = 'mt-3.5 p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-xs sm:text-sm leading-relaxed';
           fb.innerHTML = '<div class="font-extrabold text-emerald-800 mb-1">✓ Fossilised Trap Eliminated! (2 / 2 Marks)</div>' +
             '<p class="font-mono text-xs sm:text-sm bg-white px-3 py-1 rounded-lg border border-emerald-200 inline-block mb-1.5"><strong>1 mark // 1 mark:</strong> ' + item.modelSplit + '</p>' +
             '<p>' + item.note + '</p>';
+          window.gmPlaySfx('ok');
         } else {
+          clinicMissed[id] = true;
           fb.className = 'mt-3.5 p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm leading-relaxed';
           fb.innerHTML = '<strong>Not quite:</strong> Check the Blueprint formula above, or click <em>👁️ Reveal Cambridge Model</em> to see the exact 2-mark structure.';
+          window.gmPlaySfx('err');
         }
       }
 
-      function revealClinicItem(id) {
-        var item = CLINIC_ITEMS.find(function(i) { return i.id === id; });
-        var inp = document.getElementById('clinic-input-' + id);
-        var fb = document.getElementById('clinic-fb-' + id);
-        if (!item || !inp || !fb) return;
+      function revealClinicItem(id, btn) {
+        var drawer = document.getElementById('clinic-model-' + id);
+        if (!drawer || !btn) return;
+        var isOpen = drawer.classList.contains('open');
+        drawer.classList.toggle('open', !isOpen);
+        btn.setAttribute('aria-expanded', !isOpen ? 'true' : 'false');
+        btn.textContent = isOpen ? '👁️ Reveal Cambridge Model' : '🙈 Hide Cambridge Model';
+        window.gmPlaySfx('tick');
+      }
 
-        inp.value = item.modelClean;
-        onClinicInput(id);
-        clinicSolved[id] = true;
-        updateClinicScore();
-
-        fb.classList.remove('hidden');
-        fb.className = 'mt-3.5 p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-xs sm:text-sm leading-relaxed';
-        fb.innerHTML = '<div class="font-extrabold text-emerald-800 mb-1">👁️ Cambridge C1/C2 Model Fix:</div>' +
-          '<p class="font-mono text-xs sm:text-sm bg-white px-3 py-1 rounded-lg border border-emerald-200 inline-block mb-1.5"><strong>1 mark // 1 mark:</strong> ' + item.modelSplit + '</p>' +
-          '<p>' + item.note + '</p>';
+      function setClinicFilter(cat) {
+        currentCat = cat || 'all';
+        document.querySelectorAll('.clinic-filter-btn').forEach(function(b) {
+          var isSel = b.getAttribute('data-clinic-filter') === currentCat;
+          b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+          if (isSel) {
+            b.className = 'clinic-filter-btn px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-extrabold transition cursor-pointer';
+          } else if (b.getAttribute('data-clinic-filter') === 'incomplete') {
+            b.className = 'clinic-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 text-xs font-bold transition cursor-pointer';
+          } else {
+            b.className = 'clinic-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition cursor-pointer';
+          }
+        });
+        applyClinicFilter();
       }
 
       document.querySelectorAll('.clinic-filter-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
-          currentCat = btn.getAttribute('data-clinic-filter') || 'all';
-          document.querySelectorAll('.clinic-filter-btn').forEach(function(b) {
-            b.className = 'clinic-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition cursor-pointer';
-          });
-          btn.className = 'clinic-filter-btn px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-extrabold transition cursor-pointer';
-          renderClinicItems();
+          setClinicFilter(btn.getAttribute('data-clinic-filter') || 'all');
+          window.gmPlaySfx('tick');
         });
       });
+
+      var retryBtn = document.getElementById('clinic-retry-missed');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', function() {
+          var firstId = null;
+          CLINIC_ITEMS.forEach(function(item) {
+            if (!clinicSolved[item.id]) {
+              if (clinicMissed[item.id]) {
+                delete clinicMissed[item.id];
+                var inp = document.getElementById('clinic-input-' + item.id);
+                var fb = document.getElementById('clinic-fb-' + item.id);
+                if (inp) { inp.value = ''; onClinicInput(item.id); }
+                if (fb) { fb.classList.add('hidden'); fb.innerHTML = ''; }
+              }
+              if (firstId === null) firstId = item.id;
+            }
+          });
+          setClinicFilter('incomplete');
+          if (firstId !== null) {
+            var card = document.getElementById('clinic-card-' + firstId);
+            var inpEl = document.getElementById('clinic-input-' + firstId);
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (inpEl) inpEl.focus();
+          }
+          window.gmPlaySfx('tick');
+        });
+      }
 
       var resetBtn = document.getElementById('clinic-reset-btn');
       if (resetBtn) {
         resetBtn.addEventListener('click', function() {
           clinicSolved = {};
-          updateClinicScore();
+          clinicMissed = {};
+          setClinicFilter('all');
           renderClinicItems();
+          updateClinicScore();
+          window.gmPlaySfx('tick');
         });
       }
 
       renderClinicItems();
+      updateClinicScore();
     })();
   </script>
   <!-- Sticky Bottom Quick Booking Bar -->

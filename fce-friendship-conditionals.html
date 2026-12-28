@@ -51,8 +51,22 @@
       --text: #292524;
       --muted: #78716c;
     }
+    [hidden] { display: none !important; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    :focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
+    .control-strip :focus-visible, header :focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
     body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 2rem 1rem; }
+    .gm-read-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; pointer-events: none; background: transparent; }
+    .gm-read-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #92400e, #d97706); transition: width 0.12s linear; }
+    .score-bar-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; margin-top: 0.45rem; }
+    .score-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fbbf24, #34d399); transition: width 0.28s ease; }
+    .control-strip { background: var(--dark); color: #f5f5f4; border-radius: 14px; padding: 0.85rem 1.15rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; }
+    .control-strip-btns { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .btn-ghost-dark { background: #292524; color: #f5f5f4; border: 1px solid #57534e; padding: 0.48rem 0.85rem; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease; }
+    .btn-ghost-dark:hover { background: #44403c; }
+    .btn-ghost-dark.active-filter { background: #f59e0b; color: #1c1917; border-color: #f59e0b; }
+    .btn-ghost-dark[aria-pressed="true"].sfx-btn { color: #a8a29e; }
+    .is-hidden { display: none !important; }
     .container { max-width: 920px; margin: 0 auto; }
 
     /* Hero Banner */
@@ -405,7 +419,11 @@
       font-size: 0.86rem;
       color: #064e3b;
     }
-    .reveal-panel.open { display: block; }
+    .reveal-panel.open { display: block; animation: fceCondFade 0.22s ease-out; }
+    @keyframes fceCondFade {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .footer-cta {
       background: var(--amber-light);
@@ -454,6 +472,7 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
+      min-height: 44px;
       padding: 0.58rem 0.8rem;
       border: 1.5px solid #d6d3d1;
       border-radius: 8px;
@@ -495,13 +514,19 @@
     .desk-status-ok { background: #ffffff; border: 1.5px solid #10b981; color: #065f46; }
     .desk-status-err { background: var(--red-bg); border: 1.5px solid var(--red); color: #991b1b; }
     .desk-status-ok.visible, .desk-status-err.visible { display: block; }
-    @media (max-width: 640px) {
+    @media (max-width: 768px) {
       .desk-grid-2 { grid-template-columns: 1fr; }
-      .transfer-card, .desk-card { padding: 1.25rem; }
+      .transfer-card, .desk-card, .card { padding: 1.25rem; }
+      .kwt-input, .vocab-sentence, select.vocab-select { min-width: 0; width: 100%; max-width: 100%; }
+      button:not(.is-hidden), .btn, .btn-ghost-dark, select.vocab-select, .note-input, .kwt-input, .desk-input, .desk-select, .footer-cta a { min-height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     }
     @media print {
       body { background: white; padding: 0; }
-      .btn, .desk-card { display: none; }
+      .btn, .desk-card, .control-strip, .gm-read-progress { display: none; }
     }
   </style>
   <style>.skip-link{position:fixed;top:-100px;left:16px;z-index:9999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:6px;font-weight:700;text-decoration:none;}.skip-link:focus{top:12px;}</style>
@@ -509,6 +534,7 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="gm-read-progress" aria-hidden="true"><div id="gm-read-progress-fill" class="gm-read-progress-fill"></div></div>
 
 <div class="container">
   <header>
@@ -520,8 +546,21 @@
     <div class="score-pill">
       Your Score
       <span id="score-val">0 / 20</span>
+      <div class="score-bar-track" role="progressbar" aria-label="Worksheet mastery progress" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="fce-score-bar-wrap">
+        <div id="fce-score-bar" class="score-bar-fill"></div>
+      </div>
     </div>
   </header>
+
+  <div class="control-strip" aria-label="Worksheet drill controls">
+    <div style="font-size:0.82rem; font-weight:700; color:#fde68a;" id="fce-control-status">Mastery Controls &bull; 8 Vocab + 6 Part 4 (20 Marks)</div>
+    <div class="control-strip-btns">
+      <button type="button" id="fce-filter-incomplete" aria-pressed="false" class="btn-ghost-dark" onclick="toggleFceIncomplete()">Filter Incomplete</button>
+      <button type="button" id="fce-retry-missed" class="btn-ghost-dark" style="border-color:#d97706; color:#fde68a;" onclick="retryFceMissed()">Retry Missed</button>
+      <button type="button" id="gm-sfx-toggle" aria-pressed="false" title="Toggle subtle sound effects (M)" class="btn-ghost-dark sfx-btn">🔊 Sound (M)</button>
+      <button type="button" id="fce-reset-all" class="btn-ghost-dark" onclick="resetFceWorksheet()">Reset Drills</button>
+    </div>
+  </div>
 
   <main id="main">
   <!-- Step 1: Active Speaking Warm-Up (Part 2 Long Turn & Part 3 A.R.E.A.) -->
@@ -638,7 +677,7 @@
 
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
       <h3 style="font-size:1.05rem;">Gareth&rsquo;s 4-Step Key Word Transformation Workout (3 to 6 words):</h3>
-      <button type="button" class="btn btn-outline" id="strike-all-btn" onclick="toggleAllEchoes()">✂️ Step 1: Strike All Echoes</button>
+      <button type="button" class="btn btn-outline" id="strike-all-btn" aria-pressed="false" onclick="toggleAllEchoes()">✂️ Step 1: Strike All Echoes</button>
     </div>
 
     <div id="kwt-workout-list"></div>
@@ -749,13 +788,134 @@
   let vocabScore = 0;
   const kwtMarks = {};
   const totalMarks = 20; // 8 vocab + 12 KWT (6 x 2 marks)
+  let filterIncomplete = false;
+
+  // Subtle muteable Web Audio micro-clicks (M shortcut, input-guarded)
+  const SFX_KEY = 'gm_guides_sfx_muted_v1';
+  let sfxMuted = false;
+  let audioCtx = null;
+  try { sfxMuted = localStorage.getItem(SFX_KEY) === '1'; } catch (_) {}
+
+  function playTone(freq, dur, vol, type, delay) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime + (delay || 0);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.04, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (_) {}
+  }
+
+  function playSfx(kind) {
+    if (sfxMuted) return;
+    if (kind === 'ok') {
+      playTone(587.33, 0.09, 0.045, 'triangle', 0);
+      playTone(880, 0.13, 0.045, 'triangle', 0.07);
+    } else if (kind === 'partial') {
+      playTone(440, 0.09, 0.04, 'triangle', 0);
+      playTone(523.25, 0.1, 0.035, 'triangle', 0.07);
+    } else if (kind === 'err') {
+      playTone(210, 0.12, 0.04, 'sine', 0);
+    } else {
+      playTone(520, 0.045, 0.03, 'sine', 0);
+    }
+  }
+
+  const sfxBtn = document.getElementById('gm-sfx-toggle');
+  function syncSfxBtn() {
+    if (!sfxBtn) return;
+    sfxBtn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
+    sfxBtn.textContent = sfxMuted ? '🔇 Muted (M)' : '🔊 Sound (M)';
+  }
+  function toggleSfxMute() {
+    sfxMuted = !sfxMuted;
+    try { localStorage.setItem(SFX_KEY, sfxMuted ? '1' : '0'); } catch (_) {}
+    syncSfxBtn();
+    if (!sfxMuted) playSfx('tick');
+  }
+  if (sfxBtn) {
+    syncSfxBtn();
+    sfxBtn.addEventListener('click', toggleSfxMute);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (e.key === 'm' || e.key === 'M') {
+      e.preventDefault();
+      toggleSfxMute();
+    }
+  });
+
+  const readFill = document.getElementById('gm-read-progress-fill');
+  if (readFill) {
+    let rafPending = false;
+    function updateReadProgress() {
+      rafPending = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      readFill.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', function () {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(updateReadProgress);
+      }
+    }, { passive: true });
+    updateReadProgress();
+  }
+
+  function applyFceIncompleteFilter() {
+    let shown = 0;
+    document.querySelectorAll('.vocab-row').forEach(function (row) {
+      const done = row.dataset.status === 'correct';
+      const hide = filterIncomplete && done;
+      row.classList.toggle('is-hidden', hide);
+      if (!hide) shown += 1;
+    });
+    document.querySelectorAll('.kwt-item').forEach(function (card) {
+      const done = card.dataset.status === 'correct';
+      const hide = filterIncomplete && done;
+      card.classList.toggle('is-hidden', hide);
+      if (!hide) shown += 1;
+    });
+    const statusEl = document.getElementById('fce-control-status');
+    if (statusEl) {
+      if (filterIncomplete && shown === 0) {
+        statusEl.textContent = 'All 14 items mastered (20 / 20 Marks). Click Filter Incomplete to view all.';
+      } else if (filterIncomplete) {
+        statusEl.textContent = 'Showing ' + shown + ' incomplete item' + (shown === 1 ? '' : 's') + '.';
+      } else {
+        statusEl.textContent = 'Mastery Controls • 8 Vocab + 6 Part 4 (20 Marks)';
+      }
+    }
+  }
 
   function updateScore() {
+    vocabScore = document.querySelectorAll('.vocab-row[data-status="correct"]').length;
     let kwtSum = 0;
     Object.keys(kwtMarks).forEach(function (k) {
       kwtSum += kwtMarks[k] || 0;
     });
-    document.getElementById('score-val').textContent = (vocabScore + kwtSum) + ' / ' + totalMarks;
+    const total = vocabScore + kwtSum;
+    const pct = Math.round((total / totalMarks) * 100);
+    document.getElementById('score-val').textContent = total + ' / ' + totalMarks;
+    const bar = document.getElementById('fce-score-bar');
+    const wrap = document.getElementById('fce-score-bar-wrap');
+    if (bar) bar.style.width = pct + '%';
+    if (wrap) wrap.setAttribute('aria-valuenow', String(total));
+    applyFceIncompleteFilter();
   }
 
   // Margin Note Guard (>3 words warning)
@@ -833,10 +993,10 @@
   ];
 
   const vocabContainer = document.getElementById('vocab-list');
-  vocabContainer.innerHTML = vocabQuestions.map(function (q) {
-    return '<div class="vocab-row">' +
+  vocabContainer.innerHTML = vocabQuestions.map(function (q, idx) {
+    return '<div class="vocab-row" data-vocab-idx="' + idx + '">' +
       '<div class="vocab-sentence">' + q.text + '</div>' +
-      '<select class="vocab-select" onchange="checkVocab(this, \'' + q.answer + '\')">' +
+      '<select class="vocab-select" aria-label="Compound adjective for item ' + (idx + 1) + '" onchange="checkVocab(this, \'' + q.answer + '\')">' +
         '<option value="">Choose adjective...</option>' +
         optionsList.map(function (opt) { return '<option value="' + opt + '">' + opt + '</option>'; }).join('') +
       '</select>' +
@@ -845,20 +1005,25 @@
 
   function checkVocab(selectEl, correctAns) {
     if (!selectEl.value) return;
+    const row = selectEl.closest('.vocab-row');
     selectEl.disabled = true;
     if (selectEl.value === correctAns) {
       selectEl.classList.add('correct');
-      vocabScore++;
-      updateScore();
+      if (row) row.dataset.status = 'correct';
+      playSfx('ok');
     } else {
       selectEl.classList.add('wrong');
+      if (row) row.dataset.status = 'missed';
       const note = document.createElement('span');
+      note.className = 'vocab-err-note';
       note.style.fontSize = '0.8rem';
       note.style.color = '#991b1b';
       note.style.fontWeight = '700';
       note.textContent = '✓ ' + correctAns;
       selectEl.parentElement.appendChild(note);
+      playSfx('err');
     }
+    updateScore();
   }
 
   // 6-Item 4-Step Key Word Transformation Workout Data
@@ -971,25 +1136,37 @@
     return count;
   }
 
-  function hasUnchangedKeyword(str, kw) {
-    const tokens = (str || '').replace(/[\u2018\u2019\u02BC]/g, "'").toLowerCase()
+  function inspectKeyword(str, kw) {
+    const tokens = (str || '').replace(/[\u2018\u2019\u02BC`]/g, "'").toLowerCase()
       .split(/\s+/)
       .map(function (t) { return t.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, ''); })
       .filter(Boolean);
-    return tokens.indexOf(kw.toLowerCase()) !== -1;
+    const target = kw.toLowerCase();
+    if (tokens.indexOf(target) !== -1) return { status: 'intact', mutated: null };
+    const stem = target.replace(/(er|est|ed|ing|e|s)$/, '');
+    const last = target.slice(-1);
+    const inflections = ['s', 'es', 'ed', 'd', 'ing', 'er', 'est', "'s"];
+    const mutated = tokens.find(function (t) {
+      if (t === target || t.length < 3) return false;
+      if (inflections.some(function (sx) { return t === target + sx; })) return true;
+      if (t === target + last + 'ed' || t === target + last + 'ing') return true;
+      if (stem.length >= 4 && (t === stem || t === stem + 'e' || inflections.some(function (sx) { return t === stem + sx; }))) return true;
+      return false;
+    });
+    return mutated ? { status: 'mutated', mutated: mutated } : { status: 'missing', mutated: null };
   }
 
   function normaliseAns(str) {
-    return (str || '').replace(/[\u2018\u2019\u02BC]/g, "'").trim().toLowerCase().replace(/[.,!?;:]+$/g, '').replace(/\s+/g, ' ');
+    return (str || '').replace(/[\u2018\u2019\u02BC`]/g, "'").trim().toLowerCase().replace(/[.,!?;:]+$/g, '').replace(/\s+/g, ' ');
   }
 
   const kwtAttempts = {};
   const kwtContainer = document.getElementById('kwt-workout-list');
   kwtContainer.innerHTML = KWT_ITEMS.map(function (item, idx) {
-    return '<div class="kwt-item" id="kwt-card-' + idx + '">' +
+    return '<div class="kwt-item" id="kwt-card-' + idx + '" data-kwt-item="' + item.id + '">' +
       '<div class="kwt-top">' +
         '<span class="kwt-key">KEYWORD: ' + item.kw + '</span>' +
-        '<button type="button" class="btn btn-outline strike-btn" onclick="toggleSingleEcho(' + idx + ')">✂️ Step 1: Strike Out the Echoes</button>' +
+        '<button type="button" aria-pressed="false" class="btn btn-outline strike-btn" onclick="toggleSingleEcho(' + idx + ')">✂️ Step 1: Strike Out the Echoes</button>' +
       '</div>' +
       '<div class="s1-line" style="font-size:0.96rem; margin-bottom:0.4rem;">' + item.id + '. ' + item.s1Html + '</div>' +
       '<div class="meta-pills">' +
@@ -998,14 +1175,14 @@
       '</div>' +
       '<div class="kwt-line">' +
         (item.pre ? '<span>' + item.pre + '</span>' : '') +
-        '<input type="text" class="kwt-input" id="kwt-inp-' + idx + '" placeholder="3 to 6 words including ' + item.kw + '..." aria-label="Part 4 Item ' + item.id + '" oninput="liveKwtAudit(' + idx + ')">' +
+        '<input type="text" class="kwt-input" id="kwt-inp-' + idx + '" placeholder="3 to 6 words including ' + item.kw + '..." aria-label="Part 4 Item ' + item.id + '" oninput="liveKwtAudit(' + idx + ')" onkeydown="if(event.key===\'Enter\'){event.preventDefault();evaluateKwt(' + idx + ');}">' +
         '<span>' + item.post + '</span>' +
       '</div>' +
       '<div class="kwt-controls">' +
         '<span class="status-pill" id="kwt-wc-' + idx + '">0 / 3–6 words</span>' +
         '<span class="status-pill" id="kwt-kw-' + idx + '">' + item.kw + ': waiting</span>' +
         '<button type="button" class="btn" onclick="evaluateKwt(' + idx + ')">Check Answer</button>' +
-        '<button type="button" class="btn btn-dark" onclick="toggleKwtReveal(' + idx + ')">👁️ Reveal Cambridge Model</button>' +
+        '<button type="button" id="kwt-rev-btn-' + idx + '" aria-expanded="false" aria-controls="kwt-rev-' + idx + '" class="btn btn-dark" onclick="toggleKwtReveal(' + idx + ')">👁️ Reveal Cambridge Model</button>' +
       '</div>' +
       '<div class="feedback-msg" id="kwt-fb-' + idx + '"></div>' +
       '<div class="reveal-panel" id="kwt-rev-' + idx + '">' +
@@ -1023,7 +1200,9 @@
     const isStruck = echoes.length > 0 && echoes[0].classList.contains('struck');
     echoes.forEach(function (el) { el.classList.toggle('struck', !isStruck); });
     deficits.forEach(function (el) { el.classList.toggle('highlighted', !isStruck); });
+    btn.setAttribute('aria-pressed', !isStruck ? 'true' : 'false');
     btn.textContent = isStruck ? '✂️ Step 1: Strike Out the Echoes' : '↺ Restore Sentence';
+    playSfx('tick');
   }
 
   let allEchoesStruck = false;
@@ -1032,9 +1211,15 @@
     document.querySelectorAll('.echo-word').forEach(function (el) { el.classList.toggle('struck', allEchoesStruck); });
     document.querySelectorAll('.deficit-word').forEach(function (el) { el.classList.toggle('highlighted', allEchoesStruck); });
     document.querySelectorAll('.strike-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', allEchoesStruck ? 'true' : 'false');
       b.textContent = allEchoesStruck ? '↺ Restore Sentence' : '✂️ Step 1: Strike Out the Echoes';
     });
-    document.getElementById('strike-all-btn').textContent = allEchoesStruck ? '↺ Restore All Sentences' : '✂️ Step 1: Strike All Echoes';
+    const allBtn = document.getElementById('strike-all-btn');
+    if (allBtn) {
+      allBtn.setAttribute('aria-pressed', allEchoesStruck ? 'true' : 'false');
+      allBtn.textContent = allEchoesStruck ? '↺ Restore All Sentences' : '✂️ Step 1: Strike All Echoes';
+    }
+    playSfx('tick');
   }
 
   function liveKwtAudit(idx) {
@@ -1051,78 +1236,193 @@
       return;
     }
     wcEl.className = (wc >= 3 && wc <= 6) ? 'status-pill ok' : 'status-pill err';
-    if (hasUnchangedKeyword(val, item.kw)) {
+    const kwInfo = inspectKeyword(val, item.kw);
+    if (kwInfo.status === 'intact') {
       kwEl.className = 'status-pill ok';
       kwEl.textContent = '✓ ' + item.kw + ' intact';
+    } else if (kwInfo.status === 'mutated') {
+      kwEl.className = 'status-pill err';
+      kwEl.textContent = '✗ ' + kwInfo.mutated + ' ≠ ' + item.kw;
     } else {
       kwEl.className = 'status-pill err';
-      kwEl.textContent = '✗ ' + item.kw + ' missing/altered';
+      kwEl.textContent = '✗ ' + item.kw + ' missing';
     }
   }
 
   function evaluateKwt(idx) {
     const item = KWT_ITEMS[idx];
+    const card = document.getElementById('kwt-card-' + idx);
     const inp = document.getElementById('kwt-inp-' + idx);
     const fb = document.getElementById('kwt-fb-' + idx);
     kwtAttempts[item.id] = inp.value.trim();
     const val = normaliseAns(inp.value);
-    const wc = countExamWords(val);
-    const kwOk = hasUnchangedKeyword(val, item.kw);
+    const wc = countExamWords(inp.value);
+    const kwInfo = inspectKeyword(inp.value, item.kw);
     fb.style.display = 'block';
 
     if (!val) {
       fb.style.background = '#fee2e2';
       fb.style.color = '#991b1b';
       fb.textContent = 'Type 3 to 6 words including ' + item.kw + '.';
+      playSfx('err');
       return;
     }
-    if (!kwOk) {
+    if (kwInfo.status !== 'intact') {
       kwtMarks[item.id] = 0;
+      if (card) card.dataset.status = 'missed';
       updateScore();
       fb.style.background = '#fee2e2';
       fb.style.color = '#991b1b';
-      fb.textContent = '0 / 2 Marks (Keyword Guard): You must include the unchanged keyword ' + item.kw + '.';
+      fb.textContent = kwInfo.status === 'mutated'
+        ? '0 / 2 Marks (Keyword Guard): You altered "' + kwInfo.mutated + '" instead of "' + item.kw + '".'
+        : '0 / 2 Marks (Keyword Guard): You must include the unchanged keyword ' + item.kw + '.';
+      playSfx('err');
       return;
     }
     if (wc < 3 || wc > 6) {
       kwtMarks[item.id] = 0;
+      if (card) card.dataset.status = 'missed';
       updateScore();
       fb.style.background = '#fee2e2';
       fb.style.color = '#991b1b';
       fb.textContent = '0 / 2 Marks (Word Count): Your answer has ' + wc + ' words (strictly 3 to 6 words required).';
+      playSfx('err');
       return;
     }
     if (item.accepted.indexOf(val) !== -1) {
       kwtMarks[item.id] = 2;
+      if (card) card.dataset.status = 'correct';
       updateScore();
       inp.style.borderColor = '#16a34a';
       fb.style.background = '#dcfce7';
       fb.style.color = '#065f46';
       fb.textContent = '✓ Full 2 / 2 Marks (1 mark // 1 mark)! ' + item.modelSplit;
+      playSfx('ok');
       return;
     }
     const p1 = item.part1.some(function (p) { return val === p || val.indexOf(p + ' ') === 0; });
     const p2 = item.part2.some(function (p) { return val === p || val.slice(-(p.length + 1)) === (' ' + p); });
     if (p1 || p2) {
       kwtMarks[item.id] = 1;
+      if (card) card.dataset.status = 'missed';
       updateScore();
       inp.style.borderColor = '#d97706';
       fb.style.background = '#fef3c7';
       fb.style.color = '#92400e';
       fb.textContent = '½ 1 / 2 Marks (Partial Split Credit)! Click "Reveal Cambridge Model" to check the other half of the split.';
+      playSfx('partial');
     } else {
       kwtMarks[item.id] = 0;
+      if (card) card.dataset.status = 'missed';
       updateScore();
       inp.style.borderColor = '#dc2626';
       fb.style.background = '#fee2e2';
       fb.style.color = '#991b1b';
       fb.textContent = '✗ 0 / 2 Marks. Click "Step 1: Strike Out the Echoes" or "Reveal Cambridge Model" to inspect the structure.';
+      playSfx('err');
     }
   }
 
   function toggleKwtReveal(idx) {
     const rev = document.getElementById('kwt-rev-' + idx);
-    rev.classList.toggle('open');
+    const btn = document.getElementById('kwt-rev-btn-' + idx);
+    if (!rev) return;
+    const isOpen = rev.classList.toggle('open');
+    if (btn) {
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      btn.textContent = isOpen ? '🙈 Hide Cambridge Model' : '👁️ Reveal Cambridge Model';
+    }
+    playSfx('tick');
+  }
+
+  function toggleFceIncomplete() {
+    filterIncomplete = !filterIncomplete;
+    const btn = document.getElementById('fce-filter-incomplete');
+    if (btn) {
+      btn.setAttribute('aria-pressed', filterIncomplete ? 'true' : 'false');
+      btn.classList.toggle('active-filter', filterIncomplete);
+      btn.textContent = filterIncomplete ? 'Showing Incomplete Only' : 'Filter Incomplete';
+    }
+    applyFceIncompleteFilter();
+    playSfx('tick');
+  }
+
+  function retryFceMissed() {
+    let firstTarget = null;
+    document.querySelectorAll('.vocab-row').forEach(function (row) {
+      if (row.dataset.status === 'missed') {
+        delete row.dataset.status;
+        const sel = row.querySelector('.vocab-select');
+        if (sel) { sel.disabled = false; sel.value = ''; sel.classList.remove('correct', 'wrong'); }
+        row.querySelectorAll('.vocab-err-note').forEach(function (n) { n.remove(); });
+        if (!firstTarget) firstTarget = row;
+      } else if (row.dataset.status !== 'correct' && !firstTarget) {
+        firstTarget = row;
+      }
+    });
+    KWT_ITEMS.forEach(function (item, idx) {
+      const card = document.getElementById('kwt-card-' + idx);
+      if (!card) return;
+      if (card.dataset.status === 'missed') {
+        delete card.dataset.status;
+        delete kwtMarks[item.id];
+        const inp = document.getElementById('kwt-inp-' + idx);
+        const fb = document.getElementById('kwt-fb-' + idx);
+        if (inp) { inp.value = ''; inp.style.borderColor = '#d6d3d1'; liveKwtAudit(idx); }
+        if (fb) { fb.style.display = 'none'; fb.textContent = ''; }
+        if (!firstTarget) firstTarget = card;
+      } else if (card.dataset.status !== 'correct' && !firstTarget) {
+        firstTarget = card;
+      }
+    });
+    if (firstTarget) {
+      filterIncomplete = true;
+      const btn = document.getElementById('fce-filter-incomplete');
+      if (btn) {
+        btn.setAttribute('aria-pressed', 'true');
+        btn.classList.add('active-filter');
+        btn.textContent = 'Showing Incomplete Only';
+      }
+      updateScore();
+      firstTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const focusEl = firstTarget.querySelector('select, input');
+      if (focusEl) focusEl.focus();
+    } else {
+      updateScore();
+    }
+    playSfx('tick');
+  }
+
+  function resetFceWorksheet() {
+    filterIncomplete = false;
+    const btn = document.getElementById('fce-filter-incomplete');
+    if (btn) {
+      btn.setAttribute('aria-pressed', 'false');
+      btn.classList.remove('active-filter');
+      btn.textContent = 'Filter Incomplete';
+    }
+    document.querySelectorAll('.vocab-row').forEach(function (row) {
+      delete row.dataset.status;
+      const sel = row.querySelector('.vocab-select');
+      if (sel) { sel.disabled = false; sel.value = ''; sel.classList.remove('correct', 'wrong'); }
+      row.querySelectorAll('.vocab-err-note').forEach(function (n) { n.remove(); });
+    });
+    KWT_ITEMS.forEach(function (item, idx) {
+      delete kwtMarks[item.id];
+      delete kwtAttempts[item.id];
+      const card = document.getElementById('kwt-card-' + idx);
+      const inp = document.getElementById('kwt-inp-' + idx);
+      const fb = document.getElementById('kwt-fb-' + idx);
+      const rev = document.getElementById('kwt-rev-' + idx);
+      const rBtn = document.getElementById('kwt-rev-btn-' + idx);
+      if (card) delete card.dataset.status;
+      if (inp) { inp.value = ''; inp.style.borderColor = '#d6d3d1'; liveKwtAudit(idx); }
+      if (fb) { fb.style.display = 'none'; fb.textContent = ''; }
+      if (rev) rev.classList.remove('open');
+      if (rBtn) { rBtn.setAttribute('aria-expanded', 'false'); rBtn.textContent = '👁️ Reveal Cambridge Model'; }
+    });
+    updateScore();
+    playSfx('tick');
   }
 
   const TRANSFER_FRAMES = {

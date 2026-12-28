@@ -72,6 +72,12 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
 
     body {
       margin: 0;
@@ -271,7 +277,98 @@
       color: #ffffff;
     }
 
-    .panel[hidden] { display: none; }
+    .panel[hidden] { display: none !important; }
+
+    @media (min-width: 1024px) {
+      .top-bar-inner,
+      .top-links {
+        flex-wrap: nowrap;
+      }
+      .nav-link {
+        white-space: nowrap;
+      }
+    }
+
+    .round-chip-para {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+    .round-chip-para[aria-pressed="true"] {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .sentence-tokens.is-paragraph {
+      line-height: 2.05;
+      gap: 4px 3px;
+    }
+    .sentence-tokens.is-paragraph .tok {
+      padding: 4px 6px;
+      font-size: 1rem;
+    }
+
+    .debrief-accuracy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      border: 1.5px solid var(--emerald-border);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+    .debrief-accuracy-badge.tier-mid {
+      border-color: var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .debrief-accuracy-badge.tier-review {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .para-polished-box {
+      margin: 14px 0;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--emerald-soft);
+      border: 1.5px solid var(--emerald-border);
+      color: #064e3b;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    .para-polished-box h4 {
+      margin: 0 0 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--emerald);
+    }
+
+    .gm-toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 999;
+      background: var(--navy);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.7rem 1.1rem;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(15, 37, 87, 0.25);
+    }
 
     /* Arena Controls */
     .round-picker {
@@ -438,12 +535,19 @@
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: 6px 5px;
-      padding: 18px;
+      gap: 7px 6px;
+      padding: 18px 20px;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border-strong);
+      border-left: 4px solid var(--rose);
       border-radius: 12px;
       line-height: 1.9;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 8px rgba(190, 18, 60, 0.04);
+      transition: border-left-color 0.2s ease, background-color 0.2s ease;
+    }
+    .sentence-tokens.is-clean {
+      border-left-color: var(--emerald);
+      background: #fbfefc;
     }
     .tok {
       font-family: var(--font-sans);
@@ -453,33 +557,151 @@
       background: transparent;
       border: 1.5px solid transparent;
       border-radius: 7px;
-      padding: 4px 7px;
-      min-block-size: 36px;
+      padding: 6px 9px;
+      min-block-size: 44px;
       cursor: pointer;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
     .tok:hover:not(:disabled) {
-      background: var(--blue-soft);
-      border-color: var(--blue-border);
-    }
-    .tok.miss {
       background: var(--rose-soft);
       border-color: var(--rose-border);
       color: var(--rose);
+      text-decoration: underline dashed rgba(190, 18, 60, 0.55);
+      text-underline-offset: 4px;
+    }
+    .tok.miss {
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--ink-light);
+      opacity: 0.72;
     }
     .tok.found {
-      background: var(--amber-soft);
-      border-color: #f59e0b;
-      color: var(--amber);
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
       font-weight: 800;
-      text-decoration: underline wavy #d97706;
-      text-underline-offset: 4px;
+      text-decoration: line-through 2px var(--rose);
     }
     .tok.fixed {
       background: var(--emerald-soft);
-      border-color: var(--emerald-border);
+      border-color: var(--emerald);
       color: var(--emerald);
       font-weight: 800;
+    }
+
+    .stage-status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-found {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+      font-weight: 700;
+    }
+    .pill-remaining {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: var(--rose);
+      font-weight: 700;
+    }
+    .pill-remaining.is-zero {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+    .kbd-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      margin-right: 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+    .btn-secondary.is-muted {
+      border-style: dashed;
+      color: var(--ink-light);
+    }
+    .pass-breakdown {
+      margin: 18px 0 6px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+    }
+    .pass-breakdown-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pass-breakdown-head h4 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      color: var(--navy);
+    }
+    .pass-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .pass-row {
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.88rem;
+    }
+    .pass-row.is-missed {
+      border-color: var(--rose-border);
+      background: var(--rose-soft);
+    }
+    .pass-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .pass-badge {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .pass-badge.ok {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+    .pass-badge.miss {
+      background: var(--surface);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+    }
+    .pass-rule {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
     }
 
     .fix-box {
@@ -800,8 +1022,20 @@
     footer a { color: var(--navy); font-weight: 600; text-decoration: none; }
     footer a:hover { text-decoration: underline; }
 
-    @media (pointer: coarse) {
-      .tok, .mode-btn, .round-chip, .opt-btn { min-block-size: 44px; }
+    @media (max-width: 640px), (pointer: coarse) {
+      .tok, .mode-btn, .round-chip, .opt-btn, .btn-secondary, .btn-primary, .nav-link, .brand-link { min-block-size: 44px; }
+      .card { padding: 18px 16px; }
+      .stage { padding: 16px 14px; }
+      .sentence-tokens { padding: 14px 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
@@ -853,8 +1087,11 @@
         Click the exact word or phrase with the slip, then choose the clean fix. Each timed 10-target mix mirrors the final two minutes of your IELTS exam.
       </p>
 
-      <div class="round-picker" role="group" aria-label="Choose a habit deck">
+      <div class="round-picker" role="group" aria-label="Choose a habit deck or timed academic paragraph">
         <button type="button" class="round-chip" data-deck="mix" aria-pressed="true">Full Exam Mix (10)</button>
+        <button type="button" class="round-chip round-chip-para" data-deck="para1" aria-pressed="false">Paragraph 1: Urban Transit (6 Slips)</button>
+        <button type="button" class="round-chip round-chip-para" data-deck="para2" aria-pressed="false">Paragraph 2: Remote University (6 Slips)</button>
+        <button type="button" class="round-chip round-chip-para" data-deck="para3" aria-pressed="false">Paragraph 3: Renewable Grid Policy (6 Slips)</button>
         <button type="button" class="round-chip" data-deck="uncountable" aria-pressed="false">1. Uncountables &amp; Plurals (5)</button>
         <button type="button" class="round-chip" data-deck="articles" aria-pressed="false">2. Articles: a/an vs zero (5)</button>
         <button type="button" class="round-chip" data-deck="spelling" aria-pressed="false">3. Topic Spelling (5)</button>
@@ -879,6 +1116,10 @@
           <div class="hud-label">Band Signal</div>
           <div class="hud-val" id="hud-band">Warming up</div>
         </div>
+        <div class="hud-box">
+          <div class="hud-label">Personal Best</div>
+          <div class="hud-val clean" id="hud-pb">0%</div>
+        </div>
       </div>
 
       <div class="progress-track" aria-hidden="true">
@@ -889,20 +1130,31 @@
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button type="button" class="btn-secondary" id="btn-timer-toggle">Pause Timer</button>
           <button type="button" class="btn-secondary" id="btn-untimed" aria-pressed="false">Untimed Mode: Off</button>
+          <button type="button" class="btn-secondary" id="btn-sound-toggle" aria-pressed="true">Pen Audio: On (M)</button>
         </div>
-        <button type="button" class="btn-secondary" id="btn-restart">Fresh Shuffle</button>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn-secondary" id="btn-copy-study-notes">Copy Study Notes</button>
+          <button type="button" class="btn-secondary" id="btn-share-result">📤 Share Result</button>
+          <button type="button" class="btn-secondary" id="btn-restart">Fresh Shuffle</button>
+        </div>
       </div>
 
       <div id="arena-live" class="stage">
         <div class="stage-meta">
-          <span class="tag" id="item-habit">Habit</span>
-          <span class="pill" id="item-source">Task 2</span>
+          <div class="stage-status-pills">
+            <span class="tag" id="item-habit">Habit</span>
+            <span class="pill" id="item-source">Task 2</span>
+          </div>
+          <div class="stage-status-pills" aria-live="polite">
+            <span class="pill pill-found" id="pill-errors-found">Errors Fixed: 0 / 10</span>
+            <span class="pill pill-remaining" id="pill-bugs-left">Remaining Bugs: 10</span>
+          </div>
         </div>
-        <p class="step-prompt" id="step-prompt">Step 1: Click the exact word or phrase with the slip.</p>
+        <p class="step-prompt" id="step-prompt">Step 1: Click the exact word or phrase with the red-pen slip.</p>
         <div class="sentence-tokens" id="sentence-tokens" role="group" aria-label="Clickable sentence words"></div>
 
         <div class="fix-box" id="fix-box" hidden>
-          <p class="step-prompt" id="fix-prompt" style="margin-bottom:4px;">Step 2: Pick the clean Band 7.5 fix:</p>
+          <p class="step-prompt" id="fix-prompt" style="margin-bottom:4px;">Step 2: Pick the clean Band 7.5 fix (keys 1–3):</p>
           <div class="fix-options" id="fix-options"></div>
         </div>
 
@@ -910,9 +1162,21 @@
       </div>
 
       <div id="arena-summary" class="stage" hidden>
+        <div id="debrief-accuracy-badge" class="debrief-accuracy-badge" hidden></div>
         <h3 id="summary-title">Round Complete</h3>
         <p id="summary-msg" class="lead" style="margin-bottom:12px;"></p>
         <div class="summary-grid" id="summary-grid"></div>
+        <div id="para-polished-wrap" class="para-polished-box" hidden></div>
+        <div class="pass-breakdown" id="summary-breakdown-wrap">
+          <div class="pass-breakdown-head">
+            <h4>End-of-Pass C1 Grammar &amp; Red-Pen Summary</h4>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" class="btn-secondary" id="btn-copy-pass">Copy Study Notes</button>
+              <button type="button" class="btn-secondary" id="btn-share-pass">📤 Share Result</button>
+            </div>
+          </div>
+          <ul class="pass-list" id="summary-breakdown"></ul>
+        </div>
         <div class="feedback-actions">
           <button type="button" class="btn-primary" id="btn-replay-missed" hidden>Replay Missed Targets</button>
           <button type="button" class="btn-primary" id="btn-new-mix">Run Another 2-Minute Mix</button>
@@ -1138,6 +1402,8 @@
     </section>
 
   </main>
+
+  <div id="gm-copy-toast" class="gm-toast" role="status" aria-live="polite" hidden>Copied!</div>
 
   <footer>
     &copy; 2026 <a href="index.html">Gareth Montgomery (GarethEnglish.com)</a> &middot; CELTA-Qualified IELTS &amp; Cambridge C1/C2 Specialist
@@ -1437,13 +1703,404 @@
         }
       ];
 
+      // Subtle Muteable Pen-Scratch Web Audio Micro-SFX (Zero Browser TTS)
+      const PenAudio = (() => {
+        let ctx = null;
+        let muted = false;
+        try { muted = sessionStorage.getItem('gm_sniper_muted') === '1'; } catch (_) {}
+
+        function getCtx() {
+          if (muted) return null;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!ctx) {
+            try { ctx = new AC(); } catch (_) { return null; }
+          }
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return ctx;
+        }
+
+        function tone(freq, dur, peak, type) {
+          const a = getCtx();
+          if (!a) return;
+          try {
+            const now = a.currentTime;
+            const osc = a.createOscillator();
+            const g = a.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(peak || 0.026, now + 0.007);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + (dur || 0.055));
+            osc.connect(g);
+            g.connect(a.destination);
+            osc.start(now);
+            osc.stop(now + (dur || 0.055) + 0.015);
+          } catch (_) {}
+        }
+
+        function scratch() {
+          const a = getCtx();
+          if (!a) return;
+          try {
+            const len = Math.floor(a.sampleRate * 0.045);
+            const buf = a.createBuffer(1, len, a.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              const env = Math.sin((i / len) * Math.PI);
+              data[i] = (Math.random() * 2 - 1) * env;
+            }
+            const src = a.createBufferSource();
+            src.buffer = buf;
+            const filter = a.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(2100, a.currentTime);
+            filter.frequency.exponentialRampToValueAtTime(3200, a.currentTime + 0.045);
+            filter.Q.value = 1.8;
+            const gain = a.createGain();
+            gain.gain.setValueAtTime(0.036, a.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.045);
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(a.destination);
+            src.start();
+          } catch (_) {}
+        }
+
+        return {
+          isMuted: () => muted,
+          toggle: () => {
+            muted = !muted;
+            try { sessionStorage.setItem('gm_sniper_muted', muted ? '1' : '0'); } catch (_) {}
+            if (!muted) scratch();
+            return muted;
+          },
+          scratch,
+          cleanTap: () => tone(240, 0.06, 0.022, 'triangle'),
+          fixLocked: () => {
+            tone(587, 0.05, 0.026, 'sine');
+            setTimeout(() => tone(784, 0.075, 0.028, 'sine'), 50);
+          },
+          passComplete: () => {
+            tone(523, 0.055, 0.024, 'sine');
+            setTimeout(() => tone(659, 0.055, 0.024, 'sine'), 65);
+            setTimeout(() => tone(784, 0.1, 0.028, 'sine'), 130);
+          }
+        };
+      })();
+
+      // 3 REALISTIC BAND 6.5 -> BAND 8.0 / 8.5 ACADEMIC PARAGRAPHS (6 EMBEDDED SLIPS EACH)
+      const PARAGRAPH_ROUNDS = {
+        para1: {
+          id: 'para1',
+          bandTarget: 'Band 8.0',
+          title: 'Academic Paragraph 1: Urban Transit & Emissions (Band 6.5 -> 8.0)',
+          source: 'Timed Task 2 Body Paragraph · 6 Slips',
+          tokens: [
+            'Modern', 'cities', 'face', 'an', 'urgent', 'need', 'of', 'investing',
+            'in', 'reliable', 'public', 'infrastructures', 'to', 'cut', 'carbon', 'emssions.',
+            'Between', '2010', 'and', '2022,', 'commuter', 'rail', 'demand', 'has', 'grown',
+            'steadily,', 'yet', 'many', 'local', 'goverments', 'still', 'devote', 'smaller',
+            'share', 'of', 'municipal', 'funding', 'to', 'bus', 'lanes', 'than', 'to', 'urban', 'motorways.'
+          ],
+          polished: 'Modern cities face an urgent need to invest in reliable public infrastructure to cut carbon emissions. Between 2010 and 2022, commuter rail demand grew steadily, yet many local governments still devote a smaller share of municipal funding to bus lanes than to urban motorways.',
+          slips: [
+            {
+              id: 'p1_1',
+              habitLabel: 'Habit 4 · Prepositions & Linkers',
+              faultIndex: 6,
+              replaceNext: true,
+              options: ['to invest', 'of investing', 'for invest'],
+              answer: 'to invest',
+              rule: 'Write "need to + infinitive" ("an urgent need to invest"), never "need of + -ing".'
+            },
+            {
+              id: 'p1_2',
+              habitLabel: 'Habit 1 · Uncountables & Plurals',
+              faultIndex: 11,
+              options: ['infrastructure', 'infrastructures', 'an infrastructure'],
+              answer: 'infrastructure',
+              rule: '"Infrastructure" is strictly uncountable in British English: drop the plural -s.'
+            },
+            {
+              id: 'p1_3',
+              habitLabel: 'Habit 3 · Topic-Word Spelling',
+              faultIndex: 15,
+              options: ['emissions.', 'emmisions.', 'emssions.'],
+              answer: 'emissions.',
+              rule: 'Spell "emissions" with one "m" and two "s"s (e-m-i-s-s-i-o-n-s).'
+            },
+            {
+              id: 'p1_4',
+              habitLabel: 'Habit 5 · Past Simple Lock',
+              faultIndex: 23,
+              replaceNext: true,
+              options: ['grew', 'has grown', 'is growing'],
+              answer: 'grew',
+              rule: '"Between 2010 and 2022" is a finished historical range, requiring Past Simple ("grew").'
+            },
+            {
+              id: 'p1_5',
+              habitLabel: 'Habit 3 · Topic-Word Spelling',
+              faultIndex: 29,
+              options: ['governments', 'goverments', 'gouvernments'],
+              answer: 'governments',
+              rule: 'Keep the silent "n" in "govern-ments".'
+            },
+            {
+              id: 'p1_6',
+              habitLabel: 'Habit 2 · Articles (a/an vs zero)',
+              faultIndex: 32,
+              options: ['a smaller', 'smaller', 'the smaller'],
+              answer: 'a smaller',
+              rule: 'Singular countable "share" preceded by an adjective needs the indefinite article ("a smaller share").'
+            }
+          ]
+        },
+        para2: {
+          id: 'para2',
+          bandTarget: 'Band 8.0',
+          title: 'Academic Paragraph 2: Remote Learning & University Funding (Band 6.5 -> 8.0)',
+          source: 'Timed Task 2 Body Paragraph · 6 Slips',
+          tokens: [
+            'Over', 'the', 'past', 'decade,', 'digital', 'tuition', 'has', 'became',
+            'far', 'more', 'accessible,', 'allowing', 'the', 'universities', 'to', 'reach', 'regional', 'students.',
+            'However,', 'one', 'major', 'disadvantages', 'is', 'that', 'laboratory', 'equipments',
+            'cannot', 'be', 'shared', 'online,', 'while', 'the', 'quality', 'of', 'informal', 'mentoring',
+            'is', 'often', 'lower', 'than', 'campus', 'seminars.',
+            'Consequently,', 'administrators', 'cannot', 'guarentee', 'identical', 'outcomes', 'without', 'dedicated', 'support.'
+          ],
+          polished: 'Over the past decade, digital tuition has become far more accessible, allowing universities to reach regional students. However, one major disadvantage is that laboratory equipment cannot be shared online, while the quality of informal mentoring is often lower than that of campus seminars. Consequently, administrators cannot guarantee identical outcomes without dedicated support.',
+          slips: [
+            {
+              id: 'p2_1',
+              habitLabel: 'Habit 5 · Irregular Past Participle',
+              faultIndex: 7,
+              options: ['become', 'became', 'becoming'],
+              answer: 'become',
+              rule: 'After "has/have", use the past participle: become -> became -> has become.'
+            },
+            {
+              id: 'p2_2',
+              habitLabel: 'Habit 2 · Zero Article (General Plurals)',
+              faultIndex: 12,
+              options: ['universities (drop "the")', 'the universities', 'a universities'],
+              answer: 'universities (drop "the")',
+              displayFix: '',
+              rule: 'General plural nouns ("universities" in general) take zero article: drop "the".'
+            },
+            {
+              id: 'p2_3',
+              habitLabel: 'Habit 1 · Singular Agreement',
+              faultIndex: 21,
+              options: ['disadvantage', 'disadvantages', 'disadvantaged'],
+              answer: 'disadvantage',
+              rule: '"One major" always takes a singular noun ("one major disadvantage").'
+            },
+            {
+              id: 'p2_4',
+              habitLabel: 'Habit 1 · Uncountable Nouns',
+              faultIndex: 25,
+              options: ['equipment', 'equipments', 'an equipment'],
+              answer: 'equipment',
+              rule: '"Equipment" is strictly uncountable in English: never add a plural -s.'
+            },
+            {
+              id: 'p2_5',
+              habitLabel: 'Habit 5 · Like-for-Like Comparison',
+              faultIndex: 39,
+              options: ['than that of', 'than', 'than those of'],
+              answer: 'than that of',
+              rule: 'Compare "the quality" with "that of campus seminars" (singular abstract noun -> "than that of").'
+            },
+            {
+              id: 'p2_6',
+              habitLabel: 'Habit 3 · Topic-Word Spelling',
+              faultIndex: 45,
+              options: ['guarantee', 'guarentee', 'garantee'],
+              answer: 'guarantee',
+              rule: 'Spell "guarantee" with "gua-" and "-an-" (g-u-a-r-a-n-t-e-e).'
+            }
+          ]
+        },
+        para3: {
+          id: 'para3',
+          bandTarget: 'Band 8.5',
+          title: 'Academic Paragraph 3: Renewable Grid Policy (Band 6.5 -> 8.5)',
+          source: 'Timed Task 2 Body Paragraph · 6 Slips',
+          tokens: [
+            'Although', 'national', 'investment', 'in', 'wind', 'farms', 'has', 'risen', 'sharply,',
+            'upgrading', 'rural', 'transmission', 'infrastructures', 'remains', 'significant', 'challenge.',
+            'Between', '2015', 'and', '2023,', 'the', 'porportion', 'of', 'clean', 'power',
+            'has', 'doubled', 'in', 'several', 'coastal', 'regions,', 'yet', 'the', 'stability',
+            'of', 'solar', 'supply', 'is', 'still', 'lower', 'than', 'conventional', 'gas', 'stations.',
+            'Therefore,', 'national', 'grid', 'policy', 'now', 'prioritises', 'expanding', 'battery',
+            'storage', 'as', 'well', 'modernising', 'regional', 'substations.'
+          ],
+          polished: 'Although national investment in wind farms has risen sharply, upgrading rural transmission infrastructure remains a significant challenge. Between 2015 and 2023, the proportion of clean power doubled in several coastal regions, yet the stability of solar supply is still lower than that of conventional gas stations. Therefore, national grid policy now prioritises expanding battery storage as well as modernising regional substations.',
+          slips: [
+            {
+              id: 'p3_1',
+              habitLabel: 'Habit 1 · Uncountables & Plurals',
+              faultIndex: 12,
+              options: ['infrastructure', 'infrastructures', 'an infrastructure'],
+              answer: 'infrastructure',
+              rule: '"Infrastructure" is uncountable in British English: never add a plural -s.'
+            },
+            {
+              id: 'p3_2',
+              habitLabel: 'Habit 2 · Articles (a/an vs zero)',
+              faultIndex: 14,
+              options: ['a significant', 'significant', 'the significant'],
+              answer: 'a significant',
+              rule: 'Singular countable "challenge" preceded by an adjective requires the indefinite article ("a significant challenge").'
+            },
+            {
+              id: 'p3_3',
+              habitLabel: 'Habit 3 · Topic-Word Spelling',
+              faultIndex: 21,
+              options: ['proportion', 'porportion', 'propotion'],
+              answer: 'proportion',
+              rule: 'Spell "proportion" starting with "pro-", not "por-".'
+            },
+            {
+              id: 'p3_4',
+              habitLabel: 'Habit 5 · Past Simple Lock',
+              faultIndex: 25,
+              replaceNext: true,
+              options: ['doubled', 'has doubled', 'is doubling'],
+              answer: 'doubled',
+              rule: '"Between 2015 and 2023" is a closed past range, locking the main verb into Past Simple ("doubled").'
+            },
+            {
+              id: 'p3_5',
+              habitLabel: 'Habit 5 · Like-for-Like Comparison',
+              faultIndex: 40,
+              options: ['than that of', 'than', 'than those of'],
+              answer: 'than that of',
+              rule: 'Compare "the stability" with "that of conventional gas stations" (singular metric -> "than that of").'
+            },
+            {
+              id: 'p3_6',
+              habitLabel: 'Habit 4 · Prepositions & Linkers',
+              faultIndex: 54,
+              options: ['well as', 'well', 'well to'],
+              answer: 'well as',
+              rule: 'Keep the second "as" in the compound linker "as well as + -ing" ("as well as modernising").'
+            }
+          ]
+        }
+      };
+
+      const SNIPER_PB_KEY = 'gm_proofsniper_best_v1';
+      const STUDY_DAYS_KEY = 'gm_study_days_v1';
+      function recordStudyDay() {
+        try {
+          if (/[?&]selftest=1\b/.test(location.search)) return;
+          const d = new Date();
+          const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const raw = localStorage.getItem(STUDY_DAYS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          const list = Array.isArray(parsed)
+            ? parsed.filter(item => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+            : [];
+          if (list.indexOf(today) === -1) {
+            list.push(today);
+            list.sort();
+            localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-90)));
+          }
+        } catch (_) {}
+      }
+      let sniperBest = { bestPct: 0, bestClean: 0, paragraphsCleared: [] };
+      try {
+        const savedPb = JSON.parse(localStorage.getItem(SNIPER_PB_KEY) || 'null');
+        if (savedPb && typeof savedPb === 'object') {
+          sniperBest.bestPct = Math.max(0, Number(savedPb.bestPct) || 0);
+          sniperBest.bestClean = Math.max(0, Number(savedPb.bestClean) || 0);
+          sniperBest.paragraphsCleared = Array.isArray(savedPb.paragraphsCleared) ? savedPb.paragraphsCleared : [];
+        }
+      } catch (_) {}
+
+      function syncSniperPersonalBest(pct, cleanCount, clearedParaId) {
+        let changed = false;
+        if (typeof pct === 'number' && pct > sniperBest.bestPct) {
+          sniperBest.bestPct = pct;
+          changed = true;
+        }
+        if (typeof cleanCount === 'number' && cleanCount > sniperBest.bestClean) {
+          sniperBest.bestClean = cleanCount;
+          changed = true;
+        }
+        if (clearedParaId && !sniperBest.paragraphsCleared.includes(clearedParaId)) {
+          sniperBest.paragraphsCleared.push(clearedParaId);
+          changed = true;
+        }
+        if (changed) {
+          try {
+            localStorage.setItem(SNIPER_PB_KEY, JSON.stringify({
+              bestPct: sniperBest.bestPct,
+              bestClean: sniperBest.bestClean,
+              paragraphsCleared: sniperBest.paragraphsCleared,
+              updatedAt: new Date().toISOString()
+            }));
+          } catch (_) {}
+        }
+        const pbEl = document.getElementById('hud-pb');
+        const totalParas = Object.keys(PARAGRAPH_ROUNDS).length;
+        if (pbEl) {
+          pbEl.textContent = `${sniperBest.bestPct}%${sniperBest.paragraphsCleared.length ? ` (${sniperBest.paragraphsCleared.length}/${totalParas} Para)` : ''}`;
+        }
+      }
+
+      let sniperToastTimer = null;
+      function showSniperToast(msg) {
+        const toast = document.getElementById('gm-copy-toast');
+        if (!toast) return;
+        toast.textContent = msg || 'Copied!';
+        toast.hidden = false;
+        clearTimeout(sniperToastTimer);
+        sniperToastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
+      }
+
+      function copySniperTextSafe(text, onDone) {
+        const clean = String(text || '').replace(/\u2014/g, ': ');
+        const fallback = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = clean;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (onDone) onDone();
+          } catch (_) {}
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(clean).then(() => {
+            if (onDone) onDone();
+          }).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
       let currentDeck = 'mix';
+      let isParagraphMode = false;
+      let activeParagraph = null;
+      let activeSlip = null;
+      let paraFixedIds = new Set();
+      let paraWrongClicks = 0;
+      let paraSlipHadWrongFix = {};
       let queue = [];
       let idx = 0;
       let firstTryHits = 0;
       let attemptedCount = 0;
       let currentMissedOnThisItem = false;
       let missedItems = [];
+      let passLog = [];
       let phase = 'spot';
       let secondsLeft = 120;
       let timerId = null;
@@ -1458,6 +2115,8 @@
       const elFill = document.getElementById('progress-fill');
       const elHabit = document.getElementById('item-habit');
       const elSource = document.getElementById('item-source');
+      const elErrorsFound = document.getElementById('pill-errors-found');
+      const elBugsLeft = document.getElementById('pill-bugs-left');
       const elStepPrompt = document.getElementById('step-prompt');
       const elTokens = document.getElementById('sentence-tokens');
       const elFixBox = document.getElementById('fix-box');
@@ -1465,12 +2124,18 @@
       const elFeedback = document.getElementById('feedback-box');
       const elArenaLive = document.getElementById('arena-live');
       const elArenaSummary = document.getElementById('arena-summary');
+      const elDebriefBadge = document.getElementById('debrief-accuracy-badge');
+      const elParaPolishedWrap = document.getElementById('para-polished-wrap');
       const elSummaryTitle = document.getElementById('summary-title');
       const elSummaryMsg = document.getElementById('summary-msg');
       const elSummaryGrid = document.getElementById('summary-grid');
+      const elSummaryBreakdown = document.getElementById('summary-breakdown');
       const btnReplayMissed = document.getElementById('btn-replay-missed');
       const btnTimerToggle = document.getElementById('btn-timer-toggle');
       const btnUntimed = document.getElementById('btn-untimed');
+      const btnSoundToggle = document.getElementById('btn-sound-toggle');
+      const btnCopyPass = document.getElementById('btn-copy-pass');
+      const btnCopyStudyNotes = document.getElementById('btn-copy-study-notes');
 
       function shuffle(arr) {
         const copy = arr.slice();
@@ -1526,28 +2191,45 @@
       }
 
       function updateHud() {
-        elProgress.textContent = `${Math.min(idx + 1, queue.length)} / ${queue.length}`;
+        const totalItems = isParagraphMode && activeParagraph ? activeParagraph.slips.length : queue.length;
+        elProgress.textContent = isParagraphMode
+          ? `${attemptedCount} / ${totalItems} Slips`
+          : `${Math.min(idx + 1, totalItems)} / ${totalItems}`;
         elScore.textContent = `${firstTryHits} / ${attemptedCount}`;
-        const pct = queue.length ? Math.round((attemptedCount / queue.length) * 100) : 0;
+        const pct = totalItems ? Math.round((attemptedCount / totalItems) * 100) : 0;
         elFill.style.setProperty('--pct', `${pct}%`);
+        const remaining = Math.max(0, totalItems - attemptedCount);
+        if (elErrorsFound) elErrorsFound.textContent = `Errors Fixed: ${attemptedCount} / ${totalItems}`;
+        if (elBugsLeft) {
+          elBugsLeft.textContent = remaining === 0 ? '0 Bugs Remaining' : `Remaining Bugs: ${remaining}`;
+          elBugsLeft.classList.toggle('is-zero', remaining === 0);
+        }
         if (attemptedCount === 0) {
           elBand.textContent = 'Warming up';
         } else {
           const ratio = firstTryHits / attemptedCount;
-          if (ratio >= 0.85) elBand.textContent = 'Band 7.5+ Eye';
-          else if (ratio >= 0.7) elBand.textContent = 'Band 7.0 Locked';
+          if (ratio >= 0.85 && (!isParagraphMode || paraWrongClicks <= 1)) elBand.textContent = 'Band 8.0 Eye';
+          else if (ratio >= 0.7) elBand.textContent = 'Band 7.5 Eye';
           else elBand.textContent = 'Sharpening Eye';
         }
       }
 
       function startRound(deckKey, customItems) {
         currentDeck = deckKey;
-        queue = buildQueue(deckKey, customItems);
+        isParagraphMode = !customItems && Boolean(PARAGRAPH_ROUNDS[deckKey]);
+        activeParagraph = isParagraphMode ? PARAGRAPH_ROUNDS[deckKey] : null;
+        activeSlip = null;
+        paraFixedIds = new Set();
+        paraWrongClicks = 0;
+        paraSlipHadWrongFix = {};
+
+        queue = isParagraphMode ? [] : buildQueue(deckKey, customItems);
         idx = 0;
         firstTryHits = 0;
         attemptedCount = 0;
         missedItems = [];
-        secondsLeft = queue.length > 6 ? 120 : 60;
+        passLog = [];
+        secondsLeft = isParagraphMode ? 120 : (queue.length > 6 ? 120 : 60);
         elapsedSeconds = 0;
         timerPaused = false;
         btnTimerToggle.textContent = 'Pause Timer';
@@ -1555,7 +2237,163 @@
         elArenaLive.hidden = false;
         updateHud();
         startTimer();
-        renderItem();
+        if (isParagraphMode) renderParagraphStage();
+        else renderItem();
+      }
+
+      function renderParagraphStage() {
+        phase = 'spot';
+        activeSlip = null;
+        elHabit.textContent = activeParagraph.title;
+        elSource.textContent = activeParagraph.source;
+        const bandTag = activeParagraph.bandTarget || 'Band 8.0';
+        elStepPrompt.textContent = `Timed Paragraph Sweep: Click any of the ${activeParagraph.slips.length} Band 6.5 slips embedded in this paragraph, then pick the ${bandTag} fix.`;
+        elFixBox.hidden = true;
+        elFeedback.hidden = true;
+        elFeedback.className = 'feedback';
+        elTokens.classList.remove('is-clean');
+        elTokens.classList.add('is-paragraph');
+        elTokens.innerHTML = '';
+
+        activeParagraph.tokens.forEach((word, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tok';
+          btn.textContent = word;
+          btn.dataset.index = String(i);
+          btn.addEventListener('click', () => handleParagraphTokenClick(i, btn));
+          elTokens.appendChild(btn);
+        });
+        updateHud();
+      }
+
+      function findParagraphSlipAt(tokenIdx) {
+        if (!activeParagraph) return null;
+        return activeParagraph.slips.find((s) =>
+          !paraFixedIds.has(s.id) && (
+            tokenIdx === s.faultIndex ||
+            (s.replaceNext && tokenIdx === s.faultIndex + 1) ||
+            (s.replacePrev && tokenIdx === s.faultIndex - 1)
+          )
+        ) || null;
+      }
+
+      function handleParagraphTokenClick(i, btn) {
+        if (!isParagraphMode || phase !== 'spot') return;
+        const slip = findParagraphSlipAt(i);
+        if (slip) {
+          phase = 'fix';
+          activeSlip = slip;
+          PenAudio.scratch();
+          const tokBtns = elTokens.querySelectorAll('.tok');
+          if (tokBtns[slip.faultIndex]) tokBtns[slip.faultIndex].classList.add('found');
+          if (slip.replaceNext && tokBtns[slip.faultIndex + 1]) tokBtns[slip.faultIndex + 1].classList.add('found');
+          const bandTag = activeParagraph.bandTarget || 'Band 8.0';
+          elStepPrompt.textContent = `Slip spotted (${slip.habitLabel})! Pick the clean ${bandTag} fix below (keys 1-3):`;
+          renderParagraphFixOptions(slip);
+        } else {
+          paraWrongClicks += 1;
+          PenAudio.cleanTap();
+          btn.classList.add('miss');
+          btn.disabled = true;
+          elFeedback.hidden = false;
+          elFeedback.className = 'feedback warn';
+          elFeedback.innerHTML = `<strong>Clean word!</strong> "${activeParagraph.tokens[i]}" is already ${activeParagraph.bandTarget || 'Band 8.0'}: keep scanning for the remaining ${activeParagraph.slips.length - paraFixedIds.size} slip(s).`;
+        }
+      }
+
+      function renderParagraphFixOptions(slip) {
+        elFixOptions.innerHTML = '';
+        elFixBox.hidden = false;
+        elFeedback.hidden = true;
+        shuffle(slip.options).forEach((opt, optIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn';
+          btn.style.display = 'flex';
+          btn.style.alignItems = 'center';
+          const cap = document.createElement('span');
+          cap.className = 'kbd-cap';
+          cap.setAttribute('aria-hidden', 'true');
+          cap.textContent = String(optIdx + 1);
+          const lbl = document.createElement('span');
+          lbl.textContent = opt;
+          btn.appendChild(cap);
+          btn.appendChild(lbl);
+          btn.addEventListener('click', () => handleParagraphFixChoice(opt, btn, slip));
+          elFixOptions.appendChild(btn);
+        });
+      }
+
+      function handleParagraphFixChoice(choice, btn, slip) {
+        if (!isParagraphMode || phase !== 'fix') return;
+        if (choice === slip.answer) {
+          paraFixedIds.add(slip.id);
+          attemptedCount += 1;
+          const wasClean = !paraSlipHadWrongFix[slip.id];
+          if (wasClean) firstTryHits += 1;
+
+          const faultyPhrase = slip.replaceNext
+            ? `${activeParagraph.tokens[slip.faultIndex]} ${activeParagraph.tokens[slip.faultIndex + 1]}`
+            : activeParagraph.tokens[slip.faultIndex];
+          passLog.push({
+            habit: slip.habitLabel,
+            faulty: faultyPhrase,
+            fixed: slip.answer,
+            rule: slip.rule,
+            clean: wasClean
+          });
+
+          PenAudio.fixLocked();
+          btn.classList.add('correct');
+          const tokBtns = elTokens.querySelectorAll('.tok');
+          const mainTok = tokBtns[slip.faultIndex];
+          if (mainTok) {
+            mainTok.classList.remove('found');
+            mainTok.classList.add('fixed');
+            mainTok.disabled = true;
+            mainTok.textContent = slip.displayFix !== undefined ? (slip.displayFix || '[drop]') : slip.answer;
+          }
+          if (slip.replaceNext && tokBtns[slip.faultIndex + 1]) {
+            tokBtns[slip.faultIndex + 1].hidden = true;
+            tokBtns[slip.faultIndex + 1].disabled = true;
+          }
+
+          elFixBox.hidden = true;
+          activeSlip = null;
+          updateHud();
+
+          if (paraFixedIds.size >= activeParagraph.slips.length) {
+            phase = 'done';
+            elTokens.classList.add('is-clean');
+            elFeedback.hidden = false;
+            elFeedback.className = 'feedback ok';
+            elFeedback.innerHTML = `
+              <div><strong>✓ All ${activeParagraph.slips.length} slips repaired!</strong> ${slip.rule}</div>
+              <div class="feedback-actions">
+                <button type="button" class="btn-primary" id="btn-next-item">View ${activeParagraph.bandTarget || 'Band 8.0'} Debrief (Enter) →</button>
+              </div>
+            `;
+            const doneBtn = document.getElementById('btn-next-item');
+            doneBtn.addEventListener('click', () => finishRound());
+            doneBtn.focus();
+          } else {
+            phase = 'spot';
+            const left = activeParagraph.slips.length - paraFixedIds.size;
+            elStepPrompt.textContent = `Fixed! ${left} slip${left === 1 ? '' : 's'} remaining in this paragraph. Click the next slip.`;
+            elFeedback.hidden = false;
+            elFeedback.className = 'feedback ok';
+            elFeedback.innerHTML = `<strong>✓ ${activeParagraph.bandTarget || 'Band 8.0'} Fix Locked:</strong> ${slip.rule}`;
+          }
+        } else {
+          paraSlipHadWrongFix[slip.id] = true;
+          PenAudio.cleanTap();
+          btn.classList.add('wrong');
+          btn.disabled = true;
+          elFeedback.hidden = false;
+          elFeedback.className = 'feedback warn';
+          elFeedback.innerHTML = `<strong>✕ Not quite:</strong> Re-check <em>${slip.habitLabel}</em> and pick again.`;
+        }
       }
 
       function renderItem() {
@@ -1564,10 +2402,11 @@
         currentMissedOnThisItem = false;
         elHabit.textContent = item.habitLabel;
         elSource.textContent = item.source;
-        elStepPrompt.textContent = 'Step 1: Click the exact word or phrase with the slip.';
+        elStepPrompt.textContent = 'Step 1: Click the exact word or phrase with the red-pen slip.';
         elFixBox.hidden = true;
         elFeedback.hidden = true;
         elFeedback.className = 'feedback';
+        elTokens.classList.remove('is-clean', 'is-paragraph');
         elTokens.innerHTML = '';
 
         item.tokens.forEach((word, i) => {
@@ -1592,12 +2431,14 @@
 
         if (isValidHit) {
           phase = 'fix';
+          PenAudio.scratch();
           btn.classList.add('found');
           elTokens.querySelectorAll('.tok').forEach((b) => { b.disabled = true; });
-          elStepPrompt.textContent = 'Spot on! Now choose the clean Band 7.5 fix below.';
+          elStepPrompt.textContent = 'Red-pen hit! Now choose the clean Band 7.5 fix below (keys 1–3).';
           renderFixOptions(item);
         } else {
           currentMissedOnThisItem = true;
+          PenAudio.cleanTap();
           btn.classList.add('miss');
           btn.disabled = true;
           elFeedback.hidden = false;
@@ -1610,11 +2451,20 @@
         elFixOptions.innerHTML = '';
         elFixBox.hidden = false;
         elFeedback.hidden = true;
-        shuffle(item.options).forEach((opt) => {
+        shuffle(item.options).forEach((opt, optIdx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'opt-btn';
-          btn.textContent = opt;
+          btn.style.display = 'flex';
+          btn.style.alignItems = 'center';
+          const cap = document.createElement('span');
+          cap.className = 'kbd-cap';
+          cap.setAttribute('aria-hidden', 'true');
+          cap.textContent = String(optIdx + 1);
+          const lbl = document.createElement('span');
+          lbl.textContent = opt;
+          btn.appendChild(cap);
+          btn.appendChild(lbl);
           btn.addEventListener('click', () => handleFixChoice(opt, btn, item));
           elFixOptions.appendChild(btn);
         });
@@ -1625,14 +2475,28 @@
         if (choice === item.answer) {
           phase = 'done';
           attemptedCount += 1;
-          if (!currentMissedOnThisItem) {
+          const wasClean = !currentMissedOnThisItem;
+          if (wasClean) {
             firstTryHits += 1;
           } else if (!missedItems.some((m) => m.id === item.id)) {
             missedItems.push(item);
           }
 
+          const faultyPhrase = item.replacePrev
+            ? `${item.tokens[item.faultIndex - 1]} ${item.tokens[item.faultIndex]}`
+            : (item.replaceNext ? `${item.tokens[item.faultIndex]} ${item.tokens[item.faultIndex + 1]}` : item.tokens[item.faultIndex]);
+          passLog.push({
+            habit: item.habitLabel,
+            faulty: faultyPhrase,
+            fixed: item.answer,
+            rule: item.rule,
+            clean: wasClean
+          });
+
+          PenAudio.fixLocked();
           btn.classList.add('correct');
           elFixOptions.querySelectorAll('.opt-btn').forEach((b) => { b.disabled = true; });
+          elTokens.classList.add('is-clean');
 
           const tokBtns = elTokens.querySelectorAll('.tok');
           const mainTok = tokBtns[item.faultIndex];
@@ -1650,7 +2514,7 @@
 
           elFeedback.hidden = false;
           elFeedback.className = 'feedback ok';
-          const nextLabel = idx + 1 < queue.length ? 'Next Target →' : 'See Your 2-Minute Result →';
+          const nextLabel = idx + 1 < queue.length ? 'Next Target (Enter) →' : 'See Your 2-Minute Result (Enter) →';
           elFeedback.innerHTML = `
             <div><strong>✓ Clean Fix Locked:</strong> ${item.rule}</div>
             <div class="feedback-actions">
@@ -1670,6 +2534,7 @@
           nextBtn.focus();
         } else {
           currentMissedOnThisItem = true;
+          PenAudio.cleanTap();
           btn.classList.add('wrong');
           btn.disabled = true;
           elFeedback.hidden = false;
@@ -1680,32 +2545,120 @@
 
       function finishRound() {
         clearInterval(timerId);
+        PenAudio.passComplete();
         elArenaLive.hidden = true;
         elArenaSummary.hidden = false;
-        const pct = Math.round((firstTryHits / queue.length) * 100);
+        const totalTargets = isParagraphMode && activeParagraph ? activeParagraph.slips.length : queue.length;
+        const rawPct = totalTargets ? Math.round((firstTryHits / totalTargets) * 100) : 0;
+        const accuracyPct = isParagraphMode
+          ? Math.max(0, Math.round(((firstTryHits) / Math.max(1, totalTargets + paraWrongClicks)) * 100))
+          : rawPct;
         const timeStr = untimed ? 'Untimed' : formatClock(elapsedSeconds);
-        elSummaryTitle.textContent = pct >= 80
-          ? `Sharp sweep! ${firstTryHits} / ${queue.length} clean on the first try (${pct}%)`
-          : `Good warm-up: ${firstTryHits} / ${queue.length} clean on the first try (${pct}%)`;
-        elSummaryMsg.textContent = pct >= 80
-          ? 'That is the exact 2-minute proofreading eye that turns a 6.5 draft into a calm Band 7.0–7.5 paper.'
-          : 'Replay the missed targets once: each one takes ten seconds to lock into muscle memory.';
 
-        elSummaryGrid.innerHTML = `
-          <div class="summary-stat"><div class="hud-label">First-Try Accuracy</div><div class="hud-val clean">${firstTryHits} / ${queue.length}</div></div>
-          <div class="summary-stat"><div class="hud-label">Time Used</div><div class="hud-val">${timeStr}</div></div>
-          <div class="summary-stat"><div class="hud-label">Targets to Re-check</div><div class="hud-val">${missedItems.length}</div></div>
-        `;
+        syncSniperPersonalBest(accuracyPct, firstTryHits, isParagraphMode && activeParagraph ? activeParagraph.id : null);
+        recordStudyDay();
+
+        if (elDebriefBadge) {
+          elDebriefBadge.hidden = false;
+          elDebriefBadge.className = 'debrief-accuracy-badge';
+          if (accuracyPct >= 85) {
+            elDebriefBadge.textContent = `Band 8.0 Debrief Accuracy Badge: ${accuracyPct}% Clean Sweep`;
+          } else if (accuracyPct >= 70) {
+            elDebriefBadge.classList.add('tier-mid');
+            elDebriefBadge.textContent = `Band 7.5 Debrief Accuracy Badge: ${accuracyPct}% Clean`;
+          } else {
+            elDebriefBadge.classList.add('tier-review');
+            elDebriefBadge.textContent = `Debrief Accuracy Badge: ${accuracyPct}% (Run 1 Quick Replay)`;
+          }
+        }
+
+        elSummaryTitle.textContent = isParagraphMode
+          ? `${activeParagraph.title}: ${firstTryHits} / ${totalTargets} first-try fixes (${accuracyPct}% sweep accuracy)`
+          : (accuracyPct >= 80
+              ? `Sharp sweep! ${firstTryHits} / ${totalTargets} clean on the first try (${accuracyPct}%)`
+              : `Good warm-up: ${firstTryHits} / ${totalTargets} clean on the first try (${accuracyPct}%)`);
+        elSummaryMsg.textContent = isParagraphMode
+          ? `You scanned the full Band 6.5 paragraph in ${timeStr} with ${paraWrongClicks} false alarm${paraWrongClicks === 1 ? '' : 's'} on clean words.`
+          : (accuracyPct >= 80
+              ? 'That is the exact 2-minute proofreading eye that turns a 6.5 draft into a calm Band 7.0 to 7.5 paper.'
+              : 'Replay the missed targets once: each one takes ten seconds to lock into muscle memory.');
+
+        elSummaryGrid.innerHTML = isParagraphMode
+          ? `
+            <div class="summary-stat"><div class="hud-label">Sweep Accuracy</div><div class="hud-val clean">${accuracyPct}%</div></div>
+            <div class="summary-stat"><div class="hud-label">First-Try Fixes</div><div class="hud-val clean">${firstTryHits} / ${totalTargets}</div></div>
+            <div class="summary-stat"><div class="hud-label">False Alarms</div><div class="hud-val">${paraWrongClicks}</div></div>
+            <div class="summary-stat"><div class="hud-label">Time Used</div><div class="hud-val">${timeStr}</div></div>
+          `
+          : `
+            <div class="summary-stat"><div class="hud-label">First-Try Accuracy</div><div class="hud-val clean">${firstTryHits} / ${totalTargets} (${accuracyPct}%)</div></div>
+            <div class="summary-stat"><div class="hud-label">Time Used</div><div class="hud-val">${timeStr}</div></div>
+            <div class="summary-stat"><div class="hud-label">Targets to Re-check</div><div class="hud-val">${missedItems.length}</div></div>
+          `;
+
+        if (elParaPolishedWrap) {
+          if (isParagraphMode && activeParagraph) {
+            elParaPolishedWrap.hidden = false;
+            elParaPolishedWrap.innerHTML = `<h4>${activeParagraph.bandTarget || 'Band 8.0'} Polished Paragraph</h4><p style="margin:0;">${activeParagraph.polished}</p>`;
+          } else {
+            elParaPolishedWrap.hidden = true;
+            elParaPolishedWrap.innerHTML = '';
+          }
+        }
+
+        if (elSummaryBreakdown) {
+          const ordered = passLog.slice().sort((a, b) => Number(a.clean) - Number(b.clean));
+          elSummaryBreakdown.innerHTML = ordered.map((entry) => `
+            <li class="pass-row ${entry.clean ? '' : 'is-missed'}">
+              <div class="pass-row-top">
+                <strong style="font-size:0.8rem;color:var(--navy);">${entry.habit}</strong>
+                <span class="pass-badge ${entry.clean ? 'ok' : 'miss'}">${entry.clean ? 'First-Try Catch' : 'Review First'}</span>
+              </div>
+              <div><del>${entry.faulty}</del> &rarr; <ins>${entry.fixed}</ins></div>
+              <p class="pass-rule">${entry.rule}</p>
+            </li>
+          `).join('');
+        }
+
         const elNextNote = document.getElementById('summary-next-note');
         if (elNextNote) {
-          elNextNote.textContent = pct >= 80
+          elNextNote.textContent = accuracyPct >= 80
             ? 'You spotted most traps cleanly. Step up to the 372-sentence Red-Pen Challenge next, or send your own timed script for £19 line-by-line markup.'
             : 'Replay your missed items once, then test your restraint on the Red-Pen Challenge or let me audit your own draft sentence by sentence (£19).';
         }
-        btnReplayMissed.hidden = missedItems.length === 0;
+        btnReplayMissed.hidden = isParagraphMode || missedItems.length === 0;
         if (typeof window.trackFunnelEvent === 'function') {
-          window.trackFunnelEvent('proofread_sniper_completed', { deck: currentDeck, pct, firstTryHits, total: queue.length });
+          window.trackFunnelEvent('proofread_sniper_completed', { deck: currentDeck, pct: accuracyPct, firstTryHits, total: totalTargets });
         }
+      }
+
+      function buildSniperStudyNotes() {
+        const totalTargets = isParagraphMode && activeParagraph ? activeParagraph.slips.length : queue.length;
+        const totalParas = Object.keys(PARAGRAPH_ROUNDS).length;
+        const lines = [
+          'GarethEnglish.com: 2-Minute IELTS Proofread Sniper Study Notes',
+          `Deck: ${isParagraphMode && activeParagraph ? activeParagraph.title : currentDeck}`,
+          `Session Score: ${firstTryHits} / ${totalTargets} First-Try Clean | Personal Best: ${sniperBest.bestPct}% (${sniperBest.paragraphsCleared.length}/${totalParas} Academic Paragraphs Cleared)`
+        ];
+        if (passLog.length > 0) {
+          lines.push('', '--- Proofread Red-Pen Log ---');
+          passLog.forEach((e) => {
+            lines.push(`${e.clean ? '[OK]' : '[REVIEW]'} ${e.faulty} -> ${e.fixed} (${e.rule})`);
+          });
+        }
+        if (isParagraphMode && activeParagraph) {
+          lines.push('', `--- ${activeParagraph.bandTarget || 'Band 8.0'} Polished Paragraph ---`, activeParagraph.polished);
+        }
+        lines.push(
+          '',
+          '--- 5-Pass 2-Minute Exam Sweep ---',
+          '1. Uncountables & Plurals: infrastructure, staff, damage, equipment, evidence.',
+          '2. Articles: a/an before adj + singular countable; zero article before general plurals.',
+          '3. Topic Spelling: emissions, catastrophic, guarantee, proportion, governments.',
+          '4. Prepositions: in 1970, from X to Y, fell to zero, need to address, as well as.',
+          '5. Tense & Comparisons: Past Simple for finished dates, has become, than that of.'
+        );
+        return lines.join('\n');
       }
 
       document.querySelectorAll('.mode-btn').forEach((btn) => {
@@ -1751,6 +2704,97 @@
           target.hidden = open;
           btn.textContent = open ? '👁️ Reveal Cambridge Model' : 'Hide Cambridge Model';
         });
+      });
+
+      function syncSoundBtn() {
+        if (!btnSoundToggle) return;
+        const muted = PenAudio.isMuted();
+        btnSoundToggle.setAttribute('aria-pressed', String(!muted));
+        btnSoundToggle.classList.toggle('is-muted', muted);
+        btnSoundToggle.textContent = muted ? 'Pen Audio: Muted (M)' : 'Pen Audio: On (M)';
+      }
+      syncSoundBtn();
+      syncSniperPersonalBest();
+
+      if (btnSoundToggle) {
+        btnSoundToggle.addEventListener('click', () => {
+          PenAudio.toggle();
+          syncSoundBtn();
+        });
+      }
+      function buildSniperShareResult() {
+        const totalTargets = isParagraphMode && activeParagraph ? activeParagraph.slips.length : queue.length;
+        const totalParas = Object.keys(PARAGRAPH_ROUNDS).length;
+        const deckTitle = isParagraphMode && activeParagraph ? activeParagraph.title : `Exam Deck (${currentDeck})`;
+        const pct = totalTargets ? Math.round((firstTryHits / totalTargets) * 100) : 0;
+        const timeStr = untimed ? 'Untimed' : formatClock(elapsedSeconds);
+        const lines = [
+          'GarethEnglish.com | 2-Minute IELTS Proofread Sniper',
+          `Round: ${deckTitle}`,
+          `Score: ${firstTryHits} / ${totalTargets} First-Try Clean (${pct}%) · Time: ${timeStr} · Best: ${sniperBest.bestPct}% (${sniperBest.paragraphsCleared.length}/${totalParas} Paragraphs)`,
+          'https://garethenglish.com/ielts-2-minute-proofread-sniper.html'
+        ];
+        return lines.join('\n').replace(/\u2014/g, ': ');
+      }
+
+      const btnShareResult = document.getElementById('btn-share-result');
+      const btnSharePass = document.getElementById('btn-share-pass');
+      [btnShareResult, btnSharePass].forEach((btn) => {
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          copySniperTextSafe(buildSniperShareResult(), () => {
+            btn.textContent = '✓ Result copied!';
+            showSniperToast('Result copied!');
+            setTimeout(() => { btn.textContent = '📤 Share Result'; }, 2200);
+          });
+        });
+      });
+
+      if (btnCopyPass) {
+        btnCopyPass.addEventListener('click', () => {
+          copySniperTextSafe(buildSniperStudyNotes(), () => {
+            btnCopyPass.textContent = 'Copied!';
+            showSniperToast('Copied!');
+            setTimeout(() => { btnCopyPass.textContent = 'Copy Study Notes'; }, 1800);
+          });
+        });
+      }
+      if (btnCopyStudyNotes) {
+        btnCopyStudyNotes.addEventListener('click', () => {
+          copySniperTextSafe(buildSniperStudyNotes(), () => {
+            btnCopyStudyNotes.textContent = 'Copied!';
+            showSniperToast('Copied!');
+            setTimeout(() => { btnCopyStudyNotes.textContent = 'Copy Study Notes'; }, 1800);
+          });
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+        const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          PenAudio.toggle();
+          syncSoundBtn();
+          return;
+        }
+        if (phase === 'fix' && /^[1-3]$/.test(e.key)) {
+          const opts = elFixOptions.querySelectorAll('.opt-btn');
+          const pick = opts[Number(e.key) - 1];
+          if (pick && !pick.disabled) {
+            e.preventDefault();
+            pick.click();
+          }
+          return;
+        }
+        if (phase === 'done' && e.key === 'Enter' && tag !== 'button') {
+          const nextBtn = document.getElementById('btn-next-item');
+          if (nextBtn) {
+            e.preventDefault();
+            nextBtn.click();
+          }
+        }
       });
 
       startRound('mix');

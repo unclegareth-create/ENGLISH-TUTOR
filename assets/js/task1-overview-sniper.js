@@ -1,6 +1,6 @@
 /* ==========================================================================
    Task 1 Overview Sniper (GarethEnglish.com)
-   12 Bespoke IELTS Academic Task 1 SVG Visuals (All 6 Official Types)
+   16 Bespoke IELTS Academic Task 1 SVG Visuals (All 6 Official Types)
    Zero dependencies, zero em-dashes, Invoker Commands copy support.
    ========================================================================== */
 (function () {
@@ -9,15 +9,17 @@
   const SPRINT_SECONDS = 60;
   const SFX_STORAGE_KEY = 'gm_task1_sniper_muted_v1';
   const DAILY_STORAGE_KEY = 'gm_task1_sniper_daily_v1';
+  const BEST_STORAGE_KEY = 'gm_task1sniper_best_v1';
+  const STUDY_DAYS_KEY = 'gm_study_days_v1';
 
   const TYPE_META = {
-    all: { id: 'all', label: 'All 6 Types (12)', short: 'All Types' },
-    line: { id: 'line', label: 'Line Graphs (2)', short: 'Dynamic Line Graph' },
-    bar: { id: 'bar', label: 'Bar Charts (2)', short: 'Static Bar Chart' },
+    all: { id: 'all', label: 'All 6 Types (16)', short: 'All Types' },
+    line: { id: 'line', label: 'Line Graphs (3)', short: 'Dynamic Line Graph' },
+    bar: { id: 'bar', label: 'Bar Charts (3)', short: 'Comparative / Static Bar' },
     pie: { id: 'pie', label: 'Pie Comparisons (2)', short: 'Pie Comparison' },
     mixed: { id: 'mixed', label: 'Mixed Data (2)', short: 'Mixed Table + Chart' },
-    map: { id: 'map', label: 'Before / After Maps (2)', short: 'Before / After Map' },
-    process: { id: 'process', label: 'Process Diagrams (2)', short: 'Process Diagram' }
+    map: { id: 'map', label: 'Before / After Maps (3)', short: 'Before / After Map' },
+    process: { id: 'process', label: 'Process Diagrams (3)', short: 'Process Diagram' }
   };
 
   const TRAP_LABELS = {
@@ -27,8 +29,16 @@
     factual_misread: 'Factual Misread of Visual'
   };
 
+  const BAND_VERDICT_BADGES = {
+    valid: 'Band 8.0 · Big-Picture Trend Synthesis',
+    raw_numbers: 'Band 6.0 · Number-Dumping Trap',
+    play_by_play: 'Band 6.0 · Play-by-Play Listing',
+    speculation: 'Band 6.0 · Outside Speculation',
+    factual_misread: 'Band 6.0 · Factual Misread'
+  };
+
   /* ------------------------------------------------------------------------
-     1. 12 Complete IELTS Academic Task 1 Visuals (2 per official type)
+     1. 16 Complete IELTS Academic Task 1 Visuals (All 6 official types)
      ------------------------------------------------------------------------ */
   const CHARTS = [
     /* ===================== TYPE 1: DYNAMIC LINE GRAPHS ===================== */
@@ -140,6 +150,59 @@
       modelOverview: 'Overall, private cars remained the dominant commuting choice across the entire period, although their share declined steadily. Meanwhile, rail and tram services expanded notably to overtake buses as the second most popular option, and cycling also recorded consistent growth from the lowest base.',
       garethNote: 'A strong dynamic overview always pairs continuity ("remained dominant") with change ("declined steadily while rail and cycling rose").'
     },
+    {
+      id: 'L3',
+      type: 'line',
+      title: 'Intercity Commuter Journeys: Rail vs Cycling vs Private Car (2005 to 2025)',
+      prompt: 'The line graph tracks daily commuter journeys (in thousands) made by commuter rail, private car, and cycling across three UK commuter corridors between 2005 and 2025.',
+      sourceNote: 'Units: thousands of daily weekday journeys',
+      viz: {
+        kind: 'line',
+        xLabels: ['2005', '2010', '2015', '2020', '2025'],
+        yMax: 80,
+        yStep: 20,
+        unit: 'k',
+        series: [
+          { name: 'Commuter Rail', color: '#0f2557', values: [24, 31, 40, 49, 58] },
+          { name: 'Private Car', color: '#be123c', values: [68, 64, 57, 46, 38] },
+          { name: 'Cycling', color: '#047857', values: [6, 9, 13, 19, 25] }
+        ]
+      },
+      statements: [
+        {
+          id: 'L3-A',
+          isValid: true,
+          tag: 'Decisive Crossover Synthesis',
+          text: 'Overall, daily commuting shifted decisively away from private cars toward rail, which climbed steadily to overtake car journeys as the leading mode.',
+          diagnosis: 'Band 8.0 overview move: nails the central crossover between declining car use and surging rail travel with zero raw numbers.'
+        },
+        {
+          id: 'L3-B',
+          isValid: true,
+          tag: 'Divergent Directions',
+          text: 'While both commuter rail and cycling recorded uninterrupted growth across the twenty-year period, private car travel declined continuously, though cycling remained the least used option.',
+          diagnosis: 'Band 7.5+ grouping: pairs the two rising modes against the declining line while noting cycling\'s lower overall scale.'
+        },
+        {
+          id: 'L3-C',
+          isValid: false,
+          trapType: 'play_by_play',
+          tag: 'Template Opener & Play-by-Play',
+          text: 'In a nutshell, cars led at 68k in 2005, rail reached 31k in 2010, cars fell to 57k in 2015, and rail finished ahead at 58k in 2025.',
+          diagnosis: 'Band 6.0 trap: two classic mistakes together. Cut mechanical clichés like "In a nutshell" and save year-by-year figures for your body paragraphs.'
+        },
+        {
+          id: 'L3-D',
+          isValid: false,
+          trapType: 'factual_misread',
+          tag: 'Factual Misread',
+          text: 'Overall, cycling surpassed private car journeys by the end of the timeframe as commuters abandoned motor vehicles almost entirely.',
+          diagnosis: 'Band 6.0 trap: cycling expanded strongly, yet it still finished comfortably below private car journeys in the final year.'
+        }
+      ],
+      modelOverview: 'Overall, commuting patterns reversed over the twenty-year period: private car journeys fell continuously from their dominant starting position, whereas commuter rail expanded steadily to become the primary mode of travel. Cycling also saw uninterrupted growth throughout, although it remained the smallest category overall.',
+      garethNote: 'Lead with the decisive crossover ("rail overtook cars") and tuck the lowest rising line into a restrained concession clause. Toss out stiff openers like "In a nutshell".'
+    },
 
     /* ===================== TYPE 2: STATIC BAR CHARTS ===================== */
     {
@@ -248,6 +311,58 @@
       ],
       modelOverview: 'Overall, recycling rates differed markedly across the six capitals, forming a clear divide between the leading central European cities and lower-performing southern capitals. Ljubljana and Vienna stood out as the only cities recycling over half of their household waste, whereas Athens recorded by far the lowest proportion.',
       garethNote: 'When you see 6+ bars, never list them one by one in Paragraph 2. Split them into tiers (top pair, middle pair, bottom pair).'
+    },
+    {
+      id: 'B3',
+      type: 'bar',
+      title: 'Household Renewable Adoption across Five UK and European Cities (2015 vs 2025)',
+      prompt: 'The bar chart compares the percentage of households equipped with solar panels or heat pumps in five cities in 2015 and 2025.',
+      sourceNote: 'Units: % of residential households with solar or heat pumps',
+      viz: {
+        kind: 'bar_grouped',
+        maxVal: 50,
+        step: 10,
+        unit: '%',
+        groups: ['Freiburg', 'Utrecht', 'Bilbao', 'Lyon', 'Belfast'],
+        series: [
+          { name: '2015', color: '#0369a1', values: [14, 11, 6, 8, 5] },
+          { name: '2025', color: '#047857', values: [42, 38, 29, 27, 24] }
+        ]
+      },
+      statements: [
+        {
+          id: 'B3-A',
+          isValid: true,
+          tag: 'Universal Growth + Clear Leaders',
+          text: 'Overall, household renewable adoption rose substantially in every city over the decade, with Freiburg and Utrecht staying clearly ahead at both snapshots.',
+          diagnosis: 'Band 8.0 comparative overview: captures both the universal ten-year climb and the consistent two-city lead without leaking raw percentages.'
+        },
+        {
+          id: 'B3-B',
+          isValid: true,
+          tag: 'Persistent Gap & Catch-Up',
+          text: 'Although all five cities saw marked expansion, a noticeable divide persisted between the top two cities and the chasing group, with Belfast remaining lowest despite sharp relative gains.',
+          diagnosis: 'Band 7.5+ grouping: separates the five cities into two clean tiers while acknowledging Belfast\'s strong catch-up.'
+        },
+        {
+          id: 'B3-C',
+          isValid: false,
+          trapType: 'raw_numbers',
+          tag: 'Template Opener & Number Dump',
+          text: 'In a nutshell, Freiburg grew from 14% to 42%, Utrecht climbed from 11% to 38%, Bilbao rose from 6% to 29%, Lyon reached 27%, and Belfast hit 24%.',
+          diagnosis: 'Band 6.0 trap: "In a nutshell" sounds robotic, and rattling off nine percentages turns your overview into a cluttered body paragraph.'
+        },
+        {
+          id: 'B3-D',
+          isValid: false,
+          trapType: 'speculation',
+          tag: 'Outside Speculation',
+          text: 'Overall, Freiburg and Utrecht outperformed Belfast because continental households enjoyed sunnier summers and more generous city solar grants.',
+          diagnosis: 'Band 6.0 trap: weather and municipal subsidies are outside guesses that appear nowhere on the chart.'
+        }
+      ],
+      modelOverview: 'Overall, household adoption of solar panels and heat pumps grew markedly across all five cities over the ten-year span. Freiburg and Utrecht consistently led the group at both points in time, whereas Bilbao, Lyon, and Belfast trailed behind despite expanding sharply from much lower starting bases.',
+      garethNote: 'On a paired comparative bar chart where every bar rises, state the universal upward shift first, then group the front-runners against the chasing pack. Keep every percentage for Body Paragraphs 1 and 2.'
     },
 
     /* ===================== TYPE 3: PIE COMPARISONS ===================== */
@@ -565,6 +680,50 @@
       modelOverview: 'Overall, Westfield University Campus expanded its academic and public-transport footprint while reducing car-centred infrastructure. Development focused primarily on the western and central areas, where car parks gave way to a new Science Hub, tram stop, and pedestrian walkway, while the southern sports pitches remained intact.',
       garethNote: 'Spatial grouping ("western and central zones" vs "southern edge") instantly shows the examiner you can synthesise a map.'
     },
+    {
+      id: 'MAP3',
+      type: 'map',
+      title: 'Millport Harbourfront Quarter: 1995 vs Present Day',
+      prompt: 'The two plans compare the layout of the Millport Harbourfront Quarter in 1995 and at the present day.',
+      sourceNote: 'Architectural town plan: North at top',
+      viz: {
+        kind: 'map_quayfront'
+      },
+      statements: [
+        {
+          id: 'MAP3-A',
+          isValid: true,
+          tag: 'Civic & Leisure Shift',
+          text: 'Overall, Millport Harbourfront shifted from a working timber and coal trading quarter into a traffic-free civic, retail, and leisure district.',
+          diagnosis: 'Band 8.0 map overview: states the overarching change in character cleanly before touching individual plots.'
+        },
+        {
+          id: 'MAP3-B',
+          isValid: true,
+          tag: 'Replaced vs Preserved Anchor',
+          text: 'Industrial yards, cargo wharves, and open vehicular lanes gave way to public amenities, a marina, and pedestrian routes, while the historic stone church remained untouched.',
+          diagnosis: 'Band 7.5+ synthesis: contrasts the broad wave of redevelopment against the single historic landmark preserved intact.'
+        },
+        {
+          id: 'MAP3-C',
+          isValid: false,
+          trapType: 'play_by_play',
+          tag: 'Template Opener & Plot Inventory',
+          text: 'In a nutshell, first the timber yard became a library, next the market turned into a food hall, then the road lost cars, and finally a marina appeared.',
+          diagnosis: 'Band 6.0 trap: drop "In a nutshell" and avoid touring the map plot by plot in Paragraph 2. Save individual plot conversions for your body paragraphs.'
+        },
+        {
+          id: 'MAP3-D',
+          isValid: false,
+          trapType: 'factual_misread',
+          tag: 'Factual Misread',
+          text: 'Overall, all historic buildings along the eastern side were cleared to widen the central quay road for heavier commercial freight.',
+          diagnosis: 'Band 6.0 trap: the stone church stayed intact in the north-east, and the central quay road was pedestrianised rather than widened for traffic.'
+        }
+      ],
+      modelOverview: 'Overall, Millport Harbourfront underwent a clear shift from a working timber and coal trading quarter into a pedestrianised civic and leisure waterfront. Industrial yards, cargo wharves, and through-traffic were replaced by a public library, indoor food hall, marina, and cycle path, while the historic stone church in the north-east remained intact.',
+      garethNote: 'Treat a town-plan overview like an architect\'s executive summary: state the big change in purpose first, then balance major replacements against what stayed standing.'
+    },
 
     /* ===================== TYPE 6: PROCESS DIAGRAMS ===================== */
     {
@@ -654,6 +813,50 @@
       ],
       modelOverview: 'Overall, the manufacture of instant freeze-dried coffee is a linear, six-stage sequence that transforms freshly harvested beans into sealed jars of dry granules. The process shifts from agricultural harvesting and heat-based roasting and brewing to cold-temperature freezing, vacuum dehydration, and retail packaging.',
       garethNote: 'Grouping steps into "heat-based extraction" vs "cold dehydration" gives your overview genuine Band 8.0 lexical control.'
+    },
+    {
+      id: 'PROC3',
+      type: 'process',
+      title: 'Geothermal Power Station: Electricity Generation Process',
+      prompt: 'The diagram illustrates the five main stages by which a geothermal power station generates electricity using underground heat.',
+      sourceNote: 'Process flow: 5 stages (subterranean heating + surface generation)',
+      viz: {
+        kind: 'process_geothermal'
+      },
+      statements: [
+        {
+          id: 'PROC3-A',
+          isValid: true,
+          tag: 'Two-Zone Functional Arc',
+          text: 'Overall, geothermal power generation is a five-stage process that channels cold water underground to absorb natural rock heat before converting steam into electricity at the surface.',
+          diagnosis: 'Band 8.0 process overview: names the total stage count, the input-to-output arc, and both physical zones without leaking drilling depths.'
+        },
+        {
+          id: 'PROC3-B',
+          isValid: true,
+          tag: 'Spatial Phase Grouping',
+          text: 'The sequence divides clearly into a subterranean heating loop linking two deep wells and an above-ground mechanical stage involving a condenser, turbine, and generator.',
+          diagnosis: 'Band 7.5+ grouping: condenses the five technical boxes into two crisp spatial phases (underground heating vs surface generation).'
+        },
+        {
+          id: 'PROC3-C',
+          isValid: false,
+          trapType: 'raw_numbers',
+          tag: 'Template Opener & Raw Depth Leak',
+          text: 'In a nutshell, cold water is pumped 4.5 km down 1 injection well, heated across 4.5 km deep rocks, and piped up into 1 condenser and 1 turbine.',
+          diagnosis: 'Band 6.0 trap: "In a nutshell" is an exam cliché, and exact drilling depths such as 4.5 km belong in your body paragraphs rather than your overview.'
+        },
+        {
+          id: 'PROC3-D',
+          isValid: false,
+          trapType: 'factual_misread',
+          tag: 'Factual Misread',
+          text: 'Overall, the power station burns underground coal seams to boil surface water directly inside the generator without pumping water below ground.',
+          diagnosis: 'Band 6.0 trap: no fuel is burned anywhere in the diagram; natural underground hot rock heats the water circulating through deep wells.'
+        }
+      ],
+      modelOverview: 'Overall, electricity generation at a geothermal power station is a five-stage process that harnesses natural subterranean heat to drive surface generating equipment. It divides cleanly into an underground heating loop, where cold water is pumped down through hot rock and returned to the surface, and an above-ground steam, turbine, and generator phase feeding power to the grid.',
+      garethNote: 'Whenever a process diagram splits cleanly across two physical zones (underground vs above ground), build your overview around that contrast and leave the 4.5 km depth for Body Paragraph 1.'
     }
   ];
 
@@ -673,18 +876,18 @@
     const W = 680;
     const H = 310;
     const padL = 54;
-    const padR = 136;
+    const padR = 148;
     const padT = 26;
     const padB = 46;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const n = viz.xLabels.length;
 
-    let grid = '';
+    let grid = '<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '" fill="#fdfbf7" />';
     for (let v = 0; v <= viz.yMax; v += viz.yStep) {
       const y = padT + plotH - (v / viz.yMax) * plotH;
-      grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + y.toFixed(1) + '" stroke="#e4ddd2" stroke-width="1" stroke-dasharray="' + (v === 0 ? '0' : '3 3') + '" />';
-      grid += '<text x="' + (padL - 10) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#526277">' + v + viz.unit + '</text>';
+      grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + y.toFixed(1) + '" stroke="' + (v === 0 ? '#64748b' : '#e2d9cb') + '" stroke-width="' + (v === 0 ? '1.4' : '1') + '" stroke-dasharray="' + (v === 0 ? '0' : '3 3') + '" />';
+      grid += '<text x="' + (padL - 10) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#475569">' + v + viz.unit + '</text>';
     }
 
     let xAxis = '';
@@ -750,11 +953,11 @@
       legend += '<text x="' + (lx + 19) + '" y="23" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#0f172a">' + escapeHtml(s.name) + '</text>';
     });
 
-    let grid = '';
+    let grid = '<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '" fill="#fdfbf7" />';
     for (let v = 0; v <= viz.maxVal; v += viz.step) {
       const y = padT + plotH - (v / viz.maxVal) * plotH;
-      grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + y.toFixed(1) + '" stroke="#e4ddd2" stroke-width="1" stroke-dasharray="' + (v === 0 ? '0' : '3 3') + '" />';
-      grid += '<text x="' + (padL - 10) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#526277">' + v + viz.unit + '</text>';
+      grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + y.toFixed(1) + '" stroke="' + (v === 0 ? '#64748b' : '#e2d9cb') + '" stroke-width="' + (v === 0 ? '1.4' : '1') + '" stroke-dasharray="' + (v === 0 ? '0' : '3 3') + '" />';
+      grid += '<text x="' + (padL - 10) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#475569">' + v + viz.unit + '</text>';
     }
 
     const groupW = plotW / viz.groups.length;
@@ -795,11 +998,11 @@
     const plotH = H - padT - padB;
     const rowH = plotH / viz.items.length;
 
-    let grid = '';
+    let grid = '<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '" fill="#fdfbf7" />';
     for (let v = 0; v <= viz.maxVal; v += viz.step) {
       const x = padL + (v / viz.maxVal) * plotW;
-      grid += '<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#e4ddd2" stroke-width="1" stroke-dasharray="' + (v === 0 ? '0' : '3 3') + '" />';
-      grid += '<text x="' + x.toFixed(1) + '" y="' + (padT + plotH + 20) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#526277">' + v + viz.unit + '</text>';
+      grid += '<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="' + (v === 0 ? '#64748b' : '#e2d9cb') + '" stroke-width="' + (v === 0 ? '1.4' : '1') + '" stroke-dasharray="' + (v === 0 ? '0' : '3 3') + '" />';
+      grid += '<text x="' + x.toFixed(1) + '" y="' + (padT + plotH + 20) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#475569">' + v + viz.unit + '</text>';
     }
 
     /* Reference 50% line */
@@ -1131,6 +1334,123 @@
       '</svg>';
   }
 
+  function renderMapQuayfrontSvg(title) {
+    return '<svg viewBox="0 0 680 300" role="img" aria-label="' + escapeHtml(title) + '">' +
+      '<rect x="0" y="0" width="680" height="300" fill="#ffffff" />' +
+      /* Left panel: 1995 */
+      '<rect x="14" y="14" width="318" height="272" rx="8" fill="#f8f6f0" stroke="#cabfb0" stroke-width="1.2" />' +
+      '<text x="26" y="36" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#0f2557">MILLPORT QUAYFRONT (1995)</text>' +
+      '<circle cx="312" cy="31" r="10" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />' +
+      '<text x="312" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#0f2557">N</text>' +
+      /* NW Timber Yard */
+      '<rect x="26" y="48" width="94" height="58" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.2" />' +
+      '<text x="73" y="81" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Timber Yard</text>' +
+      /* North-Centre Open Market Square */
+      '<rect x="128" y="48" width="102" height="58" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-dasharray="4 3" />' +
+      '<text x="179" y="74" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" fill="#334155">Open Market</text>' +
+      '<text x="179" y="89" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" fill="#334155">Square</text>' +
+      /* NE Stone Church */
+      '<rect x="238" y="48" width="82" height="58" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.6" />' +
+      '<text x="279" y="73" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="800" fill="#92400e">Stone</text>' +
+      '<text x="279" y="88" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="800" fill="#92400e">Church</text>' +
+      /* Central Two-Way Quay Road */
+      '<rect x="26" y="116" width="294" height="26" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2" />' +
+      '<line x1="34" y1="129" x2="64" y2="129" stroke="#64748b" stroke-width="2" stroke-dasharray="5 3" />' +
+      '<line x1="282" y1="129" x2="312" y2="129" stroke="#64748b" stroke-width="2" stroke-dasharray="5 3" />' +
+      '<text x="173" y="133" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#334155">TWO-WAY QUAY ROAD (TRAFFIC)</text>' +
+      /* SW Coal Wharf & Slipway */
+      '<rect x="26" y="152" width="188" height="50" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.2" />' +
+      '<text x="120" y="181" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Coal Wharf &amp; Slipway</text>' +
+      /* SE Cottages */
+      '<rect x="224" y="152" width="96" height="50" rx="4" fill="#f1f5f9" stroke="#64748b" />' +
+      '<text x="272" y="181" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#334155">Cottages</text>' +
+      /* Estuary Water */
+      '<rect x="26" y="212" width="294" height="62" rx="5" fill="#dbeafe" stroke="#93c5fd" />' +
+      '<text x="173" y="247" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" fill="#1d4ed8">MILLPORT ESTUARY</text>' +
+
+      /* Right panel: Present Day */
+      '<rect x="348" y="14" width="318" height="272" rx="8" fill="#f8f6f0" stroke="#0f2557" stroke-width="1.4" />' +
+      '<text x="360" y="36" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#0f2557">MILLPORT QUAYFRONT (PRESENT)</text>' +
+      '<circle cx="646" cy="31" r="10" fill="#ffffff" stroke="#0f2557" stroke-width="1.2" />' +
+      '<text x="646" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#0f2557">N</text>' +
+      /* NW Public Library & Plaza */
+      '<rect x="360" y="48" width="94" height="58" rx="5" fill="#eff6ff" stroke="#0f2557" stroke-width="1.5" />' +
+      '<text x="407" y="74" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="800" fill="#0f2557">Public Library</text>' +
+      '<text x="407" y="89" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" fill="#0369a1">&amp; Plaza</text>' +
+      /* North-Centre Indoor Food Hall */
+      '<rect x="462" y="48" width="102" height="58" rx="5" fill="#eff6ff" stroke="#0369a1" stroke-width="1.5" />' +
+      '<text x="513" y="74" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="800" fill="#075985">Indoor Food</text>' +
+      '<text x="513" y="89" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="800" fill="#075985">Hall</text>' +
+      /* NE Stone Church Preserved */
+      '<rect x="572" y="48" width="82" height="58" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.6" />' +
+      '<text x="613" y="73" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="800" fill="#92400e">Stone Church</text>' +
+      '<text x="613" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="800" fill="#92400e">(Kept)</text>' +
+      /* Pedestrianised Quay Walk */
+      '<rect x="360" y="116" width="294" height="26" rx="4" fill="#d1fae5" stroke="#047857" stroke-width="1.4" />' +
+      '<text x="507" y="133" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#065f46">PEDESTRIANISED QUAY WALK (CAR-FREE)</text>' +
+      /* SW Riverside Cycle Path & Promenade */
+      '<rect x="360" y="152" width="188" height="24" rx="4" fill="#ecfdf5" stroke="#047857" />' +
+      '<text x="454" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#065f46">Riverside Cycle Path</text>' +
+      '<rect x="360" y="180" width="188" height="22" rx="4" fill="#e0f2fe" stroke="#0369a1" />' +
+      '<text x="454" y="195" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700" fill="#075985">Waterfront Promenade</text>' +
+      /* SE Boutique Shops */
+      '<rect x="558" y="152" width="96" height="50" rx="5" fill="#fff7ed" stroke="#b45309" stroke-width="1.4" />' +
+      '<text x="606" y="174" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="800" fill="#9a3412">Boutique</text>' +
+      '<text x="606" y="189" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="800" fill="#9a3412">Shops</text>' +
+      /* Estuary Water + Marina Berths */
+      '<rect x="360" y="212" width="294" height="62" rx="5" fill="#dbeafe" stroke="#93c5fd" />' +
+      '<rect x="382" y="212" width="142" height="6" fill="#0f2557" />' +
+      '<rect x="394" y="218" width="6" height="22" fill="#0f2557" />' +
+      '<rect x="448" y="218" width="6" height="22" fill="#0f2557" />' +
+      '<rect x="502" y="218" width="6" height="22" fill="#0f2557" />' +
+      '<text x="452" y="258" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="#0f2557">MARINA BERTHS</text>' +
+      '<text x="598" y="247" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">ESTUARY</text>' +
+      '</svg>';
+  }
+
+  function renderProcessGeothermalSvg(title) {
+    const steps = [
+      { n: '1', x: 22, y: 40, w: 178, h: 72, title: 'Cold Water', sub: 'Pumped into ground', fill: '#eff6ff', stroke: '#0369a1' },
+      { n: '2', x: 72, y: 192, w: 230, h: 74, title: 'Geothermal Zone', sub: 'Hot fractured rock (4.5 km)', fill: '#fff1f2', stroke: '#be123c' },
+      { n: '3', x: 342, y: 192, w: 230, h: 74, title: 'Production Well', sub: 'Superheated water rises', fill: '#fffbeb', stroke: '#b45309' },
+      { n: '4', x: 246, y: 40, w: 188, h: 72, title: 'Condenser', sub: 'Converts hot water to steam', fill: '#fffbeb', stroke: '#b45309' },
+      { n: '5', x: 474, y: 40, w: 184, h: 72, title: 'Turbine & Grid', sub: 'Generator powers grid', fill: '#ecfdf5', stroke: '#047857' }
+    ];
+
+    let boxes = '';
+    steps.forEach(function (st) {
+      boxes += '<rect x="' + st.x + '" y="' + st.y + '" width="' + st.w + '" height="' + st.h + '" rx="10" fill="' + st.fill + '" stroke="' + st.stroke + '" stroke-width="1.6" />';
+      boxes += '<circle cx="' + (st.x + 22) + '" cy="' + (st.y + 24) + '" r="12" fill="' + st.stroke + '" />';
+      boxes += '<text x="' + (st.x + 22) + '" y="' + (st.y + 28) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#ffffff">' + st.n + '</text>';
+      boxes += '<text x="' + (st.x + 42) + '" y="' + (st.y + 28) + '" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="800" fill="#0f172a">' + st.title + '</text>';
+      boxes += '<text x="' + (st.x + 42) + '" y="' + (st.y + 50) + '" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#475569">' + st.sub + '</text>';
+    });
+
+    const arrows =
+      '<path d="M111 112 L111 186" stroke="#0369a1" stroke-width="2.6" marker-end="url(#snGeoBlue)" />' +
+      '<text x="122" y="138" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#0369a1">INJECTION WELL</text>' +
+      '<path d="M302 229 L336 229" stroke="#be123c" stroke-width="2.6" marker-end="url(#snGeoRed)" />' +
+      '<path d="M380 192 L380 118" stroke="#be123c" stroke-width="2.6" marker-end="url(#snGeoRed)" />' +
+      '<text x="392" y="138" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#be123c">HOT WATER UP</text>' +
+      '<path d="M434 76 L468 76" stroke="#0f2557" stroke-width="2.6" marker-end="url(#snGeoNavy)" />' +
+      '<text x="451" y="66" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="800" fill="#0f2557">STEAM</text>';
+
+    return '<svg viewBox="0 0 680 296" role="img" aria-label="' + escapeHtml(title) + '">' +
+      '<defs>' +
+        '<marker id="snGeoBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#0369a1" /></marker>' +
+        '<marker id="snGeoRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#be123c" /></marker>' +
+        '<marker id="snGeoNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#0f2557" /></marker>' +
+      '</defs>' +
+      '<rect x="0" y="0" width="680" height="296" fill="#ffffff" />' +
+      '<text x="22" y="25" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="#0f2557">SURFACE POWER PLANT</text>' +
+      '<text x="656" y="142" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9" font-weight="800" fill="#9a520d">GROUND SURFACE</text>' +
+      '<rect x="14" y="150" width="652" height="134" rx="8" fill="#fdf6ec" stroke="#e4d6c2" />' +
+      '<line x1="14" y1="150" x2="666" y2="150" stroke="#9a520d" stroke-width="2" stroke-dasharray="7 4" />' +
+      '<text x="656" y="171" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#9a3412">SUBTERRANEAN ZONE (4.5 KM DEEP)</text>' +
+      boxes + arrows +
+      '</svg>';
+  }
+
   function renderChartSvg(chart) {
     const v = chart.viz;
     if (v.kind === 'line') return renderLineSvg(v, chart.title);
@@ -1141,8 +1461,10 @@
     if (v.kind === 'mixed_pie_table') return renderMixedPieTableSvg(v, chart.title);
     if (v.kind === 'map_harbour') return renderMapHarbourSvg(chart.title);
     if (v.kind === 'map_campus') return renderMapCampusSvg(chart.title);
+    if (v.kind === 'map_quayfront') return renderMapQuayfrontSvg(chart.title);
     if (v.kind === 'process_glass') return renderProcessGlassSvg(chart.title);
     if (v.kind === 'process_coffee') return renderProcessCoffeeSvg(chart.title);
+    if (v.kind === 'process_geothermal') return renderProcessGeothermalSvg(chart.title);
     return '';
   }
 
@@ -1256,19 +1578,45 @@
   }
 
   function playLockClick() {
-    playTone(580, 0.06, 'triangle', 0.05);
+    playTone(540, 0.045, 'triangle', 0.045);
+    setTimeout(function () { playTone(720, 0.04, 'sine', 0.032); }, 25);
   }
 
   function playStrikeSlash() {
-    playTone(260, 0.07, 'sawtooth', 0.035);
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const bufLen = Math.max(1, Math.floor(ctx.sampleRate * 0.045));
+      const buffer = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1850, now);
+      filter.Q.setValueAtTime(1.6, now);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.065, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+    } catch (_) {}
   }
 
   function playSubmitChime(perfect) {
     if (perfect) {
-      playTone(523.25, 0.11, 'sine', 0.06);
-      setTimeout(function () { playTone(659.25, 0.14, 'sine', 0.06); }, 80);
+      playTone(523.25, 0.11, 'sine', 0.055);
+      setTimeout(function () { playTone(659.25, 0.12, 'sine', 0.055); }, 75);
+      setTimeout(function () { playTone(783.99, 0.16, 'sine', 0.05); }, 145);
     } else {
-      playTone(330, 0.12, 'triangle', 0.05);
+      playTone(310, 0.1, 'triangle', 0.045);
+      setTimeout(function () { playTone(245, 0.12, 'triangle', 0.04); }, 85);
     }
   }
 
@@ -1276,7 +1624,8 @@
      5. Application State
      ------------------------------------------------------------------------ */
   const state = {
-    mode: 'sprint', /* 'sprint' | 'clinic' */
+    mode: 'sprint', /* 'sprint' | 'clinic' | 'missed' */
+    returnMode: 'sprint',
     clinicFilter: 'all',
     todayKey: getTodayKey(),
     deck: [],
@@ -1284,6 +1633,9 @@
     picks: {}, /* statementId -> 'accept' | 'reject' */
     isGraded: false,
     results: [],
+    perfectStreak: 0,
+    bestStreak: 0,
+    lastMissedChartIds: [],
     timerEnabled: true,
     timerRunning: false,
     timerPaused: false,
@@ -1407,8 +1759,299 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Daily Completion Stamp
+     7. Daily Completion Stamp, Personal Best & Study Notes Export
      ------------------------------------------------------------------------ */
+  function loadPersonalBest() {
+    try {
+      const raw = localStorage.getItem(BEST_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function savePersonalBest(rec) {
+    try {
+      localStorage.setItem(BEST_STORAGE_KEY, JSON.stringify(rec));
+    } catch (_) {}
+  }
+
+  function recordStudyDay(dateStr) {
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : getTodayKey();
+    try {
+      const raw = localStorage.getItem(STUDY_DAYS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const list = Array.isArray(parsed)
+        ? parsed.filter(function (item) { return typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item); })
+        : [];
+      if (list.indexOf(day) === -1) list.push(day);
+      list.sort();
+      localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-30)));
+    } catch (_) {}
+  }
+
+  function chunkEmojiGrid(squares, perRow) {
+    const size = perRow || 8;
+    const rows = [];
+    for (let i = 0; i < squares.length; i += size) {
+      rows.push(squares.slice(i, i + size).join(''));
+    }
+    return rows.join('\n');
+  }
+
+  function buildShareResultText() {
+    const graded = state.results.filter(Boolean);
+    const totalDecisions = graded.length * 4;
+    const totalCorrect = graded.reduce(function (acc, r) { return acc + r.correctCount; }, 0);
+    const pct = totalDecisions > 0 ? Math.round((totalCorrect / totalDecisions) * 100) : 0;
+    const totalTraps = graded.reduce(function (acc, r) { return acc + r.trapsDodged.length + r.trapsMissed.length; }, 0);
+    const totalDodged = graded.reduce(function (acc, r) { return acc + r.trapsDodged.length; }, 0);
+    const trapDodgePct = totalTraps > 0 ? Math.round((totalDodged / totalTraps) * 100) : 100;
+    const timeDisplay = state.timerEnabled ? formatTime(state.secondsLeft) : 'Untimed';
+    const squares = graded.map(function (r) {
+      if (r.correctCount === 4) return '\uD83D\uDFE9';
+      if (r.correctCount >= 2) return '\uD83D\uDFE8';
+      return '\uD83D\uDFE5';
+    });
+
+    const modeLabel = state.mode === 'sprint'
+      ? 'Daily 60-Second Sprint'
+      : (state.mode === 'missed'
+          ? 'Retry Missed Charts'
+          : 'All 6 Types Clinic: ' + (TYPE_META[state.clinicFilter] ? TYPE_META[state.clinicFilter].label : 'Custom'));
+
+    const lines = [
+      'Task 1 Overview Sniper | ' + modeLabel + ' (' + state.todayKey + ')',
+      chunkEmojiGrid(squares, 8),
+      'Score: ' + totalCorrect + '/' + totalDecisions + ' (' + pct + '%) | Trap Dodge: ' + trapDodgePct + '% | Best Streak: ' + state.bestStreak + ' | Clock: ' + timeDisplay,
+      'https://garethenglish.com/task1-overview-sniper.html'
+    ];
+    return lines.join('\n').split(String.fromCharCode(8212)).join(' - ');
+  }
+
+  const shareTimers = new WeakMap();
+  async function copyShareResult(buttonEl, statusEl) {
+    if (state.results.filter(Boolean).length === 0) return;
+    const text = buildShareResultText();
+    if (buttonEl) buttonEl.dataset.lastShareText = text;
+
+    let ok = false;
+    try {
+      if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } else {
+        ok = legacyCopyText(text);
+      }
+    } catch (_) {
+      try {
+        ok = legacyCopyText(text);
+      } catch (_ignored) {
+        ok = false;
+      }
+    }
+
+    if (buttonEl) {
+      clearTimeout(shareTimers.get(buttonEl));
+      buttonEl.classList.toggle('is-copied', ok);
+    }
+    if (statusEl) {
+      statusEl.classList.toggle('is-error', !ok);
+      statusEl.textContent = ok ? 'Result copied!' : 'Copy blocked by browser.';
+    }
+    if (ok) {
+      playLockClick();
+      announce('Result copied!');
+    } else {
+      announce('Could not copy result automatically.');
+    }
+
+    if (buttonEl) {
+      shareTimers.set(buttonEl, setTimeout(function () {
+        buttonEl.classList.remove('is-copied');
+        if (statusEl && ok) statusEl.textContent = '';
+      }, 2400));
+    }
+  }
+
+  function recordPersonalBest(totalCorrect, totalDecisions, pct, bestStreak) {
+    const prev = loadPersonalBest();
+    const isMasteredNow = pct >= 85;
+    let isNewBest = false;
+
+    if (!prev) {
+      isNewBest = totalCorrect > 0;
+    } else if (
+      pct > (prev.bestAccuracy || 0) ||
+      (pct === (prev.bestAccuracy || 0) && totalCorrect > (prev.bestScore || 0)) ||
+      bestStreak > (prev.bestStreak || 0)
+    ) {
+      isNewBest = totalCorrect > 0;
+    }
+
+    const beatScore = !prev || pct > (prev.bestAccuracy || 0) || (pct === (prev.bestAccuracy || 0) && totalCorrect >= (prev.bestScore || 0));
+    const nextRec = {
+      bestScore: beatScore ? totalCorrect : (prev ? prev.bestScore : totalCorrect),
+      bestMax: beatScore ? totalDecisions : (prev ? prev.bestMax : totalDecisions),
+      bestAccuracy: Math.max(pct, prev ? (prev.bestAccuracy || 0) : 0),
+      bestStreak: Math.max(bestStreak, prev ? (prev.bestStreak || 0) : 0),
+      mastered: Boolean(isMasteredNow || (prev && prev.mastered)),
+      roundsCompleted: (prev ? (prev.roundsCompleted || 0) : 0) + 1,
+      updatedAt: state.todayKey
+    };
+    savePersonalBest(nextRec);
+    renderPersonalBestPill();
+    return { record: nextRec, isNewBest: isNewBest, isMasteredNow: isMasteredNow };
+  }
+
+  function renderPersonalBestPill() {
+    const pill = getEl('sn-best-pill');
+    if (!pill) return;
+    const rec = loadPersonalBest();
+    if (!rec) {
+      pill.classList.remove('is-mastered');
+      pill.textContent = 'Best: None yet';
+      return;
+    }
+    pill.classList.toggle('is-mastered', Boolean(rec.mastered));
+    pill.textContent = 'Best: ' + rec.bestAccuracy + '% | Streak ' + (rec.bestStreak || 0) + (rec.mastered ? ' | Mastered' : '');
+  }
+
+  function legacyCopyText(text) {
+    const previousFocus = document.activeElement;
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.appendChild(field);
+    field.select();
+    try {
+      return document.execCommand('copy');
+    } finally {
+      field.remove();
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function buildStudyNotesText() {
+    const graded = state.results.filter(Boolean);
+    const totalDecisions = graded.length * 4;
+    const totalCorrect = graded.reduce(function (acc, r) { return acc + r.correctCount; }, 0);
+    const pct = totalDecisions > 0 ? Math.round((totalCorrect / totalDecisions) * 100) : 0;
+    const totalTraps = graded.reduce(function (acc, r) { return acc + r.trapsDodged.length + r.trapsMissed.length; }, 0);
+    const totalDodged = graded.reduce(function (acc, r) { return acc + r.trapsDodged.length; }, 0);
+    const trapDodgePct = totalTraps > 0 ? Math.round((totalDodged / totalTraps) * 100) : 100;
+    const rec = loadPersonalBest();
+
+    const editionLabel = state.mode === 'sprint'
+      ? 'Daily 60-Second Sprint (' + state.todayKey + ')'
+      : (state.mode === 'missed'
+          ? 'Retry Missed Charts (' + graded.length + ' visuals)'
+          : 'All 6 Types Clinic (' + (TYPE_META[state.clinicFilter] ? TYPE_META[state.clinicFilter].label : 'Custom') + ')');
+
+    const missed = graded.filter(function (r) { return r.correctCount < 4; });
+    const lines = [
+      'GARETHENGLISH.COM | TASK 1 OVERVIEW SNIPER: STUDY NOTES',
+      'Date: ' + state.todayKey + ' | Mode: ' + editionLabel,
+      'Session Score: ' + totalCorrect + ' / ' + totalDecisions + ' (' + pct + '%) | Trap Dodge Rate: ' + trapDodgePct + '% | Best 4/4 Streak: ' + state.bestStreak,
+      rec
+        ? 'Personal Best: ' + rec.bestAccuracy + '% (' + rec.bestScore + '/' + rec.bestMax + ') | Best Streak: ' + (rec.bestStreak || 0) + (rec.mastered ? ' | Press Standard Mastered' : '')
+        : 'Personal Best: First recorded session',
+      ''
+    ];
+
+    lines.push('MISSED / TRICKY VISUALS TO REVIEW (' + missed.length + '):');
+    if (missed.length === 0) {
+      lines.push('None. Clean 4/4 overview sweep on every graded visual.');
+    } else {
+      missed.forEach(function (r, idx) {
+        const typeShort = TYPE_META[r.type] ? TYPE_META[r.type].short : r.type;
+        const chartObj = CHARTS.find(function (c) { return c.id === r.chartId; });
+        const trapList = r.trapsMissed.map(function (t) { return TRAP_LABELS[t] || t; });
+        lines.push((idx + 1) + '. Plate ' + r.chartId + ' [' + typeShort + '] ' + r.title + ' (' + r.correctCount + '/4)');
+        if (trapList.length) lines.push('   Traps Missed: ' + trapList.join(', '));
+        lines.push('   Band 8.0 Model Overview: ' + r.modelOverview);
+        if (chartObj && chartObj.garethNote) lines.push('   Belfast-Desk Note: ' + chartObj.garethNote);
+      });
+    }
+
+    lines.push('');
+    lines.push('BAND 8.0 ZERO-NUMBER MODEL OVERVIEWS (' + graded.length + '):');
+    graded.forEach(function (r, idx) {
+      const typeShort = TYPE_META[r.type] ? TYPE_META[r.type].short : r.type;
+      lines.push((idx + 1) + '. [' + typeShort + ' | Plate ' + r.chartId + '] ' + r.title);
+      lines.push('   Model: ' + r.modelOverview);
+    });
+
+    lines.push('');
+    lines.push('Practice desk: https://garethenglish.com/task1-overview-sniper.html');
+    return lines.join('\n').split(String.fromCharCode(8212)).join(' - ');
+  }
+
+  function updateMidNotesBar() {
+    const bar = getEl('sn-mid-notes-bar');
+    const lbl = getEl('sn-mid-notes-label');
+    const pre = getEl('sn-study-notes-pre');
+    const count = state.results.filter(Boolean).length;
+    if (bar) bar.hidden = count === 0;
+    if (lbl) lbl.textContent = 'Study notes ready (' + count + (count === 1 ? ' visual graded)' : ' visuals graded)');
+    if (pre && count > 0) pre.textContent = buildStudyNotesText();
+  }
+
+  const notesTimers = new WeakMap();
+  async function copyStudyNotes(buttonEl, statusEl) {
+    const gradedCount = state.results.filter(Boolean).length;
+    if (gradedCount === 0) return;
+    const text = buildStudyNotesText();
+    const pre = getEl('sn-study-notes-pre');
+    if (pre) pre.textContent = text;
+
+    let ok = false;
+    try {
+      if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } else {
+        ok = legacyCopyText(text);
+      }
+    } catch (_) {
+      try {
+        ok = legacyCopyText(text);
+      } catch (_ignored) {
+        ok = false;
+      }
+    }
+
+    if (buttonEl) {
+      clearTimeout(notesTimers.get(buttonEl));
+      buttonEl.classList.toggle('is-copied', ok);
+    }
+    if (statusEl) {
+      statusEl.classList.toggle('is-error', !ok);
+      statusEl.textContent = ok ? 'Copied to clipboard!' : 'Preview opened below to copy manually.';
+    }
+    if (ok) {
+      playLockClick();
+      announce('Study notes copied to clipboard.');
+    } else {
+      const details = getEl('sn-notes-details');
+      if (details) details.open = true;
+      if (pre) pre.focus();
+      announce('Clipboard blocked. Study notes preview opened below.');
+    }
+
+    if (buttonEl) {
+      notesTimers.set(buttonEl, setTimeout(function () {
+        buttonEl.classList.remove('is-copied');
+        if (statusEl && ok) statusEl.textContent = '';
+      }, 2400));
+    }
+  }
+
   function loadDailyRecord() {
     try {
       const raw = localStorage.getItem(DAILY_STORAGE_KEY);
@@ -1444,11 +2087,16 @@
   function startRound(mode, filterType) {
     stopTimer();
     state.mode = mode || 'sprint';
+    if (state.mode === 'sprint' || state.mode === 'clinic') {
+      state.returnMode = state.mode;
+    }
     if (filterType) state.clinicFilter = filterType;
     state.currentIndex = 0;
     state.picks = {};
     state.isGraded = false;
     state.results = [];
+    state.perfectStreak = 0;
+    state.bestStreak = 0;
     state.timerPaused = false;
     state.timeExpired = false;
     state.secondsLeft = SPRINT_SECONDS;
@@ -1468,7 +2116,59 @@
     renderFilterBar();
     renderTimerUi();
     renderDailyStamp();
+    renderPersonalBestPill();
+    updateMidNotesBar();
     renderCurrentCard();
+  }
+
+  function startMissedRetryRound(chartIds) {
+    if (!Array.isArray(chartIds) || chartIds.length === 0) return;
+    stopTimer();
+    if (state.mode === 'sprint' || state.mode === 'clinic') {
+      state.returnMode = state.mode;
+    }
+    state.mode = 'missed';
+    state.currentIndex = 0;
+    state.picks = {};
+    state.isGraded = false;
+    state.results = [];
+    state.perfectStreak = 0;
+    state.bestStreak = 0;
+    state.timerEnabled = false;
+    state.timerPaused = false;
+    state.timeExpired = false;
+    state.secondsLeft = SPRINT_SECONDS;
+
+    const rng = mulberry32(hashString('missed-' + chartIds.join(',') + '-' + Date.now()));
+    const idSet = new Set(chartIds);
+    state.deck = CHARTS
+      .filter(function (c) { return idSet.has(c.id); })
+      .map(function (c) {
+        return {
+          chart: c,
+          statements: shuffleWithRng(c.statements, rng)
+        };
+      });
+
+    if (!state.deck.length) {
+      startRound(state.returnMode || 'sprint', state.clinicFilter);
+      return;
+    }
+
+    const verdictSection = getEl('sn-verdict-section');
+    if (verdictSection) verdictSection.hidden = true;
+
+    renderModeControls();
+    renderFilterBar();
+    renderTimerUi();
+    renderDailyStamp();
+    renderPersonalBestPill();
+    updateMidNotesBar();
+    renderCurrentCard();
+
+    const arena = getEl('sn-arena-section');
+    if (arena) arena.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    announce('Started Retry Missed Charts with ' + state.deck.length + ' ' + (state.deck.length === 1 ? 'visual.' : 'visuals.'));
   }
 
   function renderModeControls() {
@@ -1476,14 +2176,26 @@
     const clinicBtn = getEl('sn-mode-clinic');
     const datePill = getEl('sn-daily-date');
     const deskPill = getEl('sn-desk-pill-text');
+    const missedBanner = getEl('sn-missed-banner');
+    const missedBannerText = getEl('sn-missed-banner-text');
 
     if (sprintBtn) sprintBtn.setAttribute('aria-pressed', state.mode === 'sprint' ? 'true' : 'false');
     if (clinicBtn) clinicBtn.setAttribute('aria-pressed', state.mode === 'clinic' ? 'true' : 'false');
     if (datePill) datePill.textContent = state.todayKey;
     if (deskPill) {
-      deskPill.textContent = state.mode === 'sprint'
-        ? 'Daily 4-Chart Sprint (4 distinct Task 1 types)'
-        : 'Clinic Bank: ' + state.deck.length + ' of 12 SVG visuals active';
+      if (state.mode === 'sprint') {
+        deskPill.textContent = 'Daily 4-Chart Sprint (4 distinct Task 1 types)';
+      } else if (state.mode === 'missed') {
+        deskPill.textContent = 'Retry Missed Loop: ' + state.deck.length + ' ' + (state.deck.length === 1 ? 'chart' : 'charts') + ' queued';
+      } else {
+        deskPill.textContent = 'Clinic Bank: ' + state.deck.length + ' of ' + CHARTS.length + ' SVG visuals active';
+      }
+    }
+    if (missedBanner) {
+      missedBanner.hidden = state.mode !== 'missed';
+      if (state.mode === 'missed' && missedBannerText) {
+        missedBannerText.textContent = 'Retry Missed Charts: Re-drilling ' + state.deck.length + ' ' + (state.deck.length === 1 ? 'chart' : 'charts') + ' untimed until every overview hits 4/4.';
+      }
     }
   }
 
@@ -1505,17 +2217,37 @@
 
   function renderPipStrip() {
     const strip = getEl('sn-pip-strip');
-    if (!strip) return;
-    strip.innerHTML = state.deck.map(function (_, idx) {
-      let cls = 'sn-pip';
-      if (state.results[idx]) {
-        const sc = state.results[idx].correctCount;
-        cls += sc === 4 ? ' is-perfect' : (sc >= 2 ? ' is-partial' : ' is-miss');
-      } else if (idx === state.currentIndex) {
-        cls += ' is-current';
-      }
-      return '<span class="' + cls + '" aria-hidden="true"></span>';
-    }).join('');
+    if (strip) {
+      strip.innerHTML = state.deck.map(function (_, idx) {
+        let cls = 'sn-pip';
+        if (state.results[idx]) {
+          const sc = state.results[idx].correctCount;
+          cls += sc === 4 ? ' is-perfect' : (sc >= 2 ? ' is-partial' : ' is-miss');
+        } else if (idx === state.currentIndex) {
+          cls += ' is-current';
+        }
+        return '<span class="' + cls + '" aria-hidden="true"></span>';
+      }).join('');
+    }
+
+    const gradedCount = state.results.filter(Boolean).length;
+    const progressFill = getEl('sn-progress-fill');
+    if (progressFill) {
+      const total = state.deck.length || 1;
+      progressFill.style.width = Math.round((gradedCount / total) * 100) + '%';
+    }
+
+    const liveScorePill = getEl('sn-live-score-pill');
+    if (liveScorePill) {
+      const correctSum = state.results.reduce(function (acc, r) { return acc + (r ? r.correctCount : 0); }, 0);
+      liveScorePill.textContent = 'Accurate: ' + correctSum + ' / ' + (gradedCount * 4);
+    }
+
+    const streakBadge = getEl('sn-streak-badge');
+    if (streakBadge) {
+      streakBadge.textContent = state.perfectStreak >= 2 ? ('4/4 Streak: ' + state.perfectStreak + ' clean') : ('4/4 Streak: ' + state.perfectStreak);
+      streakBadge.classList.toggle('is-hot', state.perfectStreak >= 2);
+    }
   }
 
   function getStampCounts() {
@@ -1557,7 +2289,7 @@
     if (nextBtn) {
       nextBtn.hidden = !state.isGraded;
       const isLast = state.currentIndex >= state.deck.length - 1;
-      nextBtn.textContent = isLast ? 'Open Data-Desk Verdict' : 'Next Visual ->';
+      nextBtn.textContent = isLast ? 'Open Data-Desk Verdict (Enter)' : 'Next Visual (Enter) \u2192';
     }
     if (alertEl && ready) {
       alertEl.hidden = true;
@@ -1581,6 +2313,11 @@
       typeBadge.textContent = typeInfo ? typeInfo.short : chart.type;
     }
 
+    const figLabel = getEl('sn-plate-fig-label');
+    if (figLabel) {
+      figLabel.textContent = 'FIG. ' + chart.id + ' \u00B7 ' + (typeInfo ? typeInfo.short.toUpperCase() : chart.type.toUpperCase());
+    }
+
     const plateTitle = getEl('sn-plate-title');
     if (plateTitle) plateTitle.textContent = chart.title;
 
@@ -1601,6 +2338,13 @@
     renderTallyAndActions();
   }
 
+  function highlightRawNumbers(escapedText) {
+    return escapedText.replace(
+      /((?:EUR\s*|\$)\d[\d.,]*(?:\s*million)?|\b\d[\d.,]*(?:%|k|\s*degrees|\s*hours|\s*km|\s*million)?\b)/gi,
+      '<mark class="sn-num-leak">$1</mark>'
+    );
+  }
+
   function renderStatements(entry) {
     const grid = getEl('sn-statements-grid');
     if (!grid) return;
@@ -1611,6 +2355,7 @@
       let cardCls = 'sn-stmt-card';
       let badgeHtml = '';
       let diagHtml = '';
+      let bodyHtml = escapeHtml(st.text);
 
       if (!state.isGraded) {
         if (pick === 'accept') {
@@ -1627,10 +2372,24 @@
         badgeHtml = isCorrect
           ? '<span class="sn-stmt-stamp-badge is-accept">' + (st.isValid ? 'OVERVIEW HIT' : 'TRAP DODGED') + '</span>'
           : '<span class="sn-stmt-stamp-badge is-reject">' + (st.isValid ? 'MISSED OVERVIEW' : 'FELL FOR TRAP') + '</span>';
+
+        const bandLabel = st.isValid
+          ? BAND_VERDICT_BADGES.valid
+          : (BAND_VERDICT_BADGES[st.trapType] || 'Band 6.0 · Overview Trap');
+
+        if (!st.isValid && st.trapType === 'raw_numbers') {
+          bodyHtml = highlightRawNumbers(bodyHtml);
+        }
+
+        const zeroNumTag = st.isValid
+          ? '<span class="sn-zero-num-chip">0 raw figures</span>'
+          : '';
+
         diagHtml =
           '<div class="sn-stmt-diagnosis">' +
+            '<span class="sn-band-pill ' + (st.isValid ? 'is-band8' : 'is-band6') + '">' + escapeHtml(bandLabel) + '</span>' +
             '<span class="sn-diag-tag ' + (st.isValid ? 'is-good' : 'is-trap') + '">' +
-              (st.isValid ? 'ACCEPT: ' : 'REJECT: ') + escapeHtml(st.tag) +
+              (st.isValid ? 'ACCEPT: ' : 'REJECT: ') + escapeHtml(st.tag) + zeroNumTag +
             '</span>' +
             '<span>' + escapeHtml(st.diagnosis) + '</span>' +
           '</div>';
@@ -1640,10 +2399,13 @@
       return '<article class="' + cardCls + '" data-stmt-id="' + escapeHtml(st.id) + '">' +
         '<div style="display:grid; gap:10px;">' +
           '<div class="sn-stmt-top">' +
-            '<span class="sn-stmt-letter">' + letters[idx] + '</span>' +
+            '<span class="sn-letter-group">' +
+              '<span class="sn-stmt-letter">' + letters[idx] + '</span>' +
+              '<kbd class="sn-kbd" title="Press ' + (idx + 1) + ' to stamp Card ' + letters[idx] + '">' + (idx + 1) + '</kbd>' +
+            '</span>' +
             badgeHtml +
           '</div>' +
-          '<p class="sn-stmt-text">' + escapeHtml(st.text) + '</p>' +
+          '<p class="sn-stmt-text">' + bodyHtml + '</p>' +
         '</div>' +
         '<div style="display:grid; gap:10px;">' +
           '<div class="sn-stmt-controls">' +
@@ -1738,6 +2500,12 @@
     });
 
     state.isGraded = true;
+    if (correctCount === 4) {
+      state.perfectStreak += 1;
+      if (state.perfectStreak > state.bestStreak) state.bestStreak = state.perfectStreak;
+    } else {
+      state.perfectStreak = 0;
+    }
     state.results[state.currentIndex] = {
       chartId: entry.chart.id,
       type: entry.chart.type,
@@ -1753,6 +2521,7 @@
     renderStatements(entry);
     renderModelPanel(entry);
     renderTallyAndActions();
+    updateMidNotesBar();
     announce('Graded ' + entry.chart.title + ': ' + correctCount + ' out of 4 decisions accurate.');
   }
 
@@ -1895,7 +2664,22 @@
 
     const editionLabel = state.mode === 'sprint'
       ? 'Daily 60-Second Sprint (' + state.todayKey + ')'
-      : 'All 6 Types Clinic (' + (TYPE_META[state.clinicFilter] ? TYPE_META[state.clinicFilter].label : 'Custom') + ')';
+      : (state.mode === 'missed'
+          ? 'Retry Missed Charts (' + state.results.length + ' ' + (state.results.length === 1 ? 'visual' : 'visuals') + ')'
+          : 'All 6 Types Clinic (' + (TYPE_META[state.clinicFilter] ? TYPE_META[state.clinicFilter].label : 'Custom') + ')');
+
+    state.lastMissedChartIds = state.results
+      .filter(function (r) { return r.correctCount < 4; })
+      .map(function (r) { return r.chartId; });
+
+    const retryMissedBtn = getEl('sn-retry-missed-btn');
+    if (retryMissedBtn) {
+      const mCount = state.lastMissedChartIds.length;
+      retryMissedBtn.hidden = mCount === 0;
+      if (mCount > 0) {
+        retryMissedBtn.textContent = 'Retry Missed Charts (' + mCount + ')';
+      }
+    }
 
     const shareText = [
       'GarethEnglish Task 1 Overview Sniper',
@@ -1908,6 +2692,27 @@
 
     const copyTarget = getEl('sniper-verdict-copy');
     if (copyTarget) copyTarget.textContent = shareText;
+
+    const bestOutcome = recordPersonalBest(totalCorrect, totalDecisions, pct, state.bestStreak);
+    recordStudyDay(state.todayKey);
+    const badgesEl = getEl('sn-verdict-badges');
+    if (badgesEl) {
+      const badges = [];
+      if (bestOutcome.isNewBest) {
+        badges.push('<span class="sn-mastery-badge is-new-best">New Personal Best!</span>');
+      }
+      if (bestOutcome.isMasteredNow) {
+        badges.push('<span class="sn-mastery-badge is-mastered">Press Standard Mastered</span>');
+      }
+      if (bestOutcome.record) {
+        badges.push('<span class="sn-mastery-badge is-record">Best: ' + bestOutcome.record.bestAccuracy + '% &middot; Streak ' + (bestOutcome.record.bestStreak || 0) + '</span>');
+      }
+      badgesEl.innerHTML = badges.join('');
+      badgesEl.hidden = badges.length === 0;
+    }
+
+    const notesPre = getEl('sn-study-notes-pre');
+    if (notesPre) notesPre.textContent = buildStudyNotesText();
 
     if (state.mode === 'sprint') {
       saveDailyRecord({
@@ -1995,7 +2800,39 @@
     if (!btn) return;
     btn.setAttribute('aria-pressed', isMuted ? 'false' : 'true');
     const lbl = btn.querySelector('.sn-sound-label');
-    if (lbl) lbl.textContent = isMuted ? 'Desk SFX: Off' : 'Desk SFX: On';
+    if (lbl) lbl.textContent = isMuted ? 'Desk SFX: Off (M)' : 'Desk SFX: On (M)';
+  }
+
+  function toggleSoundMute() {
+    isMuted = !isMuted;
+    try {
+      localStorage.setItem(SFX_STORAGE_KEY, isMuted ? '1' : '0');
+    } catch (_) {}
+    renderSoundToggle();
+    if (!isMuted) playLockClick();
+    announce(isMuted ? 'Desk sound effects muted.' : 'Desk sound effects enabled.');
+  }
+
+  function cycleStatementByIndex(idx) {
+    if (state.isGraded) return;
+    const entry = state.deck[state.currentIndex];
+    if (!entry || !entry.statements[idx]) return;
+    const st = entry.statements[idx];
+    const current = state.picks[st.id] || null;
+    const counts = getStampCounts();
+    const letters = ['A', 'B', 'C', 'D'];
+
+    if (!current) {
+      const nextAction = counts.accepted >= 2 && counts.rejected < 2 ? 'reject' : 'accept';
+      stampStatement(st.id, nextAction);
+      announce('Card ' + letters[idx] + ' stamped ' + (nextAction === 'accept' ? 'Locked In.' : 'Struck Out.'));
+    } else if (current === 'accept') {
+      stampStatement(st.id, 'reject');
+      announce('Card ' + letters[idx] + ' switched to Struck Out.');
+    } else {
+      stampStatement(st.id, 'reject');
+      announce('Card ' + letters[idx] + ' stamp cleared.');
+    }
   }
 
   function wireEvents() {
@@ -2047,13 +2884,20 @@
 
     const soundBtn = getEl('sn-sound-btn');
     if (soundBtn) {
-      soundBtn.addEventListener('click', function () {
-        isMuted = !isMuted;
-        try {
-          localStorage.setItem(SFX_STORAGE_KEY, isMuted ? '1' : '0');
-        } catch (_) {}
-        renderSoundToggle();
-        if (!isMuted) playLockClick();
+      soundBtn.addEventListener('click', toggleSoundMute);
+    }
+
+    const exitMissedBtn = getEl('sn-exit-missed-btn');
+    if (exitMissedBtn) {
+      exitMissedBtn.addEventListener('click', function () {
+        startRound(state.returnMode || 'sprint', state.clinicFilter);
+      });
+    }
+
+    const retryMissedBtn = getEl('sn-retry-missed-btn');
+    if (retryMissedBtn) {
+      retryMissedBtn.addEventListener('click', function () {
+        startMissedRetryRound(state.lastMissedChartIds);
       });
     }
 
@@ -2080,7 +2924,8 @@
     const replayBtn = getEl('sn-replay-btn');
     if (replayBtn) {
       replayBtn.addEventListener('click', function () {
-        startRound(state.mode, state.clinicFilter);
+        const nextMode = state.mode === 'missed' ? (state.returnMode || 'sprint') : state.mode;
+        startRound(nextMode, state.clinicFilter);
       });
     }
 
@@ -2090,6 +2935,72 @@
         startRound('clinic', 'all');
       });
     }
+
+    const copyNotesBtn = getEl('sn-copy-notes-btn');
+    if (copyNotesBtn) {
+      copyNotesBtn.addEventListener('click', function () {
+        copyStudyNotes(copyNotesBtn, getEl('sn-notes-status'));
+      });
+    }
+
+    const shareResultBtn = getEl('sn-share-result-btn');
+    if (shareResultBtn) {
+      shareResultBtn.addEventListener('click', function () {
+        copyShareResult(shareResultBtn, getEl('sn-share-status'));
+      });
+    }
+
+    const midCopyNotesBtn = getEl('sn-mid-copy-notes-btn');
+    if (midCopyNotesBtn) {
+      midCopyNotesBtn.addEventListener('click', function () {
+        copyStudyNotes(midCopyNotesBtn, getEl('sn-mid-notes-status'));
+      });
+    }
+
+    /* Keyboard Shortcuts: 1-4 (Stamp Card A-D), Enter (Stamp Verdict / Next), N/ArrowRight (Next), M (Mute SFX) */
+    document.addEventListener('keydown', function (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const active = document.activeElement;
+      const tag = active && active.tagName ? active.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (active && active.isContentEditable)) {
+        return;
+      }
+
+      const key = event.key;
+      if (key === 'm' || key === 'M') {
+        event.preventDefault();
+        toggleSoundMute();
+        return;
+      }
+
+      const verdictSection = getEl('sn-verdict-section');
+      const verdictOpen = Boolean(verdictSection && !verdictSection.hidden);
+      if (verdictOpen) return;
+
+      if ((key === 'n' || key === 'N' || key === 'ArrowRight') && state.isGraded) {
+        event.preventDefault();
+        advanceCard();
+        return;
+      }
+
+      if (key === '1' || key === '2' || key === '3' || key === '4') {
+        event.preventDefault();
+        cycleStatementByIndex(Number(key) - 1);
+      } else if (key === 'Enter') {
+        const onOtherControl = Boolean(
+          active &&
+          active.closest &&
+          active.closest('a, summary, button:not(.sn-stamp-btn)')
+        );
+        if (onOtherControl) return;
+        event.preventDefault();
+        if (state.isGraded) {
+          advanceCard();
+        } else {
+          gradeCurrentCard();
+        }
+      }
+    });
   }
 
   /* Expose deterministic engine helpers for automated Node verification */
@@ -2097,7 +3008,11 @@
     CHARTS: CHARTS,
     TYPE_META: TYPE_META,
     buildDailySprintDeck: buildDailySprintDeck,
-    renderChartSvg: renderChartSvg
+    renderChartSvg: renderChartSvg,
+    buildStudyNotesText: buildStudyNotesText,
+    buildShareResultText: buildShareResultText,
+    recordStudyDay: recordStudyDay,
+    loadPersonalBest: loadPersonalBest
   };
 
   document.addEventListener('DOMContentLoaded', function () {

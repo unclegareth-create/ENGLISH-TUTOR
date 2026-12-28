@@ -1,7 +1,8 @@
 /* ==========================================================
    Red-Pen Speed-Run: C1 Error, Register & Restraint Clinic
    Runtime Controller: 90s Speed-Run, Desk Audit, Daily 5,
-   Timed Duel Mode, Web Audio Pen-Tick SFX & ?selftest=1
+   Timed Duel Mode, Proof Retry Loop, Belfast Desk Web Audio
+   SFX & ?selftest=1
    ========================================================== */
 (() => {
     'use strict';
@@ -13,9 +14,84 @@
     }
 
     const STORAGE_KEY = 'gm_red_pen_state_v1';
+    const BEST_STORAGE_KEY = 'gm_redpen_best_v1';
+    const STUDY_DAYS_KEY = 'gm_study_days_v1';
     const CLEAN_KEY = 'gm_teacher_clean_screenshare';
     const SHARE_BASE_URL = 'https://garethenglish.com/red-pen-speedrun.html';
     const SPRINT_DURATION_MS = 90000;
+    const ACT_ROMANS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+
+    const RED_PEN_FIELD_GUIDE = [
+        {
+            code: '01',
+            verdictKey: 'error',
+            name: 'Genuine Grammar Error',
+            stampLabel: 'Stamp 1 / E · Red Pen',
+            deskTest: 'Breaks the structural rules of English in every register, spoken or written. Leaving it unfixed directly costs Grammatical Accuracy in IELTS and Cambridge C1/C2.',
+            examples: [
+                {
+                    wrong: 'despite of rising costs',
+                    right: 'despite rising costs',
+                    rule: "Concessive preposition: 'despite' never takes 'of'. Write 'despite + noun' or 'in spite of + noun'."
+                },
+                {
+                    wrong: 'countless damages to reefs',
+                    right: 'widespread damage to reefs',
+                    rule: "Uncountable abstract noun: 'damage' is uncountable harm; plural 'damages' means court compensation."
+                },
+                {
+                    wrong: 'suggest us to wait',
+                    right: 'suggest that staff wait',
+                    rule: "Verb valency: 'suggest' takes 'that + clause' or '-ing', never 'person + to-infinitive'."
+                }
+            ]
+        },
+        {
+            code: '02',
+            verdictKey: 'spoken',
+            name: 'Spoken / Register Slip',
+            stampLabel: 'Stamp 2 / S · Tighten Tone',
+            deskTest: 'Grammatically fine in everyday speech, yet too chatty, vague, or colloquial for an IELTS essay, Cambridge report, or executive memo. Upgrade to crisp, plain academic English rather than heavy thesaurus words.',
+            examples: [
+                {
+                    wrong: 'kids nowadays',
+                    right: 'young people today',
+                    rule: 'Academic noun phrase: plain, neutral wording reads far more naturally than either slang or inflated jargon.'
+                },
+                {
+                    wrong: 'loads of money',
+                    right: 'substantial public funds',
+                    rule: "Formal quantifier: replace spoken bulk quantifiers ('loads of', 'a lot of stuff') with concrete nouns."
+                },
+                {
+                    wrong: 'a pretty big problem',
+                    right: 'a serious structural risk',
+                    rule: "Formal evaluation: tighten conversational intensifiers ('pretty', 'really') into precise academic phrasing."
+                }
+            ]
+        },
+        {
+            code: '03',
+            verdictKey: 'natural',
+            name: 'Natural C1 Restraint',
+            stampLabel: 'Stamp 3 / N · Leave It Alone',
+            deskTest: 'Accurate, idiomatic, high-scoring C1/C2 English that automated grammar checkers or nervous writers frequently over-edit. Protecting your Restraint Score means trusting clean prose.',
+            examples: [
+                {
+                    keep: 'It is widely argued that',
+                    rule: 'Preparatory passive reporting: strong academic framing, even when automated style tools complain about passive voice.'
+                },
+                {
+                    keep: 'What makes this shift notable is',
+                    rule: 'Wh-cleft focus clause: natural C1 structural variety that guides the reader straight to your main point.'
+                },
+                {
+                    keep: 'to genuinely understand',
+                    rule: 'Focusing adverb in an infinitive: natural emphasis in modern British prose; the old split-infinitive myth does not cost marks.'
+                }
+            ]
+        }
+    ];
 
     const $ = (id) => document.getElementById(id);
 
@@ -29,18 +105,28 @@
         playerName: ''
     };
 
+    let bestRecords = {
+        bestScore: 0,
+        bestStreak: 0,
+        cleanSweeps: 0,
+        bestPrecision: 0,
+        bestFastestSec: 0
+    };
+
     let playMode = 'speedrun'; // 'speedrun' | 'audit'
     let currentParagraph = D.allParagraphs[0];
     let activeSpanIdx = 0;
 
-    // Run telemetry (per active session: speedrun, audit, daily, or duel)
+    // Run telemetry (per active session: speedrun, audit, daily, duel, or retry)
     let judgmentsBySpanId = Object.create(null);
     let ledgerEntries = [];
+    let lastMissedEntries = [];
     let comboStreak = 0;
     let maxStreak = 0;
     let lastNotedSpanId = null;
     let modelRevealed = false;
     let blueprintOpen = false;
+    let runRecordedInBest = false;
 
     // Sprint timer (Speed-Run & Daily 5)
     let sprintStarted = false;
@@ -63,50 +149,179 @@
     let duelTurnStartedAt = null;
     let duelTimerInterval = null;
 
+    // Missed-span Proof Retry state
+    let retryActive = false;
+    let retrySteps = []; // Array<{ paragraph, targetIds: Set<string> }>
+    let retryStep = 0;
+
     // Modal & audio
     let activeRecapMode = null;
     let recapReturnFocus = null;
+    let fieldGuideReturnFocus = null;
+    let lastFlowTierKey = '';
     let inSelfTest = false;
     let soundEnabled = false;
     let audioCtx = null;
+    let noiseBuffer = null;
 
-    /* ---------------- DEFAULT-OFF WEB AUDIO PEN-TICK SFX ---------------- */
-    function playTone(freq, dur, vol, type = 'sine', delay = 0) {
-        if (!soundEnabled || inSelfTest) return;
+    function announceSR(msg) {
+        const el = $('sr-live-announcer');
+        if (!el || !msg) return;
+        el.textContent = '';
+        setTimeout(() => {
+            if (el) el.textContent = msg;
+        }, 20);
+    }
+
+    /* ---------------- DEFAULT-OFF BELFAST DESK WEB AUDIO SFX ---------------- */
+    function getAudioContext() {
         const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+    }
+
+    function getNoiseBuffer(ctx) {
+        if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
+        const len = Math.floor(ctx.sampleRate * 0.25);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        let b0 = 0;
+        for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.65 * b0 + 0.35 * white;
+            data[i] = b0;
+        }
+        noiseBuffer = buf;
+        return buf;
+    }
+
+    function playTone(freq, dur, vol, type = 'sine', delay = 0, freqEnd = null) {
+        if (!soundEnabled || inSelfTest) return;
         try {
-            if (!audioCtx) audioCtx = new Ctx();
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
-            }
-            const t = audioCtx.currentTime + delay;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const t = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
             osc.type = type;
             osc.frequency.setValueAtTime(freq, t);
+            if (typeof freqEnd === 'number') {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + dur);
+            }
             gain.gain.setValueAtTime(0.0001, t);
-            gain.gain.linearRampToValueAtTime(vol, t + 0.004);
+            gain.gain.linearRampToValueAtTime(vol, t + 0.005);
             gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
             osc.connect(gain);
-            gain.connect(audioCtx.destination);
+            gain.connect(ctx.destination);
             osc.start(t);
-            osc.stop(t + dur + 0.015);
+            osc.stop(t + dur + 0.02);
         } catch (_) {}
     }
 
-    function sfx(kind) {
+    function playFilteredNoise(freqStart, freqEnd, q, dur, vol, delay = 0, filterType = 'bandpass') {
+        if (!soundEnabled || inSelfTest) return;
+        try {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const t = ctx.currentTime + delay;
+            const src = ctx.createBufferSource();
+            src.buffer = getNoiseBuffer(ctx);
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = filterType;
+            filter.Q.setValueAtTime(q, t);
+            filter.frequency.setValueAtTime(freqStart, t);
+            filter.frequency.exponentialRampToValueAtTime(Math.max(80, freqEnd), t + dur);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.linearRampToValueAtTime(vol, t + Math.min(0.012, dur * 0.25));
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            src.start(t);
+            src.stop(t + dur + 0.02);
+        } catch (_) {}
+    }
+
+    function sfx(kind, meta) {
         if (!soundEnabled || inSelfTest) return;
         if (kind === 'penTick') {
-            playTone(880, 0.025, 0.024, 'triangle', 0);
-        } else if (kind === 'correct') {
-            playTone(620, 0.032, 0.028, 'triangle', 0);
-            playTone(790, 0.055, 0.025, 'sine', 0.028);
-        } else if (kind === 'error') {
-            playTone(195, 0.08, 0.032, 'sine', 0);
+            playTone(880, 0.02, 0.018, 'triangle', 0, 710);
+        } else if (kind === 'penStrike') {
+            const isSpoken = Boolean(meta && meta.verdict === 'spoken');
+            // Fountain-pen stroke across cotton rag paper: nib touch, brisk diagonal ink glide, lift-off
+            playFilteredNoise(isSpoken ? 1650 : 2100, isSpoken ? 2650 : 3550, 2.8, 0.056, 0.052, 0, 'bandpass');
+            playFilteredNoise(isSpoken ? 2300 : 2850, isSpoken ? 1550 : 1900, 2.4, 0.044, 0.036, 0.042, 'bandpass');
+            playTone(isSpoken ? 345 : 300, 0.024, 0.018, 'triangle', 0.005, 205);
+        } else if (kind === 'naturalStamp') {
+            // Brass press-stamp on Belfast copy desk: warm wooden thud + paper contact + subtle brass ring
+            playTone(162, 0.072, 0.048, 'sine', 0, 58);
+            playFilteredNoise(420, 190, 1.3, 0.048, 0.032, 0, 'bandpass');
+            playTone(1318.51, 0.14, 0.018, 'sine', 0.014);
+            playTone(2637.02, 0.09, 0.009, 'sine', 0.018);
+        } else if (kind === 'tierUp') {
+            const tier = (meta && meta.tier) || 'sharp';
+            const root = tier === 'chief' ? 659.25 : (tier === 'press' ? 587.33 : 523.25);
+            // Brass desk stamp plus ascending editorial chord
+            playTone(152, 0.07, 0.042, 'sine', 0, 62);
+            playTone(root, 0.11, 0.024, 'triangle', 0.028);
+            playTone(root * 1.25, 0.13, 0.022, 'sine', 0.08);
+            playTone(root * 1.5, 0.18, 0.02, 'sine', 0.135);
+        } else if (kind === 'streakHit') {
+            // Ascending harmonic chime scaling gently with combo streak
+            const streak = Math.max(1, Number(meta && meta.streak) || 1);
+            const ladder = [523.25, 587.33, 659.25, 783.99, 880.0, 987.77, 1046.5];
+            const base = ladder[Math.min(streak - 1, ladder.length - 1)];
+            playTone(base, 0.065, 0.024, 'triangle', 0.042);
+            if (streak >= 3) {
+                playTone(base * 1.25, 0.095, 0.02, 'sine', 0.078);
+            }
+            if (streak >= 5) {
+                playTone(base * 1.5, 0.12, 0.016, 'sine', 0.108);
+            }
+        } else if (kind === 'miss') {
+            // Gentle dull ink-blot thud on miss or restraint penalty
+            playTone(158, 0.11, 0.042, 'sine', 0, 88);
+            playFilteredNoise(360, 180, 1.1, 0.085, 0.04, 0, 'lowpass');
+        } else if (kind === 'paperRustle' || kind === 'drawerOpen') {
+            // Soft cotton proof-sheet slide
+            playFilteredNoise(920, 1950, 1.25, 0.085, 0.026, 0, 'bandpass');
+        } else if (kind === 'drawerClose') {
+            playFilteredNoise(1750, 860, 1.3, 0.065, 0.022, 0, 'bandpass');
         } else if (kind === 'finish') {
-            playTone(523.25, 0.11, 0.03, 'sine', 0);
-            playTone(659.25, 0.16, 0.03, 'sine', 0.08);
+            playTone(523.25, 0.11, 0.026, 'sine', 0);
+            playTone(659.25, 0.13, 0.026, 'sine', 0.07);
+            playTone(783.99, 0.17, 0.024, 'sine', 0.14);
+            playTone(987.77, 0.22, 0.018, 'triangle', 0.21);
+        } else if (kind === 'cleanSweep') {
+            playTone(150, 0.07, 0.042, 'sine', 0, 60);
+            playTone(523.25, 0.1, 0.026, 'sine', 0.02);
+            playTone(659.25, 0.12, 0.026, 'sine', 0.08);
+            playTone(783.99, 0.14, 0.026, 'sine', 0.14);
+            playTone(1046.5, 0.28, 0.024, 'triangle', 0.2);
+        }
+    }
+
+    function toggleAudio(announce) {
+        soundEnabled = !soundEnabled;
+        const btn = $('audio-toggle');
+        if (btn) {
+            btn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+            btn.textContent = soundEnabled ? '🔊 Sound On' : '🔇 Sound Off';
+        }
+        if (soundEnabled) sfx('penTick');
+        if (announce && !inSelfTest) {
+            const fb = $('verdict-feedback');
+            if (fb && !fb.children.length) {
+                setFeedback(fb, soundEnabled ? 'Desk audio enabled (press M anytime to mute).' : 'Desk audio muted.', 'hint');
+            }
         }
     }
 
@@ -152,10 +367,76 @@
         }
     }
 
+    function ensureBestRecords(raw) {
+        const out = {
+            bestScore: 0,
+            bestStreak: 0,
+            cleanSweeps: 0,
+            bestPrecision: 0,
+            bestFastestSec: 0
+        };
+        if (raw && typeof raw === 'object') {
+            out.bestScore = Math.max(0, parseInt(raw.bestScore, 10) || 0);
+            out.bestStreak = Math.max(0, parseInt(raw.bestStreak, 10) || 0);
+            out.cleanSweeps = Math.max(0, parseInt(raw.cleanSweeps, 10) || 0);
+            out.bestPrecision = Math.max(0, Math.min(100, parseInt(raw.bestPrecision, 10) || 0));
+            out.bestFastestSec = Math.max(0, parseInt(raw.bestFastestSec, 10) || 0);
+        }
+        return out;
+    }
+
+    function loadBestRecords() {
+        try {
+            const raw = localStorage.getItem(BEST_STORAGE_KEY);
+            bestRecords = ensureBestRecords(raw ? JSON.parse(raw) : null);
+        } catch (_) {
+            bestRecords = ensureBestRecords(null);
+        }
+        if (state.bestSprintCorrect > bestRecords.bestScore) {
+            bestRecords.bestScore = state.bestSprintCorrect;
+        }
+    }
+
+    function saveBestRecords(forceWrite) {
+        if (inSelfTest && !forceWrite) return;
+        try {
+            localStorage.setItem(BEST_STORAGE_KEY, JSON.stringify({
+                bestScore: bestRecords.bestScore,
+                bestStreak: bestRecords.bestStreak,
+                cleanSweeps: bestRecords.cleanSweeps,
+                bestPrecision: bestRecords.bestPrecision,
+                bestFastestSec: bestRecords.bestFastestSec
+            }));
+        } catch (_) {}
+    }
+
     function saveState() {
         if (inSelfTest) return;
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+    }
+
+    function getLocalIsoDate(dateObj) {
+        const d = dateObj || new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
+    function recordStudyDay(dateStr) {
+        if (inSelfTest) return;
+        const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : getLocalIsoDate();
+        try {
+            const raw = localStorage.getItem(STUDY_DAYS_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            const list = Array.isArray(parsed)
+                ? parsed.filter((item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+                : [];
+            if (list.indexOf(day) === -1) list.push(day);
+            list.sort();
+            localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-30)));
         } catch (_) {}
     }
 
@@ -186,7 +467,20 @@
         if (bridgeCard) bridgeCard.classList.toggle('hidden', clean);
     }
 
-    /* ---------------- SCORE & METRIC COMPUTATIONS ---------------- */
+    /* ---------------- SCORE, STREAK & DECK HELPERS ---------------- */
+    function streakTier(streak) {
+        if (streak >= 10) {
+            return { label: '3x', rank: '10x Chief Sub-Editor', shortRank: 'Chief Sub-Editor', tierKey: 'chief', cls: 'streak-blazing' };
+        }
+        if (streak >= 5) {
+            return { label: '2x', rank: '5x Press Desk Flow', shortRank: 'Press Desk Flow', tierKey: 'press', cls: 'streak-hot' };
+        }
+        if (streak >= 3) {
+            return { label: '1.5x', rank: '3x Sharp Eye', shortRank: 'Sharp Eye', tierKey: 'sharp', cls: 'streak-warm' };
+        }
+        return { label: '', rank: '', shortRank: '', tierKey: '', cls: '' };
+    }
+
     function computeMetrics() {
         const totalJudged = ledgerEntries.length;
         const totalCorrect = ledgerEntries.filter((e) => e.correct).length;
@@ -208,13 +502,41 @@
         };
     }
 
+    function currentRetrySpec() {
+        return (retryActive && retrySteps[retryStep]) ? retrySteps[retryStep] : null;
+    }
+
+    function isSpanPreCleared(spanId) {
+        const spec = currentRetrySpec();
+        if (!spec) return false;
+        return !spec.targetIds.has(spanId);
+    }
+
+    function selectableSpanIndices(p) {
+        if (!p || !Array.isArray(p.spans)) return [];
+        const indices = [];
+        p.spans.forEach((sp, idx) => {
+            if (!isSpanPreCleared(sp.id)) indices.push(idx);
+        });
+        return indices;
+    }
+
     function activeDeckParagraphs() {
+        if (retryActive && retrySteps.length > 0) return retrySteps.map((s) => s.paragraph);
         if (duelActive && duelSpec) return duelSpec.steps.map((s) => s.paragraph);
         if (dailyActive && dailyData) return dailyData.steps.map((s) => s.paragraph);
         return D.allParagraphs;
     }
 
+    function totalDeckTargetSpans() {
+        if (retryActive && retrySteps.length > 0) {
+            return retrySteps.reduce((acc, st) => acc + st.targetIds.size, 0);
+        }
+        return activeDeckParagraphs().length * 3;
+    }
+
     function currentDeckIndex() {
+        if (retryActive) return retryStep;
         if (duelActive) return duelStep;
         if (dailyActive) return dailyStep;
         return state.currentIdx;
@@ -262,6 +584,11 @@
         const timerEl = $('hud-timer');
         if (!timerEl) return;
 
+        if (retryActive) {
+            timerEl.className = 'hud-pill hud-timer is-retry';
+            timerEl.textContent = '✍️ Proof Retry';
+            return;
+        }
         if (duelActive && duelSpec) {
             timerEl.className = 'hud-pill hud-timer';
             timerEl.textContent = `⚔️ ${formatClock(currentDuelSeconds())}`;
@@ -279,7 +606,8 @@
     }
 
     function startSprintTimer() {
-        if ((playMode !== 'speedrun' && !dailyActive) || duelActive) return;
+        if (retryActive || duelActive) return;
+        if (playMode !== 'speedrun' && !dailyActive) return;
         if (sprintStarted || sprintFinished) return;
         sprintStarted = true;
         sprintStartedAt = Date.now();
@@ -308,11 +636,11 @@
         sfx('finish');
 
         const m = computeMetrics();
-        if (!inSelfTest && m.totalCorrect > state.bestSprintCorrect) {
+        if (!inSelfTest && !retryActive && m.totalCorrect > state.bestSprintCorrect) {
             state.bestSprintCorrect = m.totalCorrect;
             saveState();
         }
-        openRecapModal(dailyActive ? 'daily' : 'speedrun');
+        openRecapModal(retryActive ? 'retry' : (dailyActive ? 'daily' : 'speedrun'));
     }
 
     function resumeDuelTimer() {
@@ -359,6 +687,7 @@
         ledgerEntries = [];
         comboStreak = 0;
         maxStreak = 0;
+        lastFlowTierKey = '';
         lastNotedSpanId = null;
         sprintStarted = false;
         sprintFinished = false;
@@ -366,13 +695,79 @@
         remainingMs = SPRINT_DURATION_MS;
         duelElapsedMs = 0;
         duelTurnStartedAt = null;
+        runRecordedInBest = false;
     }
 
-    /* ---------------- HUD & FEEDBACK ---------------- */
+    /* ---------------- HUD, PROGRESS RIBBON & MARGIN TOAST ---------------- */
     function setFeedback(el, text, kind) {
         if (!el) return;
         el.textContent = text || '';
-        el.className = 'feedback-line' + (kind ? ` is-${kind}` : '');
+        const baseCls = el.id === 'verdict-feedback' ? 'feedback-line verdict-toast' : 'feedback-line';
+        el.className = baseCls + (kind ? ` is-${kind}` : '');
+    }
+
+    function renderVerdictToast(sp, entry) {
+        const fb = $('verdict-feedback');
+        if (!fb || !sp || !entry) return;
+
+        let kind = 'success';
+        let statusText = '';
+        if (entry.restraintPenalty) {
+            kind = 'error';
+            statusText = 'RESTRAINT PENALTY · CLEAN C1 SPARED';
+        } else if (entry.correct) {
+            kind = 'success';
+            if (sp.verdict === 'natural') statusText = 'SPOT ON · CLEAN PROSE SPARED';
+            else if (sp.verdict === 'error') statusText = 'CAUGHT · ACTUAL GRAMMAR ERROR';
+            else statusText = 'TIGHTENED · SPOKEN-REGISTER SLIP';
+        } else {
+            kind = 'hint';
+            statusText = sp.verdict === 'error'
+                ? 'MISSED · ACTUAL GRAMMAR ERROR'
+                : (sp.verdict === 'spoken' ? 'MISSED · SPOKEN-REGISTER SLIP' : 'MISSED · NATURAL C1');
+        }
+
+        fb.textContent = '';
+        fb.className = `feedback-line verdict-toast is-${kind}`;
+        void fb.offsetWidth;
+        fb.classList.add('is-toast-animate');
+
+        const head = document.createElement('div');
+        head.className = 'verdict-toast-head';
+
+        const st = document.createElement('span');
+        st.className = 'verdict-toast-status';
+        st.textContent = statusText;
+
+        const gr = document.createElement('span');
+        gr.className = 'verdict-toast-grammar';
+        gr.textContent = sp.grammarLabel;
+
+        head.append(st, gr);
+
+        const diff = document.createElement('div');
+        diff.className = 'verdict-toast-diff';
+        if (sp.verdict === 'natural') {
+            const keep = document.createElement('span');
+            keep.className = 'rp-keep';
+            keep.textContent = `✓ Leave unchanged: "${sp.text}"`;
+            diff.appendChild(keep);
+        } else {
+            const del = document.createElement('del');
+            del.className = sp.verdict === 'error' ? 'rp-del' : 'rp-del-spoken';
+            del.textContent = sp.text;
+            const arrow = document.createTextNode(' → ');
+            const ins = document.createElement('ins');
+            ins.className = sp.verdict === 'error' ? 'rp-ins' : 'rp-ins-spoken';
+            ins.textContent = sp.correction;
+            diff.append(del, arrow, ins);
+        }
+
+        const why = document.createElement('p');
+        why.className = 'verdict-toast-why';
+        why.textContent = sp.explanation;
+
+        fb.append(head, diff, why);
     }
 
     function updateModeBadge() {
@@ -380,31 +775,79 @@
         const exitBtn = $('exit-mode-btn');
         if (!badge || !exitBtn) return;
 
-        if (duelActive && duelSpec) {
+        if (retryActive && retrySteps.length > 0) {
             badge.classList.remove('hidden', 'daily-active');
+            badge.classList.add('retry-active');
+            exitBtn.classList.remove('hidden');
+            badge.textContent = `✍️ Re-Edit ${retryStep + 1}/${retrySteps.length}`;
+        } else if (duelActive && duelSpec) {
+            badge.classList.remove('hidden', 'daily-active', 'retry-active');
             exitBtn.classList.remove('hidden');
             badge.textContent = `⚔️ Duel ${duelStep + 1}/${duelSpec.steps.length} · ${formatClock(currentDuelSeconds())}`;
         } else if (dailyActive && dailyData) {
-            badge.classList.remove('hidden');
+            badge.classList.remove('hidden', 'retry-active');
             badge.classList.add('daily-active');
             exitBtn.classList.remove('hidden');
             badge.textContent = `🎲 Daily ${dailyStep + 1}/${dailyData.steps.length}`;
         } else {
             badge.classList.add('hidden');
-            badge.classList.remove('daily-active');
+            badge.classList.remove('daily-active', 'retry-active');
             exitBtn.classList.add('hidden');
             badge.textContent = '';
         }
     }
 
-    function refreshHud(restraintPenaltyHit) {
+    function updateProgressRibbon(m, deckLen, pos, maxSpans) {
+        const lblEl = $('progress-ribbon-label');
+        const tallyEl = $('progress-ribbon-tally');
+        const trackEl = $('progress-ribbon-track');
+        const fillEl = $('progress-ribbon-fill');
+
+        if (lblEl) {
+            const p = currentParagraph;
+            const actRoman = p ? (ACT_ROMANS[p.act - 1] || 'I') : 'I';
+            if (retryActive) {
+                lblEl.textContent = `Proof Retry · Paragraph ${pos} of ${deckLen}`;
+            } else if (duelActive) {
+                lblEl.textContent = `Timed Duel · Paragraph ${pos} of ${deckLen}`;
+            } else if (dailyActive) {
+                lblEl.textContent = `Daily 5 Gauntlet · Paragraph ${pos} of ${deckLen}`;
+            } else {
+                lblEl.textContent = `Act ${actRoman} · Paragraph ${pos} of ${deckLen}`;
+            }
+        }
+        if (tallyEl) {
+            tallyEl.textContent = `${m.totalJudged} / ${maxSpans} spans stamped`;
+        }
+        const pct = maxSpans > 0 ? Math.min(100, Math.round((m.totalJudged / maxSpans) * 100)) : 0;
+        if (trackEl) {
+            trackEl.setAttribute('aria-valuemax', String(maxSpans));
+            trackEl.setAttribute('aria-valuenow', String(m.totalJudged));
+            trackEl.classList.toggle('is-audit-track', !retryActive && !duelActive && !dailyActive && playMode === 'audit');
+            trackEl.classList.toggle('is-retry-track', retryActive);
+        }
+        if (fillEl) {
+            fillEl.style.width = `${pct}%`;
+        }
+
+        const sheetCountEl = $('sheet-stamp-count');
+        if (sheetCountEl && currentParagraph) {
+            const targets = selectableSpanIndices(currentParagraph);
+            const stampedHere = targets.filter((idx) => Boolean(judgmentsBySpanId[currentParagraph.spans[idx].id])).length;
+            sheetCountEl.textContent = `${stampedHere} / ${targets.length} stamped`;
+        }
+    }
+
+    function refreshHud(restraintPenaltyHit, streakHit) {
         const m = computeMetrics();
         const deck = activeDeckParagraphs();
         const pos = currentDeckIndex() + 1;
-        const maxSpans = deck.length * 3;
+        const maxSpans = totalDeckTargetSpans();
 
         if ($('hud-progress')) {
-            if (duelActive && duelSpec) {
+            if (retryActive) {
+                $('hud-progress').textContent = `Retry ${pos}/${deck.length} · ${m.totalJudged}/${maxSpans}`;
+            } else if (duelActive && duelSpec) {
                 $('hud-progress').textContent = `Duel ${pos}/${deck.length} · ${m.totalJudged}/${maxSpans}`;
             } else if (dailyActive && dailyData) {
                 $('hud-progress').textContent = `Daily ${pos}/${deck.length} · ${m.totalJudged}/${maxSpans}`;
@@ -412,9 +855,42 @@
                 $('hud-progress').textContent = `Para ${pos}/${deck.length} · ${m.totalJudged}/${maxSpans}`;
             }
         }
-        if ($('streak-display')) {
-            $('streak-display').textContent = `🔥 ${comboStreak}`;
+
+        const streakEl = $('streak-display');
+        const tier = streakTier(comboStreak);
+        if (streakEl) {
+            streakEl.textContent = tier.label ? `🔥 ${comboStreak} · ${tier.label}` : `🔥 ${comboStreak}`;
+            streakEl.title = tier.rank ? `Sub-Editor Flow: ${tier.rank}` : 'Combo streak and multiplier';
+            streakEl.className = 'hud-pill hud-streak' + (tier.cls ? ` ${tier.cls}` : '');
+            if (streakHit && comboStreak > 0) {
+                void streakEl.offsetWidth;
+                streakEl.classList.add('pulse-streak');
+            }
         }
+
+        const flowBadgeEl = $('flow-streak-badge');
+        if (flowBadgeEl) {
+            if (tier.rank) {
+                const crossedNewTier = Boolean(streakHit && tier.tierKey !== lastFlowTierKey);
+                const prefix = tier.tierKey === 'chief' ? '★' : '✦';
+                flowBadgeEl.textContent = `${prefix} ${tier.rank}`;
+                flowBadgeEl.dataset.tier = tier.tierKey;
+                flowBadgeEl.className = `flow-streak-badge tier-${tier.tierKey}`;
+                if (crossedNewTier && !inSelfTest) {
+                    void flowBadgeEl.offsetWidth;
+                    flowBadgeEl.classList.add('is-tier-pop');
+                    sfx('tierUp', { tier: tier.tierKey });
+                    announceSR(`Sub-Editor Flow tier reached: ${tier.rank}`);
+                }
+                lastFlowTierKey = tier.tierKey;
+            } else {
+                flowBadgeEl.textContent = '';
+                delete flowBadgeEl.dataset.tier;
+                flowBadgeEl.className = 'flow-streak-badge hidden';
+                lastFlowTierKey = '';
+            }
+        }
+
         if ($('precision-display')) {
             $('precision-display').textContent = `🎯 Precision ${m.precisionPct}%`;
         }
@@ -437,17 +913,18 @@
             let isActive = false;
 
             if (btnPlay) {
-                isActive = !duelActive && !dailyActive && playMode === btnPlay;
+                isActive = !duelActive && !dailyActive && !retryActive && playMode === btnPlay;
             } else if (duelActive) {
                 isActive = btnMode === 'duel';
             } else if (dailyActive) {
                 isActive = btnMode === 'daily';
-            } else if (!Number.isNaN(btnAct)) {
+            } else if (!retryActive && !Number.isNaN(btnAct)) {
                 isActive = currentParagraph && currentParagraph.act === btnAct;
             }
             btn.classList.toggle('active', isActive);
         });
 
+        updateProgressRibbon(m, deck.length, pos, maxSpans);
         updateTimerPill();
         updateModeBadge();
     }
@@ -497,19 +974,19 @@
     /* ---------------- DESK DIAGNOSTIC NOTE ---------------- */
     function verdictMeta(verdict) {
         if (verdict === 'error') {
-            return { label: '🔴 Actual Grammar Error', badgeCls: 'badge-error', cardCls: 'note-error' };
+            return { label: '🔴 Actual Grammar Error', short: 'ERROR', badgeCls: 'badge-error', cardCls: 'note-error' };
         }
         if (verdict === 'spoken') {
-            return { label: '🟡 Spoken-Register Slip', badgeCls: 'badge-spoken', cardCls: 'note-spoken' };
+            return { label: '🟡 Spoken-Register Slip', short: 'SPOKEN', badgeCls: 'badge-spoken', cardCls: 'note-spoken' };
         }
-        return { label: '🟢 Leave It Alone (Natural C1)', badgeCls: 'badge-natural', cardCls: 'note-natural' };
+        return { label: '🟢 Leave It Alone (Natural C1)', short: 'NATURAL', badgeCls: 'badge-natural', cardCls: 'note-natural' };
     }
 
     function renderDeskNote(span, entry) {
         const card = $('desk-note-card');
         if (!card) return;
-        const showDeskNote = (playMode === 'audit' && !dailyActive && !duelActive) || Boolean(entry && playMode === 'audit');
-        if (!showDeskNote || !span || !entry) {
+        const showDeskNote = ((playMode === 'audit' && !dailyActive && !duelActive) || retryActive) && Boolean(span && entry);
+        if (!showDeskNote) {
             card.classList.add('hidden');
             return;
         }
@@ -531,7 +1008,7 @@
             if (span.verdict === 'natural') {
                 const keep = document.createElement('span');
                 keep.className = 'rp-keep';
-                keep.textContent = `✓ Leave unchanged: “${span.text}”`;
+                keep.textContent = `✓ Leave unchanged: "${span.text}"`;
                 diffEl.appendChild(keep);
             } else {
                 const del = document.createElement('del');
@@ -555,9 +1032,10 @@
         const spans = p.spans;
         const activeSpan = spans[activeSpanIdx] || spans[0];
         const entry = activeSpan ? judgmentsBySpanId[activeSpan.id] : null;
+        const preCleared = activeSpan ? isSpanPreCleared(activeSpan.id) : false;
 
         document.querySelectorAll('#prose-sheet .rp-span').forEach((btn, idx) => {
-            btn.classList.toggle('is-active-span', idx === activeSpanIdx);
+            btn.classList.toggle('is-active-span', idx === activeSpanIdx && !isSpanPreCleared(spans[idx].id));
         });
 
         const pillsEl = $('span-nav-pills');
@@ -567,18 +1045,26 @@
                 const pb = document.createElement('button');
                 pb.type = 'button';
                 pb.className = 'span-pill-btn';
-                pb.textContent = `[${idx + 1}]`;
-                pb.setAttribute('aria-label', `Select target span ${idx + 1}`);
-                if (idx === activeSpanIdx) pb.classList.add('is-active');
-                const j = judgmentsBySpanId[sp.id];
-                if (j) pb.classList.add(j.correct ? 'is-judged-right' : 'is-judged-wrong');
-                pb.addEventListener('click', () => selectSpan(idx, true));
+                const spCleared = isSpanPreCleared(sp.id);
+                pb.textContent = spCleared ? `✓${idx + 1}` : `[${idx + 1}]`;
+                pb.setAttribute('aria-label', spCleared ? `Span ${idx + 1} already cleared` : `Select target span ${idx + 1}`);
+                if (spCleared) {
+                    pb.classList.add('is-precleared');
+                    pb.disabled = true;
+                } else {
+                    if (idx === activeSpanIdx) pb.classList.add('is-active');
+                    const j = judgmentsBySpanId[sp.id];
+                    if (j) pb.classList.add(j.correct ? 'is-judged-right' : 'is-judged-wrong');
+                    pb.addEventListener('click', () => selectSpan(idx, true));
+                }
                 pillsEl.appendChild(pb);
             });
         }
 
         if ($('active-span-label')) {
-            $('active-span-label').textContent = `Active Target (Span ${activeSpanIdx + 1} of ${spans.length}):`;
+            $('active-span-label').textContent = retryActive
+                ? `Re-Edit Target (Span ${activeSpanIdx + 1} of ${spans.length}):`
+                : `Active Target (Span ${activeSpanIdx + 1} of ${spans.length}):`;
         }
         if ($('active-span-quote') && activeSpan) {
             $('active-span-quote').textContent = entry
@@ -586,29 +1072,30 @@
                 : activeSpan.text;
         }
 
-        const alreadyJudged = Boolean(entry);
+        const alreadyJudged = Boolean(entry) || preCleared;
         const disableVerdicts = sprintFinished || alreadyJudged;
         document.querySelectorAll('.verdict-btn').forEach((vb) => {
             vb.disabled = disableVerdicts;
         });
 
-        if (playMode === 'audit' && lastNotedSpanId) {
+        const showDetailed = (playMode === 'audit' && !dailyActive && !duelActive) || retryActive;
+        if (showDetailed && lastNotedSpanId) {
             const notedSpan = spans.find((s) => s.id === lastNotedSpanId) || activeSpan;
             const notedEntry = notedSpan ? judgmentsBySpanId[notedSpan.id] : null;
             renderDeskNote(notedSpan, notedEntry);
-        } else if (playMode === 'audit' && entry) {
+        } else if (showDetailed && entry) {
             renderDeskNote(activeSpan, entry);
-        } else if (playMode !== 'audit') {
+        } else if (!showDetailed) {
             if ($('desk-note-card')) $('desk-note-card').classList.add('hidden');
         }
     }
 
     function selectSpan(idx, focusBtn) {
         const p = currentParagraph;
-        if (!p || !p.spans[idx]) return;
+        if (!p || !p.spans[idx] || isSpanPreCleared(p.spans[idx].id)) return;
         activeSpanIdx = idx;
         const j = judgmentsBySpanId[p.spans[idx].id];
-        if (j && playMode === 'audit') {
+        if (j && (playMode === 'audit' || retryActive)) {
             lastNotedSpanId = p.spans[idx].id;
         }
         updateSpanSelectionUI();
@@ -618,10 +1105,25 @@
         }
     }
 
-    function renderSpanContents(btn, sp, idx, entry) {
+    function renderSpanContents(btn, sp, idx, entry, opts) {
+        const justStamped = Boolean(opts && opts.justStamped);
+        const preCleared = Boolean(opts && opts.preCleared);
+
         btn.textContent = '';
         btn.className = 'rp-span';
-        if (idx === activeSpanIdx) btn.classList.add('is-active-span');
+        btn.disabled = preCleared;
+
+        if (preCleared) {
+            btn.classList.add('is-precleared');
+            const num = document.createElement('span');
+            num.className = 'rp-span-num';
+            num.textContent = '✓';
+            btn.append(num, document.createTextNode(sp.correction));
+            btn.setAttribute('aria-label', `Span ${idx + 1} already mastered: ${sp.correction}`);
+            return;
+        }
+
+        if (idx === activeSpanIdx && !entry) btn.classList.add('is-active-span');
 
         const num = document.createElement('span');
         num.className = 'rp-span-num';
@@ -636,11 +1138,17 @@
 
         btn.classList.add(`is-verdict-${sp.verdict}`);
         if (!entry.correct) btn.classList.add('is-miss');
+        if (justStamped) btn.classList.add('is-just-stamped');
 
         if (sp.verdict === 'natural') {
             const keep = document.createElement('span');
             keep.className = 'rp-keep';
-            keep.textContent = `${sp.text} ✓`;
+            keep.appendChild(document.createTextNode(sp.text));
+            const chk = document.createElement('span');
+            chk.className = 'rp-check-mark';
+            chk.setAttribute('aria-hidden', 'true');
+            chk.textContent = '✓';
+            keep.appendChild(chk);
             btn.appendChild(keep);
         } else {
             const del = document.createElement('del');
@@ -652,16 +1160,23 @@
             ins.textContent = sp.correction;
             btn.append(del, spc, ins);
         }
+
+        const badge = document.createElement('span');
+        badge.className = `rp-margin-badge badge-${sp.verdict}`;
+        badge.textContent = verdictMeta(sp.verdict).short;
+        btn.appendChild(badge);
+
         btn.setAttribute('aria-label', `Target ${idx + 1} (${sp.verdict}): ${sp.text}`);
     }
 
-    function renderParagraph() {
+    function renderParagraph(animateTurn) {
         const p = currentParagraph;
         if (!p) return;
 
         modelRevealed = false;
-        const firstUnjudged = p.spans.findIndex((s) => !judgmentsBySpanId[s.id]);
-        activeSpanIdx = firstUnjudged >= 0 ? firstUnjudged : 0;
+        const selectable = selectableSpanIndices(p);
+        const firstUnjudged = selectable.find((idx) => !judgmentsBySpanId[p.spans[idx].id]);
+        activeSpanIdx = typeof firstUnjudged === 'number' ? firstUnjudged : (selectable[0] ?? 0);
         lastNotedSpanId = null;
 
         // Duel target banner
@@ -673,7 +1188,7 @@
                     const who = duelSpec.by || 'Challenger';
                     banner.textContent = `🎯 Target to beat: ${who} scored ${duelSpec.correct}/${duelSpec.steps.length * 3} · ${duelSpec.restraint}% Restraint in ${formatClock(duelSpec.sec)}`;
                 } else {
-                    banner.textContent = `⚔️ Custom ${duelSpec.steps.length}-Paragraph Duel — set the benchmark!`;
+                    banner.textContent = `⚔️ Custom ${duelSpec.steps.length}-Paragraph Duel: set the benchmark!`;
                 }
             } else {
                 banner.classList.add('hidden');
@@ -684,29 +1199,37 @@
         const actInfo = D.acts.find((a) => a.act === p.act) || D.acts[0];
         if ($('para-meta-tag')) {
             const globalNum = D.allParagraphs.findIndex((item) => item.id === p.id) + 1;
-            $('para-meta-tag').textContent = `ACT ${['I', 'II', 'III', 'IV'][p.act - 1]} · ${p.cefr} · ${p.genre.toUpperCase()} (${globalNum}/${D.allParagraphs.length})`;
+            const actRoman = ACT_ROMANS[p.act - 1] || 'I';
+            $('para-meta-tag').textContent = `ACT ${actRoman} · ${p.cefr} · ${p.genre.toUpperCase()} (${globalNum}/${D.allParagraphs.length})`;
+        }
+
+        if ($('galley-desk-label')) {
+            $('galley-desk-label').textContent = retryActive
+                ? `PROOF RETRY · ${p.genre.toUpperCase()}`
+                : `PROOF GALLEY · ${p.genre.toUpperCase()}`;
         }
 
         const modePill = $('mode-pill');
         if (modePill) {
-            if (duelActive) {
-                modePill.textContent = '⚔️ Timed Duel · Press 1 / 2 / 3';
-                modePill.classList.remove('audit-active');
+            modePill.classList.remove('audit-active', 'retry-active');
+            if (retryActive) {
+                modePill.textContent = '✍️ Re-Edit Missed Spans · Untimed';
+                modePill.classList.add('retry-active');
+            } else if (duelActive) {
+                modePill.textContent = '⚔️ Timed Duel · Press 1/E, 2/S, 3/N';
             } else if (dailyActive) {
                 modePill.textContent = '🎲 Daily 5 · 90s Clock';
-                modePill.classList.remove('audit-active');
             } else if (playMode === 'audit') {
                 modePill.textContent = '📖 Untimed Desk Audit';
                 modePill.classList.add('audit-active');
             } else {
-                modePill.textContent = '⏱️ 90s Speed-Run · Press 1 / 2 / 3';
-                modePill.classList.remove('audit-active');
+                modePill.textContent = '⏱️ 90s Speed-Run · Press 1/E, 2/S, 3/N';
             }
         }
 
         const startBtn = $('btn-start-sprint');
         if (startBtn) {
-            const showStart = (playMode === 'speedrun' || dailyActive) && !duelActive && !sprintStarted && !sprintFinished;
+            const showStart = (playMode === 'speedrun' || dailyActive) && !duelActive && !retryActive && !sprintStarted && !sprintFinished;
             startBtn.classList.toggle('hidden', !showStart);
             startBtn.textContent = dailyActive ? '▶ Start Daily 90.0s' : '▶ Start 90.0s Sprint';
         }
@@ -717,6 +1240,11 @@
         const sheet = $('prose-sheet');
         if (sheet) {
             sheet.textContent = '';
+            sheet.classList.remove('is-sheet-turn');
+            if (animateTurn && !inSelfTest) {
+                void sheet.offsetWidth;
+                sheet.classList.add('is-sheet-turn');
+            }
             let spanCounter = 0;
             p.parts.forEach((part) => {
                 if (!part.id) {
@@ -724,18 +1252,21 @@
                     return;
                 }
                 const sIdx = spanCounter++;
+                const preCleared = isSpanPreCleared(part.id);
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.dataset.spanIdx = String(sIdx);
                 btn.dataset.spanId = part.id;
-                renderSpanContents(btn, part, sIdx, judgmentsBySpanId[part.id]);
-                btn.addEventListener('click', () => selectSpan(sIdx, false));
-                btn.addEventListener('focus', () => {
-                    if (activeSpanIdx !== sIdx) {
-                        activeSpanIdx = sIdx;
-                        updateSpanSelectionUI();
-                    }
-                });
+                renderSpanContents(btn, part, sIdx, judgmentsBySpanId[part.id], { preCleared });
+                if (!preCleared) {
+                    btn.addEventListener('click', () => selectSpan(sIdx, false));
+                    btn.addEventListener('focus', () => {
+                        if (activeSpanIdx !== sIdx) {
+                            activeSpanIdx = sIdx;
+                            updateSpanSelectionUI();
+                        }
+                    });
+                }
                 sheet.appendChild(btn);
             });
         }
@@ -747,7 +1278,7 @@
         if ($('btn-prev')) $('btn-prev').disabled = currentDeckIndex() <= 0;
         updateNextButtonState();
         updateSpanSelectionUI();
-        refreshHud(false);
+        refreshHud(false, false);
 
         if (duelActive && !sprintFinished) {
             resumeDuelTimer();
@@ -759,10 +1290,14 @@
         if (!nextBtn) return;
         const deck = activeDeckParagraphs();
         const pos = currentDeckIndex();
-        const allThreeJudged = currentParagraph.spans.every((s) => Boolean(judgmentsBySpanId[s.id]));
+        const targets = selectableSpanIndices(currentParagraph);
+        const allTargetsJudged = targets.every((idx) => Boolean(judgmentsBySpanId[currentParagraph.spans[idx].id]));
 
-        if (duelActive && duelSpec) {
-            nextBtn.disabled = !allThreeJudged;
+        if (retryActive) {
+            nextBtn.disabled = false;
+            nextBtn.textContent = pos >= deck.length - 1 ? 'Finish Proof Retry ✔' : `Next Missed Para (${pos + 2}/${deck.length}) →`;
+        } else if (duelActive && duelSpec) {
+            nextBtn.disabled = !allTargetsJudged;
             nextBtn.textContent = pos >= deck.length - 1 ? 'Finish Duel ⚔️' : `Next Duel (${pos + 2}/${deck.length}) →`;
         } else if (dailyActive && dailyData) {
             nextBtn.disabled = false;
@@ -777,13 +1312,20 @@
     }
 
     /* ---------------- VERDICT SUBMISSION ---------------- */
+    function flashVerdictKey(btnId) {
+        const btn = $(btnId);
+        if (!btn || btn.disabled) return;
+        btn.classList.add('is-key-press');
+        setTimeout(() => btn.classList.remove('is-key-press'), 130);
+    }
+
     function judgeActiveSpan(choice) {
         if (sprintFinished) return false;
         const p = currentParagraph;
         const sp = p && p.spans[activeSpanIdx];
-        if (!p || !sp || judgmentsBySpanId[sp.id]) return false;
+        if (!p || !sp || isSpanPreCleared(sp.id) || judgmentsBySpanId[sp.id]) return false;
 
-        if ((playMode === 'speedrun' || dailyActive) && !duelActive && !sprintStarted) {
+        if ((playMode === 'speedrun' || dailyActive) && !duelActive && !retryActive && !sprintStarted) {
             startSprintTimer();
         }
 
@@ -813,34 +1355,27 @@
         if (isCorrect) {
             comboStreak++;
             if (comboStreak > maxStreak) maxStreak = comboStreak;
-            sfx('correct');
+            if (sp.verdict === 'natural') {
+                sfx('naturalStamp');
+            } else {
+                sfx('penStrike', { verdict: sp.verdict });
+            }
+            sfx('streakHit', { streak: comboStreak });
         } else {
             comboStreak = 0;
-            sfx('error');
+            sfx('miss');
         }
 
-        // Update inline span button
+        // Update inline span button with strike animation and marginalia badge
         const spanBtn = document.querySelector(`#prose-sheet .rp-span[data-span-idx="${activeSpanIdx}"]`);
         if (spanBtn) {
-            renderSpanContents(spanBtn, sp, activeSpanIdx, entry);
+            renderSpanContents(spanBtn, sp, activeSpanIdx, entry, { justStamped: true });
         }
 
-        // Feedback line
-        const fb = $('verdict-feedback');
-        if (isRestraintPenalty) {
-            setFeedback(fb, `Restraint penalty! “${sp.text}” is clean C1 prose (${sp.grammarLabel}) — leave it alone.`, 'error');
-        } else if (isCorrect) {
-            if (sp.verdict === 'natural') {
-                setFeedback(fb, `Spot on — clean C1 phrasing spared (${sp.grammarLabel}).`, 'success');
-            } else {
-                setFeedback(fb, `Marked: “${sp.text}” → “${sp.correction}” (${sp.grammarLabel}).`, 'success');
-            }
-        } else {
-            const vName = verdictMeta(sp.verdict).label;
-            setFeedback(fb, `Not quite: “${sp.text}” is ${vName} → “${sp.correction}”.`, 'hint');
-        }
+        // Crisp Belfast-desk margin toast explaining WHY in every mode
+        renderVerdictToast(sp, entry);
 
-        if (!inSelfTest) {
+        if (!inSelfTest && !retryActive) {
             if (!isCorrect && sp.verdict !== 'natural') {
                 const rawParts = p.parts.map((part) => (part.id === sp.id ? '___GAP___' : part.text)).join('');
                 const sentenceHit = rawParts.split(/(?<=[.!?])\s+/).find((s) => s.includes('___GAP___')) || rawParts;
@@ -855,7 +1390,7 @@
                     targetAnswer: sp.correction,
                     acceptedAnswers: [sp.correction],
                     userAttempt: sp.text,
-                    explanation: `${sp.formula} — ${sp.explanation}`
+                    explanation: `${sp.formula}: ${sp.explanation}`
                 });
             } else {
                 window.CandidateDossier?.recordAttempt({
@@ -866,14 +1401,23 @@
             }
         }
 
-        refreshHud(isRestraintPenalty);
-        if (playMode === 'audit' && !dailyActive && !duelActive) {
+        refreshHud(isRestraintPenalty, isCorrect);
+        if ((playMode === 'audit' && !dailyActive && !duelActive) || retryActive) {
             renderDeskNote(sp, entry);
         }
 
-        // Check if all 3 spans in current paragraph are judged
-        const nextUnjudged = p.spans.findIndex((s) => !judgmentsBySpanId[s.id]);
-        if (nextUnjudged >= 0) {
+        // Move to next unjudged target span cyclically forward in current paragraph
+        const selectable = selectableSpanIndices(p);
+        const posInSelectable = selectable.indexOf(activeSpanIdx);
+        let nextUnjudged;
+        for (let offset = 1; offset <= selectable.length; offset++) {
+            const candidateIdx = selectable[(Math.max(0, posInSelectable) + offset) % selectable.length];
+            if (!judgmentsBySpanId[p.spans[candidateIdx].id]) {
+                nextUnjudged = candidateIdx;
+                break;
+            }
+        }
+        if (typeof nextUnjudged === 'number') {
             activeSpanIdx = nextUnjudged;
             updateSpanSelectionUI();
             if (!inSelfTest) {
@@ -890,7 +1434,7 @@
             id: sp.id,
             verdict: sp.verdict,
             correct: isCorrect,
-            mode: duelActive ? 'duel' : (dailyActive ? 'daily' : playMode)
+            mode: retryActive ? 'retry' : (duelActive ? 'duel' : (dailyActive ? 'daily' : playMode))
         });
         return true;
     }
@@ -899,6 +1443,11 @@
         const deck = activeDeckParagraphs();
         const pos = currentDeckIndex();
         const isLast = pos >= deck.length - 1;
+
+        if (retryActive) {
+            toggleBlueprint(true, false);
+            return;
+        }
 
         if (duelActive && duelSpec) {
             if (isLast) {
@@ -910,7 +1459,7 @@
                 clearAutoAdvance();
                 autoAdvanceTimeout = setTimeout(() => {
                     nextParagraph();
-                }, 420);
+                }, 460);
             }
             return;
         }
@@ -922,7 +1471,7 @@
                 clearAutoAdvance();
                 autoAdvanceTimeout = setTimeout(() => {
                     nextParagraph();
-                }, 420);
+                }, 460);
             }
             return;
         }
@@ -934,10 +1483,11 @@
                 clearAutoAdvance();
                 autoAdvanceTimeout = setTimeout(() => {
                     nextParagraph();
-                }, 380);
+                }, 420);
             }
         } else {
             // Untimed Desk Audit: auto-open Structural Blueprint when all 3 spans done
+            if (findCompletedActs().length > 0) recordStudyDay();
             toggleBlueprint(true, false);
         }
     }
@@ -953,6 +1503,9 @@
         duelActive = false;
         duelSpec = null;
         duelStep = 0;
+        retryActive = false;
+        retrySteps = [];
+        retryStep = 0;
         updateModeBadge();
     }
 
@@ -962,7 +1515,7 @@
         playMode = mode;
         resetRunSession();
         currentParagraph = D.allParagraphs[state.currentIdx] || D.allParagraphs[0];
-        renderParagraph();
+        renderParagraph(false);
         trackRedPenEvent('redpen_mode_selected', { mode });
     }
 
@@ -970,7 +1523,7 @@
         const idx = D.allParagraphs.findIndex((p) => p.act === actNum);
         if (idx < 0) return;
 
-        if (dailyActive || duelActive) {
+        if (dailyActive || duelActive || retryActive) {
             exitSpecialModes();
             resetRunSession();
         }
@@ -978,7 +1531,8 @@
         state.currentIdx = idx;
         currentParagraph = D.allParagraphs[idx];
         saveState();
-        renderParagraph();
+        sfx('paperRustle');
+        renderParagraph(true);
         trackRedPenEvent('redpen_act_jump', { act: actNum });
     }
 
@@ -986,7 +1540,10 @@
         clearAutoAdvance();
         const pos = currentDeckIndex();
         if (pos <= 0) return;
-        if (duelActive && duelSpec) {
+        if (retryActive && retrySteps.length > 0) {
+            retryStep--;
+            currentParagraph = retrySteps[retryStep].paragraph;
+        } else if (duelActive && duelSpec) {
             duelStep--;
             currentParagraph = duelSpec.steps[duelStep].paragraph;
         } else if (dailyActive && dailyData) {
@@ -997,7 +1554,8 @@
             currentParagraph = D.allParagraphs[state.currentIdx];
             saveState();
         }
-        renderParagraph();
+        sfx('paperRustle');
+        renderParagraph(true);
     }
 
     function nextParagraph() {
@@ -1006,7 +1564,10 @@
         const pos = currentDeckIndex();
 
         if (pos < deck.length - 1) {
-            if (duelActive && duelSpec) {
+            if (retryActive && retrySteps.length > 0) {
+                retryStep++;
+                currentParagraph = retrySteps[retryStep].paragraph;
+            } else if (duelActive && duelSpec) {
                 duelStep++;
                 currentParagraph = duelSpec.steps[duelStep].paragraph;
             } else if (dailyActive && dailyData) {
@@ -1017,9 +1578,14 @@
                 currentParagraph = D.allParagraphs[state.currentIdx];
                 saveState();
             }
-            renderParagraph();
+            sfx('paperRustle');
+            renderParagraph(true);
         } else {
-            if (duelActive) {
+            if (retryActive) {
+                sprintFinished = true;
+                sfx('finish');
+                openRecapModal('retry');
+            } else if (duelActive) {
                 pauseDuelTimer();
                 sprintFinished = true;
                 openRecapModal('duel');
@@ -1040,7 +1606,7 @@
         dailyStep = 0;
         currentParagraph = dailyData.steps[0].paragraph;
         toggleDuelDrawer(false);
-        renderParagraph();
+        renderParagraph(true);
         trackRedPenEvent('redpen_mode_started', { mode: 'daily', seed: dailyData.seed });
     }
 
@@ -1054,12 +1620,53 @@
         duelStep = 0;
         currentParagraph = duelSpec.steps[0].paragraph;
         toggleDuelDrawer(false);
-        renderParagraph();
+        renderParagraph(true);
         trackRedPenEvent('redpen_mode_started', { mode: 'duel', count: duelSpec.steps.length });
         return true;
     }
 
+    function startRetryMissedMode(missedList) {
+        const list = Array.isArray(missedList) ? missedList : [];
+        if (list.length === 0) return false;
+
+        const byPara = new Map();
+        list.forEach((entry) => {
+            const para = D.findById(entry.paraId);
+            if (!para) return;
+            if (!byPara.has(para.id)) {
+                byPara.set(para.id, { paragraph: para, targetIds: new Set() });
+            }
+            byPara.get(para.id).targetIds.add(entry.spanId);
+        });
+
+        const built = Array.from(byPara.values());
+        if (built.length === 0) return false;
+
+        closeRecapModal(false);
+        exitSpecialModes();
+        resetRunSession();
+        retryActive = true;
+        retrySteps = built;
+        retryStep = 0;
+        currentParagraph = retrySteps[0].paragraph;
+        toggleDuelDrawer(false);
+        sfx('paperRustle');
+        renderParagraph(true);
+        trackRedPenEvent('redpen_retry_missed_started', { spans: list.length, paragraphs: built.length });
+        return true;
+    }
+
     function restartCurrentRun() {
+        if (retryActive && retrySteps.length > 0) {
+            const retrySnapshot = [];
+            retrySteps.forEach((st) => {
+                st.targetIds.forEach((spanId) => {
+                    retrySnapshot.push({ paraId: st.paragraph.id, spanId });
+                });
+            });
+            startRetryMissedMode(retrySnapshot);
+            return;
+        }
         if (duelActive && duelSpec) {
             startDuelMode(duelSpec);
             return;
@@ -1070,10 +1677,10 @@
         }
         resetRunSession();
         currentParagraph = D.allParagraphs[state.currentIdx] || D.allParagraphs[0];
-        renderParagraph();
+        renderParagraph(true);
     }
 
-    /* ---------------- RECAP MODAL & RED-PEN AUDIT LEDGER ---------------- */
+    /* ---------------- SUB-EDITOR'S PROOF SHEET RECAP MODAL ---------------- */
     function computeDuelVerdict(correctCount, restraintPct, totalSec, spec) {
         if (!spec || spec.sec <= 0) return { kind: '', text: '' };
         const opp = spec.by || 'Challenger';
@@ -1105,6 +1712,14 @@
             ? currentDuelSeconds()
             : Math.max(0, Math.round((SPRINT_DURATION_MS - remainingMs) / 1000));
 
+        if (mode === 'retry' && retrySteps.length > 0) {
+            return {
+                ...m,
+                maxSpans: totalDeckTargetSpans(),
+                grid: '',
+                sec: elapsedSec
+            };
+        }
         if (mode === 'daily' && dailyData) {
             const paraEmojis = dailyData.steps.map((st) => {
                 const entries = st.paragraph.spans.map((sp) => judgmentsBySpanId[sp.id]).filter(Boolean);
@@ -1144,6 +1759,213 @@
         };
     }
 
+    function buildProofRow(entry, isMissed) {
+        const row = document.createElement('div');
+        row.className = 'recap-step-row ' + (isMissed ? 'is-missed-row' : 'is-accurate-row');
+
+        const badge = document.createElement('span');
+        badge.className = 'recap-step-badge';
+        badge.textContent = `${entry.correct ? '✅' : '❌'} ${entry.verdict.toUpperCase()}`;
+
+        const body = document.createElement('div');
+        body.className = 'recap-step-body';
+
+        const sent = document.createElement('div');
+        sent.className = 'recap-step-sentence';
+        if (entry.verdict === 'natural') {
+            const keep = document.createElement('span');
+            keep.className = 'rp-keep';
+            keep.textContent = `✓ Keep: "${entry.spanText}"`;
+            sent.appendChild(keep);
+        } else {
+            const del = document.createElement('del');
+            del.className = entry.verdict === 'error' ? 'rp-del' : 'rp-del-spoken';
+            del.textContent = entry.spanText;
+            const arrow = document.createTextNode(' → ');
+            const ins = document.createElement('ins');
+            ins.className = entry.verdict === 'error' ? 'rp-ins' : 'rp-ins-spoken';
+            ins.textContent = entry.correction;
+            sent.append(del, arrow, ins);
+        }
+
+        const meta = document.createElement('span');
+        meta.className = 'recap-step-meta';
+        meta.appendChild(document.createTextNode(`${entry.paraTitle} · ${entry.grammarLabel}`));
+        if (isMissed) {
+            const chip = document.createElement('span');
+            chip.className = 'proof-choice-chip';
+            chip.textContent = `You stamped: ${entry.choice.toUpperCase()}`;
+            meta.appendChild(chip);
+        }
+
+        body.append(sent, meta);
+
+        if (isMissed && entry.formula) {
+            const formulaRow = document.createElement('div');
+            formulaRow.className = 'proof-formula-row';
+            const fTag = document.createElement('span');
+            fTag.className = 'proof-formula-tag';
+            fTag.textContent = 'C1 Rule';
+            const fCode = document.createElement('code');
+            fCode.className = 'proof-formula';
+            fCode.textContent = entry.formula;
+            formulaRow.append(fTag, fCode);
+            body.appendChild(formulaRow);
+        }
+
+        const note = document.createElement('span');
+        note.className = 'recap-step-note';
+        note.textContent = entry.explanation;
+        body.appendChild(note);
+
+        row.append(badge, body);
+        return row;
+    }
+
+    function findCompletedActs() {
+        const completed = [];
+        D.acts.forEach((actMeta) => {
+            const paras = D.allParagraphs.filter((p) => p.act === actMeta.act);
+            const actSpans = [];
+            paras.forEach((p) => {
+                p.spans.forEach((sp) => actSpans.push(sp));
+            });
+            if (actSpans.length === 0) return;
+            const allJudged = actSpans.every((sp) => Boolean(judgmentsBySpanId[sp.id]));
+            if (allJudged) completed.push(actMeta);
+        });
+        return completed;
+    }
+
+    function findCleanSweptActs() {
+        const swept = [];
+        D.acts.forEach((actMeta) => {
+            const paras = D.allParagraphs.filter((p) => p.act === actMeta.act);
+            const actSpans = [];
+            paras.forEach((p) => {
+                p.spans.forEach((sp) => actSpans.push(sp));
+            });
+            if (actSpans.length === 0) return;
+            const allClean = actSpans.every((sp) => {
+                const j = judgmentsBySpanId[sp.id];
+                return Boolean(j && j.correct);
+            });
+            if (allClean) swept.push(actMeta);
+        });
+        return swept;
+    }
+
+    function evaluateCleanSweep(mode, stats) {
+        if (mode === 'retry' || stats.totalJudged === 0) {
+            return { earned: false, scopeLabel: '' };
+        }
+        if (stats.precisionPct !== 100 || stats.restraintPct !== 100) {
+            return { earned: false, scopeLabel: '' };
+        }
+        if (mode === 'daily') {
+            if (stats.maxSpans >= 15 && stats.totalJudged >= stats.maxSpans) {
+                return { earned: true, scopeLabel: 'Daily 5' };
+            }
+            return { earned: false, scopeLabel: '' };
+        }
+        if (mode === 'duel') {
+            if (stats.maxSpans >= 15 && stats.totalJudged >= stats.maxSpans) {
+                return { earned: true, scopeLabel: '5-Para Duel' };
+            }
+            return { earned: false, scopeLabel: '' };
+        }
+        const sweptActs = findCleanSweptActs();
+        if (sweptActs.length > 0) {
+            const scopeLabel = sweptActs.length === D.acts.length
+                ? `All ${D.acts.length} Acts`
+                : (sweptActs.length === 1
+                    ? `Act ${ACT_ROMANS[sweptActs[0].act - 1] || sweptActs[0].act}`
+                    : `${sweptActs.length} Full Acts`);
+            return { earned: true, scopeLabel };
+        }
+        return { earned: false, scopeLabel: '' };
+    }
+
+    function recordPersonalBest(mode, stats, cleanSweepInfo) {
+        const flags = {
+            newScore: false,
+            newStreak: false,
+            newSpeed: false,
+            newCleanSweep: false
+        };
+        if (mode === 'retry' || stats.totalJudged === 0 || runRecordedInBest) {
+            return flags;
+        }
+        runRecordedInBest = true;
+        if (stats.totalCorrect > bestRecords.bestScore) {
+            bestRecords.bestScore = stats.totalCorrect;
+            flags.newScore = true;
+        }
+        if (maxStreak > bestRecords.bestStreak) {
+            bestRecords.bestStreak = maxStreak;
+            flags.newStreak = true;
+        }
+        if (stats.totalJudged >= 3 && stats.precisionPct > bestRecords.bestPrecision) {
+            bestRecords.bestPrecision = stats.precisionPct;
+        }
+        if (cleanSweepInfo.earned) {
+            bestRecords.cleanSweeps += 1;
+            flags.newCleanSweep = true;
+            if (stats.sec > 0 && (mode === 'daily' || mode === 'speedrun' || mode === 'duel')) {
+                if (bestRecords.bestFastestSec === 0 || stats.sec < bestRecords.bestFastestSec) {
+                    bestRecords.bestFastestSec = stats.sec;
+                    flags.newSpeed = true;
+                }
+            }
+        }
+        saveBestRecords();
+        return flags;
+    }
+
+    function renderPersonalRecordStrip(flags) {
+        const strip = $('recap-personal-record');
+        if (!strip) return;
+        strip.textContent = '';
+
+        const kicker = document.createElement('span');
+        kicker.className = 'pr-kicker';
+        kicker.textContent = 'Personal Desk Record';
+        strip.appendChild(kicker);
+
+        const items = [
+            { label: 'Best Score', value: String(bestRecords.bestScore), isNew: flags.newScore },
+            { label: 'Best Streak', value: `🔥 ${bestRecords.bestStreak}`, isNew: flags.newStreak },
+            { label: 'Clean Sweeps', value: String(bestRecords.cleanSweeps), isNew: flags.newCleanSweep }
+        ];
+        if (bestRecords.bestFastestSec > 0) {
+            items.push({ label: 'Fastest Sweep', value: `${bestRecords.bestFastestSec}s`, isNew: flags.newSpeed });
+        } else if (bestRecords.bestPrecision > 0) {
+            items.push({ label: 'Top Precision', value: `${bestRecords.bestPrecision}%`, isNew: false });
+        }
+
+        const list = document.createElement('div');
+        list.className = 'pr-items';
+        items.forEach((it) => {
+            const chip = document.createElement('span');
+            chip.className = 'pr-chip' + (it.isNew ? ' is-new-record' : '');
+            const lbl = document.createElement('span');
+            lbl.className = 'pr-chip-label';
+            lbl.textContent = `${it.label}:`;
+            const val = document.createElement('strong');
+            val.className = 'pr-chip-val';
+            val.textContent = it.value;
+            chip.append(lbl, val);
+            if (it.isNew) {
+                const badge = document.createElement('span');
+                badge.className = 'pr-new-tag';
+                badge.textContent = 'NEW';
+                chip.appendChild(badge);
+            }
+            list.appendChild(chip);
+        });
+        strip.appendChild(list);
+    }
+
     function openRecapModal(mode) {
         const modal = $('recap-modal');
         if (!modal) return;
@@ -1154,11 +1976,76 @@
         const summary = $('recap-summary');
         const metricsGrid = $('recap-metrics-grid');
         const verdictEl = $('recap-verdict');
+        const sealEl = $('recap-clean-sweep-seal');
+        const sealEyebrow = $('clean-sweep-eyebrow');
         const listEl = $('recap-step-list');
+        const retryBtn = $('btn-retry-missed');
         const copyDailyBtn = $('btn-copy-daily');
         const copyDuelBtn = $('btn-copy-duel');
 
         const stats = getRecapStats(mode);
+        const missedEntries = ledgerEntries.filter((e) => !e.correct);
+        const accurateEntries = ledgerEntries.filter((e) => e.correct);
+        lastMissedEntries = missedEntries.slice();
+
+        const cleanSweepInfo = evaluateCleanSweep(mode, stats);
+        const completedActs = findCompletedActs();
+        const recordFlags = recordPersonalBest(mode, stats, cleanSweepInfo);
+        if (stats.totalJudged > 0) recordStudyDay();
+        const hasNewBest = recordFlags.newScore || recordFlags.newStreak || recordFlags.newSpeed || recordFlags.newCleanSweep;
+        const panelEl = modal.querySelector('.recap-panel');
+
+        if (sealEl) {
+            const sealTitle = sealEl.querySelector('.clean-sweep-title');
+            sealEl.classList.remove('is-stamped', 'seal-clean-sweep', 'seal-personal-best', 'seal-act-clear', 'is-shimmer');
+            if (panelEl) panelEl.classList.remove('is-celebration');
+
+            if (cleanSweepInfo.earned) {
+                if (sealEyebrow) {
+                    sealEyebrow.textContent = `100% Accuracy · 100% Restraint · ${cleanSweepInfo.scopeLabel}`;
+                }
+                if (sealTitle) sealTitle.textContent = 'CLEAN SWEEP · PRESS APPROVED';
+                sealEl.classList.remove('hidden');
+                void sealEl.offsetWidth;
+                sealEl.classList.add('seal-clean-sweep', 'is-stamped', 'is-shimmer');
+                if (panelEl) panelEl.classList.add('is-celebration');
+                if (recordFlags.newCleanSweep) {
+                    sfx('cleanSweep');
+                }
+            } else if (hasNewBest && stats.totalJudged >= 3) {
+                if (sealEyebrow) {
+                    const highlights = [];
+                    if (recordFlags.newScore) highlights.push(`Score ${stats.totalCorrect}`);
+                    if (recordFlags.newStreak) highlights.push(`Streak ${maxStreak}`);
+                    if (recordFlags.newSpeed) highlights.push(`${stats.sec}s Speed`);
+                    sealEyebrow.textContent = highlights.length > 0 ? `Desk Record · ${highlights.join(' · ')}` : 'Belfast Desk Benchmark';
+                }
+                if (sealTitle) sealTitle.textContent = 'NEW PERSONAL BEST · PRESS RECORD';
+                sealEl.classList.remove('hidden');
+                void sealEl.offsetWidth;
+                sealEl.classList.add('seal-personal-best', 'is-stamped', 'is-shimmer');
+                if (panelEl) panelEl.classList.add('is-celebration');
+                sfx('cleanSweep');
+            } else if (completedActs.length > 0 && mode !== 'retry') {
+                const actLabel = completedActs.length === D.acts.length
+                    ? `All ${D.acts.length} Acts`
+                    : (completedActs.length === 1
+                        ? `Act ${ACT_ROMANS[completedActs[0].act - 1] || completedActs[0].act}`
+                        : `${completedActs.length} Acts`);
+                if (sealEyebrow) {
+                    sealEyebrow.textContent = `${actLabel} · ${stats.precisionPct}% Precision`;
+                }
+                if (sealTitle) sealTitle.textContent = 'ACT CLEARED · EDITION FILED';
+                sealEl.classList.remove('hidden');
+                void sealEl.offsetWidth;
+                sealEl.classList.add('seal-act-clear', 'is-stamped', 'is-shimmer');
+                if (panelEl) panelEl.classList.add('is-celebration');
+            } else {
+                sealEl.classList.add('hidden');
+            }
+        }
+        renderPersonalRecordStrip(recordFlags);
+
         if (listEl) listEl.textContent = '';
         if (metricsGrid) metricsGrid.textContent = '';
         if (verdictEl) {
@@ -1166,11 +2053,12 @@
             verdictEl.textContent = '';
         }
 
+        const bestTier = streakTier(maxStreak);
         const tiles = [
             { label: 'Correct', value: `${stats.totalCorrect}/${stats.totalJudged || 0}` },
             { label: 'Precision', value: `${stats.precisionPct}%` },
             { label: 'Restraint', value: `${stats.restraintPct}%` },
-            { label: 'Max Streak', value: `🔥 ${maxStreak}` }
+            { label: 'Max Streak', value: bestTier.shortRank ? `🔥 ${maxStreak} · ${bestTier.shortRank}` : `🔥 ${maxStreak}` }
         ];
         if (metricsGrid) {
             tiles.forEach((t) => {
@@ -1187,7 +2075,39 @@
             });
         }
 
-        if (mode === 'daily') {
+        const replayBtn = $('btn-replay-sprint');
+        if (retryBtn) {
+            if (missedEntries.length > 0) {
+                retryBtn.classList.remove('hidden');
+                retryBtn.textContent = `✍️ Re-Edit Missed Spans (${missedEntries.length})`;
+                if (replayBtn) {
+                    replayBtn.classList.remove('btn-crimson');
+                    replayBtn.classList.add('btn-secondary');
+                }
+            } else {
+                retryBtn.classList.add('hidden');
+                if (replayBtn) {
+                    replayBtn.classList.remove('btn-secondary');
+                    replayBtn.classList.add('btn-crimson');
+                }
+            }
+        }
+
+        if (mode === 'retry') {
+            if (heading) heading.textContent = missedEntries.length === 0 ? '✍️ Proof Sheet Cleared!' : '✍️ Proof Retry Summary';
+            if (summary) {
+                summary.textContent = missedEntries.length === 0
+                    ? `All ${stats.totalCorrect} missed span${stats.totalCorrect === 1 ? '' : 's'} corrected cleanly (${stats.precisionPct}% Precision · ${stats.restraintPct}% Restraint).`
+                    : `${stats.totalCorrect}/${stats.totalJudged} locked in: ${missedEntries.length} span${missedEntries.length === 1 ? '' : 's'} still need another pass.`;
+            }
+            if (verdictEl && missedEntries.length === 0 && stats.totalJudged > 0) {
+                verdictEl.classList.remove('hidden');
+                verdictEl.classList.add('verdict-win');
+                verdictEl.textContent = '✓ Every missed rule is now locked in cleanly. Ready for a fresh 90s Sprint!';
+            }
+            if (copyDailyBtn) copyDailyBtn.classList.add('hidden');
+            if (copyDuelBtn) copyDuelBtn.classList.add('hidden');
+        } else if (mode === 'daily') {
             if (!inSelfTest && state.lastDailyDate !== stats.seed) {
                 state.dailyStreak = state.lastDailyDate === previousDaySeed(stats.seed)
                     ? (state.dailyStreak || 0) + 1
@@ -1196,18 +2116,15 @@
                 state.lastDailyGrid = stats.grid;
                 saveState();
             }
-            if (heading) heading.textContent = `🎲 Daily 5 Seed (${stats.seed})`;
+            if (heading) heading.textContent = `🎲 Daily 5 Proof Sheet (${stats.seed})`;
             if (summary) summary.textContent = `${stats.grid} · ${stats.totalCorrect}/${stats.maxSpans} right (${stats.precisionPct}% Precision · ${stats.restraintPct}% Restraint) · Daily Streak: 🔥 ${state.dailyStreak || 1}`;
-            if (copyDailyBtn) {
-                copyDailyBtn.classList.remove('hidden');
-                copyDailyBtn.textContent = '📋 Copy Daily Result';
-            }
+            if (copyDailyBtn) copyDailyBtn.classList.add('hidden');
             if (copyDuelBtn) {
                 copyDuelBtn.classList.remove('hidden');
                 copyDuelBtn.textContent = '⚔️ Challenge a Friend on These 5';
             }
         } else if (mode === 'duel') {
-            if (heading) heading.textContent = '⚔️ Red-Pen Duel Complete';
+            if (heading) heading.textContent = '⚔️ Red-Pen Duel Proof Sheet';
             if (summary) summary.textContent = `${stats.totalCorrect}/${stats.maxSpans} Precision (${stats.precisionPct}%) · ${stats.restraintPct}% Restraint in ${formatClock(stats.sec)} · ${stats.grid}`;
             if (verdictEl && stats.verdict && stats.verdict.text) {
                 verdictEl.classList.remove('hidden');
@@ -1221,66 +2138,39 @@
                 copyDuelBtn.textContent = '⚔️ Copy Counter-Duel Link';
             }
         } else if (mode === 'audit') {
-            if (heading) heading.textContent = '📖 Desk Audit Complete';
+            if (heading) heading.textContent = '📖 Desk Audit Proof Sheet';
             if (summary) summary.textContent = `${stats.totalCorrect}/${stats.totalJudged} accurate · ${stats.precisionPct}% Precision · ${stats.restraintPct}% Restraint (${stats.naturalSpared}/${stats.naturalTotal} clean phrases spared).`;
             if (copyDailyBtn) copyDailyBtn.classList.add('hidden');
             if (copyDuelBtn) copyDuelBtn.classList.add('hidden');
         } else {
-            if (heading) heading.textContent = '⏱️ 90-Second Speed-Run Complete';
+            if (heading) heading.textContent = '⏱️ 90-Second Proof Sheet';
             if (summary) summary.textContent = `${stats.totalCorrect}/${stats.totalJudged} accurate in ${stats.sec}s · ${stats.precisionPct}% Precision · ${stats.restraintPct}% Restraint (${stats.falseAlarms} false alarm${stats.falseAlarms === 1 ? '' : 's'}).`;
             if (copyDailyBtn) copyDailyBtn.classList.add('hidden');
             if (copyDuelBtn) copyDuelBtn.classList.add('hidden');
         }
 
-        // Populate full <del>/<ins> Red-Pen Audit Ledger
+        // Populate grouped Sub-Editor's Proof Sheet (<del>/<ins> + C1 rules)
         if (listEl) {
             if (ledgerEntries.length === 0) {
                 const empty = document.createElement('div');
                 empty.className = 'recap-step-row';
-                empty.textContent = 'No phrases judged yet — mark an underlined span with 1, 2, or 3 to populate your ledger.';
+                empty.textContent = 'No phrases judged yet: mark an underlined span with 1/E, 2/S, or 3/N to populate your proof sheet.';
                 listEl.appendChild(empty);
             } else {
-                ledgerEntries.forEach((entry) => {
-                    const row = document.createElement('div');
-                    row.className = 'recap-step-row';
-
-                    const badge = document.createElement('span');
-                    badge.className = 'recap-step-badge';
-                    badge.textContent = `${entry.correct ? '✅' : '❌'} ${entry.verdict.toUpperCase()}`;
-
-                    const body = document.createElement('div');
-                    body.className = 'recap-step-body';
-
-                    const sent = document.createElement('div');
-                    sent.className = 'recap-step-sentence';
-                    if (entry.verdict === 'natural') {
-                        const keep = document.createElement('span');
-                        keep.className = 'rp-keep';
-                        keep.textContent = `✓ Keep: “${entry.spanText}”`;
-                        sent.appendChild(keep);
-                    } else {
-                        const del = document.createElement('del');
-                        del.className = entry.verdict === 'error' ? 'rp-del' : 'rp-del-spoken';
-                        del.textContent = entry.spanText;
-                        const arrow = document.createTextNode(' → ');
-                        const ins = document.createElement('ins');
-                        ins.className = entry.verdict === 'error' ? 'rp-ins' : 'rp-ins-spoken';
-                        ins.textContent = entry.correction;
-                        sent.append(del, arrow, ins);
-                    }
-
-                    const meta = document.createElement('span');
-                    meta.className = 'recap-step-meta';
-                    meta.textContent = `${entry.paraTitle} · ${entry.grammarLabel}`;
-
-                    const note = document.createElement('span');
-                    note.className = 'recap-step-note';
-                    note.textContent = entry.explanation;
-
-                    body.append(sent, meta, note);
-                    row.append(badge, body);
-                    listEl.appendChild(row);
-                });
+                if (missedEntries.length > 0) {
+                    const missHead = document.createElement('div');
+                    missHead.className = 'proof-group-head is-missed';
+                    missHead.textContent = `Needs Re-Editing · ${missedEntries.length} Missed Span${missedEntries.length === 1 ? '' : 's'}`;
+                    listEl.appendChild(missHead);
+                    missedEntries.forEach((entry) => listEl.appendChild(buildProofRow(entry, true)));
+                }
+                if (accurateEntries.length > 0) {
+                    const accHead = document.createElement('div');
+                    accHead.className = 'proof-group-head is-accurate';
+                    accHead.textContent = `Cleanly Marked · ${accurateEntries.length} Accurate`;
+                    listEl.appendChild(accHead);
+                    accurateEntries.forEach((entry) => listEl.appendChild(buildProofRow(entry, false)));
+                }
             }
         }
 
@@ -1293,10 +2183,17 @@
         });
 
         modal.classList.add('open');
-        const firstFocus = (copyDuelBtn && !copyDuelBtn.classList.contains('hidden'))
-            ? copyDuelBtn
-            : ($('btn-replay-sprint') || $('btn-close-recap'));
-        if (firstFocus && !inSelfTest) firstFocus.focus();
+        const panel = modal.querySelector('.recap-panel');
+        if (panel) panel.scrollTop = 0;
+        const firstFocus = (retryBtn && !retryBtn.classList.contains('hidden'))
+            ? retryBtn
+            : ((copyDuelBtn && !copyDuelBtn.classList.contains('hidden'))
+                ? copyDuelBtn
+                : ($('btn-replay-sprint') || $('btn-close-recap')));
+        if (firstFocus && !inSelfTest) {
+            try { firstFocus.focus({ preventScroll: true }); } catch (_) { firstFocus.focus(); }
+        }
+        if (panel) panel.scrollTop = 0;
     }
 
     function closeRecapModal(restoreMode) {
@@ -1306,11 +2203,11 @@
         modal.classList.remove('open');
         activeRecapMode = null;
 
-        if (restoreMode && (closedMode === 'daily' || closedMode === 'duel')) {
+        if (restoreMode && (closedMode === 'daily' || closedMode === 'duel' || closedMode === 'retry')) {
             exitSpecialModes();
             resetRunSession();
             currentParagraph = D.allParagraphs[state.currentIdx] || D.allParagraphs[0];
-            renderParagraph();
+            renderParagraph(false);
         }
         if (recapReturnFocus && document.contains(recapReturnFocus)) {
             try { recapReturnFocus.focus(); } catch (_) {}
@@ -1340,17 +2237,206 @@
         } catch (_) {}
     }
 
-    function copyDailyResult() {
-        const stats = getRecapStats('daily');
-        const shareText = `Red-Pen Speed-Run · ${stats.seed} · ${stats.totalCorrect}/${stats.maxSpans} (${stats.restraintPct}% Restraint)\n${stats.grid} 🔥 Streak: ${state.dailyStreak || 1}\n${SHARE_BASE_URL}?mode=daily`;
-        const btn = $('btn-copy-daily');
+    let copyToastTimer = null;
+    function showCopyToast(message) {
+        const toast = $('copy-study-toast');
+        if (!toast) return;
+        clearTimeout(copyToastTimer);
+        toast.textContent = message || 'Copied!';
+        toast.classList.add('is-visible');
+        copyToastTimer = setTimeout(() => {
+            toast.classList.remove('is-visible');
+        }, 2300);
+    }
+
+    function stripEmDashes(str) {
+        return String(str || '').replace(new RegExp(String.fromCharCode(8212), 'g'), ' - ');
+    }
+
+    function buildStudyNotesText(modeOverride) {
+        const mode = modeOverride || activeRecapMode || (retryActive ? 'retry' : (duelActive ? 'duel' : (dailyActive ? 'daily' : playMode)));
+        const stats = getRecapStats(mode);
+        const today = new Date().toISOString().slice(0, 10);
+        const actNum = currentParagraph ? currentParagraph.act : 1;
+        const actMeta = D.acts.find((a) => a.act === actNum);
+        const actDesc = actMeta ? `Act ${ACT_ROMANS[actNum - 1] || actNum}: ${actMeta.shortTitle || actMeta.title}` : `Act ${actNum}`;
+
+        const modeLabel = mode === 'daily'
+            ? `Daily 5 (${stats.seed || today})`
+            : (mode === 'duel'
+                ? '5-Paragraph Duel'
+                : (mode === 'retry'
+                    ? 'Proof Retry (Missed Spans)'
+                    : (mode === 'audit' ? `Desk Audit (${actDesc})` : `90s Speed-Run (${actDesc})`)));
+
+        const missed = ledgerEntries.filter((e) => !e.correct);
+        const lines = [
+            'Red-Pen Speed-Run | C1 Editing Study Notes',
+            `Mode: ${modeLabel} | Date: ${today}`,
+            `Score: ${stats.totalCorrect}/${stats.totalJudged} accurate | Precision: ${stats.precisionPct}% | Restraint: ${stats.restraintPct}% | Max Streak: ${maxStreak}`,
+            `Personal Best: Best Score ${bestRecords.bestScore} | Best Streak ${bestRecords.bestStreak} | Clean Sweeps ${bestRecords.cleanSweeps}${bestRecords.bestFastestSec > 0 ? ` | Fastest Sweep ${bestRecords.bestFastestSec}s` : ''}`,
+            ''
+        ];
+
+        if (missed.length > 0) {
+            lines.push(`Missed Spans to Re-Edit (${missed.length}):`);
+            missed.forEach((entry, idx) => {
+                const targetLine = entry.verdict === 'natural'
+                    ? `KEEP AS WRITTEN ("${entry.spanText}" is natural C1)`
+                    : `"${entry.spanText}" -> "${entry.correction}"`;
+                lines.push(`${idx + 1}. [${entry.paraTitle} | ${entry.grammarLabel}]`);
+                lines.push(`   Target: ${targetLine}`);
+                lines.push(`   Your Stamp: ${entry.choice.toUpperCase()} | Actual: ${entry.verdict.toUpperCase()}`);
+                if (entry.formula) lines.push(`   C1 Formula: ${entry.formula}`);
+                lines.push(`   Note: ${entry.explanation}`);
+            });
+        } else if (ledgerEntries.length > 0) {
+            lines.push('Missed Spans: None (Clean Sweep!)');
+            lines.push('');
+            lines.push(`Key C1/C2 Models Stamped (${Math.min(8, ledgerEntries.length)} of ${ledgerEntries.length}):`);
+            ledgerEntries.slice(0, 8).forEach((entry, idx) => {
+                const targetLine = entry.verdict === 'natural'
+                    ? `KEEP AS WRITTEN ("${entry.spanText}")`
+                    : `"${entry.spanText}" -> "${entry.correction}"`;
+                lines.push(`${idx + 1}. [${entry.grammarLabel}] ${targetLine}`);
+                if (entry.formula) lines.push(`   Formula: ${entry.formula}`);
+            });
+        } else if (currentParagraph) {
+            const bp = currentParagraph.blueprint || {};
+            lines.push(`Active Paragraph Blueprint: ${currentParagraph.title} (${currentParagraph.cefr})`);
+            if (bp.device) lines.push(`Device: ${bp.device}`);
+            if (bp.formula) lines.push(`Formula: ${bp.formula}`);
+            lines.push(`Cambridge Model: ${D.renderCleanModel(currentParagraph)}`);
+        }
+
+        lines.push('');
+        lines.push('Practice Desk: https://garethenglish.com/red-pen-speedrun.html');
+        return stripEmDashes(lines.join('\n'));
+    }
+
+    function copyStudyNotes(btnId) {
+        const mode = activeRecapMode || (retryActive ? 'retry' : (duelActive ? 'duel' : (dailyActive ? 'daily' : playMode)));
+        const notesText = buildStudyNotesText(mode);
+        const btn = $(btnId);
+        const origLabel = btn ? btn.dataset.origLabel || btn.textContent : '📋 Copy Study Notes';
+        if (btn && !btn.dataset.origLabel) btn.dataset.origLabel = origLabel;
+
+        copyTextWithFallback(notesText, () => {
+            if (btn) {
+                btn.textContent = '✓ Copied!';
+                btn.classList.add('is-copied');
+                setTimeout(() => {
+                    if (btn) {
+                        btn.textContent = origLabel;
+                        btn.classList.remove('is-copied');
+                    }
+                }, 2200);
+            }
+            showCopyToast('Copied! Study notes ready to paste.');
+            trackRedPenEvent('redpen_study_notes_copied', {
+                mode,
+                missed: ledgerEntries.filter((e) => !e.correct).length
+            });
+        });
+    }
+
+    function chunkEmojiGrid(emojis, perRow = 10) {
+        if (!Array.isArray(emojis) || emojis.length === 0) return '⬜';
+        const rows = [];
+        for (let i = 0; i < emojis.length; i += perRow) {
+            rows.push(emojis.slice(i, i + perRow).join(''));
+        }
+        return rows.join('\n');
+    }
+
+    function buildShareResultText(modeOverride) {
+        const mode = modeOverride || activeRecapMode || (retryActive ? 'retry' : (duelActive ? 'duel' : (dailyActive ? 'daily' : playMode)));
+        const stats = getRecapStats(mode);
+        const today = getLocalIsoDate();
+        const actNum = currentParagraph ? currentParagraph.act : 1;
+        const actRoman = ACT_ROMANS[actNum - 1] || String(actNum);
+
+        let squares = [];
+        if (mode === 'daily' && dailyData) {
+            squares = dailyData.steps.map((st) => {
+                const entries = st.paragraph.spans.map((sp) => judgmentsBySpanId[sp.id]).filter(Boolean);
+                if (entries.length === 0) return '🟥';
+                const rightCount = entries.filter((e) => e.correct).length;
+                return rightCount === entries.length && entries.length >= 3 ? '🟩' : (rightCount >= 2 ? '🟨' : '🟥');
+            });
+        } else if (mode === 'duel' && duelSpec) {
+            squares = duelSpec.steps.map((st) => {
+                const entries = st.paragraph.spans.map((sp) => judgmentsBySpanId[sp.id]).filter(Boolean);
+                if (entries.length === 0) return '🟥';
+                const rightCount = entries.filter((e) => e.correct).length;
+                return rightCount === entries.length && entries.length >= 3 ? '🟩' : (rightCount >= 2 ? '🟨' : '🟥');
+            });
+        } else {
+            const byPara = new Map();
+            ledgerEntries.forEach((entry) => {
+                if (!byPara.has(entry.paraId)) byPara.set(entry.paraId, []);
+                byPara.get(entry.paraId).push(entry);
+            });
+            byPara.forEach((entries) => {
+                const rightCount = entries.filter((e) => e.correct).length;
+                if (rightCount === entries.length) squares.push('🟩');
+                else if (rightCount > 0) squares.push('🟨');
+                else squares.push('🟥');
+            });
+        }
+
+        const header = mode === 'daily'
+            ? `Red-Pen Speed-Run | Daily 5 (${stats.seed || today})`
+            : (mode === 'duel'
+                ? `Red-Pen Speed-Run | Timed Duel (${today})`
+                : (mode === 'retry'
+                    ? `Red-Pen Speed-Run | Proof Retry (${today})`
+                    : (mode === 'audit'
+                        ? `Red-Pen Speed-Run | Act ${actRoman} Audit (${today})`
+                        : `Red-Pen Speed-Run | Act ${actRoman} Sprint (${today})`)));
+
+        const denom = (mode === 'daily' || mode === 'duel') ? stats.maxSpans : Math.max(stats.totalJudged, 1);
+        const tailMetric = mode === 'daily'
+            ? `🔥 ${state.dailyStreak || 1}d Streak`
+            : (mode === 'duel'
+                ? formatClock(stats.sec)
+                : `Max Streak ${maxStreak}`);
+
+        const lines = [
+            header,
+            chunkEmojiGrid(squares, 10),
+            `${stats.totalCorrect}/${denom} · ${stats.precisionPct}% Precision · ${stats.restraintPct}% Restraint · ${tailMetric}`,
+            `${SHARE_BASE_URL}?daily=1`
+        ];
+        return stripEmDashes(lines.join('\n'));
+    }
+
+    function shareResultCard(btnId) {
+        const mode = activeRecapMode || (retryActive ? 'retry' : (duelActive ? 'duel' : (dailyActive ? 'daily' : playMode)));
+        const shareText = buildShareResultText(mode);
+        const btn = $(btnId || 'btn-share-result');
+        const origLabel = btn ? (btn.dataset.origLabel || btn.textContent) : '📤 Share Result';
+        if (btn && !btn.dataset.origLabel) btn.dataset.origLabel = origLabel;
+
         copyTextWithFallback(shareText, () => {
             if (btn) {
-                btn.textContent = '✓ Copied! Paste in chat';
-                setTimeout(() => { if (btn) btn.textContent = '📋 Copy Daily Result'; }, 2200);
+                btn.textContent = '✓ Copied!';
+                btn.classList.add('is-copied');
+                setTimeout(() => {
+                    if (btn) {
+                        btn.textContent = origLabel;
+                        btn.classList.remove('is-copied');
+                    }
+                }, 2200);
             }
-            trackRedPenEvent('redpen_share_copied', { kind: 'daily', seed: stats.seed });
+            showCopyToast('Result copied!');
+            trackRedPenEvent('redpen_share_copied', { kind: mode });
         });
+        return shareText;
+    }
+
+    function copyDailyResult() {
+        shareResultCard('btn-copy-daily');
     }
 
     function buildDuelUrl(token) {
@@ -1410,6 +2496,207 @@
         } else {
             window.location.href = 'index.html?offer=free_diagnostic_15#cal-booking-box';
         }
+    }
+
+    /* ---------------- RED-PEN DIAGNOSTIC FIELD GUIDE DRAWER ---------------- */
+    function renderFieldGuideSessionStrip() {
+        const strip = $('field-guide-session-strip');
+        if (!strip) return;
+        strip.textContent = '';
+
+        const cats = [
+            { key: 'error', label: 'Genuine Error', cls: 'cal-error' },
+            { key: 'spoken', label: 'Spoken Slip', cls: 'cal-spoken' },
+            { key: 'natural', label: 'Natural C1', cls: 'cal-natural' }
+        ];
+
+        cats.forEach((cat) => {
+            const items = ledgerEntries.filter((e) => e.verdict === cat.key);
+            const right = items.filter((e) => e.correct).length;
+            const tile = document.createElement('div');
+            tile.className = `fg-cal-tile ${cat.cls}`;
+
+            const lbl = document.createElement('span');
+            lbl.className = 'fg-cal-label';
+            lbl.textContent = cat.label;
+
+            const val = document.createElement('strong');
+            val.className = 'fg-cal-val';
+            val.textContent = items.length > 0 ? `${Math.round((right / items.length) * 100)}%` : 'Ready';
+
+            const sub = document.createElement('span');
+            sub.className = 'fg-cal-sub';
+            sub.textContent = items.length > 0 ? `${right}/${items.length} stamped` : '0 stamped yet';
+
+            tile.append(lbl, val, sub);
+            strip.appendChild(tile);
+        });
+    }
+
+    function initFieldGuideUI() {
+        const list = $('field-guide-list');
+        if (!list) return;
+        list.textContent = '';
+
+        RED_PEN_FIELD_GUIDE.forEach((entry) => {
+            const card = document.createElement('article');
+            card.className = `fg-card fg-card-${entry.verdictKey}`;
+            card.dataset.verdictCategory = entry.verdictKey;
+
+            const top = document.createElement('div');
+            top.className = 'fg-card-top';
+
+            const titleGroup = document.createElement('div');
+            titleGroup.className = 'fg-title-group';
+            const code = document.createElement('span');
+            code.className = 'fg-code';
+            code.textContent = entry.code;
+            const name = document.createElement('h3');
+            name.className = 'fg-name';
+            name.textContent = entry.name;
+            titleGroup.append(code, name);
+
+            const pill = document.createElement('span');
+            pill.className = 'fg-stamp-pill';
+            pill.textContent = entry.stampLabel;
+
+            top.append(titleGroup, pill);
+
+            const testLine = document.createElement('p');
+            testLine.className = 'fg-test-line';
+            testLine.textContent = entry.deskTest;
+
+            const exWrap = document.createElement('div');
+            exWrap.className = 'fg-examples';
+
+            entry.examples.forEach((ex) => {
+                const row = document.createElement('div');
+                row.className = 'fg-example-row';
+
+                const diff = document.createElement('div');
+                diff.className = 'fg-example-diff';
+                if (entry.verdictKey === 'natural') {
+                    const keep = document.createElement('span');
+                    keep.className = 'rp-keep';
+                    keep.textContent = `✓ Keep: "${ex.keep}"`;
+                    diff.appendChild(keep);
+                } else {
+                    const del = document.createElement('del');
+                    del.className = entry.verdictKey === 'error' ? 'rp-del' : 'rp-del-spoken';
+                    del.textContent = ex.wrong;
+                    const arrow = document.createTextNode(' -> ');
+                    const ins = document.createElement('ins');
+                    ins.className = entry.verdictKey === 'error' ? 'rp-ins' : 'rp-ins-spoken';
+                    ins.textContent = ex.right;
+                    diff.append(del, arrow, ins);
+                }
+
+                const note = document.createElement('p');
+                note.className = 'fg-example-note';
+                note.textContent = ex.rule;
+
+                row.append(diff, note);
+                exWrap.appendChild(row);
+            });
+
+            card.append(top, testLine, exWrap);
+            list.appendChild(card);
+        });
+        renderFieldGuideSessionStrip();
+    }
+
+    function isFieldGuideOpen() {
+        const modal = $('field-guide-modal');
+        return Boolean(modal && modal.classList.contains('open'));
+    }
+
+    function openFieldGuide() {
+        const modal = $('field-guide-modal');
+        const btn = $('field-guide-btn');
+        if (!modal || modal.classList.contains('open')) return;
+        renderFieldGuideSessionStrip();
+        fieldGuideReturnFocus = document.activeElement;
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+        if (!inSelfTest) {
+            sfx('drawerOpen');
+            const closeBtn = $('btn-close-field-guide');
+            if (closeBtn) closeBtn.focus();
+        }
+        announceSR('Red-Pen Diagnostic Field Guide opened');
+        trackRedPenEvent('redpen_field_guide_opened');
+    }
+
+    function closeFieldGuide() {
+        const modal = $('field-guide-modal');
+        const btn = $('field-guide-btn');
+        if (!modal || !modal.classList.contains('open')) return;
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        if (!inSelfTest) {
+            sfx('drawerClose');
+            if (fieldGuideReturnFocus && document.contains(fieldGuideReturnFocus)) {
+                try { fieldGuideReturnFocus.focus(); } catch (_) {}
+            }
+        }
+        announceSR('Red-Pen Diagnostic Field Guide closed');
+    }
+
+    function toggleFieldGuide(forceOpen) {
+        const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !isFieldGuideOpen();
+        if (willOpen) openFieldGuide();
+        else closeFieldGuide();
+    }
+
+    function buildFieldGuideCopyText() {
+        const lines = [
+            'Red-Pen Speed-Run | Belfast Desk Diagnostic Field Guide',
+            'Error vs Spoken Slip vs Natural C1 Restraint',
+            ''
+        ];
+        RED_PEN_FIELD_GUIDE.forEach((entry) => {
+            lines.push(`${entry.code}. ${entry.name} (${entry.stampLabel})`);
+            lines.push(`   Desk Test: ${entry.deskTest}`);
+            entry.examples.forEach((ex) => {
+                if (entry.verdictKey === 'natural') {
+                    lines.push(`   - Keep: "${ex.keep}" (${ex.rule})`);
+                } else {
+                    lines.push(`   - "${ex.wrong}" -> "${ex.right}" (${ex.rule})`);
+                }
+            });
+            lines.push('');
+        });
+        lines.push('3-Second Belfast Desk Test:');
+        lines.push('1. Broken in every register? -> Genuine Grammar Error (1 / E)');
+        lines.push('2. Fine in speech, chatty on the page? -> Spoken / Register Slip (2 / S)');
+        lines.push('3. Clear, accurate C1 prose? -> Natural C1 Restraint (3 / N: leave it alone)');
+        lines.push('');
+        lines.push('Practice Desk: https://garethenglish.com/red-pen-speedrun.html');
+        return stripEmDashes(lines.join('\n'));
+    }
+
+    function copyFieldGuide() {
+        const guideText = buildFieldGuideCopyText();
+        const btn = $('btn-copy-field-guide');
+        const origLabel = btn ? (btn.dataset.origLabel || btn.textContent) : '📋 Copy Field Guide';
+        if (btn && !btn.dataset.origLabel) btn.dataset.origLabel = origLabel;
+
+        copyTextWithFallback(guideText, () => {
+            if (btn) {
+                btn.textContent = '✓ Copied!';
+                btn.classList.add('is-copied');
+                setTimeout(() => {
+                    if (btn) {
+                        btn.textContent = origLabel;
+                        btn.classList.remove('is-copied');
+                    }
+                }, 2200);
+            }
+            showCopyToast('Copied! Red-Pen Field Guide ready to paste.');
+            trackRedPenEvent('redpen_field_guide_copied');
+        });
     }
 
     /* ---------------- DUEL FORGE DRAWER ---------------- */
@@ -1499,13 +2786,14 @@
                 return true;
             }
             currentParagraph = D.allParagraphs[state.currentIdx] || D.allParagraphs[0];
-            renderParagraph();
-            setFeedback($('verdict-feedback'), 'That duel link could not be read — loaded Act I instead.', 'error');
+            renderParagraph(false);
+            setFeedback($('verdict-feedback'), 'That duel link could not be read: loaded Act I instead.', 'error');
             return true;
         }
 
+        const isSelfTest = params.get('selftest') === '1';
         const mode = (params.get('mode') || '').toLowerCase();
-        if (mode === 'daily') {
+        if (!isSelfTest && (params.get('daily') === '1' || mode === 'daily')) {
             startDailyMode();
             trackRedPenEvent('redpen_entry', { entry: 'daily' });
             return true;
@@ -1518,7 +2806,7 @@
 
         if (params.has('act')) {
             const actNum = parseInt(params.get('act'), 10);
-            if (actNum >= 1 && actNum <= 4) {
+            if (actNum >= 1 && actNum <= D.acts.length) {
                 jumpToAct(actNum);
                 trackRedPenEvent('redpen_entry', { entry: `act_${actNum}` });
                 return true;
@@ -1543,11 +2831,17 @@
         const lines = ['RED-PEN SPEED-RUN SELFTEST'].concat(dataRes.lines);
 
         let savedRawStorage = null;
+        let savedBestStorage = null;
+        let savedStudyDaysStorage = null;
         try { savedRawStorage = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+        try { savedBestStorage = localStorage.getItem(BEST_STORAGE_KEY); } catch (_) {}
+        try { savedStudyDaysStorage = localStorage.getItem(STUDY_DAYS_KEY); } catch (_) {}
         const savedStateJson = JSON.stringify(state);
+        const savedBestJson = JSON.stringify(bestRecords);
 
         inSelfTest = true;
         exitSpecialModes();
+        bestRecords = ensureBestRecords(null);
 
         try {
             // 1. Default 90s Speed-Run UI check
@@ -1555,18 +2849,19 @@
             resetRunSession();
             state.currentIdx = 0;
             currentParagraph = D.allParagraphs[0];
-            renderParagraph();
+            renderParagraph(false);
 
             const defaultUiOk = $('hud-timer').textContent.includes('90.0s') &&
                 document.querySelectorAll('#prose-sheet .rp-span').length === 3 &&
-                document.querySelectorAll('.verdict-btn').length === 3;
+                document.querySelectorAll('.verdict-btn').length === 3 &&
+                Boolean($('progress-ribbon-fill'));
             recordCheck('speedrun_default_ui', defaultUiOk, $('hud-timer').textContent);
             if (!defaultUiOk) {
                 pass = false;
                 lines.push('FAIL default 90.0s Speed-Run UI check');
             }
 
-            // 2. Untimed Desk Audit across ALL 20 paragraphs (60 spans)
+            // 2. Untimed Desk Audit across ALL 30 paragraphs (90 spans)
             setPlayMode('audit');
             let solvedAllSpans = 0;
             let modelMatches = 0;
@@ -1575,7 +2870,7 @@
                 const p = D.allParagraphs[idx];
                 state.currentIdx = idx;
                 currentParagraph = p;
-                renderParagraph();
+                renderParagraph(false);
 
                 for (let s = 0; s < p.spans.length; s++) {
                     selectSpan(s, false);
@@ -1600,15 +2895,77 @@
                     lines.push(`FAIL ${p.id}: Cambridge Model output mismatch`);
                 }
             }
-            const audit60Ok = solvedAllSpans === 60 && modelMatches === 20;
-            recordCheck('desk_audit_all_60', audit60Ok, `${solvedAllSpans}/60 spans, ${modelMatches}/20 models`);
-            lines.push(`(e2e) Desk Audit solved ${solvedAllSpans}/60 spans and matched ${modelMatches}/20 Cambridge Models`);
+            const audit90Ok = solvedAllSpans === 90 && modelMatches === 30;
+            recordCheck('desk_audit_all_90', audit90Ok, `${solvedAllSpans}/90 spans, ${modelMatches}/30 models`);
+            lines.push(`(e2e) Desk Audit solved ${solvedAllSpans}/90 spans and matched ${modelMatches}/30 Cambridge Models`);
+
+            // 2b. Act V direct jump, stamping, Clean Sweep Seal & Personal Best persistence
+            setPlayMode('audit');
+            jumpToAct(5);
+            const act5LoadedOk = currentParagraph && currentParagraph.act === 5 && currentParagraph.id === 'p5a' &&
+                $('para-meta-tag').textContent.includes('ACT V');
+            const act5Paras = D.allParagraphs.filter((p) => p.act === 5);
+            let act5Stamped = 0;
+            for (let i = 0; i < act5Paras.length; i++) {
+                const p5 = act5Paras[i];
+                state.currentIdx = D.allParagraphs.findIndex((item) => item.id === p5.id);
+                currentParagraph = p5;
+                renderParagraph(false);
+                for (let s = 0; s < p5.spans.length; s++) {
+                    selectSpan(s, false);
+                    if (judgeActiveSpan(p5.spans[s].verdict)) act5Stamped++;
+                }
+            }
+            openRecapModal('audit');
+            saveBestRecords(true);
+            let storedBestParsed = null;
+            try { storedBestParsed = JSON.parse(localStorage.getItem(BEST_STORAGE_KEY) || 'null'); } catch (_) {}
+            const sealVisible = !$('recap-clean-sweep-seal').classList.contains('hidden') &&
+                $('recap-clean-sweep-seal').textContent.includes('CLEAN SWEEP');
+            const prStripVisible = Boolean($('recap-personal-record') && $('recap-personal-record').textContent.includes('Best Score'));
+            const bestPersistedOk = Boolean(storedBestParsed && storedBestParsed.bestScore === 15 &&
+                storedBestParsed.bestStreak === 15 && storedBestParsed.cleanSweeps === 1);
+            const act5AndSealOk = act5LoadedOk && act5Stamped === 15 && sealVisible && prStripVisible && bestPersistedOk;
+            recordCheck('act5_clean_sweep_and_best', act5AndSealOk, `loaded=${act5LoadedOk}, stamped=${act5Stamped}/15, seal=${sealVisible}, best=${JSON.stringify(storedBestParsed)}`);
+            if (!act5AndSealOk) {
+                pass = false;
+                lines.push(`FAIL Act V / Clean Sweep Seal / gm_redpen_best_v1 check`);
+            }
+            closeRecapModal(false);
+
+            // 2c. Act VI direct jump, 15-span sweep & Clean Sweep Seal scope
+            setPlayMode('audit');
+            jumpToAct(6);
+            const act6LoadedOk = currentParagraph && currentParagraph.act === 6 && currentParagraph.id === 'p6a' &&
+                $('para-meta-tag').textContent.includes('ACT VI');
+            const act6Paras = D.allParagraphs.filter((p) => p.act === 6);
+            let act6Stamped = 0;
+            for (let i = 0; i < act6Paras.length; i++) {
+                const p6 = act6Paras[i];
+                state.currentIdx = D.allParagraphs.findIndex((item) => item.id === p6.id);
+                currentParagraph = p6;
+                renderParagraph(false);
+                for (let s = 0; s < p6.spans.length; s++) {
+                    selectSpan(s, false);
+                    if (judgeActiveSpan(p6.spans[s].verdict)) act6Stamped++;
+                }
+            }
+            openRecapModal('audit');
+            const act6SealOk = !$('recap-clean-sweep-seal').classList.contains('hidden') &&
+                $('clean-sweep-eyebrow').textContent.includes('Act VI');
+            const act6Ok = act6LoadedOk && act6Stamped === 15 && act6SealOk;
+            recordCheck('act6_policy_sweep', act6Ok, `loaded=${act6LoadedOk}, stamped=${act6Stamped}/15, seal=${act6SealOk}`);
+            if (!act6Ok) {
+                pass = false;
+                lines.push('FAIL Act VI direct jump / 15-span sweep / Clean Sweep check');
+            }
+            closeRecapModal(false);
 
             // 3. Restraint Penalty check: flagging a 'natural' span as 'error' drops Restraint below 100%
             setPlayMode('speedrun');
             state.currentIdx = 0;
             currentParagraph = D.allParagraphs[0]; // p1a-1 is 'natural'
-            renderParagraph();
+            renderParagraph(false);
             selectSpan(0, false);
             judgeActiveSpan('error');
             const mAfterPenalty = computeMetrics();
@@ -1620,55 +2977,71 @@
                 lines.push(`FAIL restraint penalty check: ${JSON.stringify(mAfterPenalty)}`);
             }
 
-            // 4. Keyboard navigation (ArrowRight/ArrowLeft + keys '1','2','3')
+            // 4. Keyboard navigation (ArrowRight/ArrowLeft + keys '1','2','3' and 'e','s','n')
             setPlayMode('speedrun');
             state.currentIdx = 0;
             currentParagraph = D.allParagraphs[0];
-            renderParagraph();
+            renderParagraph(false);
             document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
             const movedRight = activeSpanIdx === 1;
             document.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true })); // p1a-2 is 'spoken'
             const kbJudged = Boolean(judgmentsBySpanId['p1a-2'] && judgmentsBySpanId['p1a-2'].correct);
-            recordCheck('keyboard_nav_and_verdicts', movedRight && kbJudged, `movedRight=${movedRight}, kbJudged=${kbJudged}`);
-            if (!movedRight || !kbJudged) {
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true })); // p1a-3 is 'error'
+            const letterJudged = Boolean(judgmentsBySpanId['p1a-3'] && judgmentsBySpanId['p1a-3'].correct);
+            recordCheck('keyboard_nav_and_verdicts', movedRight && kbJudged && letterJudged, `movedRight=${movedRight}, kbJudged=${kbJudged}, letterJudged=${letterJudged}`);
+            if (!movedRight || !kbJudged || !letterJudged) {
                 pass = false;
-                lines.push(`FAIL keyboard nav/verdict check (movedRight=${movedRight}, kbJudged=${kbJudged})`);
+                lines.push(`FAIL keyboard nav/verdict check (movedRight=${movedRight}, kbJudged=${kbJudged}, letterJudged=${letterJudged})`);
             }
 
-            // 5. Speed-Run Finish & <del>/<ins> Audit Ledger Modal
+            // 5. Speed-Run Finish, <del>/<ins> Proof Sheet Modal & Re-Edit Missed Spans Loop
+            selectSpan(0, false);
+            judgeActiveSpan('error'); // deliberate miss on p1a-1 ('natural')
             finishSprintNow();
             const ledgerRows = document.querySelectorAll('#recap-step-list .recap-step-row');
             const ledgerHasDelIns = document.querySelectorAll('#recap-step-list del, #recap-step-list ins').length >= 2;
-            const modalOk = $('recap-modal').classList.contains('open') && ledgerRows.length >= 1 && ledgerHasDelIns;
-            recordCheck('speedrun_recap_ledger', modalOk, `rows=${ledgerRows.length}, delIns=${ledgerHasDelIns}`);
+            const retryBtnReady = !$('btn-retry-missed').classList.contains('hidden');
+            const modalOk = $('recap-modal').classList.contains('open') && ledgerRows.length >= 1 && ledgerHasDelIns && retryBtnReady;
+            recordCheck('speedrun_recap_ledger', modalOk, `rows=${ledgerRows.length}, delIns=${ledgerHasDelIns}, retryBtn=${retryBtnReady}`);
             if (!modalOk) {
                 pass = false;
-                lines.push('FAIL Speed-Run recap modal / <del><ins> ledger check');
+                lines.push('FAIL Speed-Run proof sheet modal / <del><ins> / retry button check');
+            }
+            const startedRetry = startRetryMissedMode(lastMissedEntries);
+            const retrySolved = startedRetry && retryActive && judgeActiveSpan('natural');
+            recordCheck('retry_missed_loop', retrySolved, `started=${startedRetry}, solved=${retrySolved}`);
+            if (!retrySolved) {
+                pass = false;
+                lines.push('FAIL Re-Edit Missed Spans retry loop check');
             }
             closeRecapModal(false);
 
-            // 6. Daily 5 Mode check
+            // 6. Daily 5 Mode & Share Result Card check
             startDailyMode();
+            const shareCardSample = buildShareResultText('daily');
+            const shareCardOk = shareCardSample.includes('Red-Pen Speed-Run') &&
+                shareCardSample.includes('?daily=1') &&
+                !shareCardSample.includes(String.fromCharCode(8212)) &&
+                /[🟩🟨🟥]/.test(shareCardSample);
             const dailyOk = dailyActive && dailyData && dailyData.steps.length === 5 &&
-                $('mode-badge').textContent.includes('Daily 1/5');
+                $('mode-badge').textContent.includes('Daily 1/5') && shareCardOk;
             recordCheck('daily_5_mode', dailyOk, dailyData ? dailyData.seed : 'none');
             if (!dailyOk) {
                 pass = false;
-                lines.push('FAIL Daily 5 mode check');
+                lines.push('FAIL Daily 5 mode / Share Result Card check');
             }
 
             // 7. Timed Duel Mode + Encode/Decode + Verdict check (anonymised name 'Tester')
-            const tok = D.encodeDuel({ ids: ['p1a', 'p2b', 'p3d', 'p4a', 'p4e'], correct: 14, restraint: 100, sec: 58, by: 'Tester' });
+            const tok = D.encodeDuel({ ids: ['p1a', 'p2b', 'p3d', 'p5e', 'p6a'], correct: 14, restraint: 100, sec: 58, by: 'Tester' });
             const parsedDuel = D.decodeDuel(tok);
             startDuelMode(parsedDuel);
             const duelBannerOk = duelActive && !$('duel-target-banner').classList.contains('hidden') &&
                 $('duel-target-banner').textContent.includes('Tester');
-            // Judge all 5 duel paragraphs cleanly
             for (let stepIdx = 0; stepIdx < duelSpec.steps.length; stepIdx++) {
                 const dp = duelSpec.steps[stepIdx].paragraph;
                 duelStep = stepIdx;
                 currentParagraph = dp;
-                renderParagraph();
+                renderParagraph(false);
                 for (let s = 0; s < 3; s++) {
                     selectSpan(s, false);
                     judgeActiveSpan(dp.spans[s].verdict);
@@ -1684,7 +3057,55 @@
             }
             closeRecapModal(false);
 
-            // 8. Clean screen-share guard (?wl=1)
+            // 8. Field Guide Drawer (G/Esc + text input guard + Copy Field Guide) & Flow Streak Tiers
+            setPlayMode('speedrun');
+            state.currentIdx = 0;
+            currentParagraph = D.allParagraphs[0];
+            renderParagraph(false);
+
+            // Verify G is ignored while typing inside text input
+            const nameInput = $('player-name-input');
+            let inputGuardOk = true;
+            if (nameInput) {
+                nameInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'g', bubbles: true }));
+                inputGuardOk = !isFieldGuideOpen();
+            }
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'g', bubbles: true }));
+            const fgOpenedByKey = isFieldGuideOpen() &&
+                document.querySelectorAll('#field-guide-list .fg-card').length === 3;
+            const fgCopyText = buildFieldGuideCopyText();
+            const fgZeroEmDash = !fgCopyText.includes(String.fromCharCode(8212)) &&
+                fgCopyText.includes('Genuine Grammar Error') &&
+                fgCopyText.includes('Spoken / Register Slip') &&
+                fgCopyText.includes('Natural C1 Restraint');
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            const fgClosedByEsc = !isFieldGuideOpen();
+            const fieldGuideOk = inputGuardOk && fgOpenedByKey && fgZeroEmDash && fgClosedByEsc;
+            recordCheck('field_guide_drawer', fieldGuideOk, `guard=${inputGuardOk}, open=${fgOpenedByKey}, zeroEmDash=${fgZeroEmDash}, esc=${fgClosedByEsc}`);
+            if (!fieldGuideOk) {
+                pass = false;
+                lines.push('FAIL Red-Pen Diagnostic Field Guide drawer / G-Esc / input guard check');
+            }
+
+            // Flow Streak Badge tier check (3x Sharp Eye, 5x Press Desk Flow, 10x Chief Sub-Editor)
+            comboStreak = 3;
+            refreshHud(false, true);
+            const t3Ok = $('flow-streak-badge') && !$('flow-streak-badge').classList.contains('hidden') &&
+                $('flow-streak-badge').textContent.includes('3x Sharp Eye');
+            comboStreak = 5;
+            refreshHud(false, true);
+            const t5Ok = $('flow-streak-badge') && $('flow-streak-badge').textContent.includes('5x Press Desk Flow');
+            comboStreak = 10;
+            refreshHud(false, true);
+            const t10Ok = $('flow-streak-badge') && $('flow-streak-badge').textContent.includes('10x Chief Sub-Editor');
+            const flowBadgeOk = Boolean(t3Ok && t5Ok && t10Ok);
+            recordCheck('flow_streak_tiers', flowBadgeOk, `t3=${t3Ok}, t5=${t5Ok}, t10=${t10Ok}`);
+            if (!flowBadgeOk) {
+                pass = false;
+                lines.push('FAIL Sub-Editor Flow Streak Badge tier check');
+            }
+
+            // 9. Clean screen-share guard (?wl=1)
             syncCleanModeUI(true);
             const wlHidden = $('belfast-desk-strip').classList.contains('hidden');
             syncCleanModeUI(false);
@@ -1705,26 +3126,32 @@
         resetRunSession();
         inSelfTest = false;
         state = ensureState(JSON.parse(savedStateJson));
+        bestRecords = ensureBestRecords(JSON.parse(savedBestJson));
         try {
             if (savedRawStorage === null) localStorage.removeItem(STORAGE_KEY);
             else localStorage.setItem(STORAGE_KEY, savedRawStorage);
+            if (savedBestStorage === null) localStorage.removeItem(BEST_STORAGE_KEY);
+            else localStorage.setItem(BEST_STORAGE_KEY, savedBestStorage);
+            if (savedStudyDaysStorage === null) localStorage.removeItem(STUDY_DAYS_KEY);
+            else localStorage.setItem(STUDY_DAYS_KEY, savedStudyDaysStorage);
         } catch (_) {}
         syncCleanModeUI();
         currentParagraph = D.allParagraphs[state.currentIdx] || D.allParagraphs[0];
-        renderParagraph();
+        renderParagraph(false);
 
         lines.push(pass ? 'RESULT: PASS' : 'RESULT: FAIL');
         window.__SELFTEST_RESULT__ = { pass, checks };
 
         out.textContent = lines.join('\n');
         out.dataset.pass = pass ? 'true' : 'false';
-        out.style.cssText = `white-space:pre-wrap;background:#0f172a;color:${pass ? '#34d399' : '#fda4af'};padding:14px;border-radius:10px;font-family:monospace;font-size:12px;margin:16px auto;max-width:920px;border:2px solid ${pass ? '#047857' : '#be123c'};`;
+        out.style.cssText = `white-space:pre-wrap;background:#1c1917;color:${pass ? '#34d399' : '#fda4af'};padding:14px;border-radius:10px;font-family:monospace;font-size:12px;margin:16px auto;max-width:920px;border:2px solid ${pass ? '#047857' : '#b91c34'};`;
         document.body.appendChild(out);
     }
 
     /* ---------------- BOOT & EVENT WIRING ---------------- */
     document.addEventListener('DOMContentLoaded', () => {
         loadState();
+        loadBestRecords();
         syncCleanModeUI();
 
         try {
@@ -1735,6 +3162,27 @@
         });
 
         initDuelForgeUI();
+        initFieldGuideUI();
+
+        if ($('field-guide-btn')) {
+            $('field-guide-btn').addEventListener('click', () => toggleFieldGuide());
+        }
+        if ($('btn-close-field-guide')) {
+            $('btn-close-field-guide').addEventListener('click', closeFieldGuide);
+        }
+        if ($('btn-done-field-guide')) {
+            $('btn-done-field-guide').addEventListener('click', closeFieldGuide);
+        }
+        if ($('btn-copy-field-guide')) {
+            $('btn-copy-field-guide').addEventListener('click', copyFieldGuide);
+        }
+        if ($('field-guide-modal')) {
+            $('field-guide-modal').addEventListener('click', (e) => {
+                if (e.target === $('field-guide-modal')) {
+                    closeFieldGuide();
+                }
+            });
+        }
 
         if ($('player-name-input')) {
             $('player-name-input').value = state.playerName || '';
@@ -1745,12 +3193,7 @@
         }
 
         if ($('audio-toggle')) {
-            $('audio-toggle').addEventListener('click', () => {
-                soundEnabled = !soundEnabled;
-                $('audio-toggle').setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
-                $('audio-toggle').textContent = soundEnabled ? '🔊 Sound On' : '🔇 Sound Off';
-                if (soundEnabled) sfx('penTick');
-            });
+            $('audio-toggle').addEventListener('click', () => toggleAudio(false));
         }
 
         if ($('daily-seed-btn')) $('daily-seed-btn').addEventListener('click', startDailyMode);
@@ -1763,7 +3206,7 @@
                 playMode = 'speedrun';
                 resetRunSession();
                 currentParagraph = D.allParagraphs[state.currentIdx] || D.allParagraphs[0];
-                renderParagraph();
+                renderParagraph(false);
             });
         }
 
@@ -1808,7 +3251,7 @@
                 }
                 const tok = D.encodeDuel({ ids: uniqueIds, correct: 0, restraint: 100, sec: 0, by: state.playerName });
                 if (!tok) {
-                    setFeedback($('duel-forge-status'), 'Select 3–5 distinct paragraphs.', 'error');
+                    setFeedback($('duel-forge-status'), 'Select 3 to 5 distinct paragraphs.', 'error');
                     return;
                 }
                 const url = buildDuelUrl(tok);
@@ -1841,7 +3284,10 @@
         if ($('btn-restart')) $('btn-restart').addEventListener('click', restartCurrentRun);
         if ($('btn-finish-early')) {
             $('btn-finish-early').addEventListener('click', () => {
-                if (duelActive) {
+                if (retryActive) {
+                    sprintFinished = true;
+                    openRecapModal('retry');
+                } else if (duelActive) {
                     pauseDuelTimer();
                     sprintFinished = true;
                     openRecapModal('duel');
@@ -1861,6 +3307,12 @@
             });
         }
 
+        if ($('btn-retry-missed')) {
+            $('btn-retry-missed').addEventListener('click', () => {
+                startRetryMissedMode(lastMissedEntries);
+            });
+        }
+
         if ($('btn-replay-sprint')) {
             $('btn-replay-sprint').addEventListener('click', () => {
                 closeRecapModal(false);
@@ -1875,6 +3327,9 @@
                 setPlayMode('audit');
             });
         }
+        if ($('btn-copy-study-notes')) $('btn-copy-study-notes').addEventListener('click', () => copyStudyNotes('btn-copy-study-notes'));
+        if ($('btn-share-result')) $('btn-share-result').addEventListener('click', () => shareResultCard('btn-share-result'));
+        if ($('btn-copy-desk-notes')) $('btn-copy-desk-notes').addEventListener('click', () => copyStudyNotes('btn-copy-desk-notes'));
         if ($('btn-copy-daily')) $('btn-copy-daily').addEventListener('click', copyDailyResult);
         if ($('btn-copy-duel')) $('btn-copy-duel').addEventListener('click', copyCounterDuelLink);
         if ($('btn-open-diagnostic')) $('btn-open-diagnostic').addEventListener('click', openDiagnosticFromRecap);
@@ -1935,7 +3390,7 @@
                 if (gotcha && gotcha.value.trim()) {
                     if (statusEl) {
                         statusEl.className = 'desk-form-status is-success';
-                        statusEl.textContent = 'Sent to my desk — thank you.';
+                        statusEl.textContent = 'Sent to my desk: thank you.';
                     }
                     return;
                 }
@@ -1979,8 +3434,31 @@
             });
         }
 
-        // Keyboard shortcuts: 1=Error, 2=Spoken, 3=Leave Alone, ArrowLeft/Right, Enter
+        // Keyboard shortcuts: 1/E=Error, 2/S=Spoken, 3/N=Natural, ArrowLeft/Right & Tab, Enter/Space next, G guide, M mute
         document.addEventListener('keydown', (e) => {
+            if (isFieldGuideOpen()) {
+                const fgModal = $('field-guide-modal');
+                if (e.key === 'Escape' || (!e.ctrlKey && !e.altKey && !e.metaKey && (e.key === 'g' || e.key === 'G'))) {
+                    e.preventDefault();
+                    closeFieldGuide();
+                    return;
+                }
+                if (e.key === 'Tab' && fgModal) {
+                    const focusables = Array.from(fgModal.querySelectorAll('button:not(.hidden):not([disabled]), a[href]:not(.hidden)'));
+                    if (focusables.length > 0) {
+                        const first = focusables[0];
+                        const last = focusables[focusables.length - 1];
+                        if (e.shiftKey && document.activeElement === first) {
+                            e.preventDefault();
+                            last.focus();
+                        } else if (!e.shiftKey && document.activeElement === last) {
+                            e.preventDefault();
+                            first.focus();
+                        }
+                    }
+                }
+                return;
+            }
             const modal = $('recap-modal');
             if (modal && modal.classList.contains('open')) {
                 if (e.key === 'Escape') {
@@ -2008,37 +3486,94 @@
             const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
 
-            if (e.key === '1') {
+            const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+
+            if (k === 'g') {
                 e.preventDefault();
+                toggleFieldGuide();
+                return;
+            }
+
+            if (k === '1' || k === 'e') {
+                e.preventDefault();
+                flashVerdictKey('btn-verdict-error');
                 judgeActiveSpan('error');
                 return;
             }
-            if (e.key === '2') {
+            if (k === '2' || k === 's') {
                 e.preventDefault();
+                flashVerdictKey('btn-verdict-spoken');
                 judgeActiveSpan('spoken');
                 return;
             }
-            if (e.key === '3') {
+            if (k === '3' || k === 'n') {
                 e.preventDefault();
+                flashVerdictKey('btn-verdict-natural');
                 judgeActiveSpan('natural');
                 return;
             }
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            if (k === 'm') {
                 e.preventDefault();
-                const len = currentParagraph.spans.length;
-                selectSpan((activeSpanIdx + 1) % len, true);
-                sfx('penTick');
+                toggleAudio(true);
                 return;
             }
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            if (k === 'ArrowRight' || k === 'ArrowDown') {
                 e.preventDefault();
-                const len = currentParagraph.spans.length;
-                selectSpan((activeSpanIdx - 1 + len) % len, true);
-                sfx('penTick');
+                const selectable = selectableSpanIndices(currentParagraph);
+                if (selectable.length > 0) {
+                    const pos = selectable.indexOf(activeSpanIdx);
+                    const nextIdx = selectable[(pos + 1 + selectable.length) % selectable.length];
+                    selectSpan(nextIdx, true);
+                    sfx('penTick');
+                }
                 return;
             }
-            if (e.key === 'Enter' && !sprintFinished) {
-                if (tag !== 'BUTTON' && $('btn-next') && !$('btn-next').disabled) {
+            if (k === 'ArrowLeft' || k === 'ArrowUp') {
+                e.preventDefault();
+                const selectable = selectableSpanIndices(currentParagraph);
+                if (selectable.length > 0) {
+                    const pos = selectable.indexOf(activeSpanIdx);
+                    const prevIdx = selectable[(pos - 1 + selectable.length) % selectable.length];
+                    selectSpan(prevIdx, true);
+                    sfx('penTick');
+                }
+                return;
+            }
+            if (k === 'Tab') {
+                const isOnSpan = Boolean(e.target && e.target.classList && e.target.classList.contains('rp-span'));
+                if (isOnSpan) {
+                    const selectable = selectableSpanIndices(currentParagraph);
+                    const pos = selectable.indexOf(activeSpanIdx);
+                    if (!e.shiftKey && pos >= 0 && pos < selectable.length - 1) {
+                        e.preventDefault();
+                        selectSpan(selectable[pos + 1], true);
+                        sfx('penTick');
+                        return;
+                    }
+                    if (!e.shiftKey && pos === selectable.length - 1) {
+                        const firstUnjudged = selectable.find((idx) => !judgmentsBySpanId[currentParagraph.spans[idx].id]);
+                        if (typeof firstUnjudged === 'number' && firstUnjudged !== activeSpanIdx) {
+                            e.preventDefault();
+                            selectSpan(firstUnjudged, true);
+                            sfx('penTick');
+                            return;
+                        }
+                    }
+                    if (e.shiftKey && pos > 0) {
+                        e.preventDefault();
+                        selectSpan(selectable[pos - 1], true);
+                        sfx('penTick');
+                        return;
+                    }
+                }
+                return;
+            }
+            if ((k === 'Enter' || k === ' ') && !sprintFinished) {
+                const isOnSpan = Boolean(e.target && e.target.classList && e.target.classList.contains('rp-span'));
+                const targets = selectableSpanIndices(currentParagraph);
+                const allTargetsJudged = targets.every((idx) => Boolean(judgmentsBySpanId[currentParagraph.spans[idx].id]));
+                const canAdvance = (tag !== 'BUTTON' && tag !== 'A') || (isOnSpan && allTargetsJudged);
+                if (canAdvance && $('btn-next') && !$('btn-next').disabled) {
                     e.preventDefault();
                     nextParagraph();
                 }
@@ -2048,7 +3583,7 @@
         const routed = applyUrlRoute();
         if (!routed) {
             currentParagraph = D.allParagraphs[state.currentIdx] || D.allParagraphs[0];
-            renderParagraph();
+            renderParagraph(false);
             trackRedPenEvent('redpen_entry', { entry: 'direct', mode: playMode });
         }
 

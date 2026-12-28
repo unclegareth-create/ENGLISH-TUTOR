@@ -39,16 +39,21 @@
 <link rel="stylesheet" href="assets/fonts/fonts.css?v=2" />
 <style>
   :root {
-    --bg: #05070d; --panel: rgba(12, 20, 36, 0.82); --line: rgba(0, 255, 200, 0.18);
-    --neon: #00ffc8; --neon2: #ff2bd6; --amber: #ffc93c; --red: #ff4d6d; --ink: #e6f1ff; --dim: #8aa0bd;
+    --bg: #05070d; --panel: rgba(12, 20, 36, 0.88); --panel2: rgba(17, 27, 48, 0.92); --line: rgba(0, 255, 200, 0.22);
+    --neon: #00ffc8; --neon2: #ff2bd6; --amber: #ffc93c; --red: #ff4d6d; --ink: #eaf3ff; --dim: #9cb3cf;
     --mono: 'JetBrains Mono', monospace; --disp: 'JetBrains Mono', 'Plus Jakarta Sans', sans-serif; --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; min-height: 100vh; overflow-x: clip; }
+  :focus-visible { outline: 3px solid var(--neon); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
   /* Animated grid + scanline */
   body::before { content: ""; position: fixed; inset: 0; z-index: -2;
     background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 46px 46px; animation: gridMove 18s linear infinite; opacity: .45; }
+    background-size: 46px 46px; animation: gridMove 18s linear infinite; opacity: .38; }
   body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background: radial-gradient(circle at 20% 10%, rgba(255,43,214,.16), transparent 45%), radial-gradient(circle at 85% 70%, rgba(0,255,200,.12), transparent 45%); }
   @keyframes gridMove { to { background-position: 46px 46px; } }
@@ -56,372 +61,540 @@
     background: linear-gradient(transparent, rgba(0,255,200,.07), transparent); animation: scan 7s linear infinite; }
   @keyframes scan { to { top: 100vh; } }
 
-  /* HUD */
-  .hud { position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-    padding: 10px 22px; background: rgba(5,7,13,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: .85rem; }
-  .hud-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .back-lab { color: var(--ink); text-decoration: none; border: 1px solid var(--line); padding: 4px 10px; border-radius: 7px; font-size: .78rem; transition: all .15s; }
-  .back-lab:hover { border-color: var(--neon); color: var(--neon); }
-  .hud .id { color: var(--neon); letter-spacing: .12em; }
-  .hud .xp { display: flex; align-items: center; gap: 10px; }
-  .bar { width: 140px; height: 10px; border: 1px solid var(--neon); border-radius: 6px; overflow: hidden; }
-  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--neon), var(--neon2)); transition: width .5s; }
-  .btn-sm { background: transparent; color: var(--ink); border: 1px solid var(--dim); border-radius: 8px; padding: 5px 12px; font-family: var(--mono); cursor: pointer; }
-  .btn-sm:hover { border-color: var(--neon); color: var(--neon); }
+  /* HUD + Mission-Dossier Progress Bar */
+  .hud { position: sticky; top: 0; z-index: 50; background: rgba(5,7,13,.93); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: .8rem; }
+  .hud-row { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 16px; }
+  @media (min-width: 1080px) { .hud-row { flex-wrap: nowrap; } .hud-left, .hud-right { flex-wrap: nowrap; } }
+  .hud-left, .hud-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .back-lab { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); padding: 6px 12px; border-radius: 9px; font-size: .76rem; font-weight: 700; white-space: nowrap; transition: border-color .15s, color .15s, background-color .15s; }
+  .back-lab:hover { border-color: var(--neon); color: var(--neon); background: rgba(0,255,200,.08); }
+  .hud .id { color: var(--neon); letter-spacing: .06em; font-weight: 700; white-space: nowrap; }
+  .dossier-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,201,60,.45); background: rgba(255,201,60,.08); color: var(--amber); font-size: .74rem; font-weight: 700; letter-spacing: .05em; white-space: nowrap; }
+  .dossier-chip.complete { border-color: var(--neon); background: rgba(0,255,200,.14); color: var(--neon); }
+  .best-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(0,255,200,.38); background: rgba(0,255,200,.07); color: var(--neon); font-size: .73rem; font-weight: 700; white-space: nowrap; }
+  .hud .xp { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .bar { width: 92px; height: 10px; border: 1px solid var(--neon); border-radius: 6px; overflow: hidden; background: rgba(0,0,0,.5); }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--neon), var(--neon2)); transition: width .45s ease; }
+  .btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; background: rgba(255,255,255,.04); color: var(--ink); border: 1px solid var(--dim); border-radius: 9px; padding: 6px 11px; font-family: var(--mono); font-size: .76rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: border-color .15s, color .15s, background-color .15s; }
+  .btn-sm:hover { border-color: var(--neon); color: var(--neon); background: rgba(0,255,200,.08); }
+  .btn-sm.accent { border-color: var(--neon); color: var(--neon); background: rgba(0,255,200,.08); }
+  .final-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; }
+  .share-result-btn { background: #047857; border: 1px solid #34d399; color: #ffffff; min-height: 44px; font-weight: 800; }
+  .share-result-btn:hover { background: #065f46; border-color: #6ee7b7; color: #ffffff; }
 
-  main { max-width: 980px; margin: 0 auto; padding: 30px 18px 80px; }
+  /* Mission Jump Drawer */
+  .drawer-backdrop { position: fixed; inset: 0; z-index: 110; background: rgba(3, 6, 14, .72); backdrop-filter: blur(4px); }
+  .mission-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 120; width: min(420px, 100vw); background: #091021; border-left: 1px solid var(--neon); box-shadow: -16px 0 42px rgba(0,0,0,.7); display: flex; flex-direction: column; overflow: hidden; font-family: var(--sans); }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--line); background: rgba(0,255,200,.05); }
+  .drawer-head h2 { font-family: var(--disp); font-size: 1.05rem; margin: 0; color: var(--neon); letter-spacing: .06em; }
+  .drawer-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: rgba(0,0,0,.35); font-family: var(--mono); text-align: center; }
+  .drawer-stat strong { display: block; color: var(--amber); font-size: .96rem; }
+  .drawer-stat span { font-size: .68rem; color: var(--dim); letter-spacing: .06em; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 9px; }
+  .drawer-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+  .drawer-item.done { border-color: rgba(0,255,200,.55); background: rgba(0,255,200,.08); }
+  .drawer-item-info { min-width: 0; flex: 1; }
+  .drawer-item-code { font-family: var(--mono); font-size: .72rem; color: var(--dim); display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+  .drawer-badge { font-family: var(--mono); font-size: .66rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); }
+  .drawer-badge.done { border-color: var(--neon); color: var(--neon); background: rgba(0,255,200,.14); }
+  .drawer-item-title { font-weight: 700; font-size: .9rem; color: var(--ink); }
+  .drawer-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .drawer-btn { min-height: 44px; min-width: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0,0,0,.45); color: var(--ink); font-family: var(--mono); font-size: .74rem; font-weight: 700; cursor: pointer; }
+  .drawer-btn:hover { border-color: var(--neon); color: var(--neon); }
+  .drawer-btn.replay { border-color: rgba(255,201,60,.5); color: var(--amber); }
+  .drawer-btn.replay:hover { background: rgba(255,201,60,.15); }
+  .drawer-foot { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: rgba(0,0,0,.35); }
+  .dossier-track { height: 4px; width: 100%; background: rgba(255,255,255,.08); overflow: hidden; }
+  .dossier-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--neon), var(--amber), var(--neon2)); transition: width .45s cubic-bezier(.22,1,.36,1); }
+  .keycap { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 5px; border: 1px solid rgba(255,255,255,.28); background: rgba(0,0,0,.45); font-family: var(--mono); font-size: .72rem; font-weight: 700; color: var(--amber); line-height: 1; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
 
   /* Showcase Context Pill */
-  .desk-banner { max-width: 680px; margin: 0 auto 22px; padding: 10px 16px; border-radius: 12px; border: 1px solid rgba(255,201,60,.35);
-    background: rgba(255,201,60,.06); font-size: .84rem; color: var(--ink); text-align: center; }
+  .desk-banner { max-width: 720px; margin: 0 auto 20px; padding: 11px 16px; border-radius: 12px; border: 1px solid rgba(255,201,60,.38);
+    background: rgba(255,201,60,.07); font-size: .86rem; color: var(--ink); text-align: center; }
   .desk-banner b { color: var(--amber); font-family: var(--mono); letter-spacing: .06em; }
 
   /* Hero */
-  .hero { text-align: center; padding: 20px 10px 30px; }
-  .radar { width: 140px; height: 140px; margin: 0 auto 18px; position: relative; border-radius: 50%; border: 2px solid var(--neon);
+  .hero { text-align: center; padding: 20px 10px 26px; }
+  .radar { width: 136px; height: 136px; margin: 0 auto 16px; position: relative; border-radius: 50%; border: 2px solid var(--neon);
     box-shadow: 0 0 30px rgba(0,255,200,.35), inset 0 0 30px rgba(0,255,200,.15);
     background: radial-gradient(circle, transparent 30%, rgba(0,255,200,.05) 31%, transparent 32%, transparent 60%, rgba(0,255,200,.05) 61%, transparent 62%); overflow: hidden; }
   .radar::before { content: ""; position: absolute; inset: 0; background: conic-gradient(from 0deg, rgba(0,255,200,.55), transparent 25%); animation: spin 3s linear infinite; }
   .radar .blip { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--neon2); box-shadow: 0 0 12px var(--neon2); animation: blink 1.5s infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes blink { 50% { opacity: .15; } }
-  .classified { display: inline-block; font-family: var(--mono); color: var(--red); border: 2px solid var(--red); padding: 2px 12px; transform: rotate(-3deg); letter-spacing: .25em; font-size: .8rem; margin-bottom: 14px; }
+  .classified { display: inline-block; font-family: var(--mono); color: var(--red); border: 2px solid var(--red); padding: 3px 12px; transform: rotate(-3deg); letter-spacing: .25em; font-size: .8rem; font-weight: 700; margin-bottom: 14px; }
 
   /* Interactive Agent Name Customizer */
-  .codename-box { max-width: 440px; margin: 0 auto 16px; display: flex; align-items: center; gap: 8px; justify-content: center; flex-wrap: wrap;
-    background: rgba(12,20,36,.9); border: 1px solid var(--line); padding: 8px 12px; border-radius: 12px; }
-  .codename-box label { font-family: var(--mono); font-size: .76rem; color: var(--neon); letter-spacing: .12em; }
-  .codename-box input { width: 170px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--neon); background: rgba(0,0,0,.6);
-    color: #fff; font-family: var(--disp); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
-  .codename-box input:focus { outline: none; box-shadow: 0 0 12px rgba(0,255,200,.45); }
+  .codename-box { max-width: 440px; margin: 0 auto 16px; display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap;
+    background: rgba(12,20,36,.92); border: 1px solid var(--line); padding: 8px 14px; border-radius: 12px; }
+  .codename-box label { font-family: var(--mono); font-size: .76rem; font-weight: 700; color: var(--neon); letter-spacing: .12em; }
+  .codename-box input { width: 170px; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--neon); background: rgba(0,0,0,.65);
+    color: #fff; font-family: var(--disp); font-size: .92rem; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+  .codename-box input:focus-visible { outline: 3px solid var(--neon); outline-offset: 2px; box-shadow: 0 0 12px rgba(0,255,200,.45); }
 
-  .agent-for { font-family: var(--mono); color: var(--dim); letter-spacing: .3em; font-size: .85rem; margin-top: 6px; }
-  .agent-name { font-family: var(--disp); font-weight: 800; font-size: clamp(2.4rem, 8.5vw, 5.2rem); line-height: 1.05; letter-spacing: .08em; color: #fff;
-    margin: 4px 0 18px; text-shadow: 0 0 12px var(--neon), 0 0 34px var(--neon), 0 0 70px rgba(255,43,214,.6); animation: namePulse 2.6s ease-in-out infinite; word-break: break-word; }
+  .agent-for { font-family: var(--mono); color: var(--dim); letter-spacing: .26em; font-size: .82rem; margin-top: 6px; }
+  .agent-name { font-family: var(--disp); font-weight: 800; font-size: clamp(2.1rem, 8vw, 4.8rem); line-height: 1.05; letter-spacing: .07em; color: #fff;
+    margin: 4px 0 16px; text-shadow: 0 0 12px var(--neon), 0 0 34px var(--neon), 0 0 70px rgba(255,43,214,.6); animation: namePulse 2.6s ease-in-out infinite; word-break: break-word; }
   @keyframes namePulse { 50% { text-shadow: 0 0 16px var(--neon2), 0 0 44px var(--neon2), 0 0 90px rgba(0,255,200,.6); } }
-  h1 { font-family: var(--disp); font-size: clamp(1.4rem, 4vw, 2.2rem); line-height: 1.1; letter-spacing: .04em;
+  h1 { font-family: var(--disp); font-size: clamp(1.5rem, 4vw, 2.3rem); line-height: 1.1; letter-spacing: .04em;
     background: linear-gradient(90deg, var(--neon), #fff, var(--neon2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .hero p { color: var(--dim); max-width: 640px; margin: 14px auto 0; font-size: 1.05rem; }
-  .typed { font-family: var(--mono); color: var(--neon); margin-top: 18px; min-height: 1.6em; }
+  .hero p { color: var(--dim); max-width: 640px; margin: 14px auto 0; font-size: 1.02rem; }
+  .typed { font-family: var(--mono); color: var(--neon); margin-top: 16px; min-height: 1.6em; font-size: .92rem; }
   .typed::after { content: "▌"; animation: blink 1s infinite; }
-  .start { margin-top: 24px; font-family: var(--disp); font-size: 1rem; letter-spacing: .15em; padding: 14px 34px; border-radius: 12px; cursor: pointer;
-    background: linear-gradient(90deg, var(--neon), var(--neon2)); color: #05070d; border: none; box-shadow: 0 0 25px rgba(0,255,200,.45); transition: transform .15s; }
-  .start:hover { transform: scale(1.05); }
+  .hero-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 20px; }
+  .start { min-height: 48px; font-family: var(--disp); font-size: 1rem; font-weight: 800; letter-spacing: .14em; padding: 13px 32px; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(90deg, var(--neon), var(--neon2)); color: #05070d; border: none; box-shadow: 0 0 25px rgba(0,255,200,.4); transition: transform .15s, filter .15s; }
+  .start:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .shortcut-hint { font-family: var(--mono); font-size: .74rem; color: var(--dim); display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(12,20,36,.75); }
+
+  /* Mission Dossier Jump Strip */
+  .dossier-nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; margin: 10px 0 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+  .dossier-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,.35); color: var(--dim); text-decoration: none; font-family: var(--mono); font-size: .75rem; font-weight: 700; transition: border-color .15s, color .15s, background-color .15s; }
+  .dossier-pill:hover { border-color: var(--neon); color: var(--ink); background: rgba(0,255,200,.08); }
+  .dossier-pill.done { border-color: var(--neon); color: var(--neon); background: rgba(0,255,200,.12); }
 
   /* Mission panels */
-  .mission { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 26px; margin: 28px 0; position: relative;
-    box-shadow: 0 20px 50px -20px rgba(0,0,0,.8); opacity: 0; transform: translateY(30px); transition: all .7s ease; }
+  .mission { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 26px; margin: 26px 0; position: relative; scroll-margin-top: 86px;
+    box-shadow: 0 20px 50px -20px rgba(0,0,0,.8); opacity: 0; transform: translateY(24px); transition: opacity .55s ease, transform .55s ease, border-color .25s ease; }
   .mission.show { opacity: 1; transform: none; }
+  .mission.cleared { border-color: rgba(0,255,200,.52); }
   .mission::before { content: ""; position: absolute; top: -1px; left: 26px; right: 26px; height: 2px; background: linear-gradient(90deg, transparent, var(--neon), transparent); }
-  .tag { font-family: var(--mono); font-size: .78rem; color: var(--neon2); letter-spacing: .2em; }
-  h2 { font-family: var(--disp); font-size: 1.45rem; margin: 4px 0 8px; }
-  .brief { color: var(--dim); margin-bottom: 18px; }
+  .m-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .m-stat { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .counter-pill { font-family: var(--mono); font-size: .76rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: rgba(0,0,0,.45); color: var(--neon); }
+  .tag { font-family: var(--mono); font-size: .76rem; font-weight: 700; color: var(--neon2); letter-spacing: .18em; }
+  h2 { font-family: var(--disp); font-size: clamp(1.25rem, 3vw, 1.5rem); margin: 4px 0 8px; }
+  .brief { color: var(--dim); margin-bottom: 18px; font-size: .96rem; }
+
+  /* Tactile Verdict Stamp */
+  .verdict-stamp { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 6px; border: 2px solid transparent; opacity: 0; pointer-events: none; transform: scale(1.25) rotate(-5deg); }
+  .verdict-stamp.show { opacity: 1; transform: scale(1) rotate(-2deg); animation: stampSlam .28s cubic-bezier(.18,.89,.32,1.28); }
+  .verdict-stamp.ok { color: var(--neon); border-color: var(--neon); background: rgba(0,255,200,.14); box-shadow: 0 0 14px rgba(0,255,200,.22); }
+  .verdict-stamp.bad { color: var(--red); border-color: var(--red); background: rgba(255,77,109,.15); box-shadow: 0 0 14px rgba(255,77,109,.22); }
+  .verdict-stamp.info { color: var(--amber); border-color: var(--amber); background: rgba(255,201,60,.14); }
+  @keyframes stampSlam {
+    0% { opacity: 0; transform: scale(1.65) rotate(-10deg); }
+    65% { opacity: 1; transform: scale(.94) rotate(-1deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-2deg); }
+  }
+
+  /* Mission 00 · Natural Active Speaking Warm-Up */
+  .brief-card { border: 1px solid var(--neon); border-left: 4px solid var(--neon); border-radius: 14px; padding: 18px; background: rgba(0,255,200,.06); margin-bottom: 16px; }
+  .brief-card h3 { font-family: var(--disp); font-size: .96rem; color: var(--neon); margin-bottom: 6px; letter-spacing: .08em; }
+  .brief-card p { font-size: 1.04rem; font-weight: 600; color: #fff; }
+  .spring-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .spring-tile { border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; background: rgba(0,0,0,.36); font-size: .9rem; }
+  .spring-tile b { display: block; font-family: var(--mono); font-size: .74rem; color: var(--amber); letter-spacing: .08em; margin-bottom: 4px; }
+  .drop-label { font-family: var(--mono); font-size: .78rem; color: var(--dim); margin-bottom: 8px; }
+  .drop-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
 
   /* Formula blueprint */
-  .formula { font-family: var(--mono); background: rgba(0,0,0,.45); border: 1px dashed var(--neon); border-radius: 12px; padding: 16px; margin: 16px 0; text-align: center; font-size: 1.02rem; }
+  .formula { font-family: var(--mono); background: rgba(0,0,0,.48); border: 1px dashed var(--neon); border-radius: 12px; padding: 16px; margin: 16px 0; text-align: center; font-size: 1rem; }
   .formula b { color: var(--neon); } .formula em { color: var(--neon2); font-style: normal; } .formula small { display: block; color: var(--dim); margin-top: 6px; font-size: .82rem; }
 
   /* Word builder */
   .builder { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; margin: 14px 0; }
   .col { display: flex; flex-direction: column; gap: 8px; }
-  .chip { font-family: var(--mono); padding: 10px; border-radius: 10px; border: 1px solid var(--dim); background: rgba(255,255,255,.03); color: var(--ink); cursor: pointer; text-align: center; font-size: 1rem; transition: all .15s; }
+  .chip { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-family: var(--mono); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--dim); background: rgba(255,255,255,.04); color: var(--ink); cursor: pointer; text-align: center; font-size: .96rem; font-weight: 700; transition: border-color .15s, background-color .15s, color .15s, transform .15s; }
   .chip:hover { border-color: var(--neon); }
-  .chip.on { background: var(--neon); color: #05070d; border-color: var(--neon); box-shadow: 0 0 14px rgba(0,255,200,.5); }
-  .chip.on2 { background: var(--neon2); color: #05070d; border-color: var(--neon2); box-shadow: 0 0 14px rgba(255,43,214,.5); }
+  .chip.on { background: var(--neon); color: #05070d; border-color: var(--neon); box-shadow: 0 0 14px rgba(0,255,200,.45); }
+  .chip.on2 { background: var(--neon2); color: #05070d; border-color: var(--neon2); box-shadow: 0 0 14px rgba(255,43,214,.45); }
   .plus { font-family: var(--disp); font-size: 2rem; color: var(--neon); }
-  .result { text-align: center; font-family: var(--disp); font-size: 2rem; min-height: 1.5em; margin-top: 8px; letter-spacing: .06em; }
+  .result { text-align: center; font-family: var(--disp); font-size: 1.9rem; min-height: 1.5em; margin-top: 8px; letter-spacing: .06em; }
   .result small { display: block; font-family: var(--sans); font-size: .9rem; color: var(--dim); letter-spacing: 0; }
   .found { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
-  .found span { font-family: var(--mono); font-size: .8rem; padding: 3px 9px; border-radius: 20px; border: 1px solid var(--neon); color: var(--neon); }
+  .found span { font-family: var(--mono); font-size: .8rem; padding: 4px 10px; border-radius: 20px; border: 1px solid var(--neon); color: var(--neon); background: rgba(0,255,200,.08); }
 
-  /* Cards / riddles */
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
-  .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: rgba(0,0,0,.3); }
-  .card .q { font-weight: 600; margin-bottom: 10px; }
+  /* Cards / riddles / bugs */
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .filter-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,.42); color: var(--ink); font-family: var(--mono); font-size: .78rem; font-weight: 700; cursor: pointer; transition: border-color .15s, background-color .15s, color .15s; }
+  .filter-pill:hover { border-color: var(--neon); color: var(--neon); }
+  .filter-pill.active { border-color: var(--neon); background: rgba(0,255,200,.14); color: var(--neon); }
+  .filter-pill.warn { border-color: var(--amber); background: rgba(255,201,60,.12); color: var(--amber); }
+  .filter-pill.warn:hover { background: rgba(255,201,60,.24); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 10px; transition: border-color .2s, background-color .2s; }
+  .card.card-ok { border-color: var(--neon); background: rgba(0,255,200,.05); }
+  .card.card-miss { border-color: var(--red); background: rgba(255,77,109,.06); }
+  .card.is-hidden { display: none; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 26px; }
+  .card .q { font-weight: 600; }
   .card .q u { text-decoration-color: var(--neon2); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  .num { font-family: var(--mono); color: var(--neon); font-size: .8rem; }
-  input[type=text].guess-input { width: 100%; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--dim); background: rgba(0,0,0,.45); color: var(--ink); font-family: var(--mono); font-size: .95rem; }
-  input[type=text].guess-input:focus { outline: none; border-color: var(--neon); box-shadow: 0 0 10px rgba(0,255,200,.3); }
-  .reveal { margin-top: 10px; font-family: var(--mono); font-size: .85rem; padding: 7px 14px; border-radius: 9px; border: 1px solid var(--neon2); background: transparent; color: var(--neon2); cursor: pointer; }
-  .reveal:hover { background: rgba(255,43,214,.12); }
-  .ans { display: none; margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--neon); background: rgba(0,255,200,.07); border-radius: 6px; font-weight: 600; }
-  .ans.open { display: block; animation: pop .35s ease; }
-  @keyframes pop { from { opacity: 0; transform: scale(.96); } }
+  .num { font-family: var(--mono); color: var(--neon); font-size: .78rem; font-weight: 700; }
+  input[type=text].guess-input { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--dim); background: rgba(0,0,0,.5); color: var(--ink); font-family: var(--mono); font-size: .92rem; }
+  input[type=text].guess-input:focus-visible { outline: 3px solid var(--neon); outline-offset: 1px; border-color: var(--neon); }
+  .card-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .reveal { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font-family: var(--mono); font-size: .8rem; font-weight: 700; padding: 8px 13px; border-radius: 9px; border: 1px solid var(--neon2); background: rgba(255,43,214,.06); color: #ff8ae8; cursor: pointer; transition: background-color .15s, border-color .15s; }
+  .reveal:hover { background: rgba(255,43,214,.18); }
+  .check-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font-family: var(--mono); font-size: .8rem; font-weight: 700; padding: 8px 13px; border-radius: 9px; border: 1px solid var(--neon); background: rgba(0,255,200,.1); color: var(--neon); cursor: pointer; transition: background-color .15s, color .15s; }
+  .check-btn:hover { background: var(--neon); color: #05070d; }
+  .ans { display: none; padding: 10px 12px; border-left: 3px solid var(--neon); background: rgba(0,255,200,.08); border-radius: 7px; font-weight: 600; font-size: .92rem; }
+  .ans.open { display: block; animation: revealSlide .28s ease; }
+  @keyframes revealSlide { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
   /* Rule table */
+  .table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; border-radius: 12px; }
   table { width: 100%; border-collapse: collapse; font-family: var(--mono); margin-top: 8px; }
-  th, td { border: 1px solid var(--line); padding: 10px; text-align: center; }
-  th { color: var(--neon); font-size: .85rem; letter-spacing: .1em; }
-  td.k { color: var(--neon2); font-weight: 700; }
-  td.cell { cursor: pointer; font-size: 1.2rem; color: var(--dim); transition: background .2s; }
-  td.cell:hover { background: rgba(0,255,200,.06); }
-  td.cell.done.y { color: var(--neon); } td.cell.done.n { color: var(--red); }
-  .note { font-size: .82rem; color: var(--dim); margin-top: 10px; }
+  th, td { border: 1px solid var(--line); padding: 8px; text-align: center; }
+  th { color: var(--neon); font-size: .8rem; letter-spacing: .08em; background: rgba(0,0,0,.45); }
+  td.k { color: var(--neon2); font-weight: 700; font-size: .88rem; }
+  .cell-btn { width: 100%; min-width: 48px; min-height: 44px; border: 1px solid transparent; border-radius: 8px; background: rgba(255,255,255,.03); color: var(--dim); font-family: var(--mono); font-size: 1.1rem; font-weight: 800; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
+  .cell-btn:hover:not(:disabled) { background: rgba(0,255,200,.1); border-color: var(--neon); color: var(--ink); }
+  .cell-btn.done.y { color: var(--neon); background: rgba(0,255,200,.12); border-color: rgba(0,255,200,.4); }
+  .cell-btn.done.n { color: var(--red); background: rgba(255,77,109,.12); border-color: rgba(255,77,109,.4); }
+  .note { font-size: .84rem; color: var(--dim); margin-top: 10px; }
 
   /* Quiz */
-  .quiz-q { font-size: 1.2rem; font-weight: 600; margin: 8px 0 16px; min-height: 2.2em; }
-  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-  .opt { padding: 13px; border-radius: 11px; border: 1px solid var(--dim); background: rgba(255,255,255,.03); color: var(--ink); font-family: var(--mono); font-size: 1rem; cursor: pointer; transition: all .15s; }
-  .opt:hover:not(:disabled) { border-color: var(--neon); transform: translateY(-2px); }
+  .quiz-box { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: rgba(0,0,0,.32); }
+  .qmeta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--mono); font-size: .82rem; color: var(--dim); margin-bottom: 10px; }
+  .quiz-q { font-size: 1.16rem; font-weight: 600; margin: 8px 0 16px; min-height: 2.2em; color: #fff; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 10px; }
+  .opt { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--dim); background: rgba(255,255,255,.04); color: var(--ink); font-family: var(--mono); font-size: .96rem; font-weight: 700; cursor: pointer; transition: border-color .15s, transform .15s, background-color .15s; text-align: left; }
+  .opt:hover:not(:disabled) { border-color: var(--neon); transform: translateY(-2px); background: rgba(0,255,200,.06); }
   .opt.right { background: rgba(0,255,200,.18); border-color: var(--neon); color: var(--neon); }
-  .opt.wrong { background: rgba(255,77,109,.15); border-color: var(--red); color: var(--red); animation: shake .35s; }
+  .opt.wrong { background: rgba(255,77,109,.16); border-color: var(--red); color: var(--red); animation: shake .35s; }
   @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-  .why { margin-top: 14px; color: var(--dim); min-height: 1.5em; font-size: .95rem; }
-  .qmeta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: .82rem; color: var(--dim); }
-  .next { margin-top: 16px; }
+  .why { margin-top: 14px; color: var(--ink); min-height: 1.5em; font-size: .94rem; padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--neon); background: rgba(0,255,200,.07); display: none; }
+  .why.open { display: block; animation: revealSlide .25s ease; }
+  .quiz-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
 
   /* Interrogation spinner */
   .spinner { text-align: center; }
-  .screen { font-size: 1.35rem; font-weight: 600; min-height: 3.6em; display: flex; align-items: center; justify-content: center; padding: 18px; border-radius: 14px; text-align: center;
-    border: 1px solid var(--neon2); background: rgba(255,43,214,.06); margin-bottom: 16px; }
-  .timer { font-family: var(--disp); font-size: 2.2rem; color: var(--amber); margin: 6px 0 10px; }
-  .big { font-family: var(--disp); letter-spacing: .12em; padding: 12px 26px; border-radius: 11px; border: 1px solid var(--neon); background: rgba(0,255,200,.1); color: var(--neon); cursor: pointer; margin: 4px; }
-  .big:hover { background: rgba(0,255,200,.2); }
+  .screen { font-size: 1.24rem; font-weight: 600; min-height: 3.6em; display: flex; align-items: center; justify-content: center; padding: 18px; border-radius: 14px; text-align: center;
+    border: 1px solid var(--neon2); background: rgba(255,43,214,.07); margin-bottom: 14px; color: #fff; }
+  .spinner-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; }
+  .big { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; font-family: var(--disp); font-size: .88rem; font-weight: 700; letter-spacing: .1em; padding: 10px 22px; border-radius: 11px; border: 1px solid var(--neon); background: rgba(0,255,200,.12); color: var(--neon); cursor: pointer; transition: background-color .15s, color .15s; }
+  .big:hover { background: rgba(0,255,200,.24); }
+  .big.amber { border-color: var(--amber); background: rgba(255,201,60,.12); color: var(--amber); }
+  .big.amber:hover { background: rgba(255,201,60,.24); }
 
   /* Role-play */
-  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 14px; }
   .dossier { border: 1px solid var(--amber); border-radius: 14px; padding: 18px; background: rgba(255,201,60,.05); }
   .dossier h3 { font-family: var(--disp); color: var(--amber); font-size: 1rem; margin-bottom: 8px; letter-spacing: .08em; }
   .ticks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .ticks .chip { font-size: .88rem; padding: 7px 12px; }
+  .ticks .chip { font-size: .86rem; padding: 8px 13px; }
 
-  /* Warm-up & 3-Act Timer */
-  .tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
-  .tip { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: rgba(0,0,0,.35); font-size: .92rem; }
-  .tip b { color: var(--neon); display: block; font-family: var(--mono); font-size: .78rem; letter-spacing: .08em; margin-bottom: 5px; }
-  .cue-box { border: 1px solid var(--neon); border-left: 4px solid var(--neon); border-radius: 12px; padding: 16px 18px; background: rgba(0,255,200,.05); margin: 16px 0; }
-  .cue-box h3 { font-family: var(--disp); font-size: 1rem; color: var(--neon); margin-bottom: 8px; letter-spacing: .06em; }
-  .cue-box ul { margin: 8px 0 8px 20px; color: var(--ink); font-size: .95rem; }
-  .kw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; }
-  .kw-slot { display: flex; flex-direction: column; gap: 4px; }
-  .kw-slot small { font-family: var(--mono); font-size: .72rem; color: var(--dim); }
-  .act-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-  .act-pill { font-family: var(--mono); font-size: .76rem; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0,0,0,.4); color: var(--dim); text-align: center; transition: all .2s; }
-  .act-pill.active { border-color: var(--neon); background: rgba(0,255,200,.16); color: var(--neon); font-weight: 700; box-shadow: 0 0 14px rgba(0,255,200,.25); }
-
-  /* Declassified Dossier IV · Part 4 Key Word Transformations */
-  .echo { transition: all .2s; padding: 0 2px; border-radius: 3px; }
-  .echo.struck { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; color: rgba(138,160,189,.45); background: rgba(255,77,109,.08); }
-  .kwt-card { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: rgba(0,0,0,.38); margin-bottom: 16px; transition: border-color .2s; }
-  .kwt-card.solved { border-color: var(--neon); background: rgba(0,255,200,.04); }
-  .kwt-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-  .kwt-kw { display: inline-block; font-family: var(--mono); font-weight: 700; font-size: .86rem; letter-spacing: .1em; padding: 3px 10px; border-radius: 6px; background: var(--neon2); color: #05070d; margin: 6px 0; }
-  .kwt-s1 { font-size: 1rem; margin-bottom: 6px; color: var(--ink); }
-  .kwt-s2 { font-size: 1rem; margin: 8px 0 12px; color: #fff; line-height: 2; }
-  .kwt-gap { width: 270px; max-width: 100%; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--neon); background: rgba(0,255,200,.08); color: #fff; font-family: var(--mono); font-size: .92rem; }
-  .kwt-gap:focus { outline: none; box-shadow: 0 0 12px rgba(0,255,200,.4); }
-  .kwt-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-family: var(--mono); font-size: .75rem; }
-  .meta-pill { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--dim); color: var(--dim); background: rgba(0,0,0,.45); }
-  .meta-pill.ok { border-color: var(--neon); color: var(--neon); background: rgba(0,255,200,.12); }
-  .meta-pill.err { border-color: var(--red); color: var(--red); background: rgba(255,77,109,.12); }
-  .kwt-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .btn-action { font-family: var(--mono); font-size: .8rem; padding: 7px 13px; border-radius: 8px; border: 1px solid var(--neon); background: rgba(0,255,200,.12); color: var(--neon); cursor: pointer; transition: all .15s; }
-  .btn-action:hover { background: var(--neon); color: #05070d; }
-  .btn-echo { font-family: var(--mono); font-size: .8rem; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--amber); background: rgba(255,201,60,.08); color: var(--amber); cursor: pointer; }
-  .btn-echo:hover { background: rgba(255,201,60,.2); }
-  .split-mark { display: inline-block; font-family: var(--mono); font-size: .8rem; color: var(--amber); border: 1px solid var(--amber); padding: 3px 9px; border-radius: 6px; margin: 6px 0; background: rgba(255,201,60,.08); }
-  .steps-ul { list-style: none; margin-top: 6px; font-size: .88rem; color: var(--ink); display: grid; gap: 4px; }
-
-  /* Final */
+  /* Final Completion Badge */
   .final { text-align: center; border-color: var(--neon); }
-  .badge { width: 130px; height: 130px; margin: 10px auto 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3.5rem;
-    background: radial-gradient(circle, rgba(0,255,200,.25), transparent 70%); border: 3px solid var(--neon); box-shadow: 0 0 40px rgba(0,255,200,.5); animation: pulse 2s infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 70px rgba(255,43,214,.6); border-color: var(--neon2); } }
+  .badge-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 10px 0 14px; }
+  .badge { width: 124px; height: 124px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3.3rem;
+    background: radial-gradient(circle, rgba(0,255,200,.25), transparent 70%); border: 3px solid var(--neon); box-shadow: 0 0 36px rgba(0,255,200,.42); animation: pulse 2.4s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 60px rgba(255,43,214,.55); border-color: var(--neon2); } }
+  .rank-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--amber); background: rgba(255,201,60,.12); color: var(--amber); font-family: var(--mono); font-size: .82rem; font-weight: 800; letter-spacing: .1em; }
+  .debrief-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; max-width: 560px; margin: 14px auto 18px; }
+  .debrief-stat { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: rgba(0,0,0,.38); font-family: var(--mono); }
+  .debrief-stat strong { display: block; font-size: 1.2rem; color: var(--neon); }
+  .debrief-stat span { font-size: .72rem; color: var(--dim); letter-spacing: .08em; }
+
+  /* Quiet CTA links >= 44px */
+  .cta-link-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; text-align: center; text-decoration: none; padding: 10px 16px; border-radius: 9px; font-family: var(--mono); font-size: .82rem; font-weight: 800; }
+
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
-  .toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(120px); background: #05070d; border: 1px solid var(--neon); color: var(--neon);
-    font-family: var(--mono); padding: 10px 20px; border-radius: 10px; z-index: 90; transition: transform .35s; box-shadow: 0 0 20px rgba(0,255,200,.35); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120px); background: #05070d; border: 1px solid var(--neon); color: var(--neon);
+    font-family: var(--mono); font-size: .82rem; font-weight: 700; padding: 10px 18px; border-radius: 10px; z-index: 90; transition: transform .3s ease; box-shadow: 0 0 20px rgba(0,255,200,.35); max-width: calc(100vw - 24px); text-align: center; }
   .toast.show { transform: translateX(-50%) translateY(0); }
   footer { text-align: center; color: var(--dim); font-family: var(--mono); font-size: .78rem; margin-top: 40px; }
-  footer a { color: var(--neon); text-decoration: none; }
+  footer a { color: var(--neon); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 8px; }
   footer a:hover { text-decoration: underline; }
-  @media (max-width: 600px) { .builder { grid-template-columns: 1fr; } .plus { text-align: center; } .bar { width: 90px; } }
+
+  @media (max-width: 640px) {
+    .hud-row { padding: 8px 12px; }
+    .hud .id { font-size: .74rem; }
+    .mission { padding: 18px 14px; }
+    .builder { grid-template-columns: 1fr; }
+    .plus { text-align: center; }
+    .bar { width: 78px; }
+    th, td { padding: 6px 4px; font-size: .76rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    body::before, .scan, .radar::before, .radar .blip, .agent-name, .typed::after, .badge { animation: none !important; }
+    .mission { opacity: 1 !important; transform: none !important; }
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
 </style>
-  <style>.skip-link{position:fixed;top:-100px;left:16px;z-index:9999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:6px;font-weight:700;text-decoration:none;}.skip-link:focus{top:12px;}</style>
+  <style>.skip-link{position:fixed;top:-100px;left:16px;z-index:9999;background:#0f172a;color:#fff;padding:10px 14px;border-radius:6px;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;}.skip-link:focus{top:12px;}</style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-<div class="scan"></div>
-<canvas id="confetti"></canvas>
-<div class="toast" id="toast"></div>
+<div class="scan" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" id="srStatus" role="status" aria-live="polite"></div>
 
-<div class="hud">
-  <div class="hud-left">
-    <a href="lab.html#arcade" class="back-lab">← Back to Lab</a>
-    <span class="id" id="hudAgent">◉ AGENT: CIPHER · CLEARANCE B1+</span>
+<header class="hud">
+  <div class="hud-row">
+    <div class="hud-left">
+      <a href="lab.html#arcade" class="back-lab">&larr; Back to Lab</a>
+      <span class="id" id="hudAgent">&#9673; AGENT: CIPHER &middot; B1+</span>
+      <span class="dossier-chip" id="hudDossier">DOSSIER 0 / 8</span>
+      <span class="best-chip" id="hudBest">BEST: 0 XP</span>
+    </div>
+    <div class="hud-right">
+      <span class="xp">XP <span class="bar"><i id="xpbar"></i></span> <b id="xp">0</b></span>
+      <button type="button" class="btn-sm accent" id="drawerOpenBtn" aria-expanded="false" aria-controls="missionDrawer">&#128203; Missions <span class="keycap">M</span></button>
+      <button type="button" class="btn-sm" id="mute" aria-pressed="false">&#128266; Sound ON <span class="keycap">S</span></button>
+    </div>
   </div>
-  <span class="xp">XP <span class="bar"><i id="xpbar"></i></span> <b id="xp">0</b></span>
-  <button class="btn-sm" id="mute">🔊 Sound ON</button>
-</div>
+  <div class="dossier-track" role="progressbar" aria-label="Mission dossier progress" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="dossierBarWrap">
+    <span class="dossier-fill" id="dossierFill"></span>
+  </div>
+</header>
+
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<aside class="mission-drawer" id="missionDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading" hidden>
+  <div class="drawer-head">
+    <h2 id="drawerHeading">&#128203; MISSION JUMP DRAWER</h2>
+    <button type="button" class="btn-sm" id="drawerCloseBtn" aria-label="Close mission drawer">Close <span class="keycap">Esc</span></button>
+  </div>
+  <div class="drawer-summary">
+    <div class="drawer-stat"><strong id="drawerBestXp">0 XP</strong><span>PERSONAL BEST</span></div>
+    <div class="drawer-stat"><strong id="drawerBestTrial">0 / 10</strong><span>BEST TRIAL</span></div>
+    <div class="drawer-stat"><strong id="drawerBestCleared">0 / 8</strong><span>BEST DOSSIER</span></div>
+  </div>
+  <div class="drawer-body" id="drawerList"></div>
+  <div class="drawer-foot">
+    <button type="button" class="drawer-btn share-result-btn" id="drawerShareResultBtn">&#128228; Share Result</button>
+    <button type="button" class="drawer-btn" id="drawerCopyNotesBtn">&#128203; Copy Study Notes</button>
+    <button type="button" class="drawer-btn replay" id="drawerResetProgressBtn">&#8634; Reset Saved Best</button>
+  </div>
+</aside>
 
 <main id="main">
   <div class="desk-banner">
-    <b>FROM THE BESPOKE DESK:</b> A live example of an interactive lesson built around one student’s love of spy thrillers and riddles. Enter your own codename below to personalise the mission file.
+    <b>FROM THE BESPOKE DESK:</b> A live example of an interactive lesson built around one student's love of spy thrillers and riddles. Enter your own codename below to personalise the mission file.
   </div>
 
   <section class="hero">
-    <div class="radar"><span class="blip" style="top:30%;left:62%"></span><span class="blip" style="top:66%;left:28%;animation-delay:.6s"></span></div>
+    <div class="radar" aria-hidden="true"><span class="blip" style="top:30%;left:62%"></span><span class="blip" style="top:66%;left:28%;animation-delay:.6s"></span></div>
     <div class="classified">TOP SECRET</div>
 
     <div class="codename-box">
       <label for="agentInput">ENTER YOUR AGENT NAME:</label>
-      <input type="text" id="agentInput" maxlength="18" value="CIPHER" aria-label="Enter your agent name" />
+      <input type="text" id="agentInput" maxlength="18" value="CIPHER" autocomplete="off" aria-label="Enter your agent name" />
     </div>
 
-    <div class="agent-for">EYES ONLY · MISSION FILE FOR</div>
+    <div class="agent-for">EYES ONLY &middot; MISSION FILE FOR</div>
     <div class="agent-name" id="heroAgentName">AGENT CIPHER</div>
     <h1>OPERATION<br>NOBODY</h1>
     <p>Somebody has hidden something somewhere. Nobody knows where. Everyone is looking. Your mission, <span id="introAgentName">Agent Cipher</span>: crack the code of the <b>indefinite pronouns</b>.</p>
     <div class="typed" id="typed"></div>
-    <button class="start" id="startBtn">▶ ACCEPT MISSION</button>
+    <div class="hero-actions">
+      <button type="button" class="start" id="startBtn">&#9654; ACCEPT MISSION</button>
+      <div class="shortcut-hint" aria-label="Keyboard shortcuts">
+        <span>KEYS:</span>
+        <span class="keycap">M</span> <span>Missions Drawer</span>
+        <span>&middot;</span>
+        <span class="keycap">1</span>-<span class="keycap">3</span> <span>Speed Trial</span>
+        <span>&middot;</span>
+        <span class="keycap">Enter</span> <span>Check / Next</span>
+        <span>&middot;</span>
+        <span class="keycap">S</span> <span>Mute SFX</span>
+      </div>
+    </div>
   </section>
+
+  <nav class="dossier-nav" id="dossierNav" aria-label="Mission dossier index">
+    <a class="dossier-pill" href="#m0" data-nav="m0">00 Briefing</a>
+    <a class="dossier-pill" href="#m1" data-nav="m1">01 Riddles</a>
+    <a class="dossier-pill" href="#m2" data-nav="m2">02 Word Machine</a>
+    <a class="dossier-pill" href="#m3" data-nav="m3">03 Rule Matrix</a>
+    <a class="dossier-pill" href="#m4" data-nav="m4">04 Bug Hunt</a>
+    <a class="dossier-pill" href="#m5" data-nav="m5">05 Speed Trial</a>
+    <a class="dossier-pill" href="#m6" data-nav="m6">06 Interrogation</a>
+    <a class="dossier-pill" href="#m7" data-nav="m7">07 Role-Play</a>
+    <a class="dossier-pill" href="#m8" data-nav="m8">08 Badge</a>
+  </nav>
 
   <!-- MISSION 0 · ACTIVE SPEAKING WARM-UP -->
   <section class="mission" id="m0">
-    <div class="tag">MISSION 00 · ACTIVE SPEAKING WARM-UP (PART 2 LONG TURN)</div>
-    <h2>🎙️ Field Briefing: 60s Prep &amp; 120s 3-Act Long Turn</h2>
-    <p class="brief">Before we touch any grammar, the microphone is yours. Lock in four single trigger keywords down the margin in 60 seconds, then speak for 120 seconds across the 3-Act Story Arc.</p>
-
-    <div class="tips">
-      <div class="tip">
-        <b>RULE 01 · THE 1-MINUTE NOTE SECRET</b>
-        Write only <strong>4 single trigger keywords</strong> down the margin (one per prompt bullet); never write full sentences.
-      </div>
-      <div class="tip">
-        <b>RULE 02 · THE 3-ACT STORY ARC</b>
-        <strong>Past Context (30s)</strong> &rarr; <strong>Sensory Snapshot / Core Scene (45s)</strong> &rarr; <strong>Reflection / 'So What?' (45s)</strong>.
-      </div>
-      <div class="tip">
-        <b>RULE 03 · THE CAMBRIDGE ANCHOR</b>
-        Bullet points are springboards, not an interrogation checklist. If finished early, deepen your reflection and comparison until halted.
-      </div>
-    </div>
-
-    <div class="cue-box">
-      <h3>PART 2 CUE CARD · OPERATION INCOGNITO</h3>
-      <p><b>Describe <u>somewhere</u> you have visited (or would love to go) where <u>nobody</u> knows who you are.</b></p>
-      <p style="font-size:.88rem;color:var(--dim);margin-top:4px">You should say:</p>
-      <ul>
-        <li>where this place is located and how you would travel there</li>
-        <li>what <u>something</u> unforgettable you would see, hear, or do first</li>
-        <li>whether you would speak to <u>anyone</u> or remain completely incognito</li>
-      </ul>
-      <p><b>and explain why going <u>somewhere</u> anonymous appeals to you in the modern world.</b></p>
-    </div>
-
-    <div class="kw-grid" aria-label="4 Single-Keyword Margin Slots">
-      <div class="kw-slot">
-        <input type="text" class="guess-input" id="m0-kw-1" oninput="checkSingleKeyword(1)" placeholder="1. Location keyword (1 word)">
-        <small id="m0-hint-1">Bullet 1 · Past Context (0–30s)</small>
-      </div>
-      <div class="kw-slot">
-        <input type="text" class="guess-input" id="m0-kw-2" oninput="checkSingleKeyword(2)" placeholder="2. Scene keyword (1 word)">
-        <small id="m0-hint-2">Bullet 2 · Sensory Snapshot (30–75s)</small>
-      </div>
-      <div class="kw-slot">
-        <input type="text" class="guess-input" id="m0-kw-3" oninput="checkSingleKeyword(3)" placeholder="3. Contact keyword (1 word)">
-        <small id="m0-hint-3">Bullet 3 · Core Scene (30–75s)</small>
-      </div>
-      <div class="kw-slot">
-        <input type="text" class="guess-input" id="m0-kw-4" oninput="checkSingleKeyword(4)" placeholder="4. Reflection keyword (1 word)">
-        <small id="m0-hint-4">Bullet 4 · 'So What?' Arc (75–120s)</small>
-      </div>
-    </div>
-
-    <div class="spinner" style="margin-top:16px">
-      <div id="t0-label" style="font-family:var(--mono);font-size:.8rem;color:var(--neon);letter-spacing:.12em">READY · SELECT 60s PREP OR 120s 3-ACT LONG TURN</div>
-      <div class="timer" id="t0">01:00</div>
+    <div class="m-head">
       <div>
-        <button class="big" id="prep0">⏱ 60s PREP TIMER</button>
-        <button class="big" id="go0">🎙️ 120s 3-ACT SPEAK TIMER</button>
-        <button class="btn-sm" id="reset0" style="padding:11px 16px">↺ RESET</button>
+        <div class="tag">MISSION 00 &middot; ACTIVE SPEAKING WARM-UP</div>
+        <h2>&#127897;&#65039; Field Briefing: Going Incognito</h2>
       </div>
-      <div class="act-row" aria-label="Live 3-Act Story Arc Tracker">
-        <div class="act-pill" id="m0-act-1">Act I · Past Context (30s)</div>
-        <div class="act-pill" id="m0-act-2">Act II · Sensory Snapshot (45s)</div>
-        <div class="act-pill" id="m0-act-3">Act III · 'So What?' Reflection (45s)</div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m0Count">0 / 6 pronouns dropped</span>
+        <span class="verdict-stamp" id="m0Stamp"></span>
       </div>
     </div>
+    <p class="brief">Before we touch any grammar, the microphone is yours. Speak naturally about the scenario below and tap each indefinite pronoun chip whenever you drop it into your answer.</p>
+
+    <div class="brief-card">
+      <h3>FIELD SCENARIO &middot; OPERATION INCOGNITO</h3>
+      <p>Describe <u>somewhere</u> you have visited (or would love to go) where <u>nobody</u> knows who you are. What is <u>something</u> unforgettable you would see, hear, or do first, and would you speak to <u>anyone</u> or stay completely undercover?</p>
+    </div>
+
+    <div class="spring-grid">
+      <div class="spring-tile"><b>01 &middot; LOCATION</b>Where is this place, and how would you get there?</div>
+      <div class="spring-tile"><b>02 &middot; FIRST SCENE</b>What hits your senses the moment you arrive?</div>
+      <div class="spring-tile"><b>03 &middot; HUMAN CONTACT</b>Would you chat with locals or stay quiet?</div>
+      <div class="spring-tile"><b>04 &middot; THE APPEAL</b>Why does disappearing somewhere anonymous feel refreshing?</div>
+    </div>
+
+    <div class="drop-label">Tap each target word as you say it out loud (+6 XP each, 3+ logs the briefing):</div>
+    <div class="drop-bar" id="m0Drops"></div>
+    <button type="button" class="big" id="m0DoneBtn">&#10004; Log Field Briefing</button>
   </section>
 
   <!-- MISSION 1 -->
   <section class="mission" id="m1">
-    <div class="tag">MISSION 01 · CODEBREAKER</div>
-    <h2>🧩 Seven Riddles</h2>
-    <p class="brief">Type your guess, then reveal the answer. Watch the <u>underlined</u> words: they are your targets for today.</p>
+    <div class="m-head">
+      <div>
+        <div class="tag">MISSION 01 &middot; CODEBREAKER</div>
+        <h2>&#129513; Seven Riddles</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m1Count">0 / 7 decoded</span>
+        <span class="verdict-stamp" id="m1Stamp"></span>
+      </div>
+    </div>
+    <p class="brief">Type your guess and press Enter (or click Check Guess), then reveal the answer. Watch the <u>underlined</u> words: they are your targets for today.</p>
+    <div class="filter-bar" id="m1FilterBar" style="display:none">
+      <button type="button" class="filter-pill warn" id="m1RetryMissed">&#8634; Retry Missed Riddles (0)</button>
+      <button type="button" class="filter-pill" id="m1ShowAll">Show All 7</button>
+    </div>
     <div class="grid" id="riddles"></div>
   </section>
 
   <!-- MISSION 2 -->
   <section class="mission" id="m2">
-    <div class="tag">MISSION 02 · THE WORD MACHINE</div>
-    <h2>⚙️ Build the Code Words</h2>
+    <div class="m-head">
+      <div>
+        <div class="tag">MISSION 02 &middot; THE WORD MACHINE</div>
+        <h2>&#9881;&#65039; Build the Code Words</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m2Count">0 / 16 built</span>
+        <span class="verdict-stamp" id="m2Stamp"></span>
+      </div>
+    </div>
     <p class="brief">Every target word is made from two parts. Pick one from each side and build all 16 words.</p>
     <div class="formula"><b>SOME- / ANY- / NO- / EVERY-</b> + <em>-BODY / -ONE / -THING / -WHERE</em>
-      <small>-body = -one = a person &nbsp;·&nbsp; -thing = an object/idea &nbsp;·&nbsp; -where = a place</small></div>
+      <small>-body = -one = a person &nbsp;&middot;&nbsp; -thing = an object/idea &nbsp;&middot;&nbsp; -where = a place</small></div>
     <div class="builder">
       <div class="col" id="pre"></div>
       <div class="plus">+</div>
       <div class="col" id="suf"></div>
     </div>
-    <div class="result" id="built">? + ?<small>Choose two parts</small></div>
+    <div class="result" id="built" aria-live="polite">? + ?<small>Choose two parts</small></div>
     <div class="found" id="foundList"></div>
   </section>
 
   <!-- MISSION 3 -->
   <section class="mission" id="m3">
-    <div class="tag">MISSION 03 · INTEL BRIEFING</div>
-    <h2>📡 Where Can Each Word Go?</h2>
-    <p class="brief">Click each cell. Decide first: ✔ or ✘? Then the system shows you the truth.</p>
-    <div tabindex="0" role="region" aria-label="Word usage rules" style="overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;">
+    <div class="m-head">
+      <div>
+        <div class="tag">MISSION 03 &middot; INTEL BRIEFING</div>
+        <h2>&#128225; Where Can Each Word Go?</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m3Count">0 / 12 checked</span>
+        <span class="verdict-stamp" id="m3Stamp"></span>
+      </div>
+    </div>
+    <p class="brief">Click each cell. Decide first: &#10004; or &#10008;? Then the system shows you the truth.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Word usage rules">
     <table>
-      <thead><tr><th>CODE</th><th>✚ POSITIVE</th><th>✖ NEGATIVE</th><th>? QUESTION</th></tr></thead>
+      <thead><tr><th scope="col">CODE</th><th scope="col">&#10010; POSITIVE</th><th scope="col">&#10006; NEGATIVE</th><th scope="col">? QUESTION</th></tr></thead>
       <tbody id="rules"></tbody>
     </table>
     </div>
-    <p class="note">* <b>any-</b> in a positive sentence = "it doesn't matter which": <i>You can sit <u>anywhere</u>.</i> &nbsp;·&nbsp; * <b>some-</b> in questions = offers &amp; requests: <i>Would you like <u>something</u> to drink?</i></p>
+    <p class="note">* <b>any-</b> in a positive sentence = "it doesn't matter which": <i>You can sit <u>anywhere</u>.</i> &nbsp;&middot;&nbsp; * <b>some-</b> in questions = offers &amp; requests: <i>Would you like <u>something</u> to drink?</i></p>
 
-    <div class="formula" style="margin-top:22px"><b>EVERYBODY / NOBODY / SOMEONE …</b> + <em>SINGULAR VERB</em> (is · has · knows · was)
-      <small>✔ Everybody <u>knows</u> it. &nbsp; ✘ Everybody know it.</small></div>
+    <div class="formula" style="margin-top:22px"><b>EVERYBODY / NOBODY / SOMEONE ...</b> + <em>SINGULAR VERB</em> (is &middot; has &middot; knows &middot; was)
+      <small>&#10004; Everybody <u>knows</u> it. &nbsp; &#10008; Everybody know it.</small></div>
     <div class="formula"><b>NO-</b> word + <em>POSITIVE VERB</em> &nbsp;=&nbsp; <b>NOT</b> + <em>ANY-</em> word
-      <small>I have <u>nothing</u> to say. = I do<u>n't</u> have <u>anything</u> to say. &nbsp; ✘ I don't have nothing.</small></div>
+      <small>I have <u>nothing</u> to say. = I do<u>n't</u> have <u>anything</u> to say. &nbsp; &#10008; I don't have nothing.</small></div>
   </section>
 
   <!-- MISSION 4 -->
   <section class="mission" id="m4">
-    <div class="tag">MISSION 04 · BUG HUNT</div>
-    <h2>🐞 Eight Corrupted Messages</h2>
-    <p class="brief">Each message has one bug. Type the corrected sentence, then check it against the model.</p>
+    <div class="m-head">
+      <div>
+        <div class="tag">MISSION 04 &middot; BUG HUNT</div>
+        <h2>&#128030; Eight Corrupted Messages</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m4Count">0 / 8 patched</span>
+        <span class="verdict-stamp" id="m4Stamp"></span>
+      </div>
+    </div>
+    <p class="brief">Each message has one bug. Type the corrected sentence and press Enter (or click Check Fix), then compare against the Cambridge model.</p>
+    <div class="filter-bar" id="m4FilterBar" style="display:none">
+      <button type="button" class="filter-pill warn" id="m4RetryMissed">&#8634; Retry Missed Bugs (0)</button>
+      <button type="button" class="filter-pill" id="m4ShowAll">Show All 8</button>
+    </div>
     <div class="grid" id="bugs"></div>
   </section>
 
   <!-- MISSION 5 -->
   <section class="mission" id="m5">
-    <div class="tag">MISSION 05 · SPEED TRIAL</div>
-    <h2>⚡ Choose Fast, Agent</h2>
-    <div class="qmeta"><span id="qcount">1 / 10</span><span id="qscore">Score: 0</span></div>
-    <div class="quiz-q" id="qq"></div>
-    <div class="opts" id="qo"></div>
-    <div class="why" id="qwhy"></div>
-    <button class="big next" id="qnext" style="display:none">NEXT ▶</button>
+    <div class="m-head">
+      <div>
+        <div class="tag">MISSION 05 &middot; SPEED TRIAL</div>
+        <h2>&#9889; Choose Fast, Agent</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m5Mode">FULL TRIAL</span>
+        <span class="verdict-stamp" id="qStamp" aria-live="polite"></span>
+      </div>
+    </div>
+    <p class="brief">Pick the only accurate indefinite pronoun or verb form. Use keys <b>1-3</b> to answer and <b>Enter</b> for the next check.</p>
+    <div class="quiz-box">
+      <div class="qmeta">
+        <span id="qcount">1 / 10</span>
+        <span id="qscore" aria-live="polite">Score: 0</span>
+      </div>
+      <div class="quiz-q" id="qq"></div>
+      <div class="opts" id="qo"></div>
+      <div class="why" id="qwhy" aria-live="polite"></div>
+      <div class="quiz-controls">
+        <button type="button" class="big" id="qnext" style="display:none">NEXT &#9654;</button>
+        <button type="button" class="filter-pill warn" id="qRetryMissed" style="display:none">&#8634; Retry Missed Checks (0)</button>
+        <button type="button" class="filter-pill" id="qFullTrial" style="display:none">All 10 Checks</button>
+      </div>
+    </div>
   </section>
 
   <!-- MISSION 6 -->
   <section class="mission" id="m6">
-    <div class="tag">MISSION 06 · INTERROGATION ROOM</div>
-    <h2>🔦 Answer Under Pressure</h2>
-    <p class="brief">Spin for a question. Answer for 45 seconds, and give a reason or an example.</p>
+    <div class="m-head">
+      <div>
+        <div class="tag">MISSION 06 &middot; INTERROGATION ROOM</div>
+        <h2>&#128294; Answer Under Pressure</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m6Count">0 / 10 prompts explored</span>
+        <span class="verdict-stamp" id="m6Stamp"></span>
+      </div>
+    </div>
+    <p class="brief">Spin for a random interrogation prompt. Give a full answer with a reason or an example, then log your answer to clear the room.</p>
     <div class="spinner">
-      <div class="screen" id="iq"><span>Press SPIN to begin…</span></div>
-      <div class="timer" id="it">00:45</div>
-      <button class="big" id="spin">🎲 SPIN</button>
-      <button class="big" id="itGo">⏱ 45s</button>
+      <div class="screen" id="iq" aria-live="polite"><span>Press SPIN to pull an interrogation question...</span></div>
+      <div class="spinner-actions">
+        <button type="button" class="big" id="spin">&#127922; SPIN QUESTION</button>
+        <button type="button" class="big amber" id="m6Log">&#10004; LOG SPOKEN ANSWER</button>
+      </div>
     </div>
   </section>
 
   <!-- MISSION 7 -->
   <section class="mission" id="m7">
-    <div class="tag">MISSION 07 · UNDERCOVER ROLE-PLAY</div>
-    <h2>🎭 The Weekend From Hell</h2>
+    <div class="m-head">
+      <div>
+        <div class="tag">MISSION 07 &middot; UNDERCOVER ROLE-PLAY</div>
+        <h2>&#127917; The Weekend From Hell</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m7Count">0 / 10 deployed</span>
+        <span class="verdict-stamp" id="m7Stamp"></span>
+      </div>
+    </div>
     <div class="roles">
       <div class="dossier">
         <h3 id="roleAgentTitle">AGENT CIPHER</h3>
@@ -438,25 +611,39 @@
 
   <!-- FINAL -->
   <section class="mission final" id="m8">
-    <div class="tag">MISSION STATUS</div>
-    <div class="badge">🕶️</div>
+    <div class="tag">MISSION STATUS &middot; COMPLETION BADGE</div>
+    <div class="badge-stage">
+      <div class="badge" aria-hidden="true">&#128374;&#65039;</div>
+      <span class="rank-pill" id="rankBadge">RANK: FIELD RECRUIT</span>
+      <span class="verdict-stamp" id="finalStamp" aria-live="polite"></span>
+    </div>
     <h2 id="finalAgentTitle">MISSION COMPLETE, AGENT CIPHER</h2>
     <p class="brief" style="margin-top:8px">Nobody cracked the code faster. Everything is now under control, and somewhere, somebody is very worried.</p>
-    <button class="start" id="finish">🏆 CLAIM YOUR BADGE</button>
+    <div class="debrief-stats">
+      <div class="debrief-stat"><strong id="statMissions">0 / 8</strong><span>MISSIONS CLEARED</span></div>
+      <div class="debrief-stat"><strong id="statXp">0 / 400</strong><span>EXPERIENCE XP</span></div>
+      <div class="debrief-stat"><strong id="statTrial">0 / 10</strong><span>SPEED TRIAL BEST</span></div>
+      <div class="debrief-stat"><strong id="statBest">0 XP</strong><span>PERSONAL BEST</span></div>
+    </div>
+    <div class="final-actions">
+      <button type="button" class="start" id="finish">&#127942; CLAIM YOUR BADGE</button>
+      <button type="button" class="big share-result-btn" id="shareResultBtn">&#128228; Share Result</button>
+      <button type="button" class="big" id="copyNotesBtn">&#128203; Copy Study Notes</button>
+    </div>
   </section>
 
   <section aria-labelledby="nobody-quiet-cta" style="background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin:28px 0 18px;">
     <div style="font-family:var(--mono);font-size:.76rem;color:var(--neon);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;">1-to-1 Coaching &middot; Gareth Montgomery</div>
     <h2 id="nobody-quiet-cta" style="font-family:var(--disp);font-size:1.2rem;margin:0 0 8px;color:#fff;">Enjoyed this interactive mission?</h2>
     <p style="color:var(--dim);font-size:.94rem;margin:0 0 16px;">Every lesson I teach pairs active speaking with bespoke practice tools built around your actual goals. Two quiet ways to start:</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 240px),1fr));gap:12px;">
       <div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:rgba(0,0,0,.32);display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
         <div>
           <div style="font-family:var(--mono);font-size:.74rem;color:var(--neon);margin-bottom:4px;">FREE FIRST STEP &middot; 24H REPLY</div>
           <div style="font-weight:700;color:#fff;margin-bottom:4px;">Ask a question or send 1 short paragraph</div>
           <p style="color:var(--dim);font-size:.86rem;margin:0;">Send up to 150 words from a draft for a quick, personal red-pen note from my desk in Belfast.</p>
         </div>
-        <a href="index.html?tier=waitlist_free#enquiry-card" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 14px;border-radius:9px;border:1px solid var(--neon);color:var(--neon);font-family:var(--mono);font-size:.82rem;font-weight:700;">Ask a question / free look &rarr;</a>
+        <a class="cta-link-btn" href="index.html?tier=waitlist_free#enquiry-card" style="border:1px solid var(--neon);color:var(--neon);">Ask a question / free look &rarr;</a>
       </div>
       <div style="border:1px solid rgba(255,201,60,.45);border-radius:12px;padding:14px 16px;background:rgba(255,201,60,.06);display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
         <div>
@@ -464,202 +651,922 @@
           <div style="font-weight:700;color:#fff;margin-bottom:4px;">Book Free 15-Min Call</div>
           <p style="color:var(--dim);font-size:.86rem;margin:0;">Warm up speaking in the first two minutes, with zero pressure or obligation to continue.</p>
         </div>
-        <a href="index.html?offer=free_diagnostic_15#cal-booking-box" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 14px;border-radius:9px;background:var(--amber);color:#05070d;font-family:var(--mono);font-size:.82rem;font-weight:800;">Book Free 15-Min Call &rarr;</a>
+        <a class="cta-link-btn" href="index.html?offer=free_diagnostic_15#cal-booking-box" style="background:var(--amber);color:#05070d;">Book Free 15-Min Call &rarr;</a>
       </div>
     </div>
   </section>
 
-  <footer>Operation Nobody · From the Bespoke Desk of <a href="index.html">Gareth Montgomery</a> · <a href="lab.html">Return to Interactive Lab</a></footer>
+  <footer>Operation Nobody &middot; From the Bespoke Desk of <a href="index.html">Gareth Montgomery</a> &middot; <a href="lab.html">Return to Interactive Lab</a></footer>
 </main>
 
 <script>
-/* ========== SOUND ENGINE (Web Audio, zero files) ========== */
-let AC = null, muted = false;
-const ac = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
-function tone(f, d = .12, type = 'sine', vol = .12, delay = 0) {
-  if (muted) return;
-  const a = ac(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + delay;
-  o.type = type; o.frequency.setValueAtTime(f, t);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02);
-}
-const sfx = {
-  click: () => tone(880, .05, 'square', .05),
-  type: () => tone(1400 + Math.random() * 400, .02, 'square', .025),
-  good: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .16, 'triangle', .12, i * .07)),
-  bad: () => { tone(160, .25, 'sawtooth', .09); tone(120, .3, 'sawtooth', .07, .08); },
-  reveal: () => { if (muted) return; const a = ac(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
-    o.type = 'sine'; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(1500, t + .25);
-    g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .32); },
-  alarm: () => [0, .3, .6].forEach(d => { tone(880, .18, 'square', .08, d); tone(660, .12, 'square', .06, d + .15); }),
-  fanfare: () => [392, 523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, .22, 'triangle', .13, i * .12))
+"use strict";
+
+/* ========== SOUND ENGINE (Web Audio, zero external files) ========== */
+let AC = null;
+const MUTE_KEY = 'ge_op_nobody_muted_v1';
+let muted = false;
+try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch {}
+const prefersReducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ac = () => {
+  if (!AC) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) AC = new AudioCtx();
+  }
+  return AC;
 };
-document.getElementById('mute').onclick = e => { muted = !muted; e.target.textContent = muted ? '🔇 Sound OFF' : '🔊 Sound ON'; };
 
-/* ========== AGENT CODENAME CUSTOMIZER ========== */
-let currentAgent = 'CIPHER';
-const urlAgent = new URLSearchParams(window.location.search).get('agent');
-if (urlAgent && urlAgent.trim()) {
-  currentAgent = urlAgent.trim().slice(0, 18).toUpperCase();
-  document.getElementById('agentInput').value = currentAgent;
+function tone(f, d = .12, type = 'sine', vol = .09, delay = 0) {
+  if (muted) return;
+  try {
+    const a = ac();
+    if (!a) return;
+    if (a.state === 'suspended') a.resume();
+    const o = a.createOscillator();
+    const g = a.createGain();
+    const t = a.currentTime + delay;
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(a.destination);
+    o.start(t);
+    o.stop(t + d + .02);
+  } catch {}
 }
 
-function applyAgentName(raw) {
-  const clean = (raw || '').trim().replace(/[<>]/g, '').slice(0, 18) || 'CIPHER';
+const sfx = {
+  click: () => tone(860, .04, 'triangle', .045),
+  type: () => tone(1280 + Math.random() * 260, .018, 'triangle', .02),
+  stamp: () => {
+    if (muted) return;
+    try {
+      const a = ac();
+      if (!a) return;
+      if (a.state === 'suspended') a.resume();
+      const o = a.createOscillator();
+      const g = a.createGain();
+      const t = a.currentTime;
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(170, t);
+      o.frequency.exponentialRampToValueAtTime(56, t + .1);
+      g.gain.setValueAtTime(.14, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .12);
+      o.connect(g).connect(a.destination);
+      o.start(t);
+      o.stop(t + .13);
+      tone(980, .035, 'sine', .04, .025);
+    } catch {}
+  },
+  good: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .14, 'triangle', .09, i * .06)),
+  bad: () => { tone(170, .2, 'sawtooth', .07); tone(125, .24, 'sawtooth', .055, .07); },
+  reveal: () => {
+    if (muted) return;
+    try {
+      const a = ac();
+      if (!a) return;
+      if (a.state === 'suspended') a.resume();
+      const o = a.createOscillator();
+      const g = a.createGain();
+      const t = a.currentTime;
+      o.type = 'sine';
+      o.frequency.setValueAtTime(340, t);
+      o.frequency.exponentialRampToValueAtTime(1240, t + .2);
+      g.gain.setValueAtTime(.07, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .24);
+      o.connect(g).connect(a.destination);
+      o.start(t);
+      o.stop(t + .26);
+    } catch {}
+  },
+  fanfare: () => [392, 523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, .2, 'triangle', .1, i * .1))
+};
+
+const muteBtn = document.getElementById('mute');
+function paintMuteBtn() {
+  muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+  muteBtn.innerHTML = (muted ? '&#128263; Sound OFF' : '&#128266; Sound ON') + ' <span class="keycap">S</span>';
+}
+function toggleMute(silent) {
+  muted = !muted;
+  try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch {}
+  paintMuteBtn();
+  if (!muted && !silent) sfx.click();
+  announce(muted ? 'Sound effects muted' : 'Sound effects enabled');
+}
+muteBtn.addEventListener('click', () => toggleMute(false));
+paintMuteBtn();
+
+/* ========== AGENT CODENAME CUSTOMIZER (XSS-SAFE .textContent ONLY) ========== */
+const AGENT_KEY = 'ge_op_nobody_agent_v1';
+let currentAgent = 'CIPHER';
+const agentInput = document.getElementById('agentInput');
+
+function applyAgentName(raw, save = true) {
+  const clean = String(raw || '').trim().replace(/[<>]/g, '').slice(0, 18) || 'CIPHER';
   currentAgent = clean.toUpperCase();
   const titleCase = clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
   document.getElementById('heroAgentName').textContent = 'AGENT ' + currentAgent;
-  document.getElementById('hudAgent').textContent = `◉ AGENT: ${currentAgent} · CLEARANCE B1+`;
+  document.getElementById('hudAgent').textContent = `\u25C9 AGENT: ${currentAgent} \u00B7 B1+`;
   document.getElementById('introAgentName').textContent = 'Agent ' + titleCase;
   document.getElementById('roleAgentTitle').textContent = 'AGENT ' + currentAgent;
   document.getElementById('finalAgentTitle').textContent = 'MISSION COMPLETE, AGENT ' + currentAgent;
-  document.getElementById('typed').textContent = `> Decrypting file for Agent ${titleCase}… access granted.`;
+  document.getElementById('typed').textContent = `> Decrypting file for Agent ${titleCase}... access granted.`;
+  if (save) {
+    try { localStorage.setItem(AGENT_KEY, currentAgent); } catch {}
+  }
 }
 
-document.getElementById('agentInput').addEventListener('input', e => {
+(function initAgent() {
+  let initial = '';
+  try {
+    const urlAgent = new URLSearchParams(window.location.search).get('agent');
+    if (urlAgent && urlAgent.trim()) {
+      initial = urlAgent.trim().slice(0, 18).toUpperCase();
+    } else {
+      initial = localStorage.getItem(AGENT_KEY) || '';
+    }
+  } catch {}
+  if (initial) {
+    agentInput.value = initial;
+    applyAgentName(initial, false);
+  } else {
+    applyAgentName('CIPHER', false);
+  }
+})();
+
+agentInput.addEventListener('input', e => {
   sfx.type();
-  applyAgentName(e.target.value);
+  applyAgentName(e.target.value, true);
 });
 
-/* ========== XP + TOAST ========== */
-let xp = 0; const XPMAX = 400;
-function addXP(n, msg) {
-  xp = Math.min(XPMAX, xp + n);
+/* ========== MISSION DOSSIER PROGRESS, PERSISTENCE, STAMPS, XP & TOAST ========== */
+const BEST_KEY = 'gm_operation_nobody_best_v1';
+const STUDY_DAYS_KEY = 'gm_study_days_v1';
+
+function getLocalDateKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function recordStudyDay(dateStr) {
+  if (/[?&]selftest=1\b/.test(location.search)) return;
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : getLocalDateKey();
+  try {
+    const raw = localStorage.getItem(STUDY_DAYS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    const list = Array.isArray(parsed)
+      ? parsed.filter((item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+      : [];
+    if (list.indexOf(day) === -1) list.push(day);
+    list.sort();
+    localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-60)));
+  } catch (_) {}
+}
+const MISSION_META = [
+  { id: 'm0', code: '00', title: 'Field Briefing: Going Incognito' },
+  { id: 'm1', code: '01', title: 'Seven Riddles' },
+  { id: 'm2', code: '02', title: 'The Word Machine (16 Words)' },
+  { id: 'm3', code: '03', title: 'Rule Matrix' },
+  { id: 'm4', code: '04', title: 'Bug Hunt (8 Corrupted Messages)' },
+  { id: 'm5', code: '05', title: 'Speed Trial (10 Checks)' },
+  { id: 'm6', code: '06', title: 'Interrogation Room' },
+  { id: 'm7', code: '07', title: 'Undercover Role-Play' },
+  { id: 'm8', code: '08', title: 'Completion Badge & Debrief' }
+];
+let xp = 0;
+const XPMAX = 400;
+let bestTrialScore = 0;
+let bestXp = 0;
+let bestClearedCount = 0;
+let badgeClaimed = false;
+const clearedMissions = new Set();
+
+function loadBestProgress() {
+  try {
+    const raw = localStorage.getItem(BEST_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved && typeof saved === 'object') {
+      if (Array.isArray(saved.cleared)) {
+        saved.cleared.forEach(id => {
+          if (/^m[0-7]$/.test(id)) clearedMissions.add(id);
+        });
+      }
+      xp = Math.min(XPMAX, Math.max(0, Number(saved.xp) || 0));
+      bestXp = Math.min(XPMAX, Math.max(xp, Number(saved.bestXp) || 0));
+      bestTrialScore = Math.min(10, Math.max(0, Number(saved.bestTrialScore) || 0));
+      bestClearedCount = Math.min(8, Math.max(clearedMissions.size, Number(saved.bestClearedCount) || 0));
+      badgeClaimed = Boolean(saved.badgeClaimed);
+    }
+  } catch {}
+}
+
+function saveBestProgress() {
+  bestXp = Math.max(bestXp, xp);
+  bestClearedCount = Math.max(bestClearedCount, clearedMissions.size);
+  try {
+    localStorage.setItem(BEST_KEY, JSON.stringify({
+      cleared: [...clearedMissions],
+      xp,
+      bestXp,
+      bestTrialScore,
+      bestClearedCount,
+      badgeClaimed,
+      updatedAt: new Date().toISOString()
+    }));
+  } catch {}
+}
+
+function announce(msg) {
+  const sr = document.getElementById('srStatus');
+  if (sr) sr.textContent = msg;
+}
+
+function toast(m) {
+  const t = document.getElementById('toast');
+  t.textContent = m;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function showStamp(el, text, variant) {
+  if (!el) return;
+  el.className = 'verdict-stamp';
+  void el.offsetWidth;
+  el.textContent = text;
+  el.classList.add('show', variant || 'ok');
+}
+
+function getRank(doneCount, points) {
+  if (doneCount >= 8) return 'DIRECTOR CLEARANCE \u00B7 ALL MISSIONS CLEARED';
+  if (doneCount >= 6 || points >= 280) return 'SENIOR CIPHER OPERATIVE';
+  if (doneCount >= 3 || points >= 140) return 'FIELD AGENT';
+  return 'FIELD RECRUIT';
+}
+
+function renderMissionDrawer() {
+  const list = document.getElementById('drawerList');
+  if (!list) return;
+  document.getElementById('drawerBestXp').textContent = `${bestXp} XP`;
+  document.getElementById('drawerBestTrial').textContent = `${bestTrialScore} / ${quiz.length}`;
+  document.getElementById('drawerBestCleared').textContent = `${bestClearedCount} / 8`;
+  list.innerHTML = MISSION_META.map(m => {
+    const isDone = m.id === 'm8' ? badgeClaimed : clearedMissions.has(m.id);
+    const replayBtn = m.id !== 'm8'
+      ? `<button type="button" class="drawer-btn replay" data-drawer-replay="${m.id}" aria-label="Replay ${m.title}">Replay</button>`
+      : '';
+    return `<div class="drawer-item${isDone ? ' done' : ''}">
+      <div class="drawer-item-info">
+        <div class="drawer-item-code"><span>MISSION ${m.code}</span><span class="drawer-badge${isDone ? ' done' : ''}">${isDone ? '\u2714 CLEARED' : 'OPEN'}</span></div>
+        <div class="drawer-item-title">${m.title}</div>
+      </div>
+      <div class="drawer-item-actions">
+        <button type="button" class="drawer-btn" data-drawer-jump="${m.id}" aria-label="Jump to ${m.title}">Jump</button>
+        ${replayBtn}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateDossierProgress() {
+  saveBestProgress();
+  const count = clearedMissions.size;
+  const pct = Math.round((count / 8) * 100);
+  const chip = document.getElementById('hudDossier');
+  chip.textContent = `DOSSIER ${count} / 8`;
+  chip.classList.toggle('complete', count === 8);
+  const bestChip = document.getElementById('hudBest');
+  if (bestChip) bestChip.textContent = `BEST: ${bestXp} XP`;
+  const barWrap = document.getElementById('dossierBarWrap');
+  barWrap.setAttribute('aria-valuenow', String(count));
+  document.getElementById('dossierFill').style.width = pct + '%';
   document.getElementById('xp').textContent = xp;
   document.getElementById('xpbar').style.width = (xp / XPMAX * 100) + '%';
+  document.getElementById('statMissions').textContent = `${count} / 8`;
+  document.getElementById('statXp').textContent = `${xp} / ${XPMAX}`;
+  document.getElementById('statTrial').textContent = `${bestTrialScore} / ${quiz.length}`;
+  const statBestEl = document.getElementById('statBest');
+  if (statBestEl) statBestEl.textContent = `${bestXp} XP`;
+  document.getElementById('rankBadge').textContent = 'RANK: ' + getRank(count, xp);
+
+  MISSION_META.forEach(m => {
+    const isDone = m.id === 'm8' ? badgeClaimed : clearedMissions.has(m.id);
+    const sec = document.getElementById(m.id);
+    if (sec && m.id !== 'm8') sec.classList.toggle('cleared', isDone);
+    const pill = document.querySelector(`.dossier-pill[data-nav="${m.id}"]`);
+    if (pill) {
+      const baseText = pill.dataset.baseLabel || pill.textContent.replace(/^\u2714\s*/, '');
+      pill.dataset.baseLabel = baseText;
+      pill.classList.toggle('done', isDone);
+      pill.textContent = isDone ? '\u2714 ' + baseText : baseText;
+    }
+  });
+  renderMissionDrawer();
+}
+
+function markMissionDone(id, label) {
+  recordStudyDay();
+  if (clearedMissions.has(id)) return;
+  clearedMissions.add(id);
+  updateDossierProgress();
+  announce(`${label} cleared. Dossier ${clearedMissions.size} of 8 complete.`);
+}
+
+function addXP(n, msg) {
+  recordStudyDay();
+  xp = Math.min(XPMAX, xp + n);
+  updateDossierProgress();
   if (msg) toast(msg);
 }
-function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); }
 
 /* ========== HERO TYPEWRITER ========== */
-applyAgentName(currentAgent);
 const initTitle = currentAgent.charAt(0) + currentAgent.slice(1).toLowerCase();
-const line = `> Decrypting file for Agent ${initTitle}… access granted.`;
-let ti = 0; (function type() { if (ti <= line.length && document.getElementById('agentInput').value.toUpperCase() === currentAgent) { document.getElementById('typed').textContent = line.slice(0, ti++); setTimeout(type, 45); } })();
-document.getElementById('startBtn').onclick = () => { sfx.fanfare(); addXP(10, '+10 XP · Mission accepted'); document.getElementById('m0').scrollIntoView({ behavior: 'smooth' }); };
+const initLine = `> Decrypting file for Agent ${initTitle}... access granted.`;
+if (!prefersReducedMotion()) {
+  let ti = 0;
+  (function type() {
+    if (ti <= initLine.length && agentInput.value.toUpperCase() === currentAgent) {
+      document.getElementById('typed').textContent = initLine.slice(0, ti++);
+      setTimeout(type, 36);
+    }
+  })();
+} else {
+  document.getElementById('typed').textContent = initLine;
+}
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  sfx.fanfare();
+  addXP(10, '+10 XP \u00B7 Mission accepted');
+  document.getElementById('m0').scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+});
 
 /* Reveal panels on scroll */
-const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('show')), { threshold: .12 });
-document.querySelectorAll('.mission').forEach(m => io.observe(m));
-
-/* ========== TIMER HELPER ========== */
-function timer(el, secs) {
-  let s = secs; clearInterval(el._i); sfx.click();
-  const fmt = n => '0' + Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
-  el.textContent = fmt(s); el.style.color = 'var(--amber)';
-  el._i = setInterval(() => {
-    s--; el.textContent = fmt(s);
-    if (s <= 10 && s > 0) { el.style.color = 'var(--red)'; tone(1200, .04, 'square', .04); }
-    if (s <= 0) { clearInterval(el._i); el.textContent = 'TIME!'; sfx.alarm(); addXP(25, '+25 XP · Report transmitted'); }
-  }, 1000);
+if ('IntersectionObserver' in window && !prefersReducedMotion()) {
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('show')), { threshold: .08 });
+  document.querySelectorAll('.mission').forEach(m => io.observe(m));
+} else {
+  document.querySelectorAll('.mission').forEach(m => m.classList.add('show'));
 }
-document.getElementById('go0').onclick = () => timer(document.getElementById('t0'), 60);
+
+/* ========== MISSION 0 · ACTIVE SPEAKING WARM-UP ========== */
+const m0Words = ['somewhere', 'nobody', 'something', 'anyone', 'everywhere', 'nothing'];
+const m0Used = new Set();
+const m0Drops = document.getElementById('m0Drops');
+m0Drops.innerHTML = m0Words.map(w => `<button type="button" class="chip" data-drop="${w}" aria-pressed="false">${w}</button>`).join('');
+
+function completeM0(bonusMsg) {
+  showStamp(document.getElementById('m0Stamp'), 'BRIEFING LOGGED', 'ok');
+  markMissionDone('m0', 'Mission 00 Field Briefing');
+  if (bonusMsg) addXP(20, bonusMsg);
+}
+
+m0Drops.addEventListener('click', e => {
+  const b = e.target.closest('[data-drop]');
+  if (!b) return;
+  const w = b.dataset.drop;
+  if (m0Used.has(w)) {
+    m0Used.delete(w);
+    b.classList.remove('on');
+    b.setAttribute('aria-pressed', 'false');
+    sfx.click();
+  } else {
+    m0Used.add(w);
+    b.classList.add('on');
+    b.setAttribute('aria-pressed', 'true');
+    sfx.stamp();
+    if (!b.dataset.scored) {
+      b.dataset.scored = '1';
+      addXP(6, `+6 XP \u00B7 "${w}" dropped live!`);
+    }
+  }
+  document.getElementById('m0Count').textContent = `${m0Used.size} / ${m0Words.length} pronouns dropped`;
+  if (m0Used.size >= 3 && !clearedMissions.has('m0')) {
+    completeM0('+20 XP \u00B7 Field briefing logged!');
+  }
+});
+
+document.getElementById('m0DoneBtn').addEventListener('click', () => {
+  sfx.stamp();
+  const first = !clearedMissions.has('m0');
+  completeM0(first ? '+20 XP \u00B7 Field briefing logged!' : '');
+  if (!first) toast('Field briefing already logged.');
+});
 
 /* ========== MISSION 1 · RIDDLES ========== */
 const riddles = [
-  ['<u>Everyone</u> has it, but <u>no one</u> can lose it. What is it?', 'Your shadow 🌑'],
-  ['It belongs to you, but <u>everybody</u> else uses it more than you do. What is it?', 'Your name 🏷️'],
-  ['I can travel <u>anywhere</u> in the world, but I always stay in one corner. What am I?', 'A stamp ✉️'],
-  ['I have hands, but I can\'t hold <u>anything</u>. What am I?', 'A clock 🕰️'],
-  ['If you have me, you want to tell <u>somebody</u>. If you tell <u>everybody</u>, I become <u>nothing</u>. What am I?', 'A secret 🤫'],
-  ['The more you take, the more you leave behind. <u>Nobody</u> can walk <u>anywhere</u> without making them. What are they?', 'Footsteps 👣'],
-  ['I go <u>everywhere</u> in the city, but I never move. What am I?', 'A road 🛣️']
+  ['<u>Everyone</u> has it, but <u>no one</u> can lose it. What is it?', 'Your shadow &#127761;', ['shadow']],
+  ['It belongs to you, but <u>everybody</u> else uses it more than you do. What is it?', 'Your name &#127991;&#65039;', ['name']],
+  ['I can travel <u>anywhere</u> in the world, but I always stay in one corner. What am I?', 'A stamp &#9993;&#65039;', ['stamp']],
+  ['I have hands, but I can\'t hold <u>anything</u>. What am I?', 'A clock &#128368;&#65039;', ['clock', 'watch']],
+  ['If you have me, you want to tell <u>somebody</u>. If you tell <u>everybody</u>, I become <u>nothing</u>. What am I?', 'A secret &#129323;', ['secret']],
+  ['The more you take, the more you leave behind. <u>Nobody</u> can walk <u>anywhere</u> without making them. What are they?', 'Footsteps &#128099;', ['footstep', 'footsteps', 'steps', 'footprint', 'footprints']],
+  ['I go <u>everywhere</u> in the city, but I never move. What am I?', 'A road &#128739;&#65039;', ['road', 'street', 'path']]
 ];
+const m1Decoded = new Set();
+const m1Missed = new Set();
+let m1FilterMissed = false;
+
 document.getElementById('riddles').innerHTML = riddles.map((r, i) => `
-  <div class="card"><div class="num">RIDDLE 0${i + 1}</div><div class="q">${r[0]}</div>
-  <input type="text" class="guess-input" placeholder="Your guess, agent…">
-  <button class="reveal" data-x="r">👁️ Reveal Answer</button><div class="ans">${r[1]}</div></div>`).join('');
+  <div class="card" data-ridx="${i}">
+    <div class="card-top">
+      <div class="num">RIDDLE 0${i + 1}</div>
+      <span class="verdict-stamp" id="rStamp${i}"></span>
+    </div>
+    <div class="q">${r[0]}</div>
+    <input type="text" class="guess-input" data-rinput="${i}" placeholder="Your guess, agent..." aria-label="Riddle ${i + 1} guess" />
+    <div class="card-btns">
+      <button type="button" class="check-btn" data-rcheck="${i}">&#10004; Check Guess</button>
+      <button type="button" class="reveal" data-x="r" data-rrev="${i}">&#128065;&#65039; Reveal Answer</button>
+    </div>
+    <div class="ans" id="rAns${i}">${r[1]}</div>
+  </div>`).join('');
+
+function syncM1FilterUI() {
+  const bar = document.getElementById('m1FilterBar');
+  const retryBtn = document.getElementById('m1RetryMissed');
+  const showAllBtn = document.getElementById('m1ShowAll');
+  bar.style.display = m1Missed.size > 0 || m1FilterMissed ? 'flex' : 'none';
+  retryBtn.textContent = `\u21BA Retry Missed Riddles (${m1Missed.size})`;
+  retryBtn.classList.toggle('active', m1FilterMissed);
+  showAllBtn.classList.toggle('active', !m1FilterMissed);
+  document.querySelectorAll('#riddles .card').forEach(card => {
+    const idx = Number(card.dataset.ridx);
+    card.classList.toggle('is-hidden', m1FilterMissed && !m1Missed.has(idx));
+  });
+}
+
+function updateM1Progress() {
+  document.getElementById('m1Count').textContent = `${m1Decoded.size} / ${riddles.length} decoded`;
+  if (m1Decoded.size === riddles.length) {
+    showStamp(document.getElementById('m1Stamp'), 'ALL 7 DECODED', 'ok');
+    markMissionDone('m1', 'Mission 01 Seven Riddles');
+  }
+  syncM1FilterUI();
+}
+
+function checkRiddle(idx) {
+  recordStudyDay();
+  const card = document.querySelector(`#riddles .card[data-ridx="${idx}"]`);
+  const input = card.querySelector(`[data-rinput="${idx}"]`);
+  const val = input.value.trim().toLowerCase();
+  const stamp = document.getElementById(`rStamp${idx}`);
+  const ans = document.getElementById(`rAns${idx}`);
+  if (!val) {
+    ans.classList.add('open');
+    showStamp(stamp, 'DECODED', 'info');
+    card.classList.remove('card-miss');
+    card.classList.add('card-ok');
+    m1Missed.delete(idx);
+    if (!m1Decoded.has(idx)) { m1Decoded.add(idx); sfx.reveal(); addXP(8); } else { sfx.click(); }
+    updateM1Progress();
+    return;
+  }
+  const hit = riddles[idx][2].some(k => val.includes(k));
+  if (hit) {
+    ans.classList.add('open');
+    card.classList.remove('card-miss');
+    card.classList.add('card-ok');
+    showStamp(stamp, 'CRACKED!', 'ok');
+    m1Missed.delete(idx);
+    if (!m1Decoded.has(idx)) {
+      m1Decoded.add(idx);
+      sfx.good();
+      addXP(10, `+10 XP \u00B7 Riddle 0${idx + 1} cracked!`);
+    } else {
+      sfx.stamp();
+    }
+  } else {
+    card.classList.add('card-miss');
+    showStamp(stamp, 'TRY AGAIN', 'bad');
+    m1Missed.add(idx);
+    sfx.bad();
+    toast('Close! Try another guess or reveal the answer.');
+  }
+  updateM1Progress();
+}
+
+document.getElementById('riddles').addEventListener('click', e => {
+  const chk = e.target.closest('[data-rcheck]');
+  if (chk) { checkRiddle(Number(chk.dataset.rcheck)); return; }
+  const rev = e.target.closest('[data-rrev]');
+  if (rev) {
+    const idx = Number(rev.dataset.rrev);
+    const ans = document.getElementById(`rAns${idx}`);
+    const card = rev.closest('.card');
+    const opened = ans.classList.toggle('open');
+    rev.innerHTML = opened ? '&#128584; Hide Answer' : '&#128065;&#65039; Reveal Answer';
+    if (opened) {
+      card.classList.remove('card-miss');
+      card.classList.add('card-ok');
+      showStamp(document.getElementById(`rStamp${idx}`), 'DECODED', 'info');
+      m1Missed.delete(idx);
+      if (!m1Decoded.has(idx)) { m1Decoded.add(idx); sfx.reveal(); addXP(8); } else { sfx.click(); }
+      updateM1Progress();
+    } else {
+      sfx.click();
+    }
+  }
+});
+
+document.getElementById('riddles').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('[data-rinput]')) {
+    e.preventDefault();
+    checkRiddle(Number(e.target.dataset.rinput));
+  }
+});
+
+document.getElementById('m1RetryMissed').addEventListener('click', () => {
+  if (!m1Missed.size) { m1FilterMissed = false; syncM1FilterUI(); return; }
+  m1FilterMissed = true;
+  m1Missed.forEach(idx => {
+    const inp = document.querySelector(`[data-rinput="${idx}"]`);
+    if (inp) inp.value = '';
+  });
+  syncM1FilterUI();
+  sfx.click();
+  const first = [...m1Missed][0];
+  const firstInp = document.querySelector(`[data-rinput="${first}"]`);
+  if (firstInp) firstInp.focus();
+});
+
+document.getElementById('m1ShowAll').addEventListener('click', () => {
+  m1FilterMissed = false;
+  syncM1FilterUI();
+  sfx.click();
+});
 
 /* ========== MISSION 2 · WORD MACHINE ========== */
 const pres = ['some', 'any', 'no', 'every'], sufs = ['body', 'one', 'thing', 'where'];
-const meaning = { body: 'a person 🧍', one: 'a person 🧍', thing: 'an object / idea 📦', where: 'a place 📍' };
-let sp = null, ss = null; const found = new Set();
-const mk = (arr, id, cls) => document.getElementById(id).innerHTML = arr.map(w => `<button class="chip" data-${cls}="${w}">${id === 'pre' ? w.toUpperCase() + '-' : '-' + w.toUpperCase()}</button>`).join('');
-mk(pres, 'pre', 'p'); mk(sufs, 'suf', 's');
+const meaning = { body: 'a person', one: 'a person', thing: 'an object / idea', where: 'a place' };
+let sp = null, ss = null;
+const found = new Set();
+const mk = (arr, id, cls) => document.getElementById(id).innerHTML = arr.map(w => `<button type="button" class="chip" data-${cls}="${w}" aria-pressed="false">${id === 'pre' ? w.toUpperCase() + '-' : '-' + w.toUpperCase()}</button>`).join('');
+mk(pres, 'pre', 'p');
+mk(sufs, 'suf', 's');
+
 document.querySelector('.builder').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b) return; sfx.click();
-  if (b.dataset.p) { sp = b.dataset.p; document.querySelectorAll('#pre .chip').forEach(c => c.classList.toggle('on', c === b)); }
-  if (b.dataset.s) { ss = b.dataset.s; document.querySelectorAll('#suf .chip').forEach(c => c.classList.toggle('on2', c === b)); }
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  sfx.click();
+  if (b.dataset.p) {
+    sp = b.dataset.p;
+    document.querySelectorAll('#pre .chip').forEach(c => {
+      const on = c === b;
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  if (b.dataset.s) {
+    ss = b.dataset.s;
+    document.querySelectorAll('#suf .chip').forEach(c => {
+      const on = c === b;
+      c.classList.toggle('on2', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
   if (sp && ss) {
     const w = (sp === 'no' && ss === 'one') ? 'no one' : sp + ss;
-    document.getElementById('built').innerHTML = `${w.toUpperCase()}<small>${meaning[ss]}${w === 'no one' ? ' · written as two words!' : ''}</small>`;
+    document.getElementById('built').innerHTML = `${w.toUpperCase()}<small>${meaning[ss]}${w === 'no one' ? ' &middot; written as two words!' : ''}</small>`;
     if (!found.has(w)) {
-      found.add(w); sfx.good(); addXP(5, `+5 XP · ${w} unlocked (${found.size}/16)`);
+      found.add(w);
+      sfx.good();
+      addXP(5, `+5 XP \u00B7 ${w} unlocked (${found.size}/16)`);
       document.getElementById('foundList').innerHTML = [...found].map(f => `<span>${f}</span>`).join('');
-      if (found.size === 16) { setTimeout(() => { sfx.fanfare(); addXP(20, '+20 XP · All 16 code words built!'); }, 500); }
-    } else sfx.reveal();
+      document.getElementById('m2Count').textContent = `${found.size} / 16 built`;
+      if (found.size === 16) {
+        showStamp(document.getElementById('m2Stamp'), '16/16 CALIBRATED', 'ok');
+        markMissionDone('m2', 'Mission 02 Word Machine');
+        setTimeout(() => { sfx.fanfare(); addXP(20, '+20 XP \u00B7 All 16 code words built!'); }, 450);
+      }
+    } else {
+      sfx.reveal();
+    }
   }
 });
 
 /* ========== MISSION 3 · RULE TABLE ========== */
 const rules = [['NO-', 'y', 'n', 'n'], ['SOME-', 'y', 'n', 'y*'], ['ANY-', 'y*', 'y', 'y'], ['EVERY-', 'y', 'y', 'y']];
-document.getElementById('rules').innerHTML = rules.map(r => `<tr><td class="k">${r[0]}</td>${r.slice(1).map(v => `<td class="cell" data-v="${v}">?</td>`).join('')}</tr>`).join('');
+const colsLabel = ['positive', 'negative', 'question'];
+let m3Checked = 0;
+
+document.getElementById('rules').innerHTML = rules.map(r => `<tr><td class="k">${r[0]}</td>${r.slice(1).map((v, ci) => `<td><button type="button" class="cell-btn" data-v="${v}" aria-label="Reveal ${r[0]} in ${colsLabel[ci]} sentences">?</button></td>`).join('')}</tr>`).join('');
+
 document.getElementById('rules').addEventListener('click', e => {
-  const c = e.target.closest('.cell'); if (!c || c.classList.contains('done')) return;
-  const yes = c.dataset.v.startsWith('y'); c.classList.add('done', yes ? 'y' : 'n');
-  c.textContent = yes ? '✔' + (c.dataset.v.includes('*') ? '*' : '') : '✘'; sfx.reveal(); addXP(3);
+  const c = e.target.closest('.cell-btn');
+  if (!c || c.classList.contains('done')) return;
+  const yes = c.dataset.v.startsWith('y');
+  c.classList.add('done', yes ? 'y' : 'n');
+  c.textContent = yes ? '\u2714' + (c.dataset.v.includes('*') ? '*' : '') : '\u2718';
+  m3Checked++;
+  document.getElementById('m3Count').textContent = `${m3Checked} / 12 checked`;
+  sfx.stamp();
+  addXP(3);
+  if (m3Checked === 12) {
+    showStamp(document.getElementById('m3Stamp'), 'MATRIX VERIFIED', 'ok');
+    markMissionDone('m3', 'Mission 03 Rule Matrix');
+  }
 });
 
 /* ========== MISSION 4 · BUG HUNT ========== */
 const bugs = [
-  ['Do anybody know the answer?', 'Does anybody know the answer? <br><small>→ anybody = singular (he/she/it)</small>'],
-  ['I rang the doorbell, but anybody answered.', 'I rang the doorbell, but nobody answered. <br><small>→ positive verb + no- word</small>'],
-  ['Where are everybody going?', 'Where is everybody going?'],
-  ['I haven\'t got nothing to say.', 'I haven\'t got anything to say. / I\'ve got nothing to say. <br><small>→ never two negatives</small>'],
-  ['Everybody were angry with me.', 'Everybody was angry with me.'],
-  ['Could we go anywhere sunny this weekend?', 'Could we go somewhere sunny this weekend? <br><small>→ request = some-</small>'],
-  ['There isn\'t nowhere I\'d rather be.', 'There isn\'t anywhere I\'d rather be. / There\'s nowhere I\'d rather be.'],
-  ['Nobody don\'t like Monday mornings.', 'Nobody likes Monday mornings.']
+  ['Do anybody know the answer?', 'Does anybody know the answer? <br><small>&rarr; anybody = singular (he/she/it)</small>', ['does anybody know the answer']],
+  ['I rang the doorbell, but anybody answered.', 'I rang the doorbell, but nobody answered. <br><small>&rarr; positive verb + no- word</small>', ['nobody answered', 'no one answered']],
+  ['Where are everybody going?', 'Where is everybody going?', ['where is everybody going', "where's everybody going"]],
+  ['I haven\'t got nothing to say.', 'I haven\'t got anything to say. / I\'ve got nothing to say. <br><small>&rarr; never two negatives</small>', ["haven't got anything", "have got nothing", "'ve got nothing", "don't have anything", "have nothing"]],
+  ['Everybody were angry with me.', 'Everybody was angry with me.', ['everybody was angry']],
+  ['Could we go anywhere sunny this weekend?', 'Could we go somewhere sunny this weekend? <br><small>&rarr; request = some-</small>', ['go somewhere sunny']],
+  ['There isn\'t nowhere I\'d rather be.', 'There isn\'t anywhere I\'d rather be. / There\'s nowhere I\'d rather be.', ["isn't anywhere", "is nowhere", "'s nowhere"]],
+  ['Nobody don\'t like Monday mornings.', 'Nobody likes Monday mornings.', ['nobody likes monday']]
 ];
-document.getElementById('bugs').innerHTML = bugs.map((b, i) => `
-  <div class="card"><div class="num">MESSAGE 0${i + 1} · ⚠ CORRUPTED</div><div class="q" style="color:var(--red)">${b[0]}</div>
-  <input type="text" class="guess-input" placeholder="Type the fixed sentence…">
-  <button class="reveal" data-x="b">👁️ Reveal Cambridge Model</button><div class="ans">✔ ${b[1]}</div></div>`).join('');
+const m4Patched = new Set();
+const m4Missed = new Set();
+let m4FilterMissed = false;
 
-/* Generic reveal handler */
-document.addEventListener('click', e => {
-  const b = e.target.closest('.reveal'); if (!b) return;
-  const a = b.nextElementSibling; if (a.classList.contains('open')) return;
-  a.classList.add('open'); sfx.reveal(); addXP(b.dataset.x === 'r' ? 8 : 6);
+document.getElementById('bugs').innerHTML = bugs.map((b, i) => `
+  <div class="card" data-bidx="${i}">
+    <div class="card-top">
+      <div class="num">MESSAGE 0${i + 1} &middot; &#9888; CORRUPTED</div>
+      <span class="verdict-stamp" id="bStamp${i}"></span>
+    </div>
+    <div class="q" style="color:var(--red)">${b[0]}</div>
+    <input type="text" class="guess-input" data-binput="${i}" placeholder="Type the fixed sentence..." aria-label="Bug ${i + 1} corrected sentence" />
+    <div class="card-btns">
+      <button type="button" class="check-btn" data-bcheck="${i}">&#10004; Check Fix</button>
+      <button type="button" class="reveal" data-x="b" data-brev="${i}">&#128065;&#65039; Reveal Cambridge Model</button>
+    </div>
+    <div class="ans" id="bAns${i}">&#10004; ${b[1]}</div>
+  </div>`).join('');
+
+function normText(s) {
+  return String(s || '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function syncM4FilterUI() {
+  const bar = document.getElementById('m4FilterBar');
+  const retryBtn = document.getElementById('m4RetryMissed');
+  const showAllBtn = document.getElementById('m4ShowAll');
+  bar.style.display = m4Missed.size > 0 || m4FilterMissed ? 'flex' : 'none';
+  retryBtn.textContent = `\u21BA Retry Missed Bugs (${m4Missed.size})`;
+  retryBtn.classList.toggle('active', m4FilterMissed);
+  showAllBtn.classList.toggle('active', !m4FilterMissed);
+  document.querySelectorAll('#bugs .card').forEach(card => {
+    const idx = Number(card.dataset.bidx);
+    card.classList.toggle('is-hidden', m4FilterMissed && !m4Missed.has(idx));
+  });
+}
+
+function updateM4Progress() {
+  document.getElementById('m4Count').textContent = `${m4Patched.size} / ${bugs.length} patched`;
+  if (m4Patched.size === bugs.length) {
+    showStamp(document.getElementById('m4Stamp'), 'ALL 8 PATCHED', 'ok');
+    markMissionDone('m4', 'Mission 04 Bug Hunt');
+  }
+  syncM4FilterUI();
+}
+
+function checkBug(idx) {
+  recordStudyDay();
+  const card = document.querySelector(`#bugs .card[data-bidx="${idx}"]`);
+  const input = card.querySelector(`[data-binput="${idx}"]`);
+  const cleaned = normText(input.value);
+  const stamp = document.getElementById(`bStamp${idx}`);
+  const ans = document.getElementById(`bAns${idx}`);
+  if (!cleaned) {
+    ans.classList.add('open');
+    card.classList.remove('card-miss');
+    card.classList.add('card-ok');
+    showStamp(stamp, 'MODEL LOGGED', 'info');
+    m4Missed.delete(idx);
+    if (!m4Patched.has(idx)) { m4Patched.add(idx); sfx.reveal(); addXP(6); } else { sfx.click(); }
+    updateM4Progress();
+    return;
+  }
+  const hit = bugs[idx][2].some(p => cleaned.includes(p));
+  if (hit) {
+    ans.classList.add('open');
+    card.classList.remove('card-miss');
+    card.classList.add('card-ok');
+    showStamp(stamp, 'PATCHED', 'ok');
+    m4Missed.delete(idx);
+    if (!m4Patched.has(idx)) {
+      m4Patched.add(idx);
+      sfx.good();
+      addXP(8, `+8 XP \u00B7 Message 0${idx + 1} patched!`);
+    } else {
+      sfx.stamp();
+    }
+  } else {
+    card.classList.add('card-miss');
+    showStamp(stamp, 'CHECK AGAIN', 'bad');
+    m4Missed.add(idx);
+    sfx.bad();
+    toast('Bug still active! Check verb agreement or double negatives.');
+  }
+  updateM4Progress();
+}
+
+document.getElementById('bugs').addEventListener('click', e => {
+  const chk = e.target.closest('[data-bcheck]');
+  if (chk) { checkBug(Number(chk.dataset.bcheck)); return; }
+  const rev = e.target.closest('[data-brev]');
+  if (rev) {
+    const idx = Number(rev.dataset.brev);
+    const ans = document.getElementById(`bAns${idx}`);
+    const card = rev.closest('.card');
+    const opened = ans.classList.toggle('open');
+    rev.innerHTML = opened ? '&#128584; Hide Cambridge Model' : '&#128065;&#65039; Reveal Cambridge Model';
+    if (opened) {
+      card.classList.remove('card-miss');
+      card.classList.add('card-ok');
+      showStamp(document.getElementById(`bStamp${idx}`), 'PATCHED', 'info');
+      m4Missed.delete(idx);
+      if (!m4Patched.has(idx)) { m4Patched.add(idx); sfx.reveal(); addXP(6); } else { sfx.click(); }
+      updateM4Progress();
+    } else {
+      sfx.click();
+    }
+  }
 });
+
+document.getElementById('bugs').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('[data-binput]')) {
+    e.preventDefault();
+    checkBug(Number(e.target.dataset.binput));
+  }
+});
+
+document.getElementById('m4RetryMissed').addEventListener('click', () => {
+  if (!m4Missed.size) { m4FilterMissed = false; syncM4FilterUI(); return; }
+  m4FilterMissed = true;
+  m4Missed.forEach(idx => {
+    const inp = document.querySelector(`[data-binput="${idx}"]`);
+    if (inp) inp.value = '';
+  });
+  syncM4FilterUI();
+  sfx.click();
+  const first = [...m4Missed][0];
+  const firstInp = document.querySelector(`[data-binput="${first}"]`);
+  if (firstInp) firstInp.focus();
+});
+
+document.getElementById('m4ShowAll').addEventListener('click', () => {
+  m4FilterMissed = false;
+  syncM4FilterUI();
+  sfx.click();
+});
+
 document.addEventListener('input', e => { if (e.target.matches('input.guess-input')) sfx.type(); });
 
-/* ========== MISSION 5 · SPEED TRIAL ========== */
+/* ========== MISSION 5 · SPEED TRIAL + RETRY MISSED CHECKS ========== */
 const quiz = [
-  ['🚪 ___ is at the door. Can you open it?', ['Somebody', 'Anybody', 'Nobody'], 0, 'Positive sentence about a real, unknown person → some-.'],
-  ['📱 I looked ___ for my phone, but I couldn\'t find it.', ['anywhere', 'everywhere', 'nowhere'], 1, 'Every place possible → everywhere.'],
-  ['🥤 Would you like ___ to drink?', ['anything', 'nothing', 'something'], 2, 'Offers use some- even in questions.'],
-  ['🧠 Everybody ___ the answer to that one.', ['know', 'knows', 'are knowing'], 1, 'Every- words take a singular verb.'],
-  ['🍕 There\'s ___ in the fridge. Let\'s order pizza.', ['nothing', 'anything', 'something'], 0, 'Positive verb (is) + no- word = empty fridge.'],
-  ['📞 Did ___ call me while I was out?', ['no one', 'anyone', 'someone'], 1, 'Neutral question → any-.'],
-  ['🏫 It\'s my first day. I don\'t know ___ here.', ['nobody', 'somebody', 'anybody'], 2, 'Negative verb (don\'t) + any-.'],
-  ['🌴 Let\'s go ___ quiet to talk.', ['somewhere', 'anywhere', 'nowhere'], 0, 'A suggestion → some-.'],
-  ['💺 The bus is empty, so you can sit ___ you like.', ['somewhere', 'anywhere', 'nowhere'], 1, 'any- = it doesn\'t matter which.'],
-  ['🎉 I can\'t believe it: ___ remembered my birthday!', ['everybody', 'anybody', 'nothing'], 0, 'All the people → everybody (+ singular verb).']
+  ['\u{1F6AA} ___ is at the door. Can you open it?', ['Somebody', 'Anybody', 'Nobody'], 0, 'Positive sentence about a real, unknown person -> some-.'],
+  ['\u{1F4F1} I looked ___ for my phone, but I couldn\'t find it.', ['anywhere', 'everywhere', 'nowhere'], 1, 'Every place possible -> everywhere.'],
+  ['\u{1F964} Would you like ___ to drink?', ['anything', 'nothing', 'something'], 2, 'Offers use some- even in questions.'],
+  ['\u{1F9E0} Everybody ___ the answer to that one.', ['know', 'knows', 'are knowing'], 1, 'Every- words take a singular verb.'],
+  ['\u{1F355} There\'s ___ in the fridge. Let\'s order pizza.', ['nothing', 'anything', 'something'], 0, 'Positive verb (is) + no- word = empty fridge.'],
+  ['\u{1F4DE} Did ___ call me while I was out?', ['no one', 'anyone', 'someone'], 1, 'Neutral question -> any-.'],
+  ['\u{1F3EB} It\'s my first day. I don\'t know ___ here.', ['nobody', 'somebody', 'anybody'], 2, 'Negative verb (don\'t) + any-.'],
+  ['\u{1F334} Let\'s go ___ quiet to talk.', ['somewhere', 'anywhere', 'nowhere'], 0, 'A suggestion -> some-.'],
+  ['\u{1F4BA} The bus is empty, so you can sit ___ you like.', ['somewhere', 'anywhere', 'nowhere'], 1, 'any- = it doesn\'t matter which.'],
+  ['\u{1F389} I can\'t believe it: ___ remembered my birthday!', ['everybody', 'anybody', 'nothing'], 0, 'All the people -> everybody (+ singular verb).']
 ];
-let qi = 0, score = 0;
-function showQ() {
-  const [q, o] = quiz[qi];
-  document.getElementById('qcount').textContent = `${qi + 1} / ${quiz.length}`;
-  document.getElementById('qq').textContent = q; document.getElementById('qwhy').textContent = '';
-  document.getElementById('qnext').style.display = 'none';
-  document.getElementById('qo').innerHTML = o.map((t, i) => `<button class="opt" data-i="${i}">${t}</button>`).join('');
+let quizQueue = quiz.map((_, i) => i);
+let missedQuiz = new Set();
+let retryMode = false;
+let qi = 0;
+let score = 0;
+let qAnswered = false;
+
+function syncQuizFilterButtons() {
+  const retryBtn = document.getElementById('qRetryMissed');
+  const fullBtn = document.getElementById('qFullTrial');
+  const modePill = document.getElementById('m5Mode');
+  retryBtn.style.display = missedQuiz.size > 0 ? 'inline-flex' : 'none';
+  retryBtn.textContent = `\u21BA Retry Missed Checks (${missedQuiz.size})`;
+  fullBtn.style.display = retryMode ? 'inline-flex' : 'none';
+  modePill.textContent = retryMode ? `RETRY MISSED (${quizQueue.length})` : 'FULL TRIAL';
 }
-document.getElementById('qo').addEventListener('click', e => {
-  const b = e.target.closest('.opt'); if (!b || b.disabled) return;
-  const [, , right, why] = quiz[qi], all = document.querySelectorAll('.opt');
-  all.forEach(x => x.disabled = true); all[right].classList.add('right');
-  if (+b.dataset.i === right) { score++; sfx.good(); addXP(10, '+10 XP · Correct!'); } else { b.classList.add('wrong'); sfx.bad(); }
+
+function showQ() {
+  qAnswered = false;
+  const realIdx = quizQueue[qi];
+  const [q, o] = quiz[realIdx];
+  document.getElementById('qcount').textContent = `${qi + 1} / ${quizQueue.length}`;
+  document.getElementById('qscore').textContent = `Score: ${score}`;
+  document.getElementById('qq').textContent = q;
+  const whyEl = document.getElementById('qwhy');
+  whyEl.textContent = '';
+  whyEl.classList.remove('open');
+  document.getElementById('qnext').style.display = 'none';
+  const stampEl = document.getElementById('qStamp');
+  stampEl.className = 'verdict-stamp';
+  stampEl.textContent = '';
+  document.getElementById('qo').innerHTML = o.map((t, i) =>
+    `<button type="button" class="opt" data-i="${i}"><span>${t}</span><span class="keycap">${i + 1}</span></button>`
+  ).join('');
+  syncQuizFilterButtons();
+}
+
+function answerQuiz(idx) {
+  if (qAnswered) return;
+  const all = document.querySelectorAll('#qo .opt');
+  const b = all[idx];
+  if (!b || b.disabled) return;
+  qAnswered = true;
+  recordStudyDay();
+  const realIdx = quizQueue[qi];
+  const [, , right, why] = quiz[realIdx];
+  all.forEach(x => x.disabled = true);
+  all[right].classList.add('right');
+
+  if (idx === right) {
+    score++;
+    missedQuiz.delete(realIdx);
+    sfx.good();
+    showStamp(document.getElementById('qStamp'), 'TARGET HIT', 'ok');
+    addXP(10, '+10 XP \u00B7 Correct!');
+    if (!retryMode && score > bestTrialScore) bestTrialScore = score;
+  } else {
+    b.classList.add('wrong');
+    missedQuiz.add(realIdx);
+    sfx.bad();
+    showStamp(document.getElementById('qStamp'), 'SIGNAL LOST', 'bad');
+  }
+
   document.getElementById('qscore').textContent = 'Score: ' + score;
-  document.getElementById('qwhy').textContent = '💡 ' + why;
-  const nx = document.getElementById('qnext'); nx.style.display = 'inline-block';
-  nx.textContent = qi < quiz.length - 1 ? 'NEXT ▶' : `FINAL SCORE: ${score}/10 ↻`;
+  const whyEl = document.getElementById('qwhy');
+  whyEl.textContent = '\u{1F4A1} ' + why;
+  whyEl.classList.add('open');
+
+  const nx = document.getElementById('qnext');
+  nx.style.display = 'inline-flex';
+  if (qi < quizQueue.length - 1) {
+    nx.textContent = 'NEXT \u25B6 [Enter]';
+  } else {
+    markMissionDone('m5', 'Mission 05 Speed Trial');
+    if (retryMode && missedQuiz.size === 0) {
+      showStamp(document.getElementById('qStamp'), 'ALL MISSED CLEARED', 'ok');
+      sfx.fanfare();
+      nx.textContent = 'FULL TRIAL \u21BA';
+    } else {
+      nx.textContent = `FINAL SCORE: ${score}/${quizQueue.length} \u21BA`;
+    }
+  }
+  updateDossierProgress();
+  syncQuizFilterButtons();
+}
+
+document.getElementById('qo').addEventListener('click', e => {
+  const b = e.target.closest('.opt');
+  if (!b || b.disabled) return;
+  answerQuiz(Number(b.dataset.i));
 });
-document.getElementById('qnext').onclick = () => {
+
+function advanceQuiz() {
   sfx.click();
-  if (qi < quiz.length - 1) { qi++; } else { if (score >= 8) sfx.fanfare(); qi = 0; score = 0; document.getElementById('qscore').textContent = 'Score: 0'; }
+  if (qi < quizQueue.length - 1) {
+    qi++;
+    showQ();
+    return;
+  }
+  if (!retryMode && score >= 8) sfx.fanfare();
+  if (retryMode && missedQuiz.size > 0) {
+    quizQueue = [...missedQuiz];
+    qi = 0;
+    score = 0;
+  } else {
+    retryMode = false;
+    quizQueue = quiz.map((_, i) => i);
+    qi = 0;
+    score = 0;
+  }
   showQ();
-};
+}
+
+document.getElementById('qnext').addEventListener('click', advanceQuiz);
+
+document.getElementById('qRetryMissed').addEventListener('click', () => {
+  if (!missedQuiz.size) return;
+  sfx.stamp();
+  retryMode = true;
+  quizQueue = [...missedQuiz];
+  qi = 0;
+  score = 0;
+  showQ();
+  toast(`Filtered to ${quizQueue.length} missed check${quizQueue.length === 1 ? '' : 's'}.`);
+});
+
+document.getElementById('qFullTrial').addEventListener('click', () => {
+  sfx.click();
+  retryMode = false;
+  quizQueue = quiz.map((_, i) => i);
+  qi = 0;
+  score = 0;
+  showQ();
+});
+
 showQ();
 
 /* ========== MISSION 6 · INTERROGATION ========== */
@@ -676,39 +1583,442 @@ const qs = [
   'Describe a time when nothing went to plan.'
 ];
 let lastQ = -1;
-document.getElementById('spin').onclick = () => {
-  const el = document.getElementById('iq'); let n = 0;
+const exploredQs = new Set();
+
+function showInterrogationQ(idx) {
+  lastQ = idx;
+  exploredQs.add(idx);
+  const el = document.getElementById('iq');
+  el.textContent = '';
+  const span = document.createElement('span');
+  span.textContent = qs[idx];
+  el.appendChild(span);
+  document.getElementById('m6Count').textContent = `${exploredQs.size} / ${qs.length} prompts explored`;
+}
+
+document.getElementById('spin').addEventListener('click', () => {
+  const pool = qs.map((_, i) => i).filter(i => i !== lastQ);
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  if (prefersReducedMotion()) {
+    showInterrogationQ(pick);
+    sfx.reveal();
+    addXP(5);
+    return;
+  }
+  let n = 0;
   const roll = setInterval(() => {
-    let r; do { r = Math.floor(Math.random() * qs.length); } while (r === lastQ);
-    el.innerHTML = `<span>${qs[r]}</span>`; tone(400 + n * 40, .04, 'square', .05);
-    if (++n > 14) { clearInterval(roll); lastQ = r; sfx.reveal(); addXP(5); }
-  }, 70);
-};
-document.getElementById('itGo').onclick = () => timer(document.getElementById('it'), 45);
+    const r = Math.floor(Math.random() * qs.length);
+    const el = document.getElementById('iq');
+    el.textContent = qs[r];
+    tone(420 + n * 35, .035, 'triangle', .045);
+    if (++n > 10) {
+      clearInterval(roll);
+      showInterrogationQ(pick);
+      sfx.reveal();
+      addXP(5);
+    }
+  }, 60);
+});
+
+document.getElementById('m6Log').addEventListener('click', () => {
+  sfx.stamp();
+  showStamp(document.getElementById('m6Stamp'), 'INTERROGATION LOGGED', 'ok');
+  const first = !clearedMissions.has('m6');
+  markMissionDone('m6', 'Mission 06 Interrogation Room');
+  if (first) addXP(20, '+20 XP \u00B7 Interrogation answer logged!');
+  else toast('Spoken answer logged!');
+});
 
 /* ========== MISSION 7 · ROLE-PLAY TICKS ========== */
+let roleCount = 0;
 const tick = (id, words) => {
   const box = document.getElementById(id);
-  box.innerHTML = words.map(w => `<button class="chip">${w}</button>`).join('');
-  box.addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c || c.classList.contains('on')) return; c.classList.add('on'); sfx.good(); addXP(6, `+6 XP · "${c.textContent}" deployed`); });
+  box.innerHTML = words.map(w => `<button type="button" class="chip" aria-pressed="false">${w}</button>`).join('');
+  box.addEventListener('click', e => {
+    const c = e.target.closest('.chip');
+    if (!c) return;
+    const on = c.classList.toggle('on');
+    c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    roleCount = document.querySelectorAll('#m7 .chip.on').length;
+    document.getElementById('m7Count').textContent = `${roleCount} / 10 deployed`;
+    if (on) {
+      sfx.stamp();
+      if (!c.dataset.scored) {
+        c.dataset.scored = '1';
+        addXP(6, `+6 XP \u00B7 "${c.textContent}" deployed`);
+      }
+      if (roleCount >= 4) {
+        showStamp(document.getElementById('m7Stamp'), 'COVER HELD', 'ok');
+        markMissionDone('m7', 'Mission 07 Undercover Role-Play');
+      }
+    } else {
+      sfx.click();
+    }
+  });
 };
 tick('tickV', ['nowhere', 'somebody', 'anything', 'everybody', 'nothing', 'everywhere']);
 tick('tickG', ['anywhere', 'anyone', 'something', 'everything']);
 
-/* ========== FINAL · CONFETTI ========== */
+/* ========== MISSION JUMP DRAWER + REPLAY + STUDY NOTES ========== */
+const drawerEl = document.getElementById('missionDrawer');
+const drawerBackdrop = document.getElementById('drawerBackdrop');
+const drawerOpenBtn = document.getElementById('drawerOpenBtn');
+const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+
+function openMissionDrawer() {
+  if (!drawerEl || !drawerEl.hidden) return;
+  renderMissionDrawer();
+  drawerEl.hidden = false;
+  if (drawerBackdrop) drawerBackdrop.hidden = false;
+  if (drawerOpenBtn) drawerOpenBtn.setAttribute('aria-expanded', 'true');
+  sfx.click();
+  if (drawerCloseBtn) drawerCloseBtn.focus();
+}
+
+function closeMissionDrawer(restoreFocus) {
+  if (!drawerEl || drawerEl.hidden) return;
+  drawerEl.hidden = true;
+  if (drawerBackdrop) drawerBackdrop.hidden = true;
+  if (drawerOpenBtn) {
+    drawerOpenBtn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) drawerOpenBtn.focus();
+  }
+}
+
+function replayMission(id) {
+  clearedMissions.delete(id);
+  if (id === 'm0') {
+    m0Used.clear();
+    document.querySelectorAll('#m0Drops [data-drop]').forEach(b => {
+      b.classList.remove('on');
+      b.setAttribute('aria-pressed', 'false');
+      delete b.dataset.scored;
+    });
+    document.getElementById('m0Count').textContent = `0 / ${m0Words.length} pronouns dropped`;
+    const st = document.getElementById('m0Stamp');
+    if (st) { st.className = 'verdict-stamp'; st.textContent = ''; }
+  } else if (id === 'm1') {
+    m1Decoded.clear();
+    m1Missed.clear();
+    m1FilterMissed = false;
+    document.querySelectorAll('#riddles .card').forEach((card, i) => {
+      card.classList.remove('card-ok', 'card-miss', 'is-hidden');
+      const inp = card.querySelector(`[data-rinput="${i}"]`);
+      if (inp) inp.value = '';
+      const ans = document.getElementById(`rAns${i}`);
+      if (ans) ans.classList.remove('open');
+      const rev = card.querySelector(`[data-rrev="${i}"]`);
+      if (rev) rev.innerHTML = '&#128065;&#65039; Reveal Answer';
+      const st = document.getElementById(`rStamp${i}`);
+      if (st) { st.className = 'verdict-stamp'; st.textContent = ''; }
+    });
+    const ms = document.getElementById('m1Stamp');
+    if (ms) { ms.className = 'verdict-stamp'; ms.textContent = ''; }
+    updateM1Progress();
+  } else if (id === 'm2') {
+    sp = null; ss = null; found.clear();
+    document.querySelectorAll('#pre .chip, #suf .chip').forEach(c => {
+      c.classList.remove('on', 'on2');
+      c.setAttribute('aria-pressed', 'false');
+    });
+    document.getElementById('built').innerHTML = '? + ?<small>Choose two parts</small>';
+    document.getElementById('foundList').innerHTML = '';
+    document.getElementById('m2Count').textContent = '0 / 16 built';
+    const ms = document.getElementById('m2Stamp');
+    if (ms) { ms.className = 'verdict-stamp'; ms.textContent = ''; }
+  } else if (id === 'm3') {
+    m3Checked = 0;
+    document.querySelectorAll('#rules .cell-btn').forEach(c => {
+      c.classList.remove('done', 'y', 'n');
+      c.textContent = '?';
+    });
+    document.getElementById('m3Count').textContent = '0 / 12 checked';
+    const ms = document.getElementById('m3Stamp');
+    if (ms) { ms.className = 'verdict-stamp'; ms.textContent = ''; }
+  } else if (id === 'm4') {
+    m4Patched.clear();
+    m4Missed.clear();
+    m4FilterMissed = false;
+    document.querySelectorAll('#bugs .card').forEach((card, i) => {
+      card.classList.remove('card-ok', 'card-miss', 'is-hidden');
+      const inp = card.querySelector(`[data-binput="${i}"]`);
+      if (inp) inp.value = '';
+      const ans = document.getElementById(`bAns${i}`);
+      if (ans) ans.classList.remove('open');
+      const rev = card.querySelector(`[data-brev="${i}"]`);
+      if (rev) rev.innerHTML = '&#128065;&#65039; Reveal Cambridge Model';
+      const st = document.getElementById(`bStamp${i}`);
+      if (st) { st.className = 'verdict-stamp'; st.textContent = ''; }
+    });
+    const ms = document.getElementById('m4Stamp');
+    if (ms) { ms.className = 'verdict-stamp'; ms.textContent = ''; }
+    updateM4Progress();
+  } else if (id === 'm5') {
+    missedQuiz.clear();
+    retryMode = false;
+    quizQueue = quiz.map((_, i) => i);
+    qi = 0;
+    score = 0;
+    showQ();
+  } else if (id === 'm6') {
+    exploredQs.clear();
+    lastQ = -1;
+    document.getElementById('iq').innerHTML = '<span>Press SPIN to pull an interrogation question...</span>';
+    document.getElementById('m6Count').textContent = `0 / ${qs.length} prompts explored`;
+    const ms = document.getElementById('m6Stamp');
+    if (ms) { ms.className = 'verdict-stamp'; ms.textContent = ''; }
+  } else if (id === 'm7') {
+    roleCount = 0;
+    document.querySelectorAll('#m7 .chip').forEach(c => {
+      c.classList.remove('on');
+      c.setAttribute('aria-pressed', 'false');
+      delete c.dataset.scored;
+    });
+    document.getElementById('m7Count').textContent = '0 / 10 deployed';
+    const ms = document.getElementById('m7Stamp');
+    if (ms) { ms.className = 'verdict-stamp'; ms.textContent = ''; }
+  }
+  updateDossierProgress();
+}
+
+function buildStudyNotes() {
+  const lines = [
+    'OPERATION NOBODY: INDEFINITE PRONOUNS STUDY NOTES',
+    `Agent: ${currentAgent} | Rank: ${getRank(clearedMissions.size, xp)}`,
+    `Progress: ${clearedMissions.size}/8 missions cleared | XP: ${xp}/${XPMAX} (Personal Best: ${bestXp} XP) | Speed Trial Best: ${bestTrialScore}/${quiz.length}`,
+    '',
+    'CORE FORMULAS:',
+    '- Word Machine: SOME- / ANY- / NO- / EVERY- + -body / -one (person) | -thing (object/idea) | -where (place). Note: "no one" is two words.',
+    '- Singular Verb Rule: Everybody / Nobody / Someone / Anyone + singular verb (is, has, knows, was).',
+    '- No Double Negatives: NO- word + positive verb = NOT + ANY- word (e.g. "I have nothing to say" = "I do not have anything to say").',
+    '- Exceptions: SOME- in polite offers/requests ("Would you like something to drink?"); ANY- in positive sentences meaning "it does not matter which" ("Sit anywhere").'
+  ];
+  if (m1Missed.size > 0) {
+    lines.push('', 'MISSED RIDDLES TO REVIEW:');
+    [...m1Missed].forEach(i => {
+      const q = riddles[i][0].replace(/<[^>]+>/g, '');
+      const a = riddles[i][1].replace(/<[^>]+>/g, '').replace(/&#\d+;/g, '').trim();
+      lines.push(`- Riddle 0${i + 1}: ${q} -> ${a}`);
+    });
+  }
+  if (m4Missed.size > 0) {
+    lines.push('', 'CORRUPTED BUGS TO REVIEW:');
+    [...m4Missed].forEach(i => {
+      const fix = bugs[i][1].replace(/<[^>]+>/g, ' ').replace(/&rarr;/g, '->').replace(/\s+/g, ' ').trim();
+      lines.push(`- Bug 0${i + 1}: "${bugs[i][0]}" -> ${fix}`);
+    });
+  }
+  if (missedQuiz.size > 0) {
+    lines.push('', 'SPEED TRIAL CHECKS TO REVIEW:');
+    [...missedQuiz].forEach(i => {
+      const [q, opts, right, why] = quiz[i];
+      lines.push(`- ${q.replace(/^[^\w\s]+\s*/, '')} -> ${opts[right]} (${why})`);
+    });
+  }
+  lines.push('', 'Source: https://garethenglish.com/operation-nobody.html');
+  return lines.join('\n').replace(new RegExp(String.fromCharCode(8212), 'g'), ':');
+}
+
+function buildShareResultText() {
+  const today = getLocalDateKey();
+  const missionIds = ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+  const pips = missionIds.map((id) => (clearedMissions.has(id) ? '🟩' : '⬜')).join('');
+  const lines = [
+    `Operation Nobody | Indefinite Pronouns Mission (${today})`,
+    pips,
+    `Missions: ${clearedMissions.size}/8 | XP: ${xp}/${XPMAX} (Best: ${bestXp} XP) | Speed Trial Best: ${bestTrialScore}/${quiz.length}`,
+    'https://garethenglish.com/operation-nobody.html'
+  ];
+  return lines.join('\n').replace(/\u2014/g, ' - ');
+}
+
+function copyTextSafe(text, triggerBtn, toastMsg) {
+  const successMsg = toastMsg || 'Study notes copied to clipboard!';
+  const finish = (ok) => {
+    if (ok) {
+      sfx.good();
+      toast(successMsg);
+      announce(successMsg);
+      if (triggerBtn) {
+        const orig = triggerBtn.dataset.origLabel || triggerBtn.textContent;
+        triggerBtn.dataset.origLabel = orig;
+        triggerBtn.textContent = '\u2714 Copied!';
+        setTimeout(() => { triggerBtn.textContent = orig; }, 1800);
+      }
+    } else {
+      toast('Could not copy automatically. Please copy manually.');
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => finish(true)).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      ta.remove();
+      finish(ok);
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    ta.remove();
+    finish(ok);
+  }
+}
+
+if (drawerOpenBtn) drawerOpenBtn.addEventListener('click', () => (drawerEl.hidden ? openMissionDrawer() : closeMissionDrawer(true)));
+if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => closeMissionDrawer(true));
+if (drawerBackdrop) drawerBackdrop.addEventListener('click', () => closeMissionDrawer(true));
+
+document.getElementById('drawerList').addEventListener('click', e => {
+  const jumpBtn = e.target.closest('[data-drawer-jump]');
+  if (jumpBtn) {
+    const id = jumpBtn.dataset.drawerJump;
+    closeMissionDrawer(false);
+    sfx.click();
+    const sec = document.getElementById(id);
+    if (sec) {
+      sec.classList.add('show');
+      sec.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      const target = sec.querySelector('button, input, h2');
+      if (target) {
+        if (target.tagName === 'H2' && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+      }
+    }
+    return;
+  }
+  const repBtn = e.target.closest('[data-drawer-replay]');
+  if (repBtn) {
+    const id = repBtn.dataset.drawerReplay;
+    replayMission(id);
+    closeMissionDrawer(false);
+    sfx.stamp();
+    toast(`Mission ${id.replace('m', '0')} reset for replay!`);
+    const sec = document.getElementById(id);
+    if (sec) {
+      sec.classList.add('show');
+      sec.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
+  }
+});
+
+document.getElementById('shareResultBtn').addEventListener('click', function () {
+  copyTextSafe(buildShareResultText(), this, 'Result copied!');
+});
+document.getElementById('drawerShareResultBtn').addEventListener('click', function () {
+  copyTextSafe(buildShareResultText(), this, 'Result copied!');
+});
+document.getElementById('copyNotesBtn').addEventListener('click', function () {
+  copyTextSafe(buildStudyNotes(), this);
+});
+document.getElementById('drawerCopyNotesBtn').addEventListener('click', function () {
+  copyTextSafe(buildStudyNotes(), this);
+});
+document.getElementById('drawerResetProgressBtn').addEventListener('click', () => {
+  try { localStorage.removeItem(BEST_KEY); } catch {}
+  xp = 0;
+  bestXp = 0;
+  bestTrialScore = 0;
+  bestClearedCount = 0;
+  badgeClaimed = false;
+  MISSION_META.forEach(m => { if (m.id !== 'm8') replayMission(m.id); });
+  updateDossierProgress();
+  sfx.click();
+  toast('Saved mission progress and personal best reset.');
+});
+
+/* ========== GLOBAL KEYBOARD SHORTCUTS (M Drawer, Esc, 1-4, Enter, S Mute) ========== */
+function isTypingTarget(el) {
+  return Boolean(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable));
+}
+
+function isInViewport(el) {
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  return r.top < window.innerHeight && r.bottom > 0;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && drawerEl && !drawerEl.hidden) {
+    e.preventDefault();
+    closeMissionDrawer(true);
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (isTypingTarget(document.activeElement)) return;
+
+  if (e.key === 'm' || e.key === 'M') {
+    e.preventDefault();
+    if (drawerEl && drawerEl.hidden) openMissionDrawer();
+    else closeMissionDrawer(true);
+    return;
+  }
+
+  if (e.key === 's' || e.key === 'S') {
+    e.preventDefault();
+    toggleMute(false);
+    return;
+  }
+
+  if (drawerEl && !drawerEl.hidden) return;
+
+  const m5El = document.getElementById('m5');
+  if (e.key >= '1' && e.key <= '4' && (isInViewport(m5El) || m5El.contains(document.activeElement))) {
+    const idx = Number(e.key) - 1;
+    const opts = document.querySelectorAll('#qo .opt');
+    if (opts[idx] && !opts[idx].disabled) {
+      e.preventDefault();
+      answerQuiz(idx);
+    }
+    return;
+  }
+
+  if (e.key === 'Enter' && qAnswered && document.getElementById('qnext').style.display !== 'none') {
+    if (document.activeElement && (document.activeElement.tagName === 'BUTTON' || document.activeElement.tagName === 'A')) return;
+    if (isInViewport(m5El)) {
+      e.preventDefault();
+      advanceQuiz();
+    }
+  }
+});
+
+/* ========== FINAL · CONFETTI & COMPLETION BADGE ========== */
 const cv = document.getElementById('confetti'), cx = cv.getContext('2d');
 function confetti() {
-  cv.width = innerWidth; cv.height = innerHeight;
+  if (prefersReducedMotion()) return;
+  cv.width = innerWidth;
+  cv.height = innerHeight;
   const cols = ['#00ffc8', '#ff2bd6', '#ffc93c', '#ffffff'];
-  const ps = Array.from({ length: 180 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, s: 4 + Math.random() * 6, c: cols[Math.floor(Math.random() * 4)], r: Math.random() * 6 }));
+  const ps = Array.from({ length: 160 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, s: 4 + Math.random() * 6, c: cols[Math.floor(Math.random() * 4)], r: Math.random() * 6 }));
   let f = 0;
   (function draw() {
     cx.clearRect(0, 0, cv.width, cv.height);
     ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += .1; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); });
-    if (++f < 260) requestAnimationFrame(draw); else cx.clearRect(0, 0, cv.width, cv.height);
+    if (++f < 220) requestAnimationFrame(draw); else cx.clearRect(0, 0, cv.width, cv.height);
   })();
 }
-document.getElementById('finish').onclick = () => { sfx.fanfare(); confetti(); addXP(50, `🏆 Agent ${currentAgent} · Operation Nobody complete!`); };
+
+document.getElementById('finish').addEventListener('click', () => {
+  badgeClaimed = true;
+  sfx.fanfare();
+  confetti();
+  showStamp(document.getElementById('finalStamp'), 'CLEARED \u00B7 OPERATION NOBODY', 'ok');
+  addXP(50, `\u{1F3C6} Agent ${currentAgent} \u00B7 Operation Nobody complete!`);
+});
+
+loadBestProgress();
+updateDossierProgress();
 </script>
   <script src="analytics.min.js?v=14" defer></script>
 </body>

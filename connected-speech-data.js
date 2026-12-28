@@ -38,6 +38,22 @@
       title: 'Act IV · C1 Stress-Timing & Schwa /ə/ Valleys',
       cefr: 'C1 / C2',
       description: 'Deliver high-scoring Cambridge inversions, concessive pivots, and conditionals with steady rhythmic beats and relaxed weak syllables.'
+    },
+    {
+      act: 5,
+      id: 'act5',
+      shortTitle: 'Academic & Media',
+      title: 'Act V · Rapid Academic & Media Delivery (C2 Mastery)',
+      cefr: 'C2',
+      description: 'Handle rapid lecture-hall and broadcast English with yod-coalescence, labial assimilation, intrusive /r/, cluster elision, catenation, and consecutive schwa weak forms.'
+    },
+    {
+      act: 6,
+      id: 'act6',
+      shortTitle: 'UK & Irish Rapid',
+      title: 'Act VI · Real-World UK & Irish Rapid Speech (C2 Ear Training)',
+      cefr: 'C2',
+      description: 'Decode fast everyday British and Northern Irish speech featuring semi-modal reductions, schwa cascades, clause-boundary linking /r/, cluster stop drops, spontaneous yod-coalescence, and weak auxiliary chains.'
     }
   ];
 
@@ -554,7 +570,7 @@
       weakIpa: '/wi wɔːkt pɑːs ði əʊl pəʊst ˈɒfɪs lɑːs naɪt/',
       phoneticRespelling: 'wee WAWKT pahs thee ohl pohs-TOFF-is lahs NYT',
       formula: 'C1 + /t, d/ + C2 -> drop middle /t, d/ · Final /t/ + Vowel -> link forward',
-      belfastNote: 'Look at the middle stops: "pas(t) the", "ol(d) post", "las(t) night". When /t/ or /d/ sits squeezed between two consonants, fluent British speakers drop it cleanly — yet the /t/ in "post office" stays alive because "office" opens with a vowel.',
+      belfastNote: 'Look at the middle stops: "pas(t) the", "ol(d) post", "las(t) night". When /t/ or /d/ sits squeezed between two consonants, fluent British speakers drop it cleanly, yet the /t/ in "post office" stays alive because "office" opens with a vowel.',
       segments: [
         { text: 'We', role: 'weak', ipa: '/wi/' },
         { text: 'WALKED', role: 'stress', ipa: '/wɔːkt/' },
@@ -1048,8 +1064,926 @@
         { text: 'FUN-ding', role: 'stress', pos: 0.39, amp: 0.95 },
         { text: 'thuh PROJ-ekt wuhd STAWL', role: 'stress', pos: 0.76, amp: 0.93 }
       ]
+    },
+
+    /* ===== ACT V: RAPID ACADEMIC & MEDIA DELIVERY (C2 MASTERY) ===== */
+    {
+      id: 'cs25',
+      num: '25',
+      act: 5,
+      actTitle: acts[4].title,
+      cefr: 'C2',
+      title: '25. Panel Yod-Coalescence ("wuh-juh ad-MIT-chuh")',
+      context: 'Radio Panel Debate · Pressing a policy guest at broadcast pace without sounding clipped.',
+      audioSrc: null,
+      audioMode: 'prosody_synth',
+      synthProfile: { durationSec: 2.75, baseHz: 162, intonation: 'rising_question' },
+      writtenText: 'Would you admit your first draft was a little rushed?',
+      targetFeature: 'Yod-coalescence ("Would you" /wʊdʒə/, "admit your" /ədˈmɪtʃə/) + /t/ elision + weak "was a"',
+      weakIpa: '/wʊdʒə ədˈmɪtʃə fɜːs drɑːft wəz ə ˈlɪtl rʌʃt/',
+      phoneticRespelling: 'wuh-juh ad-MIT-chuh FER(st) DRAFT wuhz-uh LIT-uhl RUSHT',
+      formula: 'Would you (/wʊdʒə/) + ad-MIT + your (/tʃə/) + firs(t) DRAFT + was a (/wəz ə/) + LIT-tle RUSHED',
+      belfastNote: 'Listen to any BBC Radio 4 morning interview and you will hear /d/ + /j/ blend straight into /dʒ/ ("wuh-juh") and /t/ + /j/ into /tʃ/ ("ad-MIT-chuh"). Drop the /t/ in "firs(t) draft" and glide through "was a" so the question sounds poised rather than stiff.',
+      segments: [
+        { text: 'Would you', role: 'weak', ipa: '/wʊdʒə/' },
+        { text: 'adMIT', role: 'stress', ipa: '/ədˈmɪt/' },
+        { text: 'your', role: 'weak', ipa: '/tʃə/' },
+        { text: 'firs(t)', role: 'stress', ipa: '/fɜːs/' },
+        { text: 'DRAFT', role: 'stress', ipa: '/drɑːft/' },
+        { text: 'was a', role: 'weak', ipa: '/wəz ə/' },
+        { text: 'LITtle', role: 'stress', ipa: '/ˈlɪtl/' },
+        { text: 'RUSHED?', role: 'stress', ipa: '/rʌʃt/' }
+      ],
+      peaks: [
+        { pos: 0.22, amp: 0.94, label: 'ad-MIT' },
+        { pos: 0.45, amp: 0.95, label: 'FIRST DRAFT' },
+        { pos: 0.72, amp: 0.90, label: 'LIT-tle' },
+        { pos: 0.89, amp: 0.93, label: 'RUSHED' }
+      ],
+      valleys: [
+        { pos: 0.08, label: 'Would you /wʊdʒə/' },
+        { pos: 0.31, label: 'your /tʃə/' },
+        { pos: 0.60, label: 'was a /wəz ə/' }
+      ],
+      rhythmChunks: [
+        { text: 'wuh-juh', role: 'weak', pos: 0.08, amp: 0.28 },
+        { text: 'ad-MIT-chuh', role: 'stress', pos: 0.22, amp: 0.94 },
+        { text: 'FER(st) DRAFT', role: 'stress', pos: 0.45, amp: 0.95 },
+        { text: 'wuhz-uh LIT-uhl RUSHT?', role: 'stress', pos: 0.80, amp: 0.93 }
+      ]
+    },
+    {
+      id: 'cs26',
+      num: '26',
+      act: 5,
+      actTitle: acts[4].title,
+      cefr: 'C2',
+      title: '26. Double Intrusive /r/ ("DAta-r-on MEdia-r-INfluence")',
+      context: 'University Lecture & Broadcast Analysis · Joining open-vowel nouns smoothly without glottal breaks.',
+      audioSrc: null,
+      audioMode: 'prosody_synth',
+      synthProfile: { durationSec: 2.85, baseHz: 156, intonation: 'broadcast_fall' },
+      writtenText: 'The data on media influence is far from settled.',
+      targetFeature: 'Double intrusive /r/ ("data-r-on", "media-r-influence") + weak valleys ("the", "is", "from")',
+      weakIpa: '/ðə ˈdeɪtər ɒn ˈmiːdiər ˈɪnflʊəns ɪz fɑː frəm ˈsetld/',
+      phoneticRespelling: 'thuh DAY-tuh-ron MEE-dee-uh-RIN-floo-uhns iz FAH fruhm SET-uhld',
+      formula: 'The (/ðə/) + DA-ta ◡ /r/ ◡ on + ME-dia ◡ /r/ ◡ IN-fluence + is (/ɪz/) + FAR + from (/frəm/) + SET-tled',
+      belfastNote: 'Neither "data" nor "media" ends with a written letter r, yet non-rhotic British lecturers slip a light intrusive /r/ between both final schwas and the following vowels. Keep "is" and "from" quiet so the closing judgement lands cleanly.',
+      segments: [
+        { text: 'The', role: 'weak', ipa: '/ðə/' },
+        { text: 'DAta', role: 'stress', ipa: '/ˈdeɪtə/' },
+        { text: '-r-on', role: 'weak', ipa: '/rɒn/' },
+        { text: 'MEdia', role: 'stress', ipa: '/ˈmiːdiə/' },
+        { text: '-r-INfluence', role: 'stress', ipa: '/ˈrɪnflʊəns/' },
+        { text: 'is', role: 'weak', ipa: '/ɪz/' },
+        { text: 'FAR', role: 'stress', ipa: '/fɑː/' },
+        { text: 'from', role: 'weak', ipa: '/frəm/' },
+        { text: 'SETtled.', role: 'stress', ipa: '/ˈsetld/' }
+      ],
+      peaks: [
+        { pos: 0.16, amp: 0.93, label: 'DA-ta' },
+        { pos: 0.36, amp: 0.91, label: 'ME-dia' },
+        { pos: 0.52, amp: 0.95, label: 'IN-flu-ence' },
+        { pos: 0.72, amp: 0.92, label: 'FAR' },
+        { pos: 0.89, amp: 0.90, label: 'SET-tled' }
+      ],
+      valleys: [
+        { pos: 0.05, label: 'The /ðə/' },
+        { pos: 0.26, label: '-r-on /rɒn/' },
+        { pos: 0.63, label: 'is /ɪz/' },
+        { pos: 0.80, label: 'from /frəm/' }
+      ],
+      rhythmChunks: [
+        { text: 'thuh DAY-tuh-ron', role: 'stress', pos: 0.17, amp: 0.93 },
+        { text: 'MEE-dee-uh-RIN-floo-uhns', role: 'stress', pos: 0.44, amp: 0.95 },
+        { text: 'iz', role: 'weak', pos: 0.63, amp: 0.25 },
+        { text: 'FAR fruhm SET-uhld', role: 'stress', pos: 0.81, amp: 0.92 }
+      ]
+    },
+    {
+      id: 'cs27',
+      num: '27',
+      act: 5,
+      actTitle: acts[4].title,
+      cefr: 'C2',
+      title: '27. Consecutive Schwa Signpost ("uhz-uh MAT-uh-ruhv FAKT")',
+      context: 'Lecture Hall Signposting & Panel Rebuttal · Pivoting swiftly onto empirical evidence.',
+      audioSrc: null,
+      audioMode: 'prosody_synth',
+      synthProfile: { durationSec: 2.9, baseHz: 158, intonation: 'lecture_pivot' },
+      writtenText: 'As a matter of fact, the figures point to reform.',
+      targetFeature: 'Consecutive schwa cascade (/əz ə ˈmætər əv/) + linking /r/ + weak "the" & "to"',
+      weakIpa: '/əz ə ˈmætər əv fækt ðə ˈfɪɡəz pɔɪnt tə rɪˈfɔːm/',
+      phoneticRespelling: 'uhz-uh MAT-uh-ruhv FAKT · thuh FIG-uhz POINT tuh rih-FAWM',
+      formula: 'As a (/əz ə/) + MAT-ter ◡ /r/ ◡ of (/əv/) + FACT · the (/ðə/) + FIG-ures POINT + to (/tə/) + re-FORM',
+      belfastNote: 'Look at how four reduced syllables wrap around "MAT-" and "FACT": "as", "a", "-er", and "of" all soften to schwa while a light linking /r/ joins "matter of". Keep the opening brisk so "FIG-ures", "POINT", and "re-FORM" carry the argument.',
+      segments: [
+        { text: 'As a', role: 'weak', ipa: '/əz ə/' },
+        { text: 'MATter', role: 'stress', ipa: '/ˈmætə/' },
+        { text: '-r-of', role: 'weak', ipa: '/rəv/' },
+        { text: 'FACT,', role: 'stress', ipa: '/fækt/' },
+        { text: 'the', role: 'weak', ipa: '/ðə/' },
+        { text: 'FIGures', role: 'stress', ipa: '/ˈfɪɡəz/' },
+        { text: 'POINT', role: 'stress', ipa: '/pɔɪnt/' },
+        { text: 'to', role: 'weak', ipa: '/tə/' },
+        { text: 'reFORM.', role: 'stress', ipa: '/rɪˈfɔːm/' }
+      ],
+      peaks: [
+        { pos: 0.18, amp: 0.93, label: 'MAT-ter' },
+        { pos: 0.36, amp: 0.95, label: 'FACT' },
+        { pos: 0.59, amp: 0.92, label: 'FIG-ures' },
+        { pos: 0.74, amp: 0.90, label: 'POINT' },
+        { pos: 0.90, amp: 0.94, label: 're-FORM' }
+      ],
+      valleys: [
+        { pos: 0.06, label: 'As a /əz ə/' },
+        { pos: 0.27, label: '-r-of /rəv/' },
+        { pos: 0.48, label: 'pause + the /ðə/' },
+        { pos: 0.81, label: 'to /tə/' }
+      ],
+      rhythmChunks: [
+        { text: 'uhz-uh MAT-uh-ruhv', role: 'stress', pos: 0.18, amp: 0.93 },
+        { text: 'FAKT,', role: 'stress', pos: 0.36, amp: 0.95 },
+        { text: 'thuh', role: 'weak', pos: 0.48, amp: 0.24 },
+        { text: 'FIG-uhz POINT tuh rih-FAWM', role: 'stress', pos: 0.74, amp: 0.94 }
+      ]
+    },
+    {
+      id: 'cs28',
+      num: '28',
+      act: 5,
+      actTitle: acts[4].title,
+      cefr: 'C2',
+      title: '28. Broadcast Labial Assimilation ("TEM puh-SENT")',
+      context: 'Evening News Bulletin · Delivering economic headlines at rapid British broadcast pace.',
+      audioSrc: null,
+      audioMode: 'prosody_synth',
+      synthProfile: { durationSec: 3.05, baseHz: 152, intonation: 'broadcast_fall' },
+      writtenText: 'Ten per cent of councils face a budget shortfall next month.',
+      targetFeature: 'Regressive labial assimilation ("Ten per" /tem pə/) + catenation ("face_a") + /t/ elision ("nex(t) month")',
+      weakIpa: '/tem pəˈsent əv ˈkaʊnslz feɪs ə ˈbʌdʒɪt ˈʃɔːtfɔːl neks mʌnθ/',
+      phoneticRespelling: 'TEM puh-SENT uhv KOWN-suhlz FAY-suh BUD-jit SHAW-tfawl neks MUNTH',
+      formula: 'TEN ◡ per CENT (/tem pəˈsent/) + of (/əv/) + COUN-cils + FACE_a + BUD-get SHORT-fall + nex(t) MONTH',
+      belfastNote: 'Before bilabial /p/, your lips close early so "ten" naturally shifts to /tem/ in "ten per cent". Let "face a" join seamlessly, then drop the trapped /t/ in "nex(t) month" so the headline moves with newsroom authority.',
+      segments: [
+        { text: 'TEN', role: 'stress', ipa: '/tem/' },
+        { text: 'per CENT', role: 'stress', ipa: '/pəˈsent/' },
+        { text: 'of', role: 'weak', ipa: '/əv/' },
+        { text: 'COUNcils', role: 'stress', ipa: '/ˈkaʊnslz/' },
+        { text: 'FACE_a', role: 'stress', ipa: '/feɪs ə/' },
+        { text: 'BUDget', role: 'stress', ipa: '/ˈbʌdʒɪt/' },
+        { text: 'SHORTfall', role: 'stress', ipa: '/ˈʃɔːtfɔːl/' },
+        { text: 'nex(t)', role: 'weak', ipa: '/neks/' },
+        { text: 'MONTH.', role: 'stress', ipa: '/mʌnθ/' }
+      ],
+      peaks: [
+        { pos: 0.14, amp: 0.94, label: 'TEN per CENT' },
+        { pos: 0.35, amp: 0.92, label: 'COUN-cils' },
+        { pos: 0.56, amp: 0.95, label: 'FACE / BUD-get' },
+        { pos: 0.72, amp: 0.90, label: 'SHORT-fall' },
+        { pos: 0.91, amp: 0.93, label: 'MONTH' }
+      ],
+      valleys: [
+        { pos: 0.25, label: 'of /əv/' },
+        { pos: 0.49, label: 'a /ə/' },
+        { pos: 0.82, label: 'nex(t) elision' }
+      ],
+      rhythmChunks: [
+        { text: 'TEM puh-SENT', role: 'stress', pos: 0.14, amp: 0.94 },
+        { text: 'uhv', role: 'weak', pos: 0.25, amp: 0.25 },
+        { text: 'KOWN-suhlz FAY-suh BUD-jit', role: 'stress', pos: 0.46, amp: 0.94 },
+        { text: 'SHAW-tfawl neks MUNTH', role: 'stress', pos: 0.82, amp: 0.93 }
+      ]
+    },
+    {
+      id: 'cs29',
+      num: '29',
+      act: 5,
+      actTitle: acts[4].title,
+      cefr: 'C2',
+      title: '29. Seminar Catenation Chain & /w/ Glide ("LOOK-uh-tuhn")',
+      context: 'Postgraduate Seminar Critique · Challenging a hidden premise without choppy syllable breaks.',
+      audioSrc: null,
+      audioMode: 'prosody_synth',
+      synthProfile: { durationSec: 2.95, baseHz: 155, intonation: 'lecture_pivot' },
+      writtenText: 'Look at an assumption too often left out of debate.',
+      targetFeature: 'Catenation chain ("look_at_an_assumption", "left_out_of") + labial /w/ glide ("too-w-often")',
+      weakIpa: '/ˈlʊk ət ən əˈsʌmpʃən tuː ˈwɒfən left aʊt əv dɪˈbeɪt/',
+      phoneticRespelling: 'LOOK-uh-tuh-nuh-SUMP-shuhn TOO-w-OF-uhn LEF-tow-tuhv dih-BAYT',
+      formula: 'LOOK ◡ at an (/ət ən/) ◡ as-SUMP-tion + TOO ◡ /w/ ◡ OF-ten + LEFT ◡ out of (/aʊt əv/) + de-BATE',
+      belfastNote: 'Count the consecutive weak syllables inside "at an as-": three schwas in a row linked smoothly by final /k/, /t/, and /n/. Then let your rounded lips glide straight from "too" through /w/ into "often" without stopping.',
+      segments: [
+        { text: 'LOOK', role: 'stress', ipa: '/lʊk/' },
+        { text: 'at an', role: 'weak', ipa: '/ət ən/' },
+        { text: 'asSUMPtion', role: 'stress', ipa: '/əˈsʌmpʃən/' },
+        { text: 'TOO', role: 'stress', ipa: '/tuː/' },
+        { text: 'w-OFten', role: 'stress', ipa: '/ˈwɒfən/' },
+        { text: 'LEFT', role: 'stress', ipa: '/left/' },
+        { text: 'out of', role: 'weak', ipa: '/aʊt əv/' },
+        { text: 'deBATE.', role: 'stress', ipa: '/dɪˈbeɪt/' }
+      ],
+      peaks: [
+        { pos: 0.09, amp: 0.92, label: 'LOOK' },
+        { pos: 0.34, amp: 0.95, label: 'as-SUMP-tion' },
+        { pos: 0.56, amp: 0.94, label: 'TOO w-OF-ten' },
+        { pos: 0.72, amp: 0.91, label: 'LEFT' },
+        { pos: 0.91, amp: 0.93, label: 'de-BATE' }
+      ],
+      valleys: [
+        { pos: 0.19, label: 'at an /ət ən/' },
+        { pos: 0.81, label: 'out of /aʊt əv/' }
+      ],
+      rhythmChunks: [
+        { text: 'LOOK', role: 'stress', pos: 0.09, amp: 0.92 },
+        { text: 'uh-tuhn', role: 'weak', pos: 0.19, amp: 0.25 },
+        { text: 'uh-SUMP-shuhn TOO-w-OF-uhn', role: 'stress', pos: 0.45, amp: 0.95 },
+        { text: 'LEF-tow-tuhv dih-BAYT', role: 'stress', pos: 0.82, amp: 0.93 }
+      ]
+    },
+    {
+      id: 'cs30',
+      num: '30',
+      act: 5,
+      actTitle: acts[4].title,
+      cefr: 'C2',
+      title: '30. Keynote Close: Palatal /j/ Glide & /d/ Elision',
+      context: 'Policy Roundtable & C2 Keynote Summary · Closing a debate with calm, studio-ready authority.',
+      audioSrc: null,
+      audioMode: 'prosody_synth',
+      synthProfile: { durationSec: 2.9, baseHz: 150, intonation: 'broadcast_fall' },
+      writtenText: 'The only way out is to reach a sound consensus.',
+      targetFeature: 'Double palatal /j/ glide ("the-j-only", "way-j-out") + weak "is to" + /d/ elision ("soun(d) consensus")',
+      weakIpa: '/ði ˈjəʊnli weɪ jaʊt ɪz tə riːtʃ ə saʊn kənˈsensəs/',
+      phoneticRespelling: 'thee YOHN-lee WAY YOWT iz-tuh REE-chuh SOWN kuhn-SEN-suhs',
+      formula: 'The (/ði/) ◡ /j/ ◡ ON-ly + WAY ◡ /j/ ◡ OUT + is to (/ɪz tə/) + REACH_a + soun(d) + con-SEN-sus',
+      belfastNote: 'This closing line combines nearly every tool in the lab: twin palatal /j/ glides at the opening, a feather-light "is to" bridge in the middle, catenation on "reach a", and a clean /d/ elision between /n/ and /k/ in "soun(d) consensus".',
+      segments: [
+        { text: 'The', role: 'weak', ipa: '/ði/' },
+        { text: 'j-ONly', role: 'stress', ipa: '/ˈjəʊnli/' },
+        { text: 'WAY', role: 'stress', ipa: '/weɪ/' },
+        { text: 'j-OUT', role: 'stress', ipa: '/jaʊt/' },
+        { text: 'is to', role: 'weak', ipa: '/ɪz tə/' },
+        { text: 'REACH_a', role: 'stress', ipa: '/riːtʃ ə/' },
+        { text: 'soun(d)', role: 'stress', ipa: '/saʊn/' },
+        { text: 'conSENsus.', role: 'stress', ipa: '/kənˈsensəs/' }
+      ],
+      peaks: [
+        { pos: 0.16, amp: 0.93, label: 'j-ON-ly' },
+        { pos: 0.34, amp: 0.95, label: 'WAY j-OUT' },
+        { pos: 0.62, amp: 0.92, label: 'REACH' },
+        { pos: 0.76, amp: 0.90, label: 'soun(d)' },
+        { pos: 0.90, amp: 0.94, label: '-SEN-sus' }
+      ],
+      valleys: [
+        { pos: 0.05, label: 'The /ði/' },
+        { pos: 0.48, label: 'is to /ɪz tə/' },
+        { pos: 0.69, label: 'a /ə/' }
+      ],
+      rhythmChunks: [
+        { text: 'thee YOHN-lee WAY YOWT', role: 'stress', pos: 0.25, amp: 0.95 },
+        { text: 'iz-tuh', role: 'weak', pos: 0.48, amp: 0.25 },
+        { text: 'REE-chuh', role: 'stress', pos: 0.62, amp: 0.92 },
+        { text: 'SOWN kuhn-SEN-suhs', role: 'stress', pos: 0.84, amp: 0.94 }
+      ]
+    },
+
+    /* ===== ACT VI: REAL-WORLD UK & IRISH RAPID SPEECH (C2 EAR TRAINING) ===== */
+    {
+      id: 'cs31',
+      num: '31',
+      act: 6,
+      actTitle: acts[5].title,
+      cefr: 'C2',
+      title: '31. Rapid Meeting Semi-Modals ("AW-tuh ... guh-nuh WON-uh")',
+      context: 'UK & Irish Project Briefing · Catching compressed semi-modals (ought to, going to, want to) at live meeting pace.',
+      audioSrc: null,
+      audioMode: 'prosody_synth',
+      synthProfile: { durationSec: 2.85, baseHz: 154, intonation: 'broadcast_fall' },
+      writtenText: "You ought to check what they're going to want to cut.",
+      targetFeature: 'Semi-modal reduction ("ought to" /ˈɔːtə/, "going to" /ɡənə/, "want to" /ˈwɒnə/)',
+      weakIpa: '/jə ˈɔːtə tʃek wɒt ðə ɡənə ˈwɒnə kʌt/',
+      phoneticRespelling: 'yuh AW-tuh CHEK wot-thuh guh-nuh WON-uh KUT',
+      formula: "You (/jə/) + OUGHT to (/ˈɔːtə/) + CHECK + what they're going to (/wɒt ðə ɡənə/) + WANT to (/ˈwɒnə/) + CUT",
+      belfastNote: 'In fast UK and Irish meetings, semi-modals almost never keep their full textbook vowels. "Ought to" softens to "AW-tuh", "going to" collapses into "guh-nuh", and "want to" smooths into "WON-uh", so the listener tracks "CHECK" and "CUT" rather than individual function words.',
+      segments: [
+        { text: 'You', role: 'weak', ipa: '/jə/' },
+        { text: 'OUGHT to', role: 'stress', ipa: '/ˈɔːtə/' },
+        { text: 'CHECK', role: 'stress', ipa: '/tʃek/' },
+        { text: "what they're", role: 'weak', ipa: '/wɒt ðə/' },
+        { text: 'going to', role: 'weak', ipa: '/ɡənə/' },
+        { text: 'WANT to', role: 'stress', ipa: '/ˈwɒnə/' },
+        { text: 'CUT.', role: 'stress', ipa: '/kʌt/' }
+      ],
+      peaks: [
+        { pos: 0.16, amp: 0.90, label: 'OUGHT to' },
+        { pos: 0.34, amp: 0.95, label: 'CHECK' },
+        { pos: 0.72, amp: 0.92, label: 'WANT to' },
+        { pos: 0.90, amp: 0.94, label: 'CUT' }
+      ],
+      valleys: [
+        { pos: 0.05, label: 'You /jə/' },
+        { pos: 0.53, label: "what they're gonna" }
+      ],
+      rhythmChunks: [
+        { text: 'yuh AW-tuh CHEK', role: 'stress', pos: 0.24, amp: 0.94 },
+        { text: 'wot-thuh guh-nuh', role: 'weak', pos: 0.53, amp: 0.24 },
+        { text: 'WON-uh', role: 'stress', pos: 0.72, amp: 0.92 },
+        { text: 'KUT', role: 'stress', pos: 0.90, amp: 0.94 }
+      ]
+    },
+    {
+      id: 'cs32',
+      num: '32',
+      act: 6,
+      actTitle: acts[5].title,
+      cefr: 'C2',
+      title: '32. Consecutive Schwa Cascade ("fuh-ruh KUP-uhl uhv OW-uhz")',
+      context: 'Everyday UK & Northern Irish Travel · Hearing strings of reduced function words without losing the time phrase.',
+      audioSrc: null,
+      audioMode: 'prosody_synth',
+      synthProfile: { durationSec: 2.75, baseHz: 160, intonation: 'broadcast_fall' },
+      writtenText: 'She waited at the station for a couple of hours.',
+      targetFeature: 'Consecutive schwa cascade ("at the" /ət ðə/, "for a" /fərə/, "of" /əv/) + linking /r/',
+      weakIpa: '/ʃi ˈweɪtɪd ət ðə ˈsteɪʃən fərə ˈkʌpl əv ˈaʊəz/',
+      phoneticRespelling: 'shuh WAY-tid uht-thuh STAY-shuhn fuh-ruh KUP-uhl uhv OW-uhz',
+      formula: 'She (/ʃi/) + WAIT-ed + at the (/ət ðə/) + STA-tion + for a (/fərə/) + COUP-le + of (/əv/) + HOURS',
+      belfastNote: 'When a fast British or Northern Irish speaker says "for a couple of hours", five unstressed syllables compress into rapid schwa pulses around "COUP-" and "HOURS". Expect "for a" to shrink into one light /fərə/ bridge rather than two separate words.',
+      segments: [
+        { text: 'She', role: 'weak', ipa: '/ʃi/' },
+        { text: 'WAITed', role: 'stress', ipa: '/ˈweɪtɪd/' },
+        { text: 'at the', role: 'weak', ipa: '/ət ðə/' },
+        { text: 'STAtion', role: 'stress', ipa: '/ˈsteɪʃən/' },
+        { text: 'for a', role: 'weak', ipa: '/fərə/' },
+        { text: 'COUPle', role: 'stress', ipa: '/ˈkʌpl/' },
+        { text: 'of', role: 'weak', ipa: '/əv/' },
+        { text: 'HOURS.', role: 'stress', ipa: '/ˈaʊəz/' }
+      ],
+      peaks: [
+        { pos: 0.16, amp: 0.93, label: 'WAIT-ed' },
+        { pos: 0.42, amp: 0.95, label: 'STA-tion' },
+        { pos: 0.70, amp: 0.91, label: 'COUP-le' },
+        { pos: 0.90, amp: 0.94, label: 'HOURS' }
+      ],
+      valleys: [
+        { pos: 0.29, label: 'at the /ət ðə/' },
+        { pos: 0.56, label: 'for a /fərə/' },
+        { pos: 0.80, label: 'of /əv/' }
+      ],
+      rhythmChunks: [
+        { text: 'shuh WAY-tid', role: 'stress', pos: 0.15, amp: 0.93 },
+        { text: 'uht-thuh STAY-shuhn', role: 'stress', pos: 0.41, amp: 0.95 },
+        { text: 'fuh-ruh', role: 'weak', pos: 0.56, amp: 0.24 },
+        { text: 'KUP-uhl uhv OW-uhz', role: 'stress', pos: 0.80, amp: 0.94 }
+      ]
+    },
+    {
+      id: 'cs33',
+      num: '33',
+      act: 6,
+      actTitle: acts[5].title,
+      cefr: 'C2',
+      title: '33. Clause-Boundary Linking /r/ ("WETH-uh-ror ... yuh-ruh-WAIR-uh-vit")',
+      context: 'Workplace Update & C2 Listening · Following rapid linking /r/ bridges across phrase and clause edges.',
+      audioSrc: null,
+      audioMode: 'prosody_synth',
+      synthProfile: { durationSec: 2.95, baseHz: 152, intonation: 'lecture_pivot' },
+      writtenText: "Whether or not you're aware of it, the deadline moved.",
+      targetFeature: 'Triple linking /r/ ("whether-r-or", "you\'re-r-aware", "aware-r-of it") + weak "the" (/ðə/)',
+      weakIpa: '/ˈweðər ɔː nɒt jər əˈweər əv ɪt ðə ˈdedlaɪn muːvd/',
+      phoneticRespelling: 'WETH-uh-ror NOT yuh-ruh-WAIR-uh-vit · thuh DED-lyn MOOVD',
+      formula: "WHE-ther ◡ /r/ ◡ or + NOT + you're ◡ /r/ ◡ a-WARE ◡ /r/ ◡ of it · the (/ðə/) + DEAD-line MOVED",
+      belfastNote: 'Three linking /r/ bridges sit inside one short clause here: "whether-r-or", "you\'re-r-aware", and "aware-r-of it". Listeners who wait for neat silence between words often mishear "aware of it" as a single unfamiliar word at full speed.',
+      segments: [
+        { text: 'WHEther', role: 'stress', ipa: '/ˈweðə/' },
+        { text: '-r-or', role: 'weak', ipa: '/rɔː/' },
+        { text: 'NOT', role: 'stress', ipa: '/nɒt/' },
+        { text: "you're", role: 'weak', ipa: '/jə/' },
+        { text: '-r-aWARE', role: 'stress', ipa: '/rəˈweə/' },
+        { text: '-r-of it,', role: 'weak', ipa: '/rəv ɪt/' },
+        { text: 'the', role: 'weak', ipa: '/ðə/' },
+        { text: 'DEADline', role: 'stress', ipa: '/ˈdedlaɪn/' },
+        { text: 'MOVED.', role: 'stress', ipa: '/muːvd/' }
+      ],
+      peaks: [
+        { pos: 0.10, amp: 0.90, label: 'WHE-ther' },
+        { pos: 0.30, amp: 0.93, label: 'NOT' },
+        { pos: 0.52, amp: 0.95, label: 'a-WARE' },
+        { pos: 0.79, amp: 0.92, label: 'DEAD-line' },
+        { pos: 0.92, amp: 0.94, label: 'MOVED' }
+      ],
+      valleys: [
+        { pos: 0.20, label: '-r-or /rɔː/' },
+        { pos: 0.40, label: "you're /jə/" },
+        { pos: 0.65, label: '-r-of it, the' }
+      ],
+      rhythmChunks: [
+        { text: 'WETH-uh-ror NOT', role: 'stress', pos: 0.19, amp: 0.93 },
+        { text: 'yuh-ruh-WAIR', role: 'stress', pos: 0.51, amp: 0.95 },
+        { text: 'ruh-vit, thuh', role: 'weak', pos: 0.65, amp: 0.24 },
+        { text: 'DED-lyn MOOVD', role: 'stress', pos: 0.85, amp: 0.94 }
+      ]
+    },
+    {
+      id: 'cs34',
+      num: '34',
+      act: 6,
+      actTitle: acts[5].title,
+      cefr: 'C2',
+      title: '34. Alveolar /t, d/ Cluster Drops ("KEP thuh DRAHF rih-PORT")',
+      context: 'Fast Office Handover · Decoding past-tense verbs and compound nouns when middle /t/ and /d/ stops vanish.',
+      audioSrc: null,
+      audioMode: 'prosody_synth',
+      synthProfile: { durationSec: 2.8, baseHz: 148, intonation: 'broadcast_fall' },
+      writtenText: 'He kept the draft report behind the front desk.',
+      targetFeature: 'Alveolar /t, d/ elision ("kep(t) the", "draf(t) report", "behin(d) the", "fron(t) desk")',
+      weakIpa: '/hi kep ðə drɑːf rɪˈpɔːt bɪˈhaɪn ðə frʌn desk/',
+      phoneticRespelling: 'hee KEP thuh DRAHF rih-PORT bih-HYN thuh FRUN DESK',
+      formula: 'He (/hi/) + kep(t) + the (/ðə/) + draf(t) re-PORT + be-hin(d) + the (/ðə/) + fron(t) DESK',
+      belfastNote: 'In rapid spoken English, alveolar /t/ and /d/ vanish almost completely when trapped between two consonants: "kep(t) the", "draf(t) report", "behin(d) the", and "fron(t) desk". Listening for the vowel and surrounding cluster instead of a crisp final /t/ stops fast speech from sounding blurred.',
+      segments: [
+        { text: 'He', role: 'weak', ipa: '/hi/' },
+        { text: 'kep(t)', role: 'stress', ipa: '/kep/' },
+        { text: 'the', role: 'weak', ipa: '/ðə/' },
+        { text: 'draf(t)', role: 'stress', ipa: '/drɑːf/' },
+        { text: 'rePORT', role: 'stress', ipa: '/rɪˈpɔːt/' },
+        { text: 'beHIN(d)', role: 'stress', ipa: '/bɪˈhaɪn/' },
+        { text: 'the', role: 'weak', ipa: '/ðə/' },
+        { text: 'fron(t)', role: 'stress', ipa: '/frʌn/' },
+        { text: 'DESK.', role: 'stress', ipa: '/desk/' }
+      ],
+      peaks: [
+        { pos: 0.14, amp: 0.91, label: 'kep(t)' },
+        { pos: 0.36, amp: 0.92, label: 'draf(t)' },
+        { pos: 0.51, amp: 0.95, label: 're-PORT' },
+        { pos: 0.67, amp: 0.90, label: 'be-HIN(d)' },
+        { pos: 0.89, amp: 0.94, label: 'fron(t) DESK' }
+      ],
+      valleys: [
+        { pos: 0.04, label: 'He /hi/' },
+        { pos: 0.25, label: 'the /ðə/' },
+        { pos: 0.78, label: 'the /ðə/' }
+      ],
+      rhythmChunks: [
+        { text: 'hee KEP', role: 'stress', pos: 0.14, amp: 0.91 },
+        { text: 'thuh', role: 'weak', pos: 0.25, amp: 0.24 },
+        { text: 'DRAHF rih-PORT bih-HYN', role: 'stress', pos: 0.51, amp: 0.95 },
+        { text: 'thuh FRUN DESK', role: 'stress', pos: 0.89, amp: 0.94 }
+      ]
+    },
+    {
+      id: 'cs35',
+      num: '35',
+      act: 6,
+      actTitle: acts[5].title,
+      cefr: 'C2',
+      title: '35. Spontaneous Yod-Coalescence ("wuh-juh MYN ... wot-chuh HERD")',
+      context: 'Spontaneous UK & Irish Dialogue · Catching polite questions when /d+j/ and /t+j/ fuse naturally at speed.',
+      audioSrc: null,
+      audioMode: 'prosody_synth',
+      synthProfile: { durationSec: 2.9, baseHz: 164, intonation: 'rising_question' },
+      writtenText: 'Would you mind telling us what you heard last Tuesday?',
+      targetFeature: 'Spontaneous yod-coalescence ("Would you" /wʊdʒə/, "what you" /wɒtʃə/) + cluster elision + catenation',
+      weakIpa: '/wʊdʒə maɪn ˈtelɪŋ əs wɒtʃə hɜːd lɑːs ˈtʃuːzdeɪ/',
+      phoneticRespelling: 'wuh-juh MYN TEL-ing-uhs wot-chuh HERD lahs CHOOZ-day?',
+      formula: 'Would you (/wʊdʒə/) + min(d) + TEL-ling ◡ us + what you (/wɒtʃə/) + HEARD + las(t) TUES-day',
+      belfastNote: 'Spontaneous UK and Irish questions fuse alveolar stops with "you" almost automatically: "would you" slides into "wuh-juh" (/wʊdʒə/) and "what you" becomes "wot-chuh" (/wɒtʃə/). Even "Tuesday" frequently starts with /tʃ/ in natural British conversation.',
+      segments: [
+        { text: 'Would you', role: 'weak', ipa: '/wʊdʒə/' },
+        { text: 'MIN(d)', role: 'stress', ipa: '/maɪn/' },
+        { text: 'TELling', role: 'stress', ipa: '/ˈtelɪŋ/' },
+        { text: 'us', role: 'weak', ipa: '/əs/' },
+        { text: 'what you', role: 'weak', ipa: '/wɒtʃə/' },
+        { text: 'HEARD', role: 'stress', ipa: '/hɜːd/' },
+        { text: 'las(t)', role: 'weak', ipa: '/lɑːs/' },
+        { text: 'TUESday?', role: 'stress', ipa: '/ˈtʃuːzdeɪ/' }
+      ],
+      peaks: [
+        { pos: 0.21, amp: 0.92, label: 'MIN(d)' },
+        { pos: 0.37, amp: 0.95, label: 'TEL-ling' },
+        { pos: 0.68, amp: 0.94, label: 'HEARD' },
+        { pos: 0.90, amp: 0.93, label: 'TUES-day' }
+      ],
+      valleys: [
+        { pos: 0.08, label: 'Would you /wʊdʒə/' },
+        { pos: 0.53, label: 'us what you' },
+        { pos: 0.79, label: 'las(t) elision' }
+      ],
+      rhythmChunks: [
+        { text: 'wuh-juh', role: 'weak', pos: 0.08, amp: 0.25 },
+        { text: 'MYN TEL-ing-uhs', role: 'stress', pos: 0.29, amp: 0.95 },
+        { text: 'wot-chuh HERD', role: 'stress', pos: 0.68, amp: 0.94 },
+        { text: 'lahs CHOOZ-day?', role: 'stress', pos: 0.90, amp: 0.93 }
+      ]
+    },
+    {
+      id: 'cs36',
+      num: '36',
+      act: 6,
+      actTitle: acts[5].title,
+      cefr: 'C2',
+      title: '36. Weak-Form Auxiliary Chain ("MY-tuhv-bin TOLD")',
+      context: 'Rapid UK & Irish Workplace Speculation · Catching stacked passive auxiliaries before the main participle.',
+      audioSrc: null,
+      audioMode: 'prosody_synth',
+      synthProfile: { durationSec: 2.85, baseHz: 150, intonation: 'broadcast_fall' },
+      writtenText: 'He might have been told about the change already.',
+      targetFeature: 'Weak auxiliary chain ("might have been" /ˈmaɪtəv bɪn/) + catenation ("told_about") + weak "the" (/ðə/)',
+      weakIpa: '/hi ˈmaɪtəv bɪn təʊld əˈbaʊt ðə tʃeɪndʒ ɔːlˈredi/',
+      phoneticRespelling: 'hee MY-tuhv-bin TOHLD uh-bowt-thuh CHAYNJ awl-RED-ee',
+      formula: 'He (/hi/) + MIGHT + have been (/əv bɪn/) + TOLD ◡ about the (/əˈbaʊt ðə/) + CHANGE al-READ-y',
+      belfastNote: 'Passive past modals stack two weak auxiliaries back to back: "have been" compresses to a whisper-light /əv bɪn/ right after "MIGHT", and the /d/ of "told" links straight into "about". Hearing "MY-tuhv-bin" as one quick dip lets you catch the passive meaning immediately.',
+      segments: [
+        { text: 'He', role: 'weak', ipa: '/hi/' },
+        { text: 'MIGHT', role: 'stress', ipa: '/maɪt/' },
+        { text: 'have been', role: 'weak', ipa: '/əv bɪn/' },
+        { text: 'TOLD', role: 'stress', ipa: '/təʊld/' },
+        { text: 'about the', role: 'weak', ipa: '/əˈbaʊt ðə/' },
+        { text: 'CHANGE', role: 'stress', ipa: '/tʃeɪndʒ/' },
+        { text: 'alREADy.', role: 'stress', ipa: '/ɔːlˈredi/' }
+      ],
+      peaks: [
+        { pos: 0.15, amp: 0.91, label: 'MIGHT' },
+        { pos: 0.42, amp: 0.95, label: 'TOLD' },
+        { pos: 0.72, amp: 0.92, label: 'CHANGE' },
+        { pos: 0.90, amp: 0.94, label: 'al-READ-y' }
+      ],
+      valleys: [
+        { pos: 0.04, label: 'He /hi/' },
+        { pos: 0.28, label: 'have been /əv bɪn/' },
+        { pos: 0.57, label: 'about the' }
+      ],
+      rhythmChunks: [
+        { text: 'hee MYT', role: 'stress', pos: 0.15, amp: 0.91 },
+        { text: 'uhv-bin', role: 'weak', pos: 0.28, amp: 0.24 },
+        { text: 'TOHLD uh-bowt-thuh', role: 'stress', pos: 0.44, amp: 0.95 },
+        { text: 'CHAYNJ awl-RED-ee', role: 'stress', pos: 0.81, amp: 0.94 }
+      ]
     }
   ];
+
+  const FEATURE_META = {
+    weak_forms: {
+      id: 'weak_forms',
+      label: 'Weak Forms & Schwa',
+      shortLabel: 'Weak Forms',
+      tip: 'Let auxiliaries, prepositions, and modal "have" drop to a relaxed /ə/ valley so content words carry the beat.'
+    },
+    linking: {
+      id: 'linking',
+      label: 'Linking, Glides & Elision',
+      shortLabel: 'Linking & Elision',
+      tip: 'Drop /t/ and /d/ inside heavy consonant clusters, and bridge vowel boundaries with smooth /r/, /w/, and /j/ glides.'
+    },
+    stress_timing: {
+      id: 'stress_timing',
+      label: 'C1/C2 Stress Timing',
+      shortLabel: 'Stress Timing',
+      tip: 'Hold steady rhythmic beats across main stresses while skimming function-word valleys cleanly between commas and pivots.'
+    },
+    rapid_delivery: {
+      id: 'rapid_delivery',
+      label: 'Rapid Academic & Media (C2)',
+      shortLabel: 'Rapid Media C2',
+      tip: 'Blend yod-coalescence, labial assimilation, intrusive /r/, and multi-schwa bridges smoothly so rapid C2 delivery stays natural.'
+    },
+    uk_irish_rapid: {
+      id: 'uk_irish_rapid',
+      label: 'Real-World UK & Irish Rapid (C2)',
+      shortLabel: 'UK & Irish Rapid',
+      tip: 'Track compressed semi-modals, schwa cascades, clause-boundary linking /r/, cluster stop drops, yod-coalescence, and weak auxiliary chains at natural UK and Irish speed.'
+    }
+  };
+
+  function getFeatureGroupForDrill(drill) {
+    if (!drill) return 'weak_forms';
+    if (drill.act === 3) return 'linking';
+    if (drill.act === 4) return 'stress_timing';
+    if (drill.act === 5) return 'rapid_delivery';
+    if (drill.act === 6) return 'uk_irish_rapid';
+    return 'weak_forms';
+  }
+
+  // Enrich each drill with its featureGroup and phonetic boundary cues
+  const DRILL_BOUNDARY_CUES = {
+    cs1: [
+      { type: 'assimilation', segIdx: 0, glyph: 'blend', label: "I've been -> /aɪv bɪn/" },
+      { type: 'weak', segIdx: 2, glyph: '/ə/', label: 'a -> /ə/' },
+      { type: 'weak', segIdx: 4, glyph: '/ə/', label: 'from -> /frəm/' }
+    ],
+    cs2: [
+      { type: 'assimilation', fromIdx: 0, toIdx: 1, glyph: 'blend', label: 'WHAT + have you -> /wɒtəvjə/' },
+      { type: 'linking', fromIdx: 2, toIdx: 3, glyph: 'link', label: 'WORKing ◡ on' }
+    ],
+    cs3: [
+      { type: 'assimilation', segIdx: 0, glyph: 'blend', label: "I've been -> /aɪv bɪn/" },
+      { type: 'weak', segIdx: 2, glyph: '/ə/', label: 'for -> /fə/' }
+    ],
+    cs13: [
+      { type: 'assimilation', fromIdx: 0, toIdx: 1, glyph: 'blend', label: 'SEND + them -> /send ðəm/' },
+      { type: 'linking', fromIdx: 3, toIdx: 4, glyph: 'link', label: 'rePORT ◡ as' },
+      { type: 'linking', fromIdx: 5, toIdx: 6, glyph: 'link', label: 'SOON ◡ as' }
+    ],
+    cs14: [
+      { type: 'weak', segIdx: 2, glyph: '/ə/', label: 'were -> /wə/' },
+      { type: 'linking', fromIdx: 5, toIdx: 6, glyph: 'link', label: 'than ◡ exPECted' }
+    ],
+    cs15: [
+      { type: 'assimilation', segIdx: 0, glyph: 'blend', label: 'There could be a -> /ðə kəd bi ə/' },
+      { type: 'linking', fromIdx: 2, toIdx: 3, glyph: 'link', label: 'of ◡ afFORDable' }
+    ],
+    cs4: [
+      { type: 'linking', fromIdx: 1, toIdx: 2, glyph: 'link', label: 'MUST ◡ have (/mʌstəv/)' },
+      { type: 'intrusion', fromIdx: 4, toIdx: 5, glyph: '/j/', label: 'the /ði/ ◡ EARly' }
+    ],
+    cs5: [
+      { type: 'linking', fromIdx: 1, toIdx: 2, glyph: 'link', label: 'SHOULD ◡ have (/ʃʊdəv/)' },
+      { type: 'linking', fromIdx: 3, toIdx: 4, glyph: 'link', label: 'MENtioned ◡ it' },
+      { type: 'linking', fromIdx: 4, toIdx: 5, glyph: 'link', label: 'it ◡ EARlier' }
+    ],
+    cs6: [
+      { type: 'assimilation', fromIdx: 1, toIdx: 2, glyph: 'blend', label: "CAN'T ◡ have (/kɑːntəv/)" },
+      { type: 'intrusion', fromIdx: 4, toIdx: 5, glyph: '/j/', label: 'the /ði/ ◡ AUdit' }
+    ],
+    cs16: [
+      { type: 'linking', fromIdx: 1, toIdx: 2, glyph: 'link', label: 'MIGHT ◡ have (/maɪtəv/)' },
+      { type: 'linking', fromIdx: 3, toIdx: 4, glyph: 'link', label: 'overLOOKED ◡ a' }
+    ],
+    cs17: [
+      { type: 'assimilation', fromIdx: 1, toIdx: 2, glyph: 'blend', label: "COULDN'T ◡ have (/kʊdntəv/)" },
+      { type: 'linking', fromIdx: 3, toIdx: 4, glyph: 'link', label: 'CHOSen ◡ a' }
+    ],
+    cs18: [
+      { type: 'linking', fromIdx: 0, toIdx: 1, glyph: 'link', label: 'An ◡ EARlier' },
+      { type: 'linking', fromIdx: 3, toIdx: 4, glyph: 'link', label: 'WOULD ◡ have (/wʊdəv/)' },
+      { type: 'intrusion', fromIdx: 6, toIdx: 7, glyph: '/j/', label: 'the /ði/ ◡ ISsue' }
+    ],
+    cs7: [
+      { type: 'elision', segIdx: 2, glyph: '-t', label: 'pas(t) /t/ elision' },
+      { type: 'elision', segIdx: 4, glyph: '-d', label: 'ol(d) /d/ elision' },
+      { type: 'linking', segIdx: 5, glyph: 'link', label: 'POST ◡ OFfice' },
+      { type: 'elision', segIdx: 6, glyph: '-t', label: 'las(t) /t/ elision' }
+    ],
+    cs8: [
+      { type: 'intrusion', fromIdx: 0, toIdx: 1, glyph: '/r/', label: 'LAW ◡ /r/ ◡ and (intrusive)' },
+      { type: 'intrusion', fromIdx: 2, toIdx: 3, glyph: '/r/', label: 'ORder ◡ /r/ ◡ is (linking)' },
+      { type: 'intrusion', fromIdx: 4, toIdx: 5, glyph: '/r/', label: 'FAR ◡ /r/ ◡ aWAY (linking)' }
+    ],
+    cs9: [
+      { type: 'intrusion', fromIdx: 0, toIdx: 1, glyph: '/w/', label: 'Go ◡ /w/ ◡ ON' },
+      { type: 'linking', fromIdx: 3, toIdx: 4, glyph: 'link', label: 'TELL ◡ us' },
+      { type: 'intrusion', fromIdx: 5, toIdx: 6, glyph: '/w/', label: 'HOW ◡ /w/ ◡ it' }
+    ],
+    cs19: [
+      { type: 'intrusion', fromIdx: 1, toIdx: 2, glyph: '/j/', label: 'KEY ◡ /j/ ◡ ISsue' },
+      { type: 'intrusion', fromIdx: 4, toIdx: 5, glyph: '/j/', label: 'VERy ◡ /j/ ◡ EAsy' },
+      { type: 'weak', segIdx: 6, glyph: '/ə/', label: 'to -> /tə/' }
+    ],
+    cs20: [
+      { type: 'elision', segIdx: 0, glyph: '-t', label: 'Mos(t) /t/ elision' },
+      { type: 'linking', segIdx: 2, glyph: 'link', label: 'exPECT ◡ a' },
+      { type: 'elision', segIdx: 3, glyph: '-t', label: 'fas(t) /t/ elision' }
+    ],
+    cs21: [
+      { type: 'linking', fromIdx: 0, toIdx: 1, glyph: 'link', label: 'KEEP ◡ an' },
+      { type: 'linking', fromIdx: 1, toIdx: 2, glyph: 'link', label: 'an ◡ EYE' },
+      { type: 'intrusion', fromIdx: 2, toIdx: 3, glyph: '/j/', label: 'EYE ◡ /j/ ◡ on it' }
+    ],
+    cs10: [
+      { type: 'assimilation', segIdx: 3, glyph: 'blend', label: 'should we -> /ʃʊd wi/ valley' }
+    ],
+    cs11: [
+      { type: 'weak', segIdx: 3, glyph: '/ə/', label: 'the -> /ðə/' },
+      { type: 'weak', segIdx: 6, glyph: '/ə/', label: 'the -> /ðə/' }
+    ],
+    cs12: [
+      { type: 'linking', fromIdx: 1, toIdx: 2, glyph: 'link', label: 'HAD ◡ to (/tə/)' },
+      { type: 'weak', segIdx: 6, glyph: '/ə/', label: 'for the -> /fə ðə/' }
+    ],
+    cs22: [
+      { type: 'linking', segIdx: 2, glyph: 'link', label: 'did ◡ it (/dɪd ɪt/)' },
+      { type: 'linking', segIdx: 4, glyph: 'link', label: 'but ◡ it (/bət ɪt/)' }
+    ],
+    cs23: [
+      { type: 'assimilation', segIdx: 3, glyph: 'blend', label: 'is that -> /ɪz ðət/ hinge' }
+    ],
+    cs24: [
+      { type: 'intrusion', segIdx: 0, glyph: '/r/', label: 'Were ◡ /r/ ◡ it' },
+      { type: 'weak', segIdx: 2, glyph: '/ə/', label: 'for -> /fə/' },
+      { type: 'weak', segIdx: 6, glyph: '/ə/', label: 'would -> /wəd/' }
+    ],
+    cs25: [
+      { type: 'assimilation', segIdx: 0, glyph: '/dʒ/', label: 'Would you -> /wʊdʒə/ (yod-coalescence)' },
+      { type: 'assimilation', fromIdx: 1, toIdx: 2, glyph: '/tʃ/', label: 'adMIT ◡ your -> /ədˈmɪtʃə/' },
+      { type: 'elision', segIdx: 3, glyph: '-t', label: 'firs(t) /t/ elision' },
+      { type: 'weak', segIdx: 5, glyph: '/ə/', label: 'was a -> /wəz ə/' }
+    ],
+    cs26: [
+      { type: 'intrusion', fromIdx: 1, toIdx: 2, glyph: '/r/', label: 'DAta ◡ /r/ ◡ on (intrusive /r/)' },
+      { type: 'intrusion', fromIdx: 3, toIdx: 4, glyph: '/r/', label: 'MEdia ◡ /r/ ◡ INfluence (intrusive /r/)' },
+      { type: 'weak', segIdx: 7, glyph: '/ə/', label: 'from -> /frəm/' }
+    ],
+    cs27: [
+      { type: 'weak', segIdx: 0, glyph: '/ə/', label: 'As a -> /əz ə/ (double schwa)' },
+      { type: 'intrusion', fromIdx: 1, toIdx: 2, glyph: '/r/', label: 'MATter ◡ /r/ ◡ of (linking /r/)' },
+      { type: 'weak', segIdx: 4, glyph: '/ə/', label: 'the -> /ðə/' },
+      { type: 'weak', segIdx: 7, glyph: '/ə/', label: 'to -> /tə/' }
+    ],
+    cs28: [
+      { type: 'assimilation', fromIdx: 0, toIdx: 1, glyph: '/m/', label: 'TEN ◡ per CENT -> /tem pəˈsent/' },
+      { type: 'weak', segIdx: 2, glyph: '/ə/', label: 'of -> /əv/' },
+      { type: 'linking', segIdx: 4, glyph: 'link', label: 'FACE ◡ a (/feɪs ə/)' },
+      { type: 'elision', segIdx: 7, glyph: '-t', label: 'nex(t) /t/ elision' }
+    ],
+    cs29: [
+      { type: 'linking', fromIdx: 0, toIdx: 1, glyph: 'link', label: 'LOOK ◡ at an (/ˈlʊk ət ən/)' },
+      { type: 'linking', fromIdx: 1, toIdx: 2, glyph: 'link', label: 'an ◡ asSUMPtion' },
+      { type: 'intrusion', fromIdx: 3, toIdx: 4, glyph: '/w/', label: 'TOO ◡ /w/ ◡ OFten (labial /w/)' },
+      { type: 'linking', fromIdx: 5, toIdx: 6, glyph: 'link', label: 'LEFT ◡ out of' }
+    ],
+    cs30: [
+      { type: 'intrusion', fromIdx: 0, toIdx: 1, glyph: '/j/', label: 'The /ði/ ◡ /j/ ◡ ONly' },
+      { type: 'intrusion', fromIdx: 2, toIdx: 3, glyph: '/j/', label: 'WAY ◡ /j/ ◡ OUT' },
+      { type: 'weak', segIdx: 4, glyph: '/ə/', label: 'is to -> /ɪz tə/' },
+      { type: 'linking', segIdx: 5, glyph: 'link', label: 'REACH ◡ a (/riːtʃ ə/)' },
+      { type: 'elision', segIdx: 6, glyph: '-d', label: 'soun(d) /d/ elision' }
+    ],
+    cs31: [
+      { type: 'assimilation', segIdx: 1, glyph: 'blend', label: 'OUGHT to -> /ˈɔːtə/' },
+      { type: 'assimilation', segIdx: 4, glyph: 'blend', label: 'going to -> /ɡənə/' },
+      { type: 'assimilation', segIdx: 5, glyph: 'blend', label: 'WANT to -> /ˈwɒnə/' }
+    ],
+    cs32: [
+      { type: 'weak', segIdx: 2, glyph: '/ə/', label: 'at the -> /ət ðə/' },
+      { type: 'intrusion', segIdx: 4, glyph: '/r/', label: 'for ◡ /r/ ◡ a -> /fərə/ (double schwa)' },
+      { type: 'linking', fromIdx: 6, toIdx: 7, glyph: 'link', label: 'of ◡ HOURS (/əv ˈaʊəz/)' }
+    ],
+    cs33: [
+      { type: 'intrusion', fromIdx: 0, toIdx: 1, glyph: '/r/', label: 'WHEther ◡ /r/ ◡ or (linking /r/)' },
+      { type: 'intrusion', fromIdx: 3, toIdx: 4, glyph: '/r/', label: "you're ◡ /r/ ◡ aWARE (linking /r/)" },
+      { type: 'intrusion', fromIdx: 4, toIdx: 5, glyph: '/r/', label: 'aWARE ◡ /r/ ◡ of it (linking /r/)' }
+    ],
+    cs34: [
+      { type: 'elision', segIdx: 1, glyph: '-t', label: 'kep(t) /t/ elision before /ð/' },
+      { type: 'elision', segIdx: 3, glyph: '-t', label: 'draf(t) /t/ elision before /r/' },
+      { type: 'elision', segIdx: 5, glyph: '-d', label: 'behin(d) /d/ elision before /ð/' },
+      { type: 'elision', segIdx: 7, glyph: '-t', label: 'fron(t) /t/ elision before /d/' }
+    ],
+    cs35: [
+      { type: 'assimilation', segIdx: 0, glyph: '/dʒ/', label: 'Would you -> /wʊdʒə/ (yod-coalescence)' },
+      { type: 'elision', segIdx: 1, glyph: '-d', label: 'min(d) /d/ elision' },
+      { type: 'linking', fromIdx: 2, toIdx: 3, glyph: 'link', label: 'TELling ◡ us' },
+      { type: 'assimilation', segIdx: 4, glyph: '/tʃ/', label: 'what you -> /wɒtʃə/ (yod-coalescence)' },
+      { type: 'elision', segIdx: 6, glyph: '-t', label: 'las(t) /t/ elision' }
+    ],
+    cs36: [
+      { type: 'assimilation', fromIdx: 1, toIdx: 2, glyph: 'blend', label: 'MIGHT ◡ have been -> /ˈmaɪtəv bɪn/' },
+      { type: 'linking', fromIdx: 3, toIdx: 4, glyph: 'link', label: 'TOLD ◡ about (/təʊld əˈbaʊt/)' },
+      { type: 'weak', segIdx: 4, glyph: '/ə/', label: 'about the -> /əˈbaʊt ðə/' }
+    ]
+  };
+
+  const FIELD_GUIDE = [
+    {
+      id: 'elision',
+      code: '01',
+      name: 'Elision (/t/ and /d/ Drop)',
+      badge: 'C1 + /t, d/ + C2 -> drop stop',
+      tone: 'elision',
+      exampleClipId: 'cs7',
+      diagramKind: 'elision',
+      rule: 'When /t/ or /d/ sits squeezed between two consonants across a word boundary, fluent British speakers drop that middle stop instead of stumbling over a heavy cluster. Before a vowel, the stop stays alive and links forward.',
+      examples: [
+        {
+          written: 'walked past the old post office',
+          spoken: 'pahs thee ohl pohs-TOFF-is',
+          ipa: '/pɑːs ði əʊl pəʊst ˈɒfɪs/'
+        },
+        {
+          written: 'most people expect a fast response',
+          spoken: 'mohs PEE-puhl ... fahs rih-SPONS',
+          ipa: '/məʊs ˈpiːpl ... ˈfɑːs rɪˈspɒns/'
+        },
+        {
+          written: 'reach a sound consensus · next month',
+          spoken: 'SOWN kuhn-SEN-suhs · neks MUNTH',
+          ipa: '/saʊn kənˈsensəs · neks mʌnθ/'
+        }
+      ]
+    },
+    {
+      id: 'assimilation',
+      code: '02',
+      name: 'Assimilation & Yod-Coalescence',
+      badge: 'Boundary sound adapts to neighbour',
+      tone: 'assimilation',
+      exampleClipId: 'cs25',
+      diagramKind: 'assimilation',
+      rule: 'Speech organs anticipate the next sound early. Alveolar /n/ closes to bilabial /m/ before /p, b, m/ ("ten per cent"), while /d/ + /j/ and /t/ + /j/ fuse into /dʒ/ and /tʃ/ ("would you", "admit your").',
+      examples: [
+        {
+          written: 'Would you admit your first draft',
+          spoken: 'wuh-juh ad-MIT-chuh FER(st) DRAFT',
+          ipa: '/wʊdʒə ədˈmɪtʃə/'
+        },
+        {
+          written: 'Ten per cent of councils',
+          spoken: 'TEM puh-SENT uhv KOWN-suhlz',
+          ipa: '/tem pəˈsent əv ˈkaʊnslz/'
+        },
+        {
+          written: 'What have you been working on?',
+          spoken: 'WOT-uhv-yuh-bin WERK-ing on',
+          ipa: '/wɒtəvjə bɪn ˈwɜːkɪŋ ɒn/'
+        }
+      ]
+    },
+    {
+      id: 'intrusion',
+      code: '03',
+      name: 'Intrusion & Linking Glides (/r/, /w/, /j/)',
+      badge: 'Vowel + Vowel -> smooth glide',
+      tone: 'intrusion',
+      exampleClipId: 'cs26',
+      diagramKind: 'intrusion',
+      rule: 'To avoid choppy throat breaks between adjacent vowels, British speakers bridge boundaries with /r/ after open vowels and schwa, /w/ after rounded lips (/uː, əʊ, aʊ/), and /j/ after high front vowels (/iː, eɪ, aɪ/).',
+      examples: [
+        {
+          written: 'data on media influence (intrusive /r/)',
+          spoken: 'DAY-tuh-ron MEE-dee-uh-RIN-floo-uhns',
+          ipa: '/ˈdeɪtər ɒn ˈmiːdiər ˈɪnflʊəns/'
+        },
+        {
+          written: 'Go on ... too often (/w/ glide)',
+          spoken: 'go-WON ... TOO-w-OF-uhn',
+          ipa: '/ɡəʊ ˈwɒn ... tuː ˈwɒfən/'
+        },
+        {
+          written: 'The only way out (/j/ glide)',
+          spoken: 'thee YOHN-lee WAY YOWT',
+          ipa: '/ði ˈjəʊnli weɪ jaʊt/'
+        }
+      ]
+    },
+    {
+      id: 'catenation',
+      code: '04',
+      name: 'Catenation / Consonant-to-Vowel Linking',
+      badge: 'Final C + Initial Vowel -> C_V',
+      tone: 'linking',
+      exampleClipId: 'cs29',
+      diagramKind: 'catenation',
+      rule: 'White space exists on paper, not in spoken breath. When a word ends in a consonant and the next begins with a vowel, the final consonant hops across to become the clean onset of the following syllable.',
+      examples: [
+        {
+          written: 'Keep an eye on it',
+          spoken: 'KEE-puh-NYE-yon-it',
+          ipa: '/ˈkiːp ən ˈaɪ jɒn ɪt/'
+        },
+        {
+          written: 'Look at an assumption ... left out of',
+          spoken: 'LOO-kuh-tuh-nuh-SUMP-shuhn ... LEF-tow-tuhv',
+          ipa: '/ˈlʊk ət ən əˈsʌmpʃən ... left aʊt əv/'
+        },
+        {
+          written: 'post office · expect a · face a',
+          spoken: 'pohs-TOFF-is · ik-SPEK-tuh · FAY-suh',
+          ipa: '/pəʊs ˈtɒfɪs · ɪkˈspek tə · feɪs ə/'
+        }
+      ]
+    },
+    {
+      id: 'weak_forms',
+      code: '05',
+      name: 'Schwa Weak Forms (/ə/ Valleys)',
+      badge: 'Function words compress to /ə/',
+      tone: 'weak',
+      exampleClipId: 'cs27',
+      diagramKind: 'weak',
+      rule: 'English is stress-timed, not syllable-timed. Compressing unstressed auxiliaries, modals, articles, and prepositions into brief /ə/ valleys lets stressed verbs, nouns, and adjectives stand out with crisp British rhythm.',
+      examples: [
+        {
+          written: 'must have · should have · could have',
+          spoken: 'MUST-uhv · SHUD-uhv · KUD-uhv',
+          ipa: '/ˈmʌstəv · ˈʃʊdəv · ˈkʊdəv/'
+        },
+        {
+          written: 'As a matter of fact ... point to reform',
+          spoken: 'uhz-uh MAT-uh-ruhv FAKT ... POINT tuh rih-FAWM',
+          ipa: '/əz ə ˈmætər əv fækt ... pɔɪnt tə rɪˈfɔːm/'
+        },
+        {
+          written: 'for · from · of · than · as soon as',
+          spoken: 'fuh · fruhm · uhv · thuhn · uhz SOON uhz',
+          ipa: '/fə · frəm · əv · ðən · əz ˈsuːn əz/'
+        }
+      ]
+    }
+  ];
+
+  allDrills.forEach((d) => {
+    d.featureGroup = getFeatureGroupForDrill(d);
+    d.cues = DRILL_BOUNDARY_CUES[d.id] || [];
+  });
 
   function findById(id) {
     return allDrills.find((d) => d.id === id) || null;
@@ -1077,22 +2011,35 @@
       return rng / 4294967296;
     };
 
-    const byAct = [1, 2, 3, 4].map((a) => allDrills.filter((d) => d.act === a));
+    const byAct = acts.map((a) => allDrills.filter((d) => d.act === a.act));
+    const actOrder = byAct.slice();
+    // Deterministically shuffle act pools so Daily 5 draws 5 distinct Acts across all 6 Acts
+    for (let i = actOrder.length - 1; i > 0; i--) {
+      const j = Math.floor(nextRand() * (i + 1));
+      const tmp = actOrder[i];
+      actOrder[i] = actOrder[j];
+      actOrder[j] = tmp;
+    }
+
     const picked = [];
     const used = new Set();
 
-    // Pick 1 from each Act first so Daily 5 spans all 4 connected-speech mechanisms
-    byAct.forEach((pool) => {
+    actOrder.slice(0, 5).forEach((pool) => {
+      if (!pool.length) return;
       const idx = Math.floor(nextRand() * pool.length);
       const item = pool[idx];
       picked.push(item);
       used.add(item.id);
     });
 
-    // Pick 1 extra C1/C2 item from remaining pool
-    const remaining = allDrills.filter((d) => !used.has(d.id));
-    const extra = remaining[Math.floor(nextRand() * remaining.length)];
-    if (extra) picked.push(extra);
+    // Guard in case fewer than 5 acts ever exist
+    while (picked.length < 5) {
+      const remaining = allDrills.filter((d) => !used.has(d.id));
+      if (!remaining.length) break;
+      const extra = remaining[Math.floor(nextRand() * remaining.length)];
+      picked.push(extra);
+      used.add(extra.id);
+    }
 
     // Deterministic Fisher-Yates shuffle on the 5 picks
     for (let i = picked.length - 1; i > 0; i--) {
@@ -1242,6 +2189,10 @@
       pool = allDrills.filter((d) => d.act === 1 || d.act === 2);
     } else if (presetKey === 'act3_4') {
       pool = allDrills.filter((d) => d.act === 3 || d.act === 4);
+    } else if (presetKey === 'act5') {
+      pool = allDrills.filter((d) => d.act === 5);
+    } else if (presetKey === 'act6') {
+      pool = allDrills.filter((d) => d.act === 6);
     } else if (presetKey === 'c1_stress') {
       pool = allDrills.filter((d) => d.cefr === 'C1' || d.cefr === 'C2');
     } else {
@@ -1282,7 +2233,7 @@
         'cog' + 'nitive\\s+load', 'pro' + 'cessing\\s+bandwidth',
         'can' + 'tilever(?:s|ed)?', 'tru' + 'ss(?:es)?', 'sche' + 'matic(?:s)?', 'through' + 'put',
         'depleted\\s+talent\\s+pool', 'fundamentally\\s+reshaped', 'provincial\\s+communities',
-        'speech' + 'Synthesis', 'Speech' + 'SynthesisUtterance'
+        ['speech', 'Synthesis'].join(''), ['Speech', 'SynthesisUtterance'].join('')
       ].join('|') + ')\\b',
       'i'
     );
@@ -1309,7 +2260,7 @@
     const EXPECTED_CLIPS_PER_ACT = 6;
     const EXPECTED_TOTAL = acts.length * EXPECTED_CLIPS_PER_ACT;
 
-    if (acts.length !== 4) fail(`expected 4 acts, got ${acts.length}`);
+    if (acts.length !== 6) fail(`expected 6 acts, got ${acts.length}`);
     if (allDrills.length !== EXPECTED_TOTAL) fail(`expected ${EXPECTED_TOTAL} drills, got ${allDrills.length}`);
 
     acts.forEach((a) => {
@@ -1317,9 +2268,29 @@
       if (usOrBanned.test(txt)) fail(`act ${a.act} banned wording`);
       if (tutorCueRx.test(txt)) fail(`act ${a.act} tutor cue label`);
       if (corporateWe.test(a.description)) fail(`act ${a.act} description uses corporate we/our`);
+      if (txt.includes('\u2014')) fail(`act ${a.act} contains forbidden em-dash`);
       const countInAct = allDrills.filter((d) => d.act === a.act).length;
       if (countInAct !== EXPECTED_CLIPS_PER_ACT) fail(`act ${a.act} has ${countInAct} drills (expected ${EXPECTED_CLIPS_PER_ACT})`);
     });
+
+    if (!Array.isArray(FIELD_GUIDE) || FIELD_GUIDE.length !== 5) {
+      fail(`expected 5 FIELD_GUIDE entries, got ${Array.isArray(FIELD_GUIDE) ? FIELD_GUIDE.length : 0}`);
+    } else {
+      FIELD_GUIDE.forEach((fg, fi) => {
+        const fgText = [
+          fg.name, fg.badge, fg.rule,
+          ...(Array.isArray(fg.examples) ? fg.examples.flatMap((ex) => [ex.written, ex.spoken, ex.ipa]) : [])
+        ].join(' ');
+        if (!fg.id || !fg.name || !fg.rule || !Array.isArray(fg.examples) || fg.examples.length < 3) {
+          fail(`FIELD_GUIDE[${fi}] missing required fields`);
+        }
+        if (!findById(fg.exampleClipId)) fail(`FIELD_GUIDE[${fi}] invalid exampleClipId: ${fg.exampleClipId}`);
+        if (usOrBanned.test(fgText)) fail(`FIELD_GUIDE[${fi}] banned wording`);
+        if (tutorCueRx.test(fgText)) fail(`FIELD_GUIDE[${fi}] tutor cue label`);
+        if (corporateWe.test(fg.rule)) fail(`FIELD_GUIDE[${fi}] rule uses corporate we/our`);
+        if (fgText.includes('\u2014')) fail(`FIELD_GUIDE[${fi}] contains forbidden em-dash`);
+      });
+    }
 
     const seenIds = new Set();
     const seenAudio = new Set();
@@ -1338,13 +2309,21 @@
       if (d.actTitle !== acts[d.act - 1].title) fail(`${prefix} actTitle mismatch`);
       if (!['B2+', 'C1', 'C2'].includes(d.cefr)) fail(`${prefix} invalid cefr: ${d.cefr}`);
       if (!String(d.title || '').startsWith(`${idx + 1}. `)) fail(`${prefix} title prefix mismatch: ${d.title}`);
-      if (seenAudio.has(d.audioSrc)) fail(`${prefix} duplicate audioSrc`);
-      seenAudio.add(d.audioSrc);
       if (seenWritten.has(d.writtenText)) fail(`${prefix} duplicate writtenText`);
       seenWritten.add(d.writtenText);
 
-      if (!/^assets\/audio\/tts\/connected-speech-\d{2}-[a-z0-9-]+\.mp3$/.test(d.audioSrc)) {
-        fail(`${prefix} invalid audioSrc: ${d.audioSrc}`);
+      if (d.audioMode === 'prosody_synth') {
+        const sp = d.synthProfile;
+        if (!sp || !Number.isFinite(sp.durationSec) || sp.durationSec < 1.5 || sp.durationSec > 5 ||
+            !Number.isFinite(sp.baseHz) || sp.baseHz < 95 || sp.baseHz > 260) {
+          fail(`${prefix} invalid synthProfile`);
+        }
+      } else {
+        if (seenAudio.has(d.audioSrc)) fail(`${prefix} duplicate audioSrc`);
+        seenAudio.add(d.audioSrc);
+        if (!/^assets\/audio\/tts\/connected-speech-\d{2}-[a-z0-9-]+\.mp3$/.test(d.audioSrc)) {
+          fail(`${prefix} invalid audioSrc: ${d.audioSrc}`);
+        }
       }
       if (!d.writtenText || !d.weakIpa || !d.phoneticRespelling || !d.formula || !d.belfastNote) {
         fail(`${prefix} missing phonetic blueprint field`);
@@ -1432,6 +2411,26 @@
         const hitWe = editorialText.match(corporateWe);
         fail(`${prefix} corporate we/our in editorial note: "${hitWe && hitWe[0]}"`);
       }
+      if (allText.includes('\u2014')) {
+        fail(`${prefix} contains forbidden em-dash`);
+      }
+      if (!FEATURE_META[d.featureGroup]) {
+        fail(`${prefix} invalid featureGroup: ${d.featureGroup}`);
+      }
+      if (!Array.isArray(d.cues) || d.cues.length < 1) {
+        fail(`${prefix} missing phonetic boundary cues`);
+      } else {
+        d.cues.forEach((cue, ci) => {
+          if (typeof cue.segIdx === 'number' && (cue.segIdx < 0 || cue.segIdx >= d.segments.length)) {
+            fail(`${prefix} cue ${ci} out-of-range segIdx ${cue.segIdx}`);
+          }
+          if (typeof cue.fromIdx === 'number' && typeof cue.toIdx === 'number') {
+            if (cue.fromIdx < 0 || cue.toIdx >= d.segments.length || cue.toIdx !== cue.fromIdx + 1) {
+              fail(`${prefix} cue ${ci} invalid boundary indices ${cue.fromIdx}->${cue.toIdx}`);
+            }
+          }
+        });
+      }
     });
 
     for (let n = 1; n <= EXPECTED_TOTAL; n++) {
@@ -1445,9 +2444,18 @@
     const dg2 = dailyGauntlet('2026-11-17');
     const dg3 = dailyGauntlet('2026-11-18');
     const dgKey = (g) => g.steps.map((s) => s.id).join(',');
+    const actsSeenAcrossDaily = new Set();
+    for (let day = 1; day <= 20; day++) {
+      const seed = `2026-11-${String(day).padStart(2, '0')}`;
+      const run = dailyGauntlet(seed);
+      if (run.steps.length !== 5 || new Set(run.steps.map((s) => s.act)).size !== 5) {
+        fail(`dailyGauntlet('${seed}') did not span 5 distinct acts`);
+      }
+      run.steps.forEach((s) => actsSeenAcrossDaily.add(s.act));
+    }
     if (dg1.steps.length !== 5 || dgKey(dg1) !== dgKey(dg2) || dgKey(dg1) === dgKey(dg3) ||
-        new Set(dg1.steps.map((s) => s.id)).size !== 5) {
-      fail('dailyGauntlet determinism check failed');
+        new Set(dg1.steps.map((s) => s.id)).size !== 5 || actsSeenAcrossDaily.size !== acts.length) {
+      fail('dailyGauntlet determinism or 6-act coverage check failed');
     }
 
     const tok = encodeDuel({ ids: ['cs1', 'cs4', 'cs7', 'cs10', 'cs12'], avgPct: 88, sec: 42, by: '<script>Gareth!' });
@@ -1455,10 +2463,18 @@
     if (!dec || dec.ids.join(',') !== 'cs1,cs4,cs7,cs10,cs12' || dec.avgPct !== 88 || dec.sec !== 42 || dec.by !== 'scriptGareth') {
       fail('encodeDuel/decodeDuel round-trip failed');
     }
-    const tok2 = encodeDuel({ ids: ['cs13', 'cs16', 'cs19', 'cs22', 'cs24'], avgPct: 92, sec: 35, by: 'CandidateA' });
+    const tok2 = encodeDuel({ ids: ['cs13', 'cs16', 'cs25', 'cs31', 'cs36'], avgPct: 92, sec: 35, by: 'CandidateA' });
     const dec2 = decodeDuel(tok2);
-    if (!dec2 || dec2.ids.join(',') !== 'cs13,cs16,cs19,cs22,cs24' || dec2.avgPct !== 92 || dec2.sec !== 35 || dec2.by !== 'CandidateA') {
-      fail('encodeDuel/decodeDuel new IDs round-trip failed');
+    if (!dec2 || dec2.ids.join(',') !== 'cs13,cs16,cs25,cs31,cs36' || dec2.avgPct !== 92 || dec2.sec !== 35 || dec2.by !== 'CandidateA') {
+      fail('encodeDuel/decodeDuel Act V/VI IDs round-trip failed');
+    }
+    const act5Preset = duelPreset('act5');
+    if (!act5Preset || act5Preset.ids.length !== 5 || act5Preset.ids.some((id) => !findById(id) || findById(id).act !== 5)) {
+      fail('duelPreset("act5") failed');
+    }
+    const act6Preset = duelPreset('act6');
+    if (!act6Preset || act6Preset.ids.length !== 5 || act6Preset.ids.some((id) => !findById(id) || findById(id).act !== 6)) {
+      fail('duelPreset("act6") failed');
     }
     const tampered = tok.slice(0, -1) + (tok.slice(-1) === 'A' ? 'B' : 'A');
     if (decodeDuel(tampered) !== null) fail('decodeDuel accepted tampered checksum');
@@ -1467,17 +2483,20 @@
     if (decodeDuel('cs1,cs4') !== null) fail('decodeDuel accepted <3 IDs');
     if (decodeDuel('cs1,cs99,cs4') !== null) fail('decodeDuel accepted unknown ID');
 
-    lines.push(`(a) validated ${allDrills.length} clips across ${acts.length} acts (${EXPECTED_CLIPS_PER_ACT} clips per act)`);
-    lines.push(`(b) British spelling, Gareth voice, Piper-only audio & zero banned terms verified`);
-    lines.push(`(c) dailyGauntlet('2026-11-17') -> [${dgKey(dg1)}]`);
-    lines.push(`(d) encodeDuel / decodeDuel + comma shorthand + tamper checks passed`);
+    lines.push(`(a) validated ${allDrills.length} clips across ${acts.length} acts (${EXPECTED_CLIPS_PER_ACT} clips per act) + ${FIELD_GUIDE.length} Field Guide processes`);
+    lines.push(`(b) British spelling, Gareth voice, studio/prosody-synth audio & zero banned terms verified`);
+    lines.push(`(c) dailyGauntlet('2026-11-17') -> [${dgKey(dg1)}] (spans all ${actsSeenAcrossDaily.size} acts across 20 seeds)`);
+    lines.push(`(d) encodeDuel / decodeDuel + Act V/VI presets + comma shorthand + tamper checks passed`);
     return { pass, lines };
   }
 
   const api = {
-    version: 1,
+    version: 2,
     acts,
     allDrills,
+    FEATURE_META,
+    FIELD_GUIDE,
+    getFeatureGroupForDrill,
     findById,
     getTodaySeed,
     dailyGauntlet,

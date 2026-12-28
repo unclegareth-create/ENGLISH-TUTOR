@@ -96,7 +96,18 @@
   <link rel="stylesheet" href="style.min.css?v=15">
   
   <style>
+    html, body { overflow-x: clip; }
     :focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
+    .gm-read-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; pointer-events: none; background: transparent; }
+    .gm-read-progress-bar { width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, #0f4c75 0%, #0284c7 65%, #175943 100%); transition: transform 0.08s linear; will-change: transform; }
+    .syllabus-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .syllabus-table-wrap table { min-width: 540px; }
+    #syl-module-grid label { min-height: 44px; align-items: center; }
+    .diag-opt { min-height: 44px; }
+    .reveal-btn { min-height: 44px; }
+    details > summary { min-height: 44px; display: flex; align-items: center; }
+    details[open] > p,
+    details[open] > div { animation: fadeIn 0.2s ease-out; }
     .reveal-panel { display: none; }
     .reveal-panel.open { display: block; animation: fadeIn 0.25s ease-out; }
     @keyframes fadeIn {
@@ -113,9 +124,89 @@
       color: #ffffff !important;
       border-color: #f43f5e !important;
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .gm-read-progress-bar { transition: none; }
+    }
+    [hidden] { display: none !important; }
+    .bg-slate-900 :focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    @media (max-width: 768px) {
+      header a:not(.hidden), footer nav a:not(.hidden), main button:not(.hidden) { min-height: 44px; display: inline-flex; align-items: center; }
+    }
+    @media print {
+      .gm-read-progress { display: none !important; }
+    }
+    /* 60-Second Desk Check */
+    #gm-desk-check {
+      --dc-accent: #1d4ed8;
+      --dc-accent-dark: #1e40af;
+      --dc-tint: #eff6ff;
+      --dc-border: #bfdbfe;
+      --dc-card-bg: #faf8f4;
+      --dc-item-bg: #ffffff;
+      background: var(--dc-card-bg);
+      border: 1px solid #d6cfc3;
+      border-top: 4px solid var(--dc-accent);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin: 2.5rem 0;
+      box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.08);
+      color: #0f172a;
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    #gm-desk-check *, #gm-desk-check *::before, #gm-desk-check *::after { box-sizing: border-box; }
+    #gm-desk-check .gm-dc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.9rem; margin-bottom: 1.15rem; }
+    #gm-desk-check .gm-dc-kicker { display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dc-accent-dark); background: var(--dc-tint); border: 1px solid var(--dc-border); padding: 0.2rem 0.65rem; border-radius: 999px; margin: 0 0 0.45rem; }
+    #gm-desk-check .gm-dc-title { font-size: 1.35rem; font-weight: 800; line-height: 1.25; color: #0f172a; margin: 0 0 0.3rem; letter-spacing: -0.015em; }
+    #gm-desk-check .gm-dc-sub { font-size: 0.88rem; line-height: 1.5; color: #475569; margin: 0; max-width: 60ch; }
+    #gm-desk-check .gm-dc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; flex-shrink: 0; }
+    #gm-desk-check .gm-dc-score { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 0.85rem; border-radius: 10px; background: #0f172a; color: #f8fafc; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+    #gm-desk-check .gm-dc-reset { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.45rem 0.9rem; border-radius: 10px; background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #gm-desk-check .gm-dc-reset:hover { border-color: var(--dc-accent); background: var(--dc-tint); color: var(--dc-accent-dark); }
+    #gm-desk-check .gm-dc-list { display: flex; flex-direction: column; gap: 0.9rem; }
+    #gm-desk-check .gm-dc-item { background: var(--dc-item-bg); border: 1px solid #e2ddd4; border-radius: 12px; padding: 1.05rem; }
+    #gm-desk-check .gm-dc-tag { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dc-accent-dark); margin: 0 0 0.35rem; }
+    #gm-desk-check .gm-dc-q { font-size: 0.93rem; font-weight: 700; line-height: 1.45; color: #0f172a; margin: 0 0 0.75rem; }
+    #gm-desk-check .gm-dc-options { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+    #gm-desk-check .gm-dc-opt { display: flex; width: 100%; min-height: 44px; align-items: flex-start; gap: 0.65rem; padding: 0.68rem 0.85rem; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 0.86rem; font-weight: 500; line-height: 1.42; text-align: left; cursor: pointer; overflow-wrap: anywhere; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #gm-desk-check .gm-dc-opt:hover:not(:disabled) { border-color: var(--dc-accent); background: var(--dc-tint); }
+    #gm-desk-check .gm-dc-opt:disabled { cursor: default; }
+    #gm-desk-check .gm-dc-opt.is-correct { border-color: #047857; background: #ecfdf5; color: #064e3b; }
+    #gm-desk-check .gm-dc-opt.is-wrong { border-color: #be123c; background: #fff1f2; color: #881337; }
+    #gm-desk-check .gm-dc-opt.is-muted { opacity: 0.62; }
+    #gm-desk-check .gm-dc-key { flex-shrink: 0; width: 1.45rem; height: 1.45rem; border-radius: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.72rem; font-weight: 800; color: #334155; display: inline-flex; align-items: center; justify-content: center; margin-top: 0.05rem; }
+    #gm-desk-check .gm-dc-opt.is-correct .gm-dc-key { background: #047857; border-color: #047857; color: #ffffff; }
+    #gm-desk-check .gm-dc-opt.is-wrong .gm-dc-key { background: #be123c; border-color: #be123c; color: #ffffff; }
+    #gm-desk-check .gm-dc-fb { margin: 0.7rem 0 0; padding: 0.65rem 0.85rem; border-radius: 9px; font-size: 0.83rem; line-height: 1.48; border: 1px solid #cbd5e1; }
+    #gm-desk-check .gm-dc-fb.is-correct { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
+    #gm-desk-check .gm-dc-fb.is-wrong { background: #fff1f2; border-color: #fda4af; color: #881337; }
+    #gm-desk-check .gm-dc-live-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    #gm-desk-check .gm-dc-summary { margin: 1rem 0 0; padding: 0.85rem 1rem; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #064e3b; font-size: 0.87rem; font-weight: 600; line-height: 1.48; }
+    #gm-desk-check .gm-dc-routes { margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid #e2ddd4; }
+    #gm-desk-check .gm-dc-routes-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #475569; margin: 0 0 0.6rem; }
+    #gm-desk-check .gm-dc-routes-grid { display: grid; grid-template-columns: 1fr; gap: 0.65rem; }
+    @media (min-width: 600px) {
+      #gm-desk-check .gm-dc-routes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    #gm-desk-check .gm-dc-route-link { display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; min-height: 44px; padding: 0.75rem 0.95rem; border-radius: 10px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; text-decoration: none; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #gm-desk-check .gm-dc-route-link:hover { border-color: var(--dc-accent); background: var(--dc-tint); }
+    #gm-desk-check .gm-dc-routes.is-ready .gm-dc-route-link { border-color: var(--dc-accent); }
+    #gm-desk-check .gm-dc-route-title { font-size: 0.88rem; font-weight: 800; color: var(--dc-accent-dark); line-height: 1.3; }
+    #gm-desk-check .gm-dc-route-desc { font-size: 0.78rem; color: #475569; line-height: 1.4; }
+    @media (max-width: 639px) {
+      #gm-desk-check { padding: 1.05rem; }
+      #gm-desk-check .gm-dc-item { padding: 0.85rem; }
+    }
   </style>
 </head>
 <body class="ed-page font-sans text-slate-800 bg-white antialiased">
+  <div class="gm-read-progress" aria-hidden="true"><div class="gm-read-progress-bar" id="gm-read-progress-bar"></div></div>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
@@ -149,7 +240,7 @@
       <div class="not-prose my-8 p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-blue-700 block mb-1">Official Student Handout</span>
-          <h3 class="text-lg font-bold text-slate-900 m-0">Download the Full 3-Page Syllabus (PDF)</h3>
+          <h2 class="text-lg font-bold text-slate-900 m-0">Download the Full 3-Page Syllabus (PDF)</h2>
           <p class="text-sm text-slate-600 m-0 mt-1">Complete breakdown including weekly theory, practical output drills, and homework schedules.</p>
         </div>
         <a href="ielts-7-syllabus.pdf" download class="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl transition shadow flex-shrink-0">
@@ -169,7 +260,7 @@
       <h2>Band 6.0 vs Band 7.0: Where the Marks Are Won and Lost</h2>
       <p>Candidates stuck at Band 6.0 or 6.5 rarely have a vocabulary deficit. What keeps them trapped below the line is a cluster of unexamined habits: repeating personal anecdotes in speaking, writing flat, predictable sentences in essays, and leaning on clunky memorised templates:</p>
 
-      <div class="not-prose overflow-x-auto my-6">
+      <div class="not-prose syllabus-table-wrap overflow-x-auto my-6">
         <table class="w-full text-left text-sm border-collapse border border-slate-200 rounded-xl overflow-hidden shadow-sm">
           <thead class="bg-slate-100 text-slate-900 font-bold">
             <tr>
@@ -216,12 +307,12 @@
           </div>
           <div class="grid md:grid-cols-2 gap-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200">
-              <h4 class="font-bold text-slate-900 text-sm mb-1">Lesson 1: WT2 Core Structure &amp; Introductions</h4>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Lesson 1: WT2 Core Structure &amp; Introductions</h3>
               <p class="text-xs text-slate-600 mb-2">Deconstruct the 4 grading criteria. Compare Band 6.0 vs 7.0 essays. Master the 4-minute introduction formula (Hook, Paraphrase, Thesis/Outline).</p>
               <span class="text-[11px] font-bold text-blue-700">🎯 Output: 3 high-scoring introductions written in &lt; 5 mins each.</span>
             </div>
             <div class="bg-white p-4 rounded-xl border border-slate-200">
-              <h4 class="font-bold text-slate-900 text-sm mb-1">Lesson 2: Speaking Part 3 &amp; The A.R.E.A. Framework</h4>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Lesson 2: Speaking Part 3 &amp; The A.R.E.A. Framework</h3>
               <p class="text-xs text-slate-600 mb-2">Moving from personal narrative to abstract societal discourse. Eliminating pauses using A.R.E.A. (Answer directly &rarr; Reason &rarr; Example &rarr; Alternative).</p>
               <span class="text-[11px] font-bold text-blue-700">🎯 Output: 6 fluent, structured responses without trailing off.</span>
             </div>
@@ -236,12 +327,12 @@
           </div>
           <div class="grid md:grid-cols-2 gap-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200">
-              <h4 class="font-bold text-slate-900 text-sm mb-1">Lesson 3: WT2 Agree / Disagree Essays</h4>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Lesson 3: WT2 Agree / Disagree Essays</h3>
               <p class="text-xs text-slate-600 mb-2">Task Response mastery: building deep single-thread body paragraphs with the I-E-E-R flow (Idea &rarr; Explanation &rarr; Example &rarr; Result).</p>
               <span class="text-[11px] font-bold text-blue-700">🎯 Output: 1 complete body paragraph co-written to Band 7.5 cohesion.</span>
             </div>
             <div class="bg-white p-4 rounded-xl border border-slate-200">
-              <h4 class="font-bold text-slate-900 text-sm mb-1">Lesson 4: Speaking Part 3 · Comparing &amp; Contrasting</h4>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Lesson 4: Speaking Part 3 · Comparing &amp; Contrasting</h3>
               <p class="text-xs text-slate-600 mb-2">Grammatical range upgrade: contrasting past eras with modern society and future projections (<em>"Whereas in previous decades..."</em>).</p>
               <span class="text-[11px] font-bold text-blue-700">🎯 Output: Rapid-fire drills contrasting demographics without hesitation.</span>
             </div>
@@ -256,12 +347,12 @@
           </div>
           <div class="grid md:grid-cols-2 gap-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200">
-              <h4 class="font-bold text-slate-900 text-sm mb-1">Lesson 5: WT2 "Discuss Both Views" Prompts</h4>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Lesson 5: WT2 "Discuss Both Views" Prompts</h3>
               <p class="text-xs text-slate-600 mb-2">Strategic structuring for two-sided essays: managing counter-arguments in Body 1 and transitioning to your preferred argument in Body 2.</p>
               <span class="text-[11px] font-bold text-blue-700">🎯 Output: Detailed outlines and bridging transitions for 2 complex prompts.</span>
             </div>
             <div class="bg-white p-4 rounded-xl border border-slate-200">
-              <h4 class="font-bold text-slate-900 text-sm mb-1">Lesson 6: Speaking Part 3 · Handling the Unknown</h4>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Lesson 6: Speaking Part 3 · Handling the Unknown</h3>
               <p class="text-xs text-slate-600 mb-2">High-level stall and hedge techniques when asked unexpected abstract topics. Modals of deduction and speculative language.</p>
               <span class="text-[11px] font-bold text-blue-700">🎯 Output: Zero dead pauses when confronted with unforeseen questions.</span>
             </div>
@@ -276,12 +367,12 @@
           </div>
           <div class="grid md:grid-cols-2 gap-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200">
-              <h4 class="font-bold text-slate-900 text-sm mb-1">Lesson 7: WT2 Problem &amp; Solution Essays</h4>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Lesson 7: WT2 Problem &amp; Solution Essays</h3>
               <p class="text-xs text-slate-600 mb-2">Cause-and-effect essays with high-yield Band 7 grammar: conditionals, cleft sentences, passive voice, and reduced relative clauses.</p>
               <span class="text-[11px] font-bold text-blue-700">🎯 Output: Transforming basic draft sentences into cohesive C1 structures.</span>
             </div>
             <div class="bg-white p-4 rounded-xl border border-slate-200">
-              <h4 class="font-bold text-slate-900 text-sm mb-1">Lesson 8: Speaking Part 3 · Upgrading Lexis</h4>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Lesson 8: Speaking Part 3 · Upgrading Lexis</h3>
               <p class="text-xs text-slate-600 mb-2">Eliminating "crutch" words (<em>good, bad, a lot</em>). Building personal banks of topic-specific C1 collocations and natural paraphrasing.</p>
               <span class="text-[11px] font-bold text-blue-700">🎯 Output: Active deployment of 25 high-yield C1 academic collocations.</span>
             </div>
@@ -296,12 +387,12 @@
           </div>
           <div class="grid md:grid-cols-2 gap-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200">
-              <h4 class="font-bold text-slate-900 text-sm mb-1">Lesson 9: WT2 Two-Part &amp; Direct Questions</h4>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Lesson 9: WT2 Two-Part &amp; Direct Questions</h3>
               <p class="text-xs text-slate-600 mb-2">Handling compound questions where candidates frequently miss half the prompt. Rapid 3-minute planning drill for equal weighting.</p>
               <span class="text-[11px] font-bold text-blue-700">🎯 Output: Flawless outlining across 4 tricky compound test prompts.</span>
             </div>
             <div class="bg-white p-4 rounded-xl border border-slate-200">
-              <h4 class="font-bold text-slate-900 text-sm mb-1">Lesson 10: Speaking Part 3 · 15-Minute Simulation</h4>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Lesson 10: Speaking Part 3 · 15-Minute Simulation</h3>
               <p class="text-xs text-slate-600 mb-2">Continuous 15-minute Part 3 stamina drill with zero interruptions to pinpoint where composure begins to fray and syntax slips.</p>
               <span class="text-[11px] font-bold text-blue-700">🎯 Output: Diagnosed linguistic stamina breakdown point and repair strategies.</span>
             </div>
@@ -316,12 +407,12 @@
           </div>
           <div class="grid md:grid-cols-2 gap-4">
             <div class="bg-white p-4 rounded-xl border border-amber-200">
-              <h4 class="font-bold text-slate-900 text-sm mb-1">Lesson 11: WT2 40-Minute Simulation &amp; Live Edit</h4>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Lesson 11: WT2 40-Minute Simulation &amp; Live Edit</h3>
               <p class="text-xs text-slate-600 mb-2">You write an unseen Task 2 essay live under strict 40-minute conditions, followed immediately by a line-by-line red-pen mark-up at the desk.</p>
               <span class="text-[11px] font-bold text-amber-800">🎯 Output: Full Band 7.0 standard essay completed in 40 minutes.</span>
             </div>
             <div class="bg-white p-4 rounded-xl border border-amber-200">
-              <h4 class="font-bold text-slate-900 text-sm mb-1">Lesson 12: Full Speaking Mock &amp; Test Routine</h4>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Lesson 12: Full Speaking Mock &amp; Test Routine</h3>
               <p class="text-xs text-slate-600 mb-2">Strict 14-minute full Speaking mock (Parts 1, 2, and 3) under official Cambridge timing, complete criterion feedback, and test-morning routine.</p>
               <span class="text-[11px] font-bold text-amber-800">🎯 Output: Final verified score benchmark and psychological readiness.</span>
             </div>
@@ -359,7 +450,7 @@
               </div>
               <div class="flex items-center gap-3">
                 <span id="syl-module-count" class="px-3 py-1 rounded-lg bg-blue-50 text-blue-800 font-mono text-xs font-bold border border-blue-200">0 / 10 Modules Mastered</span>
-                <button type="button" id="syl-module-reset" class="text-xs font-bold text-slate-500 hover:text-slate-800 underline cursor-pointer">Reset Checklist</button>
+                <button type="button" id="syl-module-reset" class="min-h-[44px] inline-flex items-center px-3 text-xs font-bold text-slate-500 hover:text-slate-800 underline cursor-pointer">Reset Checklist</button>
               </div>
             </div>
             <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4 border border-slate-200">
@@ -416,7 +507,7 @@
               <span id="syl-quiz-score" class="text-sm font-bold text-slate-100">0 / 10 Answered Correctly</span>
               <span id="syl-quiz-band" class="text-xs font-semibold text-amber-300">Complete all 10 items to calibrate your current baseline</span>
             </div>
-            <button type="button" id="syl-quiz-reset" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
+            <button type="button" id="syl-quiz-reset" class="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
               Reset 10-Item Quiz
             </button>
           </div>
@@ -437,7 +528,7 @@
                 <button type="button" class="diag-opt text-left p-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 transition cursor-pointer" data-opt="c">C) Every coin has two sides when we talk about paying for university.</button>
               </div>
               <p class="diag-fb text-xs font-semibold mb-3 hidden"></p>
-              <button type="button" class="reveal-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-1">👁️ Reveal Cambridge Model</button>
+              <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-1" aria-expanded="false" aria-controls="syl-model-1">👁️ Reveal Cambridge Model</button>
               <div id="syl-model-1" class="reveal-panel mt-3 pt-3 border-t border-slate-200 bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-1">
                 <p class="font-bold text-slate-900">Cambridge C1 Model: &ldquo;It is widely argued that tertiary education should be publicly funded for all citizens.&rdquo;</p>
                 <p><strong>Why it scores Band 7.5+:</strong> Introductory <em>It</em> + passive reporting (<em>It is widely argued that...</em>) strips out informal personal pronouns and establishes an objective academic tone right off the bat.</p>
@@ -457,7 +548,7 @@
                 <button type="button" class="diag-opt text-left p-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 transition cursor-pointer" data-opt="c">C) are widely believed to be</button>
               </div>
               <p class="diag-fb text-xs font-semibold mb-3 hidden"></p>
-              <button type="button" class="reveal-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-2">👁️ Reveal Cambridge Model</button>
+              <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-2" aria-expanded="false" aria-controls="syl-model-2">👁️ Reveal Cambridge Model</button>
               <div id="syl-model-2" class="reveal-panel mt-3 pt-3 border-t border-slate-200 bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-1">
                 <p class="font-bold text-slate-900">Cambridge C1 Model: &ldquo;Ultra-processed convenience foods are widely believed to be a primary driver of childhood obesity.&rdquo;</p>
                 <p><strong>Why it scores Band 7.5+:</strong> Subject-fronted passive reporting (<em>are believed to be / are thought to contribute to</em>) demonstrates effortless control of C1 academic hedging.</p>
@@ -477,7 +568,7 @@
                 <button type="button" class="diag-opt text-left p-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 transition cursor-pointer" data-opt="c">C) In conclusion, we can see many interesting fluctuations in the line graph above.</button>
               </div>
               <p class="diag-fb text-xs font-semibold mb-3 hidden"></p>
-              <button type="button" class="reveal-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-3">👁️ Reveal Cambridge Model</button>
+              <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-3" aria-expanded="false" aria-controls="syl-model-3">👁️ Reveal Cambridge Model</button>
               <div id="syl-model-3" class="reveal-panel mt-3 pt-3 border-t border-slate-200 bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-1">
                 <p class="font-bold text-slate-900">Cambridge C1 Model: &ldquo;Overall, while coal consumption contracted steadily throughout the period, renewable output experienced a pronounced upward trajectory.&rdquo;</p>
                 <p><strong>Why it scores Band 7.5+:</strong> An Overview belongs in Paragraph 2, synthesises macro trends using a contrastive <em>while</em> clause, avoids exact numbers (save those for Body 3 &amp; 4), and avoids sensationalist verbs like <em>skyrocketed</em>.</p>
@@ -497,7 +588,7 @@
                 <button type="button" class="diag-opt text-left p-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 transition cursor-pointer" data-opt="c">C) Online retail experienced an increase of 35% at 2020.</button>
               </div>
               <p class="diag-fb text-xs font-semibold mb-3 hidden"></p>
-              <button type="button" class="reveal-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-4">👁️ Reveal Cambridge Model</button>
+              <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-4" aria-expanded="false" aria-controls="syl-model-4">👁️ Reveal Cambridge Model</button>
               <div id="syl-model-4" class="reveal-panel mt-3 pt-3 border-t border-slate-200 bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-1">
                 <p class="font-bold text-slate-900">Cambridge C1 Model: &ldquo;Online retail rose by 15 percentage points to reach 35% in 2020, accounting for just over a third of total sales.&rdquo;</p>
                 <p><strong>Why it scores Band 7.5+:</strong> Distinguishes between <em>rose by [margin: 15%]</em> and <em>rose to [endpoint: 35%]</em>, and uses the participle clause <em>, accounting for...</em> accurately.</p>
@@ -517,7 +608,7 @@
                 <button type="button" class="diag-opt text-left p-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 transition cursor-pointer" data-opt="c">C) Write only 4 single trigger keywords down the margin (one per prompt angle) and never write full sentences.</button>
               </div>
               <p class="diag-fb text-xs font-semibold mb-3 hidden"></p>
-              <button type="button" class="reveal-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-5">👁️ Reveal Cambridge Model</button>
+              <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-5" aria-expanded="false" aria-controls="syl-model-5">👁️ Reveal Cambridge Model</button>
               <div id="syl-model-5" class="reveal-panel mt-3 pt-3 border-t border-slate-200 bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-1">
                 <p class="font-bold text-slate-900">Gareth's 1-Minute Note Secret: 4 Single Trigger Keywords Down the Margin.</p>
                 <p><strong>Why it scores Band 7.5+:</strong> Writing full sentences consumes 45 seconds and causes you to read aloud in a robotic monotone before crashing at the 20-second mark. Four single trigger nouns keep your eyes up, your intonation natural, and your mind focused on storytelling.</p>
@@ -537,7 +628,7 @@
                 <button type="button" class="diag-opt text-left p-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 transition cursor-pointer" data-opt="c">C) You should stop talking at 60 seconds and ask the examiner for the next question.</button>
               </div>
               <p class="diag-fb text-xs font-semibold mb-3 hidden"></p>
-              <button type="button" class="reveal-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-6">👁️ Reveal Cambridge Model</button>
+              <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-6" aria-expanded="false" aria-controls="syl-model-6">👁️ Reveal Cambridge Model</button>
               <div id="syl-model-6" class="reveal-panel mt-3 pt-3 border-t border-slate-200 bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-1">
                 <p class="font-bold text-slate-900">The Cambridge Anchor &amp; 3-Act Story Arc:</p>
                 <p><strong>Why it scores Band 7.5+:</strong> Bullet points are springboards, not a speed-run checklist. Moving from Act 1 (Past Perfect/Continuous context) to Act 2 (vivid sensory snapshot) to Act 3 (present perfect reflection &amp; broader comparison) naturally fills the full 2 minutes with rich tense variety.</p>
@@ -557,7 +648,7 @@
                 <button type="button" class="diag-opt text-left p-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 transition cursor-pointer" data-opt="c">C) That which is frustrating to commuters are the public transport.</button>
               </div>
               <p class="diag-fb text-xs font-semibold mb-3 hidden"></p>
-              <button type="button" class="reveal-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-7">👁️ Reveal Cambridge Model</button>
+              <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-7" aria-expanded="false" aria-controls="syl-model-7">👁️ Reveal Cambridge Model</button>
               <div id="syl-model-7" class="reveal-panel mt-3 pt-3 border-t border-slate-200 bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-1">
                 <p class="font-bold text-slate-900">Cambridge C1 Model: &ldquo;What frustrates rural commuters most is the sheer lack of affordable public transport.&rdquo;</p>
                 <p><strong>Why it scores Band 7.5+:</strong> A <em>What</em>-cleft (<code>What + Verb Phrase + is + Focused Noun Phrase</code>) acts like a spotlight on your topic sentence or concluding thought without sounding forced.</p>
@@ -577,7 +668,7 @@
                 <button type="button" class="diag-opt text-left p-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 transition cursor-pointer" data-opt="c">C) Not only do congestion charges reduce inner-city traffic, but they also generate vital revenue for public transit.</button>
               </div>
               <p class="diag-fb text-xs font-semibold mb-3 hidden"></p>
-              <button type="button" class="reveal-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-8">👁️ Reveal Cambridge Model</button>
+              <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-8" aria-expanded="false" aria-controls="syl-model-8">👁️ Reveal Cambridge Model</button>
               <div id="syl-model-8" class="reveal-panel mt-3 pt-3 border-t border-slate-200 bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-1">
                 <p class="font-bold text-slate-900">Cambridge C1 Model: &ldquo;Not only do congestion charges reduce inner-city traffic, but they also generate vital revenue for public transit.&rdquo;</p>
                 <p><strong>Why it scores Band 7.5+:</strong> Placing a negative adverbial (<em>Not only / Rarely / Seldom</em>) at the start of a sentence triggers question-word-order inversion (<code>do + plural subject + bare infinitive</code>). One well-placed inversion per essay is enough to catch the examiner's eye.</p>
@@ -597,7 +688,7 @@
                 <button type="button" class="diag-opt text-left p-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 transition cursor-pointer" data-opt="c">C) which fostering</button>
               </div>
               <p class="diag-fb text-xs font-semibold mb-3 hidden"></p>
-              <button type="button" class="reveal-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-9">👁️ Reveal Cambridge Model</button>
+              <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-9" aria-expanded="false" aria-controls="syl-model-9">👁️ Reveal Cambridge Model</button>
               <div id="syl-model-9" class="reveal-panel mt-3 pt-3 border-t border-slate-200 bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-1">
                 <p class="font-bold text-slate-900">Cambridge C1 Model: &ldquo;Municipal councils can pedestrianise historic town centres, thereby fostering local footfall and reducing air pollution.&rdquo;</p>
                 <p><strong>Why it scores Band 7.5+:</strong> A resultative participle clause (<code>, thereby + -ing</code>) fuses action and consequence into a single fluid C1 sentence without repeating subject pronouns.</p>
@@ -617,7 +708,7 @@
                 <button type="button" class="diag-opt text-left p-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 transition cursor-pointer" data-opt="c">C) That is a very interesting multi-faceted dilemma with many pros and cons.</button>
               </div>
               <p class="diag-fb text-xs font-semibold mb-3 hidden"></p>
-              <button type="button" class="reveal-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-10">👁️ Reveal Cambridge Model</button>
+              <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="syl-model-10" aria-expanded="false" aria-controls="syl-model-10">👁️ Reveal Cambridge Model</button>
               <div id="syl-model-10" class="reveal-panel mt-3 pt-3 border-t border-slate-200 bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-1">
                 <p class="font-bold text-slate-900">Cambridge C1 Model: &ldquo;That is a tough one to generalise about, but on balance, while urban centres are already virtually cashless, I doubt physical notes will vanish entirely within ten years.&rdquo;</p>
                 <p><strong>Why it scores Band 7.5+:</strong> Buys thinking time naturally (<em>That's a tough one to generalise about</em>), avoids personal family stories, and sets up a nuanced demographic contrast ready for Reason and Evidence.</p>
@@ -627,6 +718,187 @@
           </div>
         </div>
       </section>
+
+      <section id="gm-desk-check" class="not-prose" aria-labelledby="gm-desk-check-heading">
+        <div class="gm-dc-head">
+          <div>
+            <p class="gm-dc-kicker">60-Second Desk Check &middot; 3 Diagnostic Calls</p>
+            <h2 id="gm-desk-check-heading" class="gm-dc-title">60-Second Desk Check: Band 6.5 to Band 7.5+</h2>
+            <p class="gm-dc-sub">Three high-leverage syllabus checks covering Task 1 zero-figure overviews, Task 2 structural range, and Part 3 hedging.</p>
+          </div>
+          <div class="gm-dc-controls">
+            <span id="gm-dc-score" class="gm-dc-score">Score: 0 / 3</span>
+            <button type="button" id="gm-dc-reset" class="gm-dc-reset">Reset Check</button>
+          </div>
+        </div>
+
+        <div class="gm-dc-list">
+          <div class="gm-dc-item" data-dc-q="0" data-correct="1">
+            <p class="gm-dc-tag">1 &middot; Task 1 Zero-Figure Overview</p>
+            <p class="gm-dc-q">Which Paragraph 2 Task 1 Overview hits Band 7.5+ without cluttering the big picture with raw percentages?</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 1 choices">
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>Overall, rail commuting rose from 18.4% in 2005 to 31.2% in 2020 while bus usage fell from 29.1% to 19.6%.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>Overall, rail travel recorded the sharpest upward shift across the period, whereas bus patronage declined steadily and private cars remained dominant throughout.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>Overall, the chart displays a wide range of fluctuating transport numbers that changed noticeably over fifteen years.</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-0" hidden></p>
+          </div>
+
+          <div class="gm-dc-item" data-dc-q="1" data-correct="0">
+            <p class="gm-dc-tag">2 &middot; Task 2 Structural Range</p>
+            <p class="gm-dc-q">Which revision upgrades a flat Band 6.5 sentence (&ldquo;Cities invest in trams and this cuts congestion&rdquo;) cleanly to Band 7.5+?</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 2 choices">
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>Municipal authorities are investing in light-rail corridors, thereby relieving peak-hour road congestion.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>Moreover, furthermore, cities invest in ubiquitous trams, which is a paramount solution to traffic conundrums.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>Cities invest in trams, and this cuts congestion, and people like it very much.</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-1" hidden></p>
+          </div>
+
+          <div class="gm-dc-item" data-dc-q="2" data-correct="2">
+            <p class="gm-dc-tag">3 &middot; Speaking Part 3 Hedging</p>
+            <p class="gm-dc-q">Examiner: &ldquo;Should schools teach financial budgeting alongside academic subjects?&rdquo; Pick the Band 7.5+ Part 3 opening:</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 3 choices">
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>Yes, definitely, because last month I forgot to check my own bank statement.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>In a nutshell, money makes the world go round, so every student must learn accounting.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>Broadly speaking, yes, provided it stays practical rather than crowding out core literacy and numeracy.</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-2" hidden></p>
+          </div>
+        </div>
+
+        <p id="gm-dc-live" class="gm-dc-live-sr" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="gm-dc-summary" class="gm-dc-summary" hidden></div>
+
+        <div id="gm-dc-routes" class="gm-dc-routes">
+          <p class="gm-dc-routes-label">Next Step &middot; Matching Interactive Lab Desks</p>
+          <div class="gm-dc-routes-grid">
+            <a href="c1-ielts-diagnostic.html" class="gm-dc-route-link">
+              <span class="gm-dc-route-title">5-Minute IELTS &amp; C1 Diagnostic &rarr;</span>
+              <span class="gm-dc-route-desc">Pinpoint your exact writing and speaking baseline before Week 1.</span>
+            </a>
+            <a href="task1-overview-sniper.html" class="gm-dc-route-link">
+              <span class="gm-dc-route-title">Task 1 Overview Sniper &rarr;</span>
+              <span class="gm-dc-route-desc">Practise crisp zero-figure overviews across graphs, tables, and maps.</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <script>
+        (function () {
+          var root = document.getElementById('gm-desk-check');
+          if (!root) return;
+          var FEEDBACK = [
+            'A Band 7.5+ overview synthesises the main trends with zero raw figures (save numbers for Body 3 and 4) and never settles for vague fluff like "fluctuating numbers".',
+            'One clean resultative participle clause (", thereby relieving...") earns Grammatical Range marks immediately, whereas stuffed thesaurus words backfire.',
+            'Natural hedging ("Broadly speaking, yes, provided...") sets up an analytical societal answer right away and leaves personal anecdotes in Part 1.'
+          ];
+          var items = Array.prototype.slice.call(root.querySelectorAll('.gm-dc-item'));
+          var scoreEl = document.getElementById('gm-dc-score');
+          var resetBtn = document.getElementById('gm-dc-reset');
+          var liveEl = document.getElementById('gm-dc-live');
+          var summaryEl = document.getElementById('gm-dc-summary');
+          var routesEl = document.getElementById('gm-dc-routes');
+          var answered = [false, false, false];
+          var score = 0;
+
+          function recordStudyDay() {
+            try {
+              var d = new Date();
+              var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+              var raw = window.localStorage.getItem('gm_study_days_v1');
+              var arr = raw ? JSON.parse(raw) : [];
+              if (!Array.isArray(arr)) arr = [];
+              if (arr.indexOf(today) === -1) {
+                arr.push(today);
+                arr.sort();
+                if (arr.length > 90) arr = arr.slice(-90);
+                window.localStorage.setItem('gm_study_days_v1', JSON.stringify(arr));
+              }
+            } catch (_) {}
+          }
+
+          function handlePick(qIdx, optIdx) {
+            if (answered[qIdx]) return;
+            var card = items[qIdx];
+            if (!card) return;
+            var correctIdx = parseInt(card.getAttribute('data-correct'), 10);
+            var isCorrect = optIdx === correctIdx;
+            answered[qIdx] = true;
+            if (isCorrect) score += 1;
+
+            var btns = card.querySelectorAll('.gm-dc-opt');
+            btns.forEach(function (btn, idx) {
+              btn.disabled = true;
+              btn.setAttribute('aria-pressed', idx === optIdx ? 'true' : 'false');
+              if (idx === correctIdx) btn.classList.add('is-correct');
+              else if (idx === optIdx) btn.classList.add('is-wrong');
+              else btn.classList.add('is-muted');
+            });
+
+            var fb = document.getElementById('gm-dc-fb-' + qIdx);
+            if (fb) {
+              fb.hidden = false;
+              fb.className = 'gm-dc-fb ' + (isCorrect ? 'is-correct' : 'is-wrong');
+              fb.textContent = (isCorrect ? 'Spot on. ' : 'Not quite. ') + FEEDBACK[qIdx];
+            }
+
+            if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / 3';
+            var doneCount = answered.filter(Boolean).length;
+
+            if (doneCount === 3) {
+              recordStudyDay();
+              var verdict = score === 3
+                ? 'Spot on (3 / 3). Today\'s study check is logged. Your Band 7.5+ instincts are sharp; test them live in the two Lab desks below.'
+                : score === 2
+                  ? 'Solid read (2 / 3). Today\'s study check is logged. Review the missed pillar above, then sharpen your baseline in the Lab desks below.'
+                  : 'Good warm-up (' + score + ' / 3). Today\'s study check is logged. Read the three Belfast-desk notes above, hit Reset Check for a clean 3 / 3, or jump into the Lab desks below.';
+              if (summaryEl) {
+                summaryEl.hidden = false;
+                summaryEl.textContent = verdict;
+              }
+              if (routesEl) routesEl.classList.add('is-ready');
+              if (liveEl) liveEl.textContent = verdict;
+            } else if (liveEl) {
+              liveEl.textContent = 'Question ' + (qIdx + 1) + ': ' + (isCorrect ? 'Correct. ' : 'Not quite. ') + FEEDBACK[qIdx];
+            }
+          }
+
+          root.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              handlePick(parseInt(btn.getAttribute('data-q'), 10), parseInt(btn.getAttribute('data-opt'), 10));
+            });
+          });
+
+          if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+              answered = [false, false, false];
+              score = 0;
+              items.forEach(function (card, idx) {
+                card.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+                  btn.disabled = false;
+                  btn.setAttribute('aria-pressed', 'false');
+                  btn.classList.remove('is-correct', 'is-wrong', 'is-muted');
+                });
+                var fb = document.getElementById('gm-dc-fb-' + idx);
+                if (fb) {
+                  fb.hidden = true;
+                  fb.textContent = '';
+                  fb.className = 'gm-dc-fb';
+                }
+              });
+              if (scoreEl) scoreEl.textContent = 'Score: 0 / 3';
+              if (summaryEl) {
+                summaryEl.hidden = true;
+                summaryEl.textContent = '';
+              }
+              if (routesEl) routesEl.classList.remove('is-ready');
+              if (liveEl) liveEl.textContent = 'Desk check reset. Ready for Question 1.';
+            });
+          }
+        })();
+      </script>
 
       <h2>Next Steps</h2>
       <p>If your test date is looming and you need a calm, structured plan to secure your target score, the best place to start is with an honest diagnostic across the desk, or by diving immediately into my self-paced 15-lesson C1/C2 curriculum and interactive practice lab.</p>
@@ -797,9 +1069,14 @@
         var fb = card.querySelector('.diag-fb');
 
         btns.forEach(function(btn) {
+          btn.setAttribute('aria-pressed', 'false');
           btn.addEventListener('click', function() {
             var opt = btn.getAttribute('data-opt');
-            btns.forEach(function(b) { b.classList.remove('correct', 'wrong'); });
+            btns.forEach(function(b) {
+              b.classList.remove('correct', 'wrong');
+              b.setAttribute('aria-pressed', 'false');
+            });
+            btn.setAttribute('aria-pressed', 'true');
             fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
 
             if (opt === correct) {
@@ -823,7 +1100,10 @@
         quizResetBtn.addEventListener('click', function() {
           quizState = {};
           try { localStorage.removeItem(QUIZ_STORAGE_KEY); } catch (e) {}
-          document.querySelectorAll('.diag-opt').forEach(function(b) { b.classList.remove('correct', 'wrong'); });
+          document.querySelectorAll('.diag-opt').forEach(function(b) {
+            b.classList.remove('correct', 'wrong');
+            b.setAttribute('aria-pressed', 'false');
+          });
           document.querySelectorAll('.diag-fb').forEach(function(f) { f.classList.add('hidden'); f.textContent = ''; });
           updateQuizSummary();
         });
@@ -839,13 +1119,38 @@
           var isOpen = panel.classList.contains('open');
           if (isOpen) {
             panel.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
             btn.textContent = '👁️ Reveal Cambridge Model';
           } else {
             panel.classList.add('open');
+            btn.setAttribute('aria-expanded', 'true');
             btn.textContent = '🙈 Hide Cambridge Model';
           }
         });
       });
+
+      // 4. Top Reading Progress Bar
+      var progressBar = document.getElementById('gm-read-progress-bar');
+      if (progressBar) {
+        var ticking = false;
+        function updateReadProgress() {
+          ticking = false;
+          var doc = document.documentElement;
+          var scrollTop = window.scrollY || doc.scrollTop || 0;
+          var maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+          var ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+          progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+        }
+        function onScroll() {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(updateReadProgress);
+          }
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        updateReadProgress();
+      }
     })();
   </script>
   <script src="analytics.min.js?v=14" defer></script>

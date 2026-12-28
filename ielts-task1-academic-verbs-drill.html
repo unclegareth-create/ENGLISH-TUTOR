@@ -75,7 +75,9 @@
   <link rel="stylesheet" href="style.min.css?v=15">
 
   <style>
-    :focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
+    html, body { max-width: 100%; overflow-x: clip; }
+    [hidden] { display: none !important; }
+    :where(a, button, summary, input, textarea, select):focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
     details > summary { cursor: pointer; list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
     .reveal-panel { display: none; }
@@ -95,6 +97,314 @@
       background-color: #881337 !important;
       color: #ffffff !important;
       border-color: #f43f5e !important;
+    }
+
+    /* Sticky Editorial Progress Ribbon */
+    .t1-ribbon {
+      position: sticky;
+      top: 64px;
+      z-index: 40;
+      background: rgba(250, 248, 244, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e4dfd7;
+    }
+    .t1-ribbon-inner {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .t1-ribbon-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .t1-stat-pill {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #d6d3cd;
+      color: #1e293b;
+    }
+    .t1-stat-pill.is-total {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+    .t1-stat-pill.is-pb {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    /* Academic Trend Verb Quick-Reference Drawer (G / Esc) */
+    .t1-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .t1-drawer {
+      width: min(560px, 100%);
+      height: 100%;
+      background: #FAF8F4;
+      color: #0f172a;
+      border-left: 1px solid #d6d3cd;
+      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 22px 24px 32px;
+    }
+    .t1-drawer-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #e4dfd7;
+    }
+    .t1-drawer-close {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .t1-drawer-close:hover { background: #f1f5f9; }
+    .t1-ref-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 520px) {
+      .t1-ref-grid { grid-template-columns: 1fr; }
+    }
+    .t1-ref-card {
+      background: #ffffff;
+      border: 1px solid #e4dfd7;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .t1-ref-card h3 {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 6px;
+    }
+    .t1-ref-card ul {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 0.8rem;
+      color: #334155;
+      line-height: 1.5;
+    }
+    .t1-prep-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border: 1px solid #e4dfd7;
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 0.79rem;
+    }
+    .t1-prep-table th, .t1-prep-table td {
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid #e4dfd7;
+      vertical-align: top;
+    }
+    .t1-prep-table th {
+      background: #0f172a;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+    }
+    .gm-toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 999;
+      background: #0f172a;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.7rem 1.1rem;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+    }
+    @media (min-width: 1024px) {
+      header > div,
+      header nav {
+        flex-wrap: nowrap;
+      }
+      header nav a {
+        white-space: nowrap;
+      }
+    }
+    .t1-ribbon-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .t1-kb-hint {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.69rem;
+      color: #64748b;
+      margin-right: 4px;
+    }
+    .t1-ctrl-btn {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .t1-ctrl-btn:hover { background: #f1f5f9; }
+    .t1-ctrl-btn.is-active {
+      background: #9f1239;
+      border-color: #9f1239;
+      color: #ffffff;
+    }
+    .t1-ctrl-btn.is-muted {
+      border-style: dashed;
+      color: #64748b;
+    }
+    .t1-ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .t1-progress-track {
+      width: 100%;
+      height: 4px;
+      background: #e7e2d9;
+      overflow: hidden;
+    }
+    .t1-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #059669;
+      transition: width 0.25s ease;
+    }
+
+    /* Keyboard keycap badges & active card ring */
+    .kbd-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      margin-right: 6px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.65rem;
+      font-weight: 800;
+      opacity: 0.72;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .kb-active {
+      box-shadow: 0 0 0 2px #0284c7 !important;
+      border-color: #0284c7 !important;
+    }
+    .t1-filter-hidden {
+      display: none !important;
+    }
+    .t1-filter-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+      font-size: 0.8rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .t1-filter-banner.visible { display: flex; }
+
+    /* Crisp Before vs After C1 Explanation Comparison */
+    .ba-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 640px) {
+      .ba-grid { grid-template-columns: 1fr; }
+      .t1-ribbon { position: static; }
+      .t1-kb-hint { display: none; }
+      .opt-btn, .prep-opt, .reveal-btn, .t1-ctrl-btn, header a, header nav a, footer nav a { min-height: 44px; }
+      header a, header nav a, footer nav a { display: inline-flex; align-items: center; }
+    }
+    @media (pointer: coarse) {
+      .opt-btn, .prep-opt, .reveal-btn, .t1-ctrl-btn, header a, header nav a, footer nav a { min-height: 44px; }
+      header a, header nav a, footer nav a { display: inline-flex; align-items: center; }
+    }
+    .ba-pill {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      line-height: 1.45;
+    }
+    .ba-before {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+    }
+    .ba-after {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+    .ba-tag {
+      display: block;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
@@ -117,6 +427,30 @@
       </nav>
     </div>
   </header>
+
+  <!-- Crisp Sticky Progress Ribbon -->
+  <div class="t1-ribbon" id="t1-progress-ribbon" role="region" aria-label="Task 1 drill progress and controls">
+    <div class="t1-ribbon-inner">
+      <div class="t1-ribbon-pills">
+        <span class="t1-stat-pill" id="ribbon-verbs">Verbs: 0 / 8</span>
+        <span class="t1-stat-pill" id="ribbon-preps">Prepositions: 0 / 12</span>
+        <span class="t1-stat-pill is-total" id="ribbon-total">Mastered: 0 / 20</span>
+        <span class="t1-stat-pill is-pb" id="ribbon-pb">Best: 0 / 20</span>
+      </div>
+      <div class="t1-ribbon-controls">
+        <span class="t1-kb-hint" aria-hidden="true">Keys: 1-3 pick · Enter next/model · G ref · M sound</span>
+        <button type="button" class="t1-ctrl-btn" id="t1-open-drawer-btn" aria-haspopup="dialog" aria-controls="t1-trend-drawer">Trend Ref (G)</button>
+        <button type="button" class="t1-ctrl-btn" id="t1-copy-notes-btn">Copy Study Notes</button>
+        <button type="button" class="t1-ctrl-btn" id="t1-share-result-btn">&#128228; Share Result</button>
+        <button type="button" class="t1-ctrl-btn" id="ribbon-retry-missed" disabled aria-pressed="false">Retry Missed (0)</button>
+        <button type="button" class="t1-ctrl-btn" id="t1-sound-toggle" aria-pressed="true">Sound: On (M)</button>
+      </div>
+    </div>
+    <div class="t1-progress-track" aria-hidden="true">
+      <div class="t1-progress-fill" id="ribbon-progress-fill"></div>
+    </div>
+  </div>
+  <div id="t1-live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <main id="main" class="max-w-3xl mx-auto px-6 py-12">
     <p class="text-sm"><a href="blog.html" class="text-brand-700 font-semibold hover:underline">&larr; All articles &amp; interactive tools</a></p>
@@ -206,9 +540,19 @@
           <span class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 font-mono text-xs font-bold">TASK 1 ACCURACY</span>
           <span id="t1-score-text" class="text-sm font-bold text-slate-200">0 / 8 Completed</span>
         </div>
-        <button type="button" id="t1-reset-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
-          Reset All 8 Questions
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="t1-retry-missed-btn" disabled class="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-white border border-rose-400/50 transition cursor-pointer">
+            Retry Missed (0)
+          </button>
+          <button type="button" id="t1-reset-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
+            Reset All 8 Questions
+          </button>
+        </div>
+      </div>
+
+      <div id="t1-filter-banner" class="not-prose t1-filter-banner" role="status" aria-live="polite">
+        <span id="t1-filter-banner-text">Showing missed items only.</span>
+        <button type="button" id="t1-show-all-btn" class="t1-ctrl-btn">Show All Questions</button>
       </div>
 
       <div class="not-prose space-y-6 my-8" id="t1-drill-list">
@@ -428,7 +772,7 @@
             </div>
 
             <div class="overflow-x-auto">
-              <svg viewBox="0 0 600 260" class="w-full h-auto min-w-[460px]" role="img" aria-label="Line graph showing electricity generation from 2005 to 2025: Renewables rose from 10% to 45%, Coal fell from 40% to 10%, Nuclear remained stable around 20%.">
+              <svg viewBox="0 0 600 260" class="w-full h-auto max-w-full" role="img" aria-label="Line graph showing electricity generation from 2005 to 2025: Renewables rose from 10% to 45%, Coal fell from 40% to 10%, Nuclear remained stable around 20%.">
                 <!-- Grid lines -->
                 <line x1="60" y1="30" x2="560" y2="30" stroke="#e2e8f0" stroke-dasharray="4 4" />
                 <line x1="60" y1="75" x2="560" y2="75" stroke="#e2e8f0" stroke-dasharray="4 4" />
@@ -573,9 +917,19 @@
               <span class="px-3 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-mono text-xs font-bold">PREPOSITION SPRINT</span>
               <span id="prep-score-text" class="text-sm font-bold text-slate-200">0 / 12 Answered Correctly</span>
             </div>
-            <button type="button" id="prep-reset-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
-              Reset 12-Item Sprint
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="prep-retry-missed-btn" disabled class="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-white border border-rose-400/50 transition cursor-pointer">
+                Retry Missed (0)
+              </button>
+              <button type="button" id="prep-reset-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
+                Reset 12-Item Sprint
+              </button>
+            </div>
+          </div>
+
+          <div id="prep-filter-banner" class="t1-filter-banner" role="status" aria-live="polite">
+            <span id="prep-filter-banner-text">Showing missed preposition items only.</span>
+            <button type="button" id="prep-show-all-btn" class="t1-ctrl-btn">Show All 12</button>
           </div>
 
           <div class="grid md:grid-cols-2 gap-4" id="prep-sprint-list">
@@ -584,7 +938,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs" data-pq="1" data-correct="a">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">1 · Margin of Change (25% &rarr; 40%)</span>
               <p class="text-xs sm:text-sm font-semibold text-slate-900 my-2">Solar output started at 25% in 2015 and ______ over the next decade to finish at 40%.</p>
-              <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2">
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="a">rose by 15%</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="b">rose to 15%</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="c">rose at 15%</button>
@@ -600,7 +954,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs" data-pq="2" data-correct="b">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">2 · Highest Point Reached</span>
               <p class="text-xs sm:text-sm font-semibold text-slate-900 my-2">Following a steady climb, cinema attendance ______ in 2018 before dipping slightly.</p>
-              <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2">
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="a">peaked to 40%</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="b">peaked at 40%</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="c">peaked in 40%</button>
@@ -616,7 +970,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs" data-pq="3" data-correct="c">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">3 · Nominal Trend + Topic Noun</span>
               <p class="text-xs sm:text-sm font-semibold text-slate-900 my-2">The final decade of the survey witnessed ______ landline telephone ownership.</p>
-              <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2">
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="a">a sharp decline of</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="b">a sharp decline on</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="c">a sharp decline in</button>
@@ -632,7 +986,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs" data-pq="4" data-correct="a">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">4 · Pie &amp; Bar Chart Shares</span>
               <p class="text-xs sm:text-sm font-semibold text-slate-900 my-2">Transport and utilities together ______ almost half of the municipal budget in 2022.</p>
-              <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2">
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="a">accounted for</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="b">accounted to</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="c">comprised of</button>
@@ -648,7 +1002,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs" data-pq="5" data-correct="b">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">5 · Line Intersection / Crossover</span>
               <p class="text-xs sm:text-sm font-semibold text-slate-900 my-2">In 2015, renewable electricity generation ______ coal for the first time, with both sources standing at 25%.</p>
-              <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2">
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="a">overtook with</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="b">overtook</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="c">was overtaken</button>
@@ -664,7 +1018,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs" data-pq="6" data-correct="c">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">6 · Plateau &amp; Stability</span>
               <p class="text-xs sm:text-sm font-semibold text-slate-900 my-2">Throughout the twenty-year timeframe, nuclear power output ______ approximately 20%.</p>
-              <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2">
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="a">remained stable to</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="b">remained stable in</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="c">remained stable at</button>
@@ -680,7 +1034,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs" data-pq="7" data-correct="b">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">7 · Endpoint Destination (10% &rarr; 45%)</span>
               <p class="text-xs sm:text-sm font-semibold text-slate-900 my-2">Starting at just 10% in 2005, the share of renewable energy ______ 45% by 2025.</p>
-              <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2">
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="a">rose by</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="b">rose to</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="c">rose at</button>
@@ -696,7 +1050,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs" data-pq="8" data-correct="a">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">8 · Noun Phrase + Quantified Margin</span>
               <p class="text-xs sm:text-sm font-semibold text-slate-900 my-2">Coal output dropped from 40% to 10%, representing ______ 30 percentage points.</p>
-              <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2">
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="a">a contraction of</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="b">a contraction by</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="c">a contraction in</button>
@@ -712,7 +1066,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs" data-pq="9" data-correct="c">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">9 · Range of Fluctuation</span>
               <p class="text-xs sm:text-sm font-semibold text-slate-900 my-2">Over the decade, wheat exports ______ 12 million and 18 million tonnes.</p>
-              <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2">
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="a">fluctuated from</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="b">fluctuated at</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="c">fluctuated between</button>
@@ -728,7 +1082,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs" data-pq="10" data-correct="a">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">10 · Opening Baseline Figure</span>
               <p class="text-xs sm:text-sm font-semibold text-slate-900 my-2">At the beginning of the period in 2005, coal generation ______ 40%, four times higher than renewables.</p>
-              <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2">
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="a">stood at</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="b">stood in</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="c">stood by</button>
@@ -744,7 +1098,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs" data-pq="11" data-correct="b">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">11 · Post-Climb Plateau</span>
               <p class="text-xs sm:text-sm font-semibold text-slate-900 my-2">After rising briskly for five years, broadband penetration ______ 88% between 2020 and 2025.</p>
-              <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2">
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="a">levelled off to</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="b">levelled off at</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="c">levelled off by</button>
@@ -760,7 +1114,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs" data-pq="12" data-correct="c">
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">12 · Temporary Low Point</span>
               <p class="text-xs sm:text-sm font-semibold text-slate-900 my-2">Nuclear generation ______ a temporary low of 19% in 2020 before recovering to 20%.</p>
-              <div class="grid grid-cols-3 gap-1.5 mb-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-2">
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="a">dipped by</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="b">dipped in</button>
                 <button type="button" class="prep-opt p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer" data-opt="c">dipped to</button>
@@ -880,6 +1234,92 @@
     </aside>
   </main>
 
+  <!-- Academic Trend Verb Quick-Reference Drawer (G / Esc) -->
+  <div id="t1-trend-drawer-backdrop" class="t1-drawer-backdrop" hidden>
+    <aside id="t1-trend-drawer" class="t1-drawer" role="dialog" aria-modal="true" aria-labelledby="t1-drawer-title">
+      <div class="t1-drawer-head">
+        <div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#047857;margin:0 0 4px;">IELTS Task 1 Desk Reference · Press G or Esc</p>
+          <h2 id="t1-drawer-title" style="font-family:'EB Garamond',Georgia,serif;font-size:1.45rem;font-weight:700;margin:0;color:#0f172a;">Academic Trend Verbs &amp; Preposition Traps</h2>
+        </div>
+        <button type="button" id="t1-close-drawer-btn" class="t1-drawer-close" aria-label="Close Trend Verb Reference">&times;</button>
+      </div>
+
+      <div class="t1-ref-grid">
+        <div class="t1-ref-card" style="border-top:3px solid #059669;">
+          <h3 style="color:#065f46;">Upward (Rise)</h3>
+          <ul>
+            <li><strong>rose steadily / climbed markedly</strong></li>
+            <li><strong>surged / expanded</strong></li>
+            <li><strong>experienced a pronounced increase</strong></li>
+            <li style="color:#9f1239;">Avoid: <em>skyrocketed, shot up</em></li>
+          </ul>
+        </div>
+        <div class="t1-ref-card" style="border-top:3px solid #e11d48;">
+          <h3 style="color:#9f1239;">Downward (Fall)</h3>
+          <ul>
+            <li><strong>declined gradually / fell modestly</strong></li>
+            <li><strong>contracted sharply / dipped</strong></li>
+            <li><strong>experienced a pronounced drop</strong></li>
+            <li style="color:#9f1239;">Avoid: <em>plummeted, crashed</em></li>
+          </ul>
+        </div>
+        <div class="t1-ref-card" style="border-top:3px solid #0284c7;">
+          <h3 style="color:#0369a1;">Plateau (Stability)</h3>
+          <ul>
+            <li><strong>plateaued at / levelled off at</strong></li>
+            <li><strong>remained broadly static at</strong></li>
+            <li><strong>stabilised around / stood at</strong></li>
+            <li style="color:#9f1239;">Avoid: <em>stayed flat</em></li>
+          </ul>
+        </div>
+        <div class="t1-ref-card" style="border-top:3px solid #d97706;">
+          <h3 style="color:#92400e;">Fluctuation (Volatility)</h3>
+          <ul>
+            <li><strong>fluctuated considerably between X and Y</strong></li>
+            <li><strong>varied moderately over the period</strong></li>
+            <li><strong>oscillated around 20%</strong></li>
+            <li style="color:#9f1239;">Avoid: <em>went on a rollercoaster</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#0f172a;margin:0 0 8px;">High-Frequency Preposition Traps</h3>
+      <table class="t1-prep-table">
+        <thead>
+          <tr>
+            <th>Contrast</th>
+            <th>Exact Meaning &amp; Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>rose by 12%</strong> vs <strong>rose to 48%</strong></td>
+            <td><strong>by</strong> = margin of change (36% &rarr; 48%); <strong>to</strong> = final endpoint reached (48%).</td>
+          </tr>
+          <tr>
+            <td><strong>a rise of 12%</strong> vs <strong>a rise in solar</strong></td>
+            <td>Noun + <strong>of</strong> + figure; Noun + <strong>in</strong> + topic/category.</td>
+          </tr>
+          <tr>
+            <td><strong>peaked at</strong> / <strong>stood at</strong> / <strong>levelled off at</strong></td>
+            <td>Always use <strong>at</strong> for a static high point, opening baseline, or plateau.</td>
+          </tr>
+          <tr>
+            <td><strong>fluctuated between X and Y</strong></td>
+            <td>Pair <strong>between X and Y</strong> (never <em>between X to Y</em>); use <strong>from X to Y</strong> for directional change.</td>
+          </tr>
+          <tr>
+            <td><strong>accounted for</strong> / <strong>comprised</strong></td>
+            <td>Write <em>accounted for 25%</em> or <em>comprised 25%</em> (never <em>comprised of</em> in active voice).</td>
+          </tr>
+        </tbody>
+      </table>
+    </aside>
+  </div>
+
+  <div id="gm-copy-toast" class="gm-toast" role="status" aria-live="polite" hidden>Copied!</div>
+
   <footer class="mb-14 sm:mb-12 border-t border-slate-200 text-slate-500 text-sm">
     <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
       <p>&copy; 2026 Gareth Montgomery</p>
@@ -894,16 +1334,433 @@
 
   <script>
     (function() {
+      // Subtle Muteable Web Audio Micro-Clicks (Zero Browser TTS)
+      var T1Audio = (function() {
+        var ctx = null;
+        var muted = false;
+        try { muted = sessionStorage.getItem('gm_t1_muted') === '1'; } catch (_) {}
+        function tone(freq, dur, gainPeak, type) {
+          if (muted) return;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          try {
+            if (!ctx) ctx = new AC();
+            if (ctx.state === 'suspended') ctx.resume().catch(function() {});
+            var now = ctx.currentTime;
+            var o = ctx.createOscillator();
+            var g = ctx.createGain();
+            o.type = type || 'triangle';
+            o.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(gainPeak || 0.028, now + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + (dur || 0.055));
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(now);
+            o.stop(now + (dur || 0.055) + 0.015);
+          } catch (_) {}
+        }
+        return {
+          isMuted: function() { return muted; },
+          toggle: function() {
+            muted = !muted;
+            try { sessionStorage.setItem('gm_t1_muted', muted ? '1' : '0'); } catch (_) {}
+            if (!muted) tone(560, 0.045, 0.028, 'sine');
+            return muted;
+          },
+          tick: function() { tone(480, 0.032, 0.022, 'triangle'); },
+          ok: function() {
+            tone(587, 0.055, 0.03, 'sine');
+            setTimeout(function() { tone(784, 0.08, 0.03, 'sine'); }, 55);
+          },
+          miss: function() { tone(245, 0.085, 0.028, 'triangle'); }
+        };
+      })();
+
+      function announce(msg) {
+        var live = document.getElementById('t1-live-region');
+        if (!live) return;
+        live.textContent = '';
+        requestAnimationFrame(function() { live.textContent = msg; });
+      }
+
+      // Before vs After comparison highlights for crisp C1 explanation cards
+      var VERB_BA = {
+        '1': { before: 'skyrocketed like crazy / did a big jump', after: 'experienced a pronounced surge' },
+        '2': { before: 'Having heated (dangling active participle)', after: 'Having been heated (passive participle)' },
+        '3': { before: 'was disappeared for / demolished to build', after: 'was demolished to make way for' },
+        '4': { before: 'will definitely / is going', after: 'is projected to overtake' },
+        '5': { before: 'walked on / car-stopped', after: 'has been pedestrianised' },
+        '6': { before: 'and it is rotating / which make rotate', after: ', thereby rotating (result participle)' },
+        '7': { before: 'comprised of / consisted to', after: 'accounted for (exact proportion verb)' },
+        '8': { before: 'was changed to be / transformed into', after: 'was converted into (passive voice)' }
+      };
+      var PREP_BA = {
+        '1': { before: 'rose to 15% (endpoint error)', after: 'rose by 15% (margin of change)' },
+        '2': { before: 'peaked to / in 40%', after: 'peaked at 40% (static high point)' },
+        '3': { before: 'a sharp decline of / on [topic]', after: 'a sharp decline in [topic]' },
+        '4': { before: 'comprised of / accounted to', after: 'accounted for' },
+        '5': { before: 'overtook with / was overtaken', after: 'overtook [direct object]' },
+        '6': { before: 'remained stable to / in', after: 'remained stable at' },
+        '7': { before: 'rose by 45% (wrong margin)', after: 'rose to 45% (final destination)' },
+        '8': { before: 'a contraction by / in 30pp', after: 'a contraction of 30pp (noun + of)' },
+        '9': { before: 'fluctuated from / at X and Y', after: 'fluctuated between X and Y' },
+        '10': { before: 'stood in / by 40%', after: 'stood at 40%' },
+        '11': { before: 'levelled off to / by 88%', after: 'levelled off at 88%' },
+        '12': { before: 'dipped by / in a low', after: 'dipped to a temporary low' }
+      };
+
+      function injectBeforeAfter(panelId, pair) {
+        var panel = document.getElementById(panelId);
+        if (!panel || !pair || panel.querySelector('.ba-grid')) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'ba-grid';
+        wrap.innerHTML =
+          '<div class="ba-pill ba-before"><span class="ba-tag">Before (Band 6.5 Trap)</span><del>' + pair.before + '</del></div>' +
+          '<div class="ba-pill ba-after"><span class="ba-tag">After (Band 8.0+ Upgrade)</span><strong>' + pair.after + '</strong></div>';
+        panel.insertBefore(wrap, panel.firstChild);
+      }
+
+      // Add subtle keycap badges (1-3) and Before/After cards across all 20 items
+      var allCards = [];
+      document.querySelectorAll('[data-q]').forEach(function(card) {
+        allCards.push(card);
+        var qId = card.getAttribute('data-q');
+        injectBeforeAfter('t1-model-' + qId, VERB_BA[qId]);
+        card.querySelectorAll('.opt-btn').forEach(function(btn, idx) {
+          if (!btn.querySelector('.kbd-cap')) {
+            var cap = document.createElement('span');
+            cap.className = 'kbd-cap';
+            cap.setAttribute('aria-hidden', 'true');
+            cap.textContent = String(idx + 1);
+            btn.insertBefore(cap, btn.firstChild);
+          }
+        });
+      });
+      document.querySelectorAll('[data-pq]').forEach(function(card) {
+        allCards.push(card);
+        var pqId = card.getAttribute('data-pq');
+        injectBeforeAfter('prep-m-' + pqId, PREP_BA[pqId]);
+        card.querySelectorAll('.prep-opt').forEach(function(btn, idx) {
+          if (!btn.querySelector('.kbd-cap')) {
+            var cap = document.createElement('span');
+            cap.className = 'kbd-cap';
+            cap.setAttribute('aria-hidden', 'true');
+            cap.textContent = String(idx + 1);
+            btn.insertBefore(cap, btn.firstChild);
+          }
+        });
+      });
+
       var scores = {};
+      var missedVerbs = {};
       var total = 8;
       var scoreEl = document.getElementById('t1-score-text');
       var resetBtn = document.getElementById('t1-reset-btn');
 
-      function renderScore() {
-        var count = Object.keys(scores).filter(function(k) { return scores[k]; }).length;
-        if (scoreEl) {
-          scoreEl.textContent = count + ' / ' + total + ' Answered Correctly';
+      var prepScores = {};
+      var missedPreps = {};
+      var prepTotal = 12;
+      var prepScoreEl = document.getElementById('prep-score-text');
+      var prepResetBtn = document.getElementById('prep-reset-btn');
+
+      var missedFilterActive = false;
+      var activeCard = allCards[0] || null;
+
+      function setActiveCard(card) {
+        allCards.forEach(function(c) { c.classList.remove('kb-active'); });
+        if (card && !card.classList.contains('t1-filter-hidden')) {
+          activeCard = card;
+          card.classList.add('kb-active');
         }
+      }
+      if (activeCard) activeCard.classList.add('kb-active');
+
+      function getMissedCounts() {
+        var vMiss = Object.keys(missedVerbs).filter(function(k) { return missedVerbs[k]; }).length;
+        var pMiss = Object.keys(missedPreps).filter(function(k) { return missedPreps[k]; }).length;
+        return { vMiss: vMiss, pMiss: pMiss, totalMiss: vMiss + pMiss };
+      }
+
+      var T1_PB_KEY = 'gm_task1verbs_best_v1';
+      var STUDY_DAYS_KEY = 'gm_study_days_v1';
+      function recordStudyDay() {
+        try {
+          if (/[?&]selftest=1\b/.test(location.search)) return;
+          var d = new Date();
+          var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          var raw = localStorage.getItem(STUDY_DAYS_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          var list = Array.isArray(parsed)
+            ? parsed.filter(function(item) { return typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item); })
+            : [];
+          if (list.indexOf(today) === -1) {
+            list.push(today);
+            list.sort();
+            localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-90)));
+          }
+        } catch (_) {}
+      }
+      var t1Best = { bestTotal: 0, bestVerbs: 0, bestPreps: 0 };
+      try {
+        var savedT1Pb = JSON.parse(localStorage.getItem(T1_PB_KEY) || 'null');
+        if (savedT1Pb && typeof savedT1Pb === 'object') {
+          t1Best.bestTotal = Math.max(0, Number(savedT1Pb.bestTotal) || 0);
+          t1Best.bestVerbs = Math.max(0, Number(savedT1Pb.bestVerbs) || 0);
+          t1Best.bestPreps = Math.max(0, Number(savedT1Pb.bestPreps) || 0);
+        }
+      } catch (_) {}
+
+      function syncT1PersonalBest(mastered, vCount, pCount) {
+        var changed = false;
+        if (typeof mastered === 'number' && mastered > t1Best.bestTotal) { t1Best.bestTotal = mastered; changed = true; }
+        if (typeof vCount === 'number' && vCount > t1Best.bestVerbs) { t1Best.bestVerbs = vCount; changed = true; }
+        if (typeof pCount === 'number' && pCount > t1Best.bestPreps) { t1Best.bestPreps = pCount; changed = true; }
+        if (changed) {
+          try {
+            localStorage.setItem(T1_PB_KEY, JSON.stringify({
+              bestTotal: t1Best.bestTotal,
+              bestVerbs: t1Best.bestVerbs,
+              bestPreps: t1Best.bestPreps,
+              updatedAt: new Date().toISOString()
+            }));
+          } catch (_) {}
+        }
+        var pbEl = document.getElementById('ribbon-pb');
+        if (pbEl) pbEl.textContent = 'Best: ' + t1Best.bestTotal + ' / ' + (total + prepTotal);
+      }
+
+      var t1ToastTimer = null;
+      function showT1Toast(msg) {
+        var toast = document.getElementById('gm-copy-toast');
+        if (!toast) return;
+        toast.textContent = msg || 'Copied!';
+        toast.hidden = false;
+        clearTimeout(t1ToastTimer);
+        t1ToastTimer = setTimeout(function() { toast.hidden = true; }, 2200);
+      }
+
+      function copyT1StudyNotes() {
+        var vCount = Object.keys(scores).filter(function(k) { return scores[k]; }).length;
+        var pCount = Object.keys(prepScores).filter(function(k) { return prepScores[k]; }).length;
+        var missList = [];
+        Object.keys(missedVerbs).forEach(function(k) {
+          if (missedVerbs[k] && VERB_BA[k]) missList.push('Verb Q' + k + ': ' + VERB_BA[k].before + ' -> ' + VERB_BA[k].after);
+        });
+        Object.keys(missedPreps).forEach(function(k) {
+          if (missedPreps[k] && PREP_BA[k]) missList.push('Prep P' + k + ': ' + PREP_BA[k].before + ' -> ' + PREP_BA[k].after);
+        });
+        var lines = [
+          'GarethEnglish.com: IELTS Academic Task 1 Verbs & Prepositions Study Notes',
+          'Session Score: ' + (vCount + pCount) + ' / 20 (Verbs: ' + vCount + '/8, Prepositions: ' + pCount + '/12)',
+          'Personal Best: ' + t1Best.bestTotal + ' / 20 (Verbs: ' + t1Best.bestVerbs + '/8, Prepositions: ' + t1Best.bestPreps + '/12)',
+          '',
+          'Key Preposition Traps:',
+          '- rose by 12% (margin of change) vs rose to 48% (final level reached)',
+          '- a rise of 12% (noun + of + number) vs a rise in solar output (noun + in + topic)',
+          '- peaked at / stood at / levelled off at (static level)',
+          '- fluctuated between X and Y / rose from X to Y'
+        ];
+        if (missList.length) {
+          lines.push('', 'Missed Items to Review:');
+          missList.forEach(function(item) { lines.push('- ' + item); });
+        }
+        var draftEl = document.getElementById('t1-cold-input');
+        if (draftEl && draftEl.value.trim()) {
+          lines.push('', '--- Paragraph 2 Overview Draft ---', draftEl.value.trim());
+        }
+        var clean = lines.join('\n').replace(/\u2014/g, ': ');
+        var fallback = function() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = clean;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showT1Toast('Copied!');
+          } catch (_) {}
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(clean).then(function() { showT1Toast('Copied!'); }).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      // Academic Trend Verb Quick-Reference Drawer (G / Esc)
+      var drawerBackdrop = document.getElementById('t1-trend-drawer-backdrop');
+      var openDrawerBtn = document.getElementById('t1-open-drawer-btn');
+      var closeDrawerBtn = document.getElementById('t1-close-drawer-btn');
+      var copyNotesBtn = document.getElementById('t1-copy-notes-btn');
+
+      function setTrendDrawerOpen(shouldOpen) {
+        if (!drawerBackdrop) return;
+        drawerBackdrop.hidden = !shouldOpen;
+        if (shouldOpen) {
+          T1Audio.tick();
+          if (closeDrawerBtn) closeDrawerBtn.focus();
+          announce('Opened Academic Trend Verb Quick-Reference Drawer.');
+        } else {
+          if (openDrawerBtn) openDrawerBtn.focus();
+          announce('Closed Academic Trend Verb Quick-Reference Drawer.');
+        }
+      }
+      if (openDrawerBtn) openDrawerBtn.addEventListener('click', function() { setTrendDrawerOpen(true); });
+      if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', function() { setTrendDrawerOpen(false); });
+      if (drawerBackdrop) {
+        drawerBackdrop.addEventListener('click', function(e) {
+          if (e.target === drawerBackdrop) setTrendDrawerOpen(false);
+        });
+      }
+      if (copyNotesBtn) {
+        copyNotesBtn.addEventListener('click', function() {
+          T1Audio.tick();
+          copyT1StudyNotes();
+        });
+      }
+
+      var shareResultBtn = document.getElementById('t1-share-result-btn');
+      function shareT1Result(btn) {
+        var vCount = Object.keys(scores).filter(function(k) { return scores[k]; }).length;
+        var pCount = Object.keys(prepScores).filter(function(k) { return prepScores[k]; }).length;
+        var lines = [
+          'GarethEnglish.com | IELTS Academic Task 1 Verbs & Prepositions Drill',
+          'Session Score: ' + (vCount + pCount) + '/20 (Verbs: ' + vCount + '/8, Prepositions: ' + pCount + '/12)',
+          'Personal Best: ' + t1Best.bestTotal + '/20 (Verbs: ' + t1Best.bestVerbs + '/8, Prepositions: ' + t1Best.bestPreps + '/12)',
+          'https://garethenglish.com/ielts-task1-academic-verbs-drill.html'
+        ];
+        var clean = lines.join('\n').replace(/\u2014/g, ': ');
+        var origLabel = btn ? (btn.dataset.origLabel || btn.textContent) : '\uD83D\uDCE4 Share Result';
+        if (btn && !btn.dataset.origLabel) btn.dataset.origLabel = origLabel;
+        var done = function() {
+          if (btn) {
+            btn.textContent = '\u2713 Result copied!';
+            setTimeout(function() { btn.textContent = origLabel; }, 2200);
+          }
+          showT1Toast('Result copied!');
+          announce('Task 1 drill result copied to clipboard.');
+        };
+        var fallback = function() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = clean;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          } catch (_) {}
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(clean).then(done).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+      if (shareResultBtn) {
+        shareResultBtn.addEventListener('click', function() {
+          T1Audio.tick();
+          shareT1Result(this);
+        });
+      }
+
+      function syncAllProgressUI() {
+        var vCount = Object.keys(scores).filter(function(k) { return scores[k]; }).length;
+        var pCount = Object.keys(prepScores).filter(function(k) { return prepScores[k]; }).length;
+        var mastered = vCount + pCount;
+        var miss = getMissedCounts();
+        syncT1PersonalBest(mastered, vCount, pCount);
+
+        if (scoreEl) scoreEl.textContent = vCount + ' / ' + total + ' Answered Correctly';
+        if (prepScoreEl) prepScoreEl.textContent = pCount + ' / ' + prepTotal + ' Answered Correctly';
+
+        var rVerbs = document.getElementById('ribbon-verbs');
+        var rPreps = document.getElementById('ribbon-preps');
+        var rTotal = document.getElementById('ribbon-total');
+        var rFill = document.getElementById('ribbon-progress-fill');
+        if (rVerbs) rVerbs.textContent = 'Verbs: ' + vCount + ' / ' + total;
+        if (rPreps) rPreps.textContent = 'Prepositions: ' + pCount + ' / ' + prepTotal;
+        if (rTotal) rTotal.textContent = 'Mastered: ' + mastered + ' / ' + (total + prepTotal);
+        if (rFill) rFill.style.width = Math.round((mastered / (total + prepTotal)) * 100) + '%';
+
+        var ribRetry = document.getElementById('ribbon-retry-missed');
+        var t1Retry = document.getElementById('t1-retry-missed-btn');
+        var prepRetry = document.getElementById('prep-retry-missed-btn');
+        if (ribRetry) {
+          ribRetry.disabled = !missedFilterActive && miss.totalMiss === 0;
+          ribRetry.classList.toggle('is-active', missedFilterActive);
+          ribRetry.setAttribute('aria-pressed', missedFilterActive ? 'true' : 'false');
+          ribRetry.textContent = missedFilterActive ? 'Show All 20' : ('Retry Missed (' + miss.totalMiss + ')');
+        }
+        if (t1Retry) {
+          t1Retry.disabled = !missedFilterActive && miss.vMiss === 0;
+          t1Retry.textContent = missedFilterActive ? 'Show All 8' : ('Retry Missed (' + miss.vMiss + ')');
+        }
+        if (prepRetry) {
+          prepRetry.disabled = !missedFilterActive && miss.pMiss === 0;
+          prepRetry.textContent = missedFilterActive ? 'Show All 12' : ('Retry Missed (' + miss.pMiss + ')');
+        }
+      }
+
+      function applyMissedFilter(enable, focusSection) {
+        var miss = getMissedCounts();
+        if (enable && miss.totalMiss === 0) {
+          missedFilterActive = false;
+        } else {
+          missedFilterActive = enable;
+        }
+
+        var firstVisible = null;
+        document.querySelectorAll('[data-q]').forEach(function(card) {
+          var id = card.getAttribute('data-q');
+          var show = !missedFilterActive || Boolean(missedVerbs[id]);
+          card.classList.toggle('t1-filter-hidden', !show);
+          if (missedFilterActive && show) {
+            card.querySelectorAll('.opt-btn').forEach(function(b) { b.classList.remove('correct', 'wrong'); });
+            var fb = card.querySelector('.q-feedback');
+            if (fb) { fb.classList.add('hidden'); fb.textContent = ''; }
+            if (!firstVisible && (!focusSection || focusSection === 'verbs')) firstVisible = card;
+          }
+        });
+
+        document.querySelectorAll('[data-pq]').forEach(function(card) {
+          var id = card.getAttribute('data-pq');
+          var show = !missedFilterActive || Boolean(missedPreps[id]);
+          card.classList.toggle('t1-filter-hidden', !show);
+          if (missedFilterActive && show) {
+            card.querySelectorAll('.prep-opt').forEach(function(b) { b.classList.remove('correct', 'wrong'); });
+            var fb = card.querySelector('.prep-fb');
+            if (fb) { fb.classList.add('hidden'); fb.textContent = ''; }
+            if (!firstVisible && (!focusSection || focusSection === 'preps')) firstVisible = card;
+          }
+        });
+
+        var b1 = document.getElementById('t1-filter-banner');
+        var b1Txt = document.getElementById('t1-filter-banner-text');
+        var b2 = document.getElementById('prep-filter-banner');
+        var b2Txt = document.getElementById('prep-filter-banner-text');
+        if (b1) b1.classList.toggle('visible', missedFilterActive);
+        if (b1Txt) b1Txt.textContent = miss.vMiss > 0
+          ? ('Retry Missed Mode: ' + miss.vMiss + ' verb question' + (miss.vMiss === 1 ? '' : 's') + ' left to clear.')
+          : 'All missed verb questions cleared!';
+        if (b2) b2.classList.toggle('visible', missedFilterActive);
+        if (b2Txt) b2Txt.textContent = miss.pMiss > 0
+          ? ('Retry Missed Mode: ' + miss.pMiss + ' preposition item' + (miss.pMiss === 1 ? '' : 's') + ' left to clear.')
+          : 'All missed preposition items cleared!';
+
+        syncAllProgressUI();
+        if (firstVisible) {
+          setActiveCard(firstVisible);
+          firstVisible.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        announce(missedFilterActive ? ('Filtering to ' + miss.totalMiss + ' missed items.') : 'Showing all 20 drill items.');
       }
 
       document.querySelectorAll('[data-q]').forEach(function(card) {
@@ -912,8 +1769,11 @@
         var btns = card.querySelectorAll('.opt-btn');
         var fb = card.querySelector('.q-feedback');
 
+        card.addEventListener('click', function() { setActiveCard(card); });
+
         btns.forEach(function(btn) {
           btn.addEventListener('click', function() {
+            setActiveCard(card);
             var opt = btn.getAttribute('data-opt');
             btns.forEach(function(b) { b.classList.remove('correct', 'wrong'); });
             fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
@@ -921,15 +1781,20 @@
             if (opt === correct) {
               btn.classList.add('correct');
               scores[qId] = true;
+              delete missedVerbs[qId];
+              T1Audio.ok();
               fb.classList.add('text-emerald-700');
-              fb.textContent = '✓ Spot on! Click "Reveal Cambridge Model" below to see why the examiner rewards this structure.';
+              fb.textContent = '✓ Spot on! Press Enter or click "Reveal Cambridge Model" below to inspect the Before vs After C1 note.';
             } else {
               btn.classList.add('wrong');
               scores[qId] = false;
+              missedVerbs[qId] = true;
+              T1Audio.miss();
               fb.classList.add('text-rose-700');
-              fb.textContent = '✗ Not quite: watch out for passive voice agreement or informal register. Try again!';
+              fb.textContent = '✗ Not quite: watch out for passive voice agreement or informal register. Added to Retry Missed.';
             }
-            renderScore();
+            recordStudyDay();
+            syncAllProgressUI();
           });
         });
       });
@@ -937,23 +1802,30 @@
       if (resetBtn) {
         resetBtn.addEventListener('click', function() {
           scores = {};
-          renderScore();
-          document.querySelectorAll('.opt-btn').forEach(function(b) { b.classList.remove('correct', 'wrong'); });
-          document.querySelectorAll('.q-feedback').forEach(function(f) { f.classList.add('hidden'); f.textContent = ''; });
+          missedVerbs = {};
+          T1Audio.tick();
+          document.querySelectorAll('[data-q] .opt-btn').forEach(function(b) { b.classList.remove('correct', 'wrong'); });
+          document.querySelectorAll('[data-q] .q-feedback').forEach(function(f) { f.classList.add('hidden'); f.textContent = ''; });
+          if (missedFilterActive) applyMissedFilter(false);
+          else syncAllProgressUI();
         });
       }
 
       document.querySelectorAll('.reveal-btn').forEach(function(btn) {
+        btn.setAttribute('aria-expanded', 'false');
         btn.addEventListener('click', function() {
           var targetId = btn.getAttribute('data-target');
           var panel = document.getElementById(targetId);
           if (!panel) return;
           var isOpen = panel.classList.contains('open');
+          T1Audio.tick();
           if (isOpen) {
             panel.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
             btn.textContent = '👁️ Reveal Cambridge Model';
           } else {
             panel.classList.add('open');
+            btn.setAttribute('aria-expanded', 'true');
             btn.textContent = '🙈 Hide Cambridge Model';
           }
         });
@@ -970,29 +1842,21 @@
           var v2 = ovSlot2.value;
           var v3 = ovSlot3.value;
           ovFb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+          recordStudyDay();
           if (v1 === 'good' && v2 === 'good' && v3 === 'good') {
+            T1Audio.ok();
             ovFb.classList.add('text-emerald-700');
             ovFb.textContent = '✓ Spot on! Clean Paragraph 2 Overview: measured academic trend verbs, zero raw data clutter, and clear crossover contrast. Click "Reveal Cambridge Model" to compare.';
           } else if (v1 === 'tabloid' || v2 === 'tabloid' || v3 === 'tabloid') {
+            T1Audio.miss();
             ovFb.classList.add('text-rose-700');
             ovFb.textContent = '✗ Watch your register: avoid journalistic exaggeration ("plummeted", "skyrocketed") or raw percentages inside the Overview. Adjust the dropdowns and check again.';
           } else {
+            T1Audio.miss();
             ovFb.classList.add('text-rose-700');
             ovFb.textContent = '✗ Too informal or list-like ("In conclusion", "went down a lot", or listing raw numbers). Choose measured academic collocations and overall trends.';
           }
         });
-      }
-
-      var prepScores = {};
-      var prepTotal = 12;
-      var prepScoreEl = document.getElementById('prep-score-text');
-      var prepResetBtn = document.getElementById('prep-reset-btn');
-
-      function renderPrepScore() {
-        var count = Object.keys(prepScores).filter(function(k) { return prepScores[k]; }).length;
-        if (prepScoreEl) {
-          prepScoreEl.textContent = count + ' / ' + prepTotal + ' Answered Correctly';
-        }
       }
 
       document.querySelectorAll('[data-pq]').forEach(function(card) {
@@ -1001,8 +1865,11 @@
         var btns = card.querySelectorAll('.prep-opt');
         var fb = card.querySelector('.prep-fb');
 
+        card.addEventListener('click', function() { setActiveCard(card); });
+
         btns.forEach(function(btn) {
           btn.addEventListener('click', function() {
+            setActiveCard(card);
             var opt = btn.getAttribute('data-opt');
             btns.forEach(function(b) { b.classList.remove('correct', 'wrong'); });
             fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
@@ -1010,15 +1877,20 @@
             if (opt === correct) {
               btn.classList.add('correct');
               prepScores[pqId] = true;
+              delete missedPreps[pqId];
+              T1Audio.ok();
               fb.classList.add('text-emerald-700');
               fb.textContent = '✓ Spot on! Precise Task 1 preposition and verb pairing.';
             } else {
               btn.classList.add('wrong');
               prepScores[pqId] = false;
+              missedPreps[pqId] = true;
+              T1Audio.miss();
               fb.classList.add('text-rose-700');
-              fb.textContent = '✗ Watch the preposition pair (BY = margin, TO = final level, AT = static point, IN = topic). Try again!';
+              fb.textContent = '✗ Watch the preposition pair (BY = margin, TO = final level, AT = static point, IN = topic). Added to Retry Missed.';
             }
-            renderPrepScore();
+            recordStudyDay();
+            syncAllProgressUI();
           });
         });
       });
@@ -1026,11 +1898,104 @@
       if (prepResetBtn) {
         prepResetBtn.addEventListener('click', function() {
           prepScores = {};
-          renderPrepScore();
-          document.querySelectorAll('.prep-opt').forEach(function(b) { b.classList.remove('correct', 'wrong'); });
-          document.querySelectorAll('.prep-fb').forEach(function(f) { f.classList.add('hidden'); f.textContent = ''; });
+          missedPreps = {};
+          T1Audio.tick();
+          document.querySelectorAll('[data-pq] .prep-opt').forEach(function(b) { b.classList.remove('correct', 'wrong'); });
+          document.querySelectorAll('[data-pq] .prep-fb').forEach(function(f) { f.classList.add('hidden'); f.textContent = ''; });
+          if (missedFilterActive) applyMissedFilter(false);
+          else syncAllProgressUI();
         });
       }
+
+      // Wire Retry Missed + Sound buttons
+      var ribRetryBtn = document.getElementById('ribbon-retry-missed');
+      var t1RetryBtn = document.getElementById('t1-retry-missed-btn');
+      var prepRetryBtn = document.getElementById('prep-retry-missed-btn');
+      var t1ShowAllBtn = document.getElementById('t1-show-all-btn');
+      var prepShowAllBtn = document.getElementById('prep-show-all-btn');
+      var soundBtn = document.getElementById('t1-sound-toggle');
+
+      function syncSoundBtn() {
+        if (!soundBtn) return;
+        var isMuted = T1Audio.isMuted();
+        soundBtn.setAttribute('aria-pressed', isMuted ? 'false' : 'true');
+        soundBtn.classList.toggle('is-muted', isMuted);
+        soundBtn.textContent = isMuted ? 'Sound: Muted (M)' : 'Sound: On (M)';
+      }
+      syncSoundBtn();
+      if (soundBtn) {
+        soundBtn.addEventListener('click', function() {
+          T1Audio.toggle();
+          syncSoundBtn();
+          announce(T1Audio.isMuted() ? 'Drill sound muted.' : 'Drill sound enabled.');
+        });
+      }
+      if (ribRetryBtn) ribRetryBtn.addEventListener('click', function() { applyMissedFilter(!missedFilterActive); });
+      if (t1RetryBtn) t1RetryBtn.addEventListener('click', function() { applyMissedFilter(!missedFilterActive, 'verbs'); });
+      if (prepRetryBtn) prepRetryBtn.addEventListener('click', function() { applyMissedFilter(!missedFilterActive, 'preps'); });
+      if (t1ShowAllBtn) t1ShowAllBtn.addEventListener('click', function() { applyMissedFilter(false); });
+      if (prepShowAllBtn) prepShowAllBtn.addEventListener('click', function() { applyMissedFilter(false); });
+
+      // Global Keyboard Shortcuts: 1-4 answer active card, Enter reveal/advance, G trend drawer, Esc close drawer, M mute
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && drawerBackdrop && !drawerBackdrop.hidden) {
+          e.preventDefault();
+          setTrendDrawerOpen(false);
+          return;
+        }
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+        var tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (document.activeElement && document.activeElement.isContentEditable)) return;
+
+        if (e.key === 'g' || e.key === 'G') {
+          e.preventDefault();
+          setTrendDrawerOpen(Boolean(drawerBackdrop && drawerBackdrop.hidden));
+          return;
+        }
+        if (drawerBackdrop && !drawerBackdrop.hidden) return;
+
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          T1Audio.toggle();
+          syncSoundBtn();
+          announce(T1Audio.isMuted() ? 'Drill sound muted.' : 'Drill sound enabled.');
+          return;
+        }
+
+        if (/^[1-4]$/.test(e.key)) {
+          var card = activeCard && !activeCard.classList.contains('t1-filter-hidden')
+            ? activeCard
+            : allCards.find(function(c) { return !c.classList.contains('t1-filter-hidden'); });
+          if (!card) return;
+          var opts = card.querySelectorAll('.opt-btn, .prep-opt');
+          var idx = parseInt(e.key, 10) - 1;
+          if (opts[idx]) {
+            e.preventDefault();
+            opts[idx].click();
+          }
+          return;
+        }
+
+        if (e.key === 'Enter' && tag !== 'button' && tag !== 'a' && tag !== 'summary') {
+          var visible = allCards.filter(function(c) { return !c.classList.contains('t1-filter-hidden'); });
+          if (!visible.length) return;
+          var curIdx = visible.indexOf(activeCard);
+          var cur = curIdx >= 0 ? visible[curIdx] : visible[0];
+          var revBtn = cur.querySelector('.reveal-btn');
+          var hasSelected = Boolean(cur.querySelector('.opt-btn.correct, .opt-btn.wrong, .prep-opt.correct, .prep-opt.wrong'));
+          var modelOpen = revBtn && revBtn.getAttribute('aria-expanded') === 'true';
+          e.preventDefault();
+          if (hasSelected && !modelOpen && revBtn) {
+            revBtn.click();
+          } else {
+            var nextCard = visible[(curIdx + 1) % visible.length];
+            setActiveCard(nextCard);
+            nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
+      });
+
+      syncAllProgressUI();
 
       function readPlayedDossierSummary() {
         var parts = [];
@@ -1152,6 +2117,7 @@
           t1ColdSummary = '';
           return '';
         }
+        recordStudyDay();
 
         if (words >= 50 && words <= 75) {
           t1ColdWc.className = 'text-xs font-mono font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';

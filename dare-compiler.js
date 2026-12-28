@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * DARE-COMPILER.JS — Dark Academia Runtime Execution & Microarchitecture
+ * DARE-COMPILER.JS: Dark Academia Runtime Execution & Microarchitecture
  * "The Zen Core for C1/C2 Literary Acquisition"
  * ----------------------------------------------------------------------------
  * 1. Universal JSON-to-DOM Compiler: Renders an entire 20-mark interactive
@@ -117,7 +117,7 @@
             </div>
             ${reading.passageHtml}
             <cite>
-              <span>— ${reading.citation}</span>
+              <span>${reading.citation}</span>
               <span class="attribution-label attr-verbatim">${reading.attributionLabel || 'Original + Study Framing'}</span>
             </cite>
           </div>

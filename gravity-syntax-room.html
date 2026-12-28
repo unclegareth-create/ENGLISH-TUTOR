@@ -82,6 +82,14 @@
       box-sizing: border-box;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -98,6 +106,7 @@
       height: 100dvh;
       overflow: hidden;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto 1fr auto;
       position: relative;
     }
@@ -329,7 +338,7 @@
     .chrome-controls {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.36rem;
       flex-wrap: wrap;
       justify-content: flex-end;
     }
@@ -339,10 +348,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.35rem;
+      gap: 0.32rem;
       min-block-size: 36px;
       min-inline-size: 36px;
-      padding: 0.35rem 0.78rem;
+      padding: 0.32rem 0.68rem;
       border-radius: 999px;
       border: 1px solid var(--rule);
       background: var(--surface);
@@ -350,7 +359,7 @@
       -webkit-backdrop-filter: blur(10px);
       color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       letter-spacing: 0.01em;
       cursor: pointer;
@@ -367,6 +376,135 @@
       border-color: color-mix(in srgb, var(--accent) 45%, transparent);
     }
 
+    .chrome-btn--share.is-copied,
+    .chrome-btn--save.is-saved {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 16%, var(--surface-solid));
+      color: var(--accent);
+    }
+
+    .chrome-btn--frame[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, var(--surface-solid));
+      color: var(--accent);
+    }
+
+    /* Exhibition Clean-Frame Mode */
+    .top-chrome,
+    .console-dock {
+      transition: opacity 0.28s ease, visibility 0.28s ease, background-color 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
+    }
+
+    body.exhibition-mode .top-chrome,
+    body.exhibition-mode .top-chrome *,
+    body.exhibition-mode .console-dock,
+    body.exhibition-mode .console-dock *,
+    body.exhibition-mode .custom-drawer,
+    body.exhibition-mode .spectacles-popover,
+    body.exhibition-mode .share-toast,
+    body.exhibition-mode .shortcuts-dialog,
+    body.exhibition-mode .about-dialog,
+    body.exhibition-mode #gm-dossier-pill {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: none !important;
+    }
+
+    .exhibition-exit-pill {
+      appearance: none;
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 120;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-block-size: 38px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      opacity: 0.78;
+      box-shadow: 0 10px 28px rgba(12, 13, 16, 0.2);
+      transition: opacity 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .exhibition-exit-pill:hover,
+    .exhibition-exit-pill:focus-visible {
+      opacity: 1;
+      border-color: var(--accent);
+      background: var(--surface-solid);
+      color: var(--accent);
+    }
+
+    .spec-pop-carry {
+      margin: 0;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+      border: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spec-pop-carry:empty {
+      display: none;
+    }
+
+    .share-toast {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      padding: 0.36rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--surface-solid);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      box-shadow: 0 12px 30px rgba(12, 13, 16, 0.22);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .share-toast.is-visible {
+      opacity: 1;
+    }
+
+    .share-toast[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 1240px) {
+      .cf-word-clean {
+        display: none;
+      }
+    }
+
+    @media (min-width: 601px) {
+      .btn-label-short {
+        display: none;
+      }
+    }
+
     /* Main interactive play space spacer */
     .stage-spacer {
       position: relative;
@@ -378,7 +516,9 @@
     .console-dock {
       position: relative;
       z-index: 10;
-      width: min(1080px, calc(100% - 1.5rem));
+      width: min(1210px, calc(100% - 1.5rem));
+      max-width: calc(100% - 1.5rem);
+      min-width: 0;
       margin: 0 auto 0.85rem;
       padding: 0.72rem 0.9rem 0.78rem;
       border-radius: 14px;
@@ -403,6 +543,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.6rem;
+      min-width: 0;
       border-bottom: 1px solid var(--rule);
       padding-bottom: 0.5rem;
     }
@@ -411,6 +552,9 @@
       display: flex;
       align-items: center;
       gap: 0.3rem;
+      min-width: 0;
+      flex: 1 1 auto;
+      max-width: 100%;
       overflow-x: auto;
       scrollbar-width: none;
       -ms-overflow-style: none;
@@ -452,6 +596,119 @@
       font-family: var(--font-mono);
       font-size: 0.72rem;
       letter-spacing: 0.01em;
+    }
+
+    .chamber-tab--clinic {
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+      background: color-mix(in srgb, var(--accent) 5%, transparent);
+    }
+
+    .kbd-trigger-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 28px;
+      min-block-size: 28px;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .kbd-trigger-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+    }
+
+    .shortcuts-dialog {
+      max-width: 500px;
+    }
+
+    .shortcuts-grid {
+      margin: 0;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.58rem 0.9rem;
+      align-items: center;
+      font-size: 0.87rem;
+    }
+
+    .shortcuts-grid dt {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--ink-day);
+      white-space: nowrap;
+    }
+
+    .shortcuts-grid dd {
+      margin: 0;
+      color: var(--ink-muted-day);
+      line-height: 1.4;
+    }
+
+    .shortcuts-dialog kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid color-mix(in srgb, var(--accent-oxblood) 40%, var(--rule-day));
+      background: #F1ECE2;
+      color: var(--ink-day);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .morph-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-block-size: 32px;
+      padding: 0.28rem 0.78rem;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #FAF8F3;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.18s ease, background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    }
+
+    body[data-theme="dark"] .morph-btn {
+      color: #141519;
+    }
+
+    .morph-btn:hover {
+      opacity: 0.9;
+    }
+
+    .morph-btn[data-morph-state="after"] {
+      background: color-mix(in srgb, var(--accent) 13%, var(--surface-solid));
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+
+    body[data-theme="dark"] .morph-btn[data-morph-state="after"] {
+      color: var(--accent);
     }
 
     /* Gravity Tilt Control */
@@ -700,6 +957,62 @@
       color: var(--ink);
     }
 
+    .telemetry-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .depth-gauge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.18rem 0.56rem;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--rule));
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .depth-gauge-pill[data-balance="heavy"] {
+      border-color: var(--rule);
+      background: color-mix(in srgb, var(--ink) 5%, transparent);
+      color: var(--ink-muted);
+    }
+
+    .depth-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 10px;
+    }
+
+    .depth-bars i {
+      display: block;
+      width: 3px;
+      border-radius: 1px;
+      background: color-mix(in srgb, var(--ink) 20%, transparent);
+      transition: background-color 0.22s ease;
+    }
+
+    .depth-bars i:nth-child(1) { height: 4px; }
+    .depth-bars i:nth-child(2) { height: 7px; }
+    .depth-bars i:nth-child(3) { height: 10px; }
+
+    .depth-gauge-pill[data-depth="1"] .depth-bars i:nth-child(1),
+    .depth-gauge-pill[data-depth="2"] .depth-bars i:nth-child(-n+2),
+    .depth-gauge-pill[data-depth="3"] .depth-bars i {
+      background: var(--accent);
+    }
+
     .chamber-telemetry {
       font-family: var(--font-mono);
       font-size: 0.69rem;
@@ -895,10 +1208,88 @@
       border-color: var(--accent-oxblood);
     }
 
+    /* Desktop single-row chamber pills + Upgrade to C1 + Tilt Gravity (placed after base rules) */
+    @media (min-width: 1024px) {
+      .top-chrome {
+        gap: 0.55rem;
+        padding: 0.62rem 1rem;
+      }
+
+      .brand-group {
+        gap: 0.65rem;
+      }
+
+      .page-title {
+        font-size: clamp(1.08rem, 1.55vw, 1.4rem);
+      }
+
+      .chrome-controls {
+        gap: 0.28rem;
+        flex-wrap: nowrap;
+      }
+
+      .chrome-btn {
+        min-block-size: 34px;
+        padding: 0.28rem 0.56rem;
+        font-size: 0.73rem;
+      }
+
+      .chamber-row {
+        gap: 0.45rem;
+      }
+
+      .chamber-tabs {
+        gap: 0.16rem;
+        overflow-x: auto;
+      }
+
+      .chamber-tab {
+        min-block-size: 30px;
+        padding: 0.24rem 0.42rem;
+        font-size: 0.7rem;
+      }
+
+      .chamber-tab--custom {
+        font-size: 0.68rem;
+        padding: 0.24rem 0.44rem;
+      }
+
+      .morph-btn {
+        min-block-size: 30px;
+        padding: 0.24rem 0.66rem;
+        font-size: 0.72rem;
+      }
+
+      .tilt-control {
+        gap: 0.34rem;
+      }
+
+      .tilt-btn {
+        min-block-size: 28px;
+        padding: 0.2rem 0.46rem;
+        font-size: 0.68rem;
+      }
+
+      .tilt-slider {
+        width: 64px;
+      }
+    }
+
     /* Responsive adjustments for 390px mobile and narrow tablets */
     @media (max-width: 820px) {
       .levers-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .exhibition-exit-pill,
+      .kbd-trigger-btn,
+      .dialog-close {
+        min-block-size: 44px;
+        min-height: 44px;
+        min-inline-size: 44px;
+        padding: 8px 14px;
       }
     }
 
@@ -913,17 +1304,47 @@
       }
 
       .back-link {
+        min-block-size: 44px;
+        min-height: 44px;
         padding: 0.3rem 0.6rem;
         font-size: 0.76rem;
       }
 
       .chrome-btn {
-        padding: 0.3rem 0.58rem;
+        min-block-size: 44px;
+        padding: 0.3rem 0.56rem;
         font-size: 0.72rem;
+      }
+
+      .chrome-btn--share,
+      .chrome-btn--save,
+      .chrome-btn--frame {
+        min-block-size: 44px;
+        min-inline-size: 44px;
+        padding: 0.3rem 0.62rem;
+      }
+
+      .btn-label-long {
+        display: none;
+      }
+
+      .top-chrome {
+        flex-wrap: wrap;
+      }
+
+      .chrome-controls {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 0.32rem;
+      }
+
+      .share-toast {
+        top: 108px;
       }
 
       .console-dock {
         width: calc(100% - 0.8rem);
+        max-width: calc(100% - 0.8rem);
         margin-bottom: 0.45rem;
         padding: 0.55rem 0.62rem;
         gap: 0.42rem;
@@ -935,14 +1356,34 @@
         padding-bottom: 0.38rem;
       }
 
+      .chamber-tabs {
+        flex: 1 1 100%;
+      }
+
+      .chamber-tab {
+        min-block-size: 44px;
+      }
+
       .tilt-control {
         width: 100%;
         justify-content: space-between;
       }
 
+      .tilt-btn {
+        min-block-size: 44px;
+      }
+
+      .morph-btn {
+        min-block-size: 44px;
+        padding: 0.28rem 0.7rem;
+        font-size: 0.72rem;
+      }
+
       .tilt-slider {
         flex: 1;
         width: auto;
+        min-block-size: 44px;
+        height: 44px;
       }
 
       .levers-grid {
@@ -951,7 +1392,7 @@
       }
 
       .lever-btn {
-        min-block-size: 40px;
+        min-block-size: 44px;
         padding: 0.34rem 0.5rem;
       }
 
@@ -975,14 +1416,45 @@
         display: none;
       }
 
+      .depth-gauge-pill {
+        font-size: 0.64rem;
+        padding: 0.16rem 0.48rem;
+      }
+
       .dialog-cta-row {
         grid-template-columns: 1fr;
       }
     }
 
+    @media (pointer: coarse) {
+      .back-link,
+      .tilt-slider,
+      .chrome-btn,
+      .chrome-btn--share,
+      .chrome-btn--save,
+      .chrome-btn--frame,
+      .exhibition-exit-pill,
+      .morph-btn,
+      .chamber-tab,
+      .lever-btn,
+      .kbd-trigger-btn,
+      .dialog-close,
+      .tilt-btn {
+        min-block-size: 44px;
+      }
+
+      .chrome-btn--share,
+      .chrome-btn--save,
+      .chrome-btn--frame,
+      .kbd-trigger-btn,
+      .exhibition-exit-pill {
+        min-inline-size: 44px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      html, body, .console-dock, .back-link, .chrome-btn, .lever-btn, .chamber-tab {
-        transition-duration: 0.08s;
+      html, body, .top-chrome, .console-dock, .back-link, .chrome-btn, .exhibition-exit-pill, .lever-btn, .chamber-tab, .morph-btn, .share-toast {
+        transition-duration: 0.01ms;
       }
     }
   </style>
@@ -1006,14 +1478,40 @@
     <div class="chrome-controls">
       <button type="button" class="chrome-btn" id="btn-pause">Pause</button>
       <button type="button" class="chrome-btn" id="btn-sound">Sound Off</button>
-      <button type="button" class="chrome-btn" id="btn-reset">Reset Chamber</button>
+      <button type="button" class="chrome-btn" id="btn-reset">
+        <span class="btn-label-long">Reset Chamber</span>
+        <span class="btn-label-short">Reset</span>
+      </button>
+      <button type="button" class="chrome-btn chrome-btn--share" id="btn-share" aria-label="Share sentence link" title="Copy shareable sentence link">
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5L9.5 6.5"/><path d="M5.2 6.8L3.7 8.3a2.4 2.4 0 0 0 3.4 3.4l1.5-1.5"/><path d="M10.8 9.2l1.5-1.5a2.4 2.4 0 0 0-3.4-3.4L7.4 5.8"/></svg>
+        <span>Share</span>
+      </button>
+      <button type="button" class="chrome-btn chrome-btn--save" id="btn-save-plate" aria-label="Save Plate as PNG" title="Save plate artwork as PNG (S)">
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7"/><path d="M5.2 6.8L8 9.6l2.8-2.8"/><path d="M2.5 11.2v1.6a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.6"/></svg>
+        <span id="save-plate-label">Save Plate</span>
+      </button>
+      <button type="button" class="chrome-btn chrome-btn--frame" id="btn-clean-frame" aria-pressed="false" aria-label="Toggle Exhibition Clean Frame" title="Exhibition Clean Frame (F)">
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5v-3h3M13.5 5.5v-3h-3M2.5 10.5v3h3M13.5 10.5v3h-3"/></svg>
+        <span><span class="cf-word-clean">Clean </span>Frame</span>
+      </button>
       <button type="button" class="chrome-btn" id="btn-spectacles" popovertarget="spectacles-popover">Spectacles &#9662;</button>
-      <button type="button" class="chrome-btn chrome-btn--accent" id="btn-about">About / Work with Gareth</button>
+      <button type="button" class="chrome-btn chrome-btn--accent" id="btn-about">
+        <span class="btn-label-long">About / Work with Gareth</span>
+        <span class="btn-label-short">About</span>
+      </button>
     </div>
   </header>
 
+  <div id="share-toast" class="share-toast" role="status" aria-live="polite" hidden>Link copied</div>
+
+  <button type="button" class="exhibition-exit-pill" id="btn-exit-frame" aria-label="Exit Exhibition Clean Frame" title="Exit Exhibition Clean Frame (Esc or F)" hidden>
+    <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5v3h-3M10.5 2.5v3h3M5.5 13.5v-3h-3M10.5 13.5v-3h3"/></svg>
+    <span>Exit Frame (Esc)</span>
+  </button>
+
   <nav id="spectacles-popover" popover="auto" class="spectacles-popover" aria-label="Visual Spectacles switcher">
     <span class="spec-pop-kicker">5 Visual Spectacles (carries sentence)</span>
+    <p id="spec-pop-carry" class="spec-pop-carry" aria-live="off"></p>
     <ul class="spec-pop-list" role="list">
       <li>
         <a class="spec-pop-link js-spectacle-link" href="register-prism.html">
@@ -1064,8 +1562,16 @@
         <button type="button" class="chamber-tab" data-chamber="2" aria-pressed="false">III. Cleft</button>
         <button type="button" class="chamber-tab" data-chamber="3" aria-pressed="false">IV. Passive</button>
         <button type="button" class="chamber-tab" data-chamber="4" aria-pressed="false">V. Participle</button>
+        <button type="button" class="chamber-tab" data-chamber="5" aria-pressed="false">VI. Reporting</button>
+        <button type="button" class="chamber-tab" data-chamber="6" aria-pressed="false">VII. C1 Bridge</button>
+        <button type="button" class="chamber-tab" data-chamber="7" aria-pressed="false">VIII. Slingshot</button>
+        <button type="button" class="chamber-tab" data-chamber="8" aria-pressed="false">IX. Cleft Orbit</button>
+        <button type="button" class="chamber-tab chamber-tab--clinic" data-chamber="9" aria-pressed="false">X. Clinic It</button>
+        <button type="button" class="chamber-tab chamber-tab--clinic" data-chamber="10" aria-pressed="false">XI. Clinic Inv.</button>
         <button type="button" class="chamber-tab chamber-tab--custom" data-chamber="custom" aria-pressed="false">Weigh Yours</button>
       </div>
+
+      <button type="button" class="morph-btn" id="btn-morph" data-morph-state="before" title="Morph cleanly between Band 6.5 draft and C1/C2 upgrade">Upgrade to C1 &#10022;</button>
 
       <div class="tilt-control">
         <button type="button" class="tilt-btn" id="btn-tilt-nudge">Tilt Gravity</button>
@@ -1124,7 +1630,14 @@
         <span class="blueprint-formula" id="blueprint-formula">Subject + Strong Verb + Direct Cause</span>
         <p class="blueprint-note" id="blueprint-note">Cut empty scaffolding first. Pull any lever above, or drag fallen lead blocks across the gallery floor.</p>
       </div>
-      <span class="chamber-telemetry" id="chamber-telemetry">0g dropped &middot; +1.0g</span>
+      <div class="telemetry-group">
+        <span class="depth-gauge-pill" id="depth-gauge-pill" data-depth="2" data-balance="balanced" title="Live clause nesting depth and structural balance">
+          <span class="depth-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="depth-gauge-text">Depth L2 &middot; Balanced</span>
+        </span>
+        <span class="chamber-telemetry" id="chamber-telemetry">0g dropped &middot; +1.0g</span>
+        <button type="button" class="kbd-trigger-btn" id="btn-shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+      </div>
     </div>
   </section>
 
@@ -1191,6 +1704,32 @@
           </a>
         </div>
       </div>
+    </div>
+  </dialog>
+
+  <dialog id="shortcuts-dialog" class="about-dialog shortcuts-dialog" closedby="any" aria-labelledby="shortcuts-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <p class="dialog-eyebrow">Chamber Controls &middot; Keyboard Legend</p>
+          <h2 id="shortcuts-dialog-title" class="dialog-title">Keyboard Shortcuts</h2>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="dialog-close" autofocus>Close</button>
+        </form>
+      </div>
+
+      <dl class="shortcuts-grid">
+        <dt><kbd>F</kbd></dt><dd>Toggle Exhibition Clean Frame</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Exit Clean Frame or close dialog</dd>
+        <dt><kbd>S</kbd></dt><dd>Save current Gravity Room plate as PNG</dd>
+        <dt><kbd>Space</kbd></dt><dd>Morph between Band 6.5 ballast and C1 upgrade</dd>
+        <dt><kbd>1</kbd> to <kbd>9</kbd></dt><dd>Jump directly to Chamber I through IX</dd>
+        <dt><kbd>&larr;</kbd> / <kbd>&rarr;</kbd></dt><dd>Cycle all 11 chambers (incl. Belfast Clinic X &amp; XI)</dd>
+        <dt><kbd>M</kbd></dt><dd>Toggle chamber sound</dd>
+        <dt><kbd>R</kbd></dt><dd>Reset chamber gravity and blocks</dd>
+        <dt><kbd>?</kbd></dt><dd>Toggle this shortcuts legend</dd>
+      </dl>
     </div>
   </dialog>
 
@@ -1615,6 +2154,533 @@
             formula: 'Main Clause, + thereby + Present Participle (-ing) + Result',
             note: 'Two blunt clauses joined in one clean suspended arch: cause and consequence carried in a single breath.'
           }
+        },
+        {
+          id: 'reporting',
+          index: 5,
+          name: 'VI. Reporting',
+          showcaseLever: 'passive',
+          raw: {
+            tokens: [
+              { text: 'In', role: 'personal', weight: 36 },
+              { text: 'my', role: 'personal', weight: 40 },
+              { text: 'opinion,', role: 'personal', weight: 46 },
+              { text: 'many', role: 'personal', weight: 36 },
+              { text: 'people', role: 'personal', weight: 38 },
+              { text: 'nowadays', role: 'dead', weight: 52 },
+              { text: 'think', role: 'personal', weight: 36 },
+              { text: 'that', role: 'personal', weight: 30 },
+              { text: 'overnight', role: 'core', weight: 10 },
+              { text: 'shifts', role: 'core', weight: 10 },
+              { text: 'actually', role: 'dead', weight: 50 },
+              { text: 'disrupt', role: 'core', weight: 10 },
+              { text: "nurses'", role: 'core', weight: 10 },
+              { text: 'sleep', role: 'core', weight: 9 },
+              { text: 'very', role: 'dead', weight: 46 },
+              { text: 'badly.', role: 'dead', weight: 48 }
+            ],
+            formula: 'Band 6.5 Draft: Personal Opinion + Vague Attribution + Filler',
+            note: 'Hit Upgrade to C1 (or pull Passive Shift + Strip Dead Weight) to promote the real subject into objective passive reporting.'
+          },
+          stripped: {
+            tokens: [
+              { text: 'In', role: 'personal', weight: 36 },
+              { text: 'my', role: 'personal', weight: 40 },
+              { text: 'opinion,', role: 'personal', weight: 46 },
+              { text: 'many', role: 'personal', weight: 36 },
+              { text: 'people', role: 'personal', weight: 38 },
+              { text: 'think', role: 'personal', weight: 36 },
+              { text: 'that', role: 'personal', weight: 30 },
+              { text: 'overnight', role: 'core', weight: 10 },
+              { text: 'shifts', role: 'core', weight: 10 },
+              { text: 'disrupt', role: 'core', weight: 10 },
+              { text: "nurses'", role: 'core', weight: 10 },
+              { text: 'sleep.', role: 'core', weight: 9 }
+            ],
+            formula: 'Trimmed Attribution: Personal opinion frame still hanging',
+            note: 'Weak adverbs dropped to the floor. Now pull Passive Shift to ghost away "In my opinion, many people think that".'
+          },
+          transformed: {
+            tokens: [
+              { text: 'Overnight', role: 'pedestal', weight: 10 },
+              { text: 'shifts', role: 'pedestal', weight: 10 },
+              { text: 'are', role: 'pivot', weight: 8 },
+              { text: 'widely', role: 'pivot', weight: 9 },
+              { text: 'believed', role: 'pivot', weight: 10 },
+              { text: 'to', role: 'pivot', weight: 8 },
+              { text: 'actually', role: 'dead', weight: 50 },
+              { text: 'disrupt', role: 'core', weight: 10 },
+              { text: "nurses'", role: 'core', weight: 10 },
+              { text: 'sleep', role: 'core', weight: 9 },
+              { text: 'very', role: 'dead', weight: 46 },
+              { text: 'badly.', role: 'dead', weight: 48 }
+            ],
+            formula: 'Subject + BE + widely believed + to + Infinitive',
+            note: 'Passive reporting carries clinical consensus calmly. Strip Dead Weight to drop "actually" and "very badly".'
+          },
+          combined: {
+            tokens: [
+              { text: 'Overnight', role: 'pedestal', weight: 10 },
+              { text: 'shifts', role: 'pedestal', weight: 10 },
+              { text: 'are', role: 'pivot', weight: 8 },
+              { text: 'widely', role: 'pivot', weight: 9 },
+              { text: 'believed', role: 'pivot', weight: 10 },
+              { text: 'to', role: 'pivot', weight: 8 },
+              { text: 'disrupt', role: 'core', weight: 10 },
+              { text: "nurses'", role: 'core', weight: 10 },
+              { text: 'sleep.', role: 'core', weight: 9 }
+            ],
+            formula: 'Subject + BE + widely believed + to + Infinitive (9 crisp words)',
+            note: 'Zero first-person throat-clearing and zero weak adverbs: passive reporting gives your claim calm Band 8.5 authority.'
+          }
+        },
+        {
+          id: 'c1-bridge',
+          index: 6,
+          name: 'VII. C1 Bridge',
+          showcaseLever: 'participle',
+          twinWireWhenRaw: true,
+          raw: {
+            tokens: [
+              { text: 'Public', role: 'core', weight: 10, wire: 0 },
+              { text: 'libraries', role: 'core', weight: 11, wire: 0 },
+              { text: 'are', role: 'core', weight: 8, wire: 0 },
+              { text: 'currently', role: 'dead', weight: 48, wire: 0 },
+              { text: 'offering', role: 'core', weight: 10, wire: 0 },
+              { text: 'free', role: 'core', weight: 9, wire: 0 },
+              { text: 'evening', role: 'core', weight: 10, wire: 0 },
+              { text: 'classes,', role: 'core', weight: 10, wire: 0 },
+              { text: 'and', role: 'bridge-dead', weight: 38, wire: 1 },
+              { text: 'because', role: 'bridge-dead', weight: 44, wire: 1 },
+              { text: 'of', role: 'bridge-dead', weight: 34, wire: 1 },
+              { text: 'this', role: 'bridge-dead', weight: 38, wire: 1 },
+              { text: 'it', role: 'bridge-dead', weight: 34, wire: 1 },
+              { text: 'will', role: 'bridge-dead', weight: 36, wire: 1 },
+              { text: 'really', role: 'dead', weight: 48, wire: 1 },
+              { text: 'broaden', role: 'core', weight: 10, wire: 1 },
+              { text: 'adult', role: 'core', weight: 10, wire: 1 },
+              { text: 'literacy.', role: 'core', weight: 11, wire: 1 }
+            ],
+            formula: 'Band 6.5 Twin Clauses: Clause 1 + "and because of this it will" + Clause 2',
+            note: 'Hit Upgrade to C1 to drop eight words of dead ballast onto the floor and fuse both wires into one participle arch.'
+          },
+          stripped: {
+            tokens: [
+              { text: 'Public', role: 'core', weight: 10, wire: 0 },
+              { text: 'libraries', role: 'core', weight: 11, wire: 0 },
+              { text: 'are', role: 'core', weight: 8, wire: 0 },
+              { text: 'offering', role: 'core', weight: 10, wire: 0 },
+              { text: 'free', role: 'core', weight: 9, wire: 0 },
+              { text: 'evening', role: 'core', weight: 10, wire: 0 },
+              { text: 'classes,', role: 'core', weight: 10, wire: 0 },
+              { text: 'and', role: 'bridge-dead', weight: 38, wire: 1 },
+              { text: 'because', role: 'bridge-dead', weight: 44, wire: 1 },
+              { text: 'of', role: 'bridge-dead', weight: 34, wire: 1 },
+              { text: 'this', role: 'bridge-dead', weight: 38, wire: 1 },
+              { text: 'it', role: 'bridge-dead', weight: 34, wire: 1 },
+              { text: 'will', role: 'bridge-dead', weight: 36, wire: 1 },
+              { text: 'broaden', role: 'core', weight: 10, wire: 1 },
+              { text: 'adult', role: 'core', weight: 10, wire: 1 },
+              { text: 'literacy.', role: 'core', weight: 11, wire: 1 }
+            ],
+            formula: 'Trimmed Twin Wires: Ready for a single participle bridge',
+            note: 'Filler adverbs dropped. Pull Participle Bridge to shatter "and because of this it will" off the second wire.'
+          },
+          transformed: {
+            tokens: [
+              { text: 'Public', role: 'core', weight: 10 },
+              { text: 'libraries', role: 'core', weight: 11 },
+              { text: 'are', role: 'core', weight: 8 },
+              { text: 'currently', role: 'dead', weight: 48 },
+              { text: 'offering', role: 'core', weight: 10 },
+              { text: 'free', role: 'core', weight: 9 },
+              { text: 'evening', role: 'core', weight: 10 },
+              { text: 'classes,', role: 'core', weight: 10 },
+              { text: 'thereby', role: 'pivot', weight: 9 },
+              { text: 'really', role: 'dead', weight: 48 },
+              { text: 'broadening', role: 'pivot', weight: 11 },
+              { text: 'adult', role: 'core', weight: 10 },
+              { text: 'literacy.', role: 'core', weight: 11 }
+            ],
+            formula: 'Main Clause, + thereby + Present Participle (-ing)',
+            note: 'Both wires fused into one arch. Strip Dead Weight to drop "currently" and "really" onto the floor.'
+          },
+          combined: {
+            tokens: [
+              { text: 'Public', role: 'core', weight: 10 },
+              { text: 'libraries', role: 'core', weight: 11 },
+              { text: 'are', role: 'core', weight: 8 },
+              { text: 'offering', role: 'core', weight: 10 },
+              { text: 'free', role: 'core', weight: 9 },
+              { text: 'evening', role: 'core', weight: 10 },
+              { text: 'classes,', role: 'core', weight: 10 },
+              { text: 'thereby', role: 'pivot', weight: 9 },
+              { text: 'broadening', role: 'pivot', weight: 11 },
+              { text: 'adult', role: 'core', weight: 10 },
+              { text: 'literacy.', role: 'core', weight: 11 }
+            ],
+            formula: 'Main Clause, + thereby + Present Participle (-ing) + Outcome',
+            note: 'One clean suspended arch linking policy directly to impact in eleven purposeful words.'
+          }
+        },
+        {
+          id: 'inversion-slingshot',
+          index: 7,
+          name: 'VIII. Slingshot',
+          showcaseLever: 'inversion',
+          raw: {
+            tokens: [
+              { text: 'In', role: 'dead', weight: 38 },
+              { text: "today's", role: 'dead', weight: 46 },
+              { text: 'modern', role: 'dead', weight: 52 },
+              { text: 'world,', role: 'dead', weight: 44 },
+              { text: 'councils', role: 'core', weight: 11 },
+              { text: 'have', role: 'pivot', weight: 8 },
+              { text: 'seldom', role: 'pivot', weight: 9 },
+              { text: 'faced', role: 'core', weight: 10 },
+              { text: 'such', role: 'core', weight: 9 },
+              { text: 'a', role: 'core', weight: 8 },
+              { text: 'very', role: 'dead', weight: 48 },
+              { text: 'stark', role: 'core', weight: 10 },
+              { text: 'trade-off', role: 'core', weight: 11 },
+              { text: 'when', role: 'pivot', weight: 8 },
+              { text: 'budgets', role: 'core', weight: 10 },
+              { text: 'shrink', role: 'core', weight: 10 },
+              { text: 'rapidly.', role: 'dead', weight: 46 }
+            ],
+            formula: 'Band 6.5 Slingshot Draft: Template Opener + Standard Word Order',
+            note: 'Hit Upgrade to C1 to drop six words of dead ballast and launch "Seldom have councils..." onto the inverted ceiling wire.'
+          },
+          stripped: {
+            tokens: [
+              { text: 'Councils', role: 'core', weight: 11 },
+              { text: 'have', role: 'pivot', weight: 8 },
+              { text: 'seldom', role: 'pivot', weight: 9 },
+              { text: 'faced', role: 'core', weight: 10 },
+              { text: 'such', role: 'core', weight: 9 },
+              { text: 'a', role: 'core', weight: 8 },
+              { text: 'stark', role: 'core', weight: 10 },
+              { text: 'trade-off', role: 'core', weight: 11 },
+              { text: 'when', role: 'pivot', weight: 8 },
+              { text: 'budgets', role: 'core', weight: 10 },
+              { text: 'shrink.', role: 'core', weight: 10 }
+            ],
+            formula: 'Trimmed Clause Pair: Main Clause + Temporal Subordinate Clause',
+            note: 'Ballast sits on the floor. Pull Negative Inversion to slingshot "Seldom have" to the front pedestal.'
+          },
+          transformed: {
+            tokens: [
+              { text: 'Seldom', role: 'pedestal', weight: 10 },
+              { text: 'have', role: 'pivot', weight: 8 },
+              { text: 'councils', role: 'core', weight: 11 },
+              { text: 'faced', role: 'core', weight: 10 },
+              { text: 'such', role: 'core', weight: 9 },
+              { text: 'a', role: 'core', weight: 8 },
+              { text: 'very', role: 'dead', weight: 48 },
+              { text: 'stark', role: 'core', weight: 10 },
+              { text: 'trade-off', role: 'core', weight: 11 },
+              { text: 'when', role: 'pivot', weight: 8 },
+              { text: 'budgets', role: 'core', weight: 10 },
+              { text: 'shrink', role: 'core', weight: 10 },
+              { text: 'rapidly', role: 'dead', weight: 46 },
+              { text: 'in', role: 'dead', weight: 38 },
+              { text: "today's", role: 'dead', weight: 46 },
+              { text: 'modern', role: 'dead', weight: 52 },
+              { text: 'world.', role: 'dead', weight: 44 }
+            ],
+            formula: 'Seldom + Auxiliary (have) + Subject + Verb + when-Clause',
+            note: 'Gravity inverted cleanly. Strip Dead Weight to send the leftover filler upward onto the ceiling.'
+          },
+          combined: {
+            tokens: [
+              { text: 'Seldom', role: 'pedestal', weight: 10 },
+              { text: 'have', role: 'pivot', weight: 8 },
+              { text: 'councils', role: 'core', weight: 11 },
+              { text: 'faced', role: 'core', weight: 10 },
+              { text: 'such', role: 'core', weight: 9 },
+              { text: 'a', role: 'core', weight: 8 },
+              { text: 'stark', role: 'core', weight: 10 },
+              { text: 'trade-off', role: 'core', weight: 11 },
+              { text: 'when', role: 'pivot', weight: 8 },
+              { text: 'budgets', role: 'core', weight: 10 },
+              { text: 'shrink.', role: 'core', weight: 10 }
+            ],
+            formula: 'Seldom + Auxiliary (have) + Subject + Verb + Subordinate Clause',
+            note: 'Fronted inversion paired with a crisp temporal clause ("when budgets shrink") delivers effortless C2 tension in eleven words.'
+          }
+        },
+        {
+          id: 'cleft-orbit',
+          index: 8,
+          name: 'IX. Cleft Orbit',
+          showcaseLever: 'cleft',
+          raw: {
+            tokens: [
+              { text: 'Really', role: 'dead', weight: 48 },
+              { text: 'poor', role: 'core', weight: 9 },
+              { text: 'insulation', role: 'core', weight: 11 },
+              { text: 'actually', role: 'dead', weight: 52 },
+              { text: 'keeps', role: 'core', weight: 9 },
+              { text: 'winter', role: 'core', weight: 10 },
+              { text: 'heating', role: 'core', weight: 10 },
+              { text: 'bills', role: 'core', weight: 9 },
+              { text: 'high', role: 'core', weight: 9 },
+              { text: 'although', role: 'pivot', weight: 9 },
+              { text: 'households', role: 'core', weight: 11 },
+              { text: 'cut', role: 'core', weight: 9 },
+              { text: 'back', role: 'core', weight: 9 },
+              { text: 'at', role: 'dead', weight: 36 },
+              { text: 'the', role: 'dead', weight: 32 },
+              { text: 'end', role: 'dead', weight: 40 },
+              { text: 'of', role: 'dead', weight: 32 },
+              { text: 'the', role: 'dead', weight: 32 },
+              { text: 'day.', role: 'dead', weight: 44 }
+            ],
+            formula: 'Band 6.5 Flat Orbit: Weak Adverbs + Concession + Cliché Tail',
+            note: 'Hit Upgrade to C1 to drop eight words of ballast and swing "poor insulation" straight into the tungsten cleft beam.'
+          },
+          stripped: {
+            tokens: [
+              { text: 'Poor', role: 'core', weight: 9 },
+              { text: 'insulation', role: 'core', weight: 11 },
+              { text: 'keeps', role: 'core', weight: 9 },
+              { text: 'winter', role: 'core', weight: 10 },
+              { text: 'heating', role: 'core', weight: 10 },
+              { text: 'bills', role: 'core', weight: 9 },
+              { text: 'high', role: 'core', weight: 9 },
+              { text: 'although', role: 'pivot', weight: 9 },
+              { text: 'households', role: 'core', weight: 11 },
+              { text: 'cut', role: 'core', weight: 9 },
+              { text: 'back.', role: 'core', weight: 9 }
+            ],
+            formula: 'Trimmed Concession: Cause + Main Verb + although-Clause',
+            note: 'Zero clutter left. Pull Cleft Spotlight to orbit the true culprit directly beneath the overhead lamp.'
+          },
+          transformed: {
+            tokens: [
+              { text: 'What', role: 'pivot', weight: 9, cleft: 'frame' },
+              { text: 'actually', role: 'dead', weight: 52, cleft: 'frame' },
+              { text: 'keeps', role: 'core', weight: 9, cleft: 'frame' },
+              { text: 'winter', role: 'core', weight: 10, cleft: 'frame' },
+              { text: 'heating', role: 'core', weight: 10, cleft: 'frame' },
+              { text: 'bills', role: 'core', weight: 9, cleft: 'frame' },
+              { text: 'high', role: 'core', weight: 9, cleft: 'frame' },
+              { text: 'is', role: 'pivot', weight: 8, cleft: 'frame' },
+              { text: 'really', role: 'dead', weight: 48, cleft: 'focus' },
+              { text: 'poor', role: 'core', weight: 9, cleft: 'focus' },
+              { text: 'insulation,', role: 'core', weight: 11, cleft: 'focus' },
+              { text: 'although', role: 'pivot', weight: 9, cleft: 'frame' },
+              { text: 'households', role: 'core', weight: 11, cleft: 'frame' },
+              { text: 'cut', role: 'core', weight: 9, cleft: 'frame' },
+              { text: 'back', role: 'core', weight: 9, cleft: 'frame' },
+              { text: 'at', role: 'dead', weight: 36, cleft: 'frame' },
+              { text: 'the', role: 'dead', weight: 32, cleft: 'frame' },
+              { text: 'end', role: 'dead', weight: 40, cleft: 'frame' },
+              { text: 'of', role: 'dead', weight: 32, cleft: 'frame' },
+              { text: 'the', role: 'dead', weight: 32, cleft: 'frame' },
+              { text: 'day.', role: 'dead', weight: 44, cleft: 'frame' }
+            ],
+            formula: 'What + Clause + BE + Focus + Concessive Tail',
+            note: 'The beam locks onto the root cause while the concession balances the outer orbit. Strip Dead Weight to clear the air.'
+          },
+          combined: {
+            tokens: [
+              { text: 'What', role: 'pivot', weight: 9, cleft: 'frame' },
+              { text: 'keeps', role: 'core', weight: 9, cleft: 'frame' },
+              { text: 'winter', role: 'core', weight: 10, cleft: 'frame' },
+              { text: 'heating', role: 'core', weight: 10, cleft: 'frame' },
+              { text: 'bills', role: 'core', weight: 9, cleft: 'frame' },
+              { text: 'high', role: 'core', weight: 9, cleft: 'frame' },
+              { text: 'is', role: 'pivot', weight: 8, cleft: 'frame' },
+              { text: 'poor', role: 'core', weight: 9, cleft: 'focus' },
+              { text: 'insulation,', role: 'core', weight: 11, cleft: 'focus' },
+              { text: 'although', role: 'pivot', weight: 9, cleft: 'frame' },
+              { text: 'households', role: 'core', weight: 11, cleft: 'frame' },
+              { text: 'cut', role: 'core', weight: 9, cleft: 'frame' },
+              { text: 'back.', role: 'core', weight: 9, cleft: 'frame' }
+            ],
+            formula: 'What + Clause + BE + Focus, + although + Concessive Clause',
+            note: 'Cleft spotlight plus a lean concessive orbit: puts the causal focus centre-stage and keeps the whole line tight at thirteen words.'
+          }
+        },
+        {
+          id: 'clinic-prep-it',
+          index: 9,
+          name: 'X. Clinic It',
+          showcaseLever: 'passive',
+          raw: {
+            tokens: [
+              { text: 'In', role: 'personal', weight: 36 },
+              { text: 'my', role: 'personal', weight: 40 },
+              { text: 'personal', role: 'personal', weight: 44 },
+              { text: 'opinion,', role: 'personal', weight: 46 },
+              { text: 'many', role: 'personal', weight: 36 },
+              { text: 'people', role: 'personal', weight: 38 },
+              { text: 'nowadays', role: 'dead', weight: 52 },
+              { text: 'think', role: 'personal', weight: 36 },
+              { text: 'that', role: 'personal', weight: 30 },
+              { text: 'evening', role: 'core', weight: 10 },
+              { text: 'bus', role: 'core', weight: 9 },
+              { text: 'cuts', role: 'core', weight: 9 },
+              { text: 'actually', role: 'dead', weight: 50 },
+              { text: 'isolate', role: 'core', weight: 10 },
+              { text: 'elderly', role: 'core', weight: 10 },
+              { text: 'residents', role: 'core', weight: 11 },
+              { text: 'very', role: 'dead', weight: 46 },
+              { text: 'badly.', role: 'dead', weight: 48 }
+            ],
+            formula: 'Belfast Clinic Draft: Personal Opinion + Weak Adverbs',
+            note: 'Hit Upgrade to C1 (or pull Passive Shift + Strip Dead Weight) to replace the personal opener with Preparatory "It".'
+          },
+          stripped: {
+            tokens: [
+              { text: 'In', role: 'personal', weight: 36 },
+              { text: 'my', role: 'personal', weight: 40 },
+              { text: 'personal', role: 'personal', weight: 44 },
+              { text: 'opinion,', role: 'personal', weight: 46 },
+              { text: 'many', role: 'personal', weight: 36 },
+              { text: 'people', role: 'personal', weight: 38 },
+              { text: 'think', role: 'personal', weight: 36 },
+              { text: 'that', role: 'personal', weight: 30 },
+              { text: 'evening', role: 'core', weight: 10 },
+              { text: 'bus', role: 'core', weight: 9 },
+              { text: 'cuts', role: 'core', weight: 9 },
+              { text: 'isolate', role: 'core', weight: 10 },
+              { text: 'elderly', role: 'core', weight: 10 },
+              { text: 'residents.', role: 'core', weight: 11 }
+            ],
+            formula: 'Trimmed Draft: Personal Lead-In Still Weighing Down the Subject',
+            note: 'Weak adverbs dropped. Pull Passive Shift to ghost away the personal frame into Preparatory "It".'
+          },
+          transformed: {
+            tokens: [
+              { text: 'It', role: 'pedestal', weight: 9 },
+              { text: 'is', role: 'pivot', weight: 8 },
+              { text: 'widely', role: 'pivot', weight: 9 },
+              { text: 'argued', role: 'pivot', weight: 10 },
+              { text: 'that', role: 'pivot', weight: 8 },
+              { text: 'evening', role: 'core', weight: 10 },
+              { text: 'bus', role: 'core', weight: 9 },
+              { text: 'cuts', role: 'core', weight: 9 },
+              { text: 'actually', role: 'dead', weight: 50 },
+              { text: 'isolate', role: 'core', weight: 10 },
+              { text: 'elderly', role: 'core', weight: 10 },
+              { text: 'residents', role: 'core', weight: 11 },
+              { text: 'very', role: 'dead', weight: 46 },
+              { text: 'badly.', role: 'dead', weight: 48 }
+            ],
+            formula: 'It + BE + widely argued + that + Clause',
+            note: 'Preparatory "It" sets a calm academic frame. Strip Dead Weight to drop "actually" and "very badly".'
+          },
+          combined: {
+            tokens: [
+              { text: 'It', role: 'pedestal', weight: 9 },
+              { text: 'is', role: 'pivot', weight: 8 },
+              { text: 'widely', role: 'pivot', weight: 9 },
+              { text: 'argued', role: 'pivot', weight: 10 },
+              { text: 'that', role: 'pivot', weight: 8 },
+              { text: 'evening', role: 'core', weight: 10 },
+              { text: 'bus', role: 'core', weight: 9 },
+              { text: 'cuts', role: 'core', weight: 9 },
+              { text: 'isolate', role: 'core', weight: 10 },
+              { text: 'elderly', role: 'core', weight: 10 },
+              { text: 'residents.', role: 'core', weight: 11 }
+            ],
+            formula: 'It + BE + widely argued + that + Concrete Clause (11 words)',
+            note: 'Belfast Red-Pen Clinic: eleven clean words with zero personal hedging and immediate C1 depersonalisation.'
+          }
+        },
+        {
+          id: 'clinic-not-only',
+          index: 10,
+          name: 'XI. Clinic Inv.',
+          showcaseLever: 'inversion',
+          raw: {
+            tokens: [
+              { text: 'In', role: 'dead', weight: 38 },
+              { text: "today's", role: 'dead', weight: 46 },
+              { text: 'modern', role: 'dead', weight: 52 },
+              { text: 'society,', role: 'dead', weight: 44 },
+              { text: 'late', role: 'core', weight: 9 },
+              { text: 'trains', role: 'core', weight: 10 },
+              { text: 'really', role: 'dead', weight: 48 },
+              { text: 'delay', role: 'core', weight: 10 },
+              { text: 'commuters,', role: 'core', weight: 11 },
+              { text: 'and', role: 'pivot', weight: 8 },
+              { text: 'they', role: 'core', weight: 8 },
+              { text: 'also', role: 'pivot', weight: 9 },
+              { text: 'obviously', role: 'dead', weight: 50 },
+              { text: 'erode', role: 'core', weight: 10 },
+              { text: 'public', role: 'core', weight: 10 },
+              { text: 'trust', role: 'core', weight: 10 },
+              { text: 'in', role: 'core', weight: 8 },
+              { text: 'rail.', role: 'core', weight: 9 }
+            ],
+            formula: 'Belfast Clinic Draft: Template Opener + Flat "and also" Chain',
+            note: 'Hit Upgrade to C1 to drop six words of dead ballast and flip gravity into a crisp "Not only do..." inversion.'
+          },
+          stripped: {
+            tokens: [
+              { text: 'Late', role: 'core', weight: 9 },
+              { text: 'trains', role: 'core', weight: 10 },
+              { text: 'delay', role: 'core', weight: 10 },
+              { text: 'commuters,', role: 'core', weight: 11 },
+              { text: 'and', role: 'pivot', weight: 8 },
+              { text: 'they', role: 'core', weight: 8 },
+              { text: 'also', role: 'pivot', weight: 9 },
+              { text: 'erode', role: 'core', weight: 10 },
+              { text: 'public', role: 'core', weight: 10 },
+              { text: 'trust', role: 'core', weight: 10 },
+              { text: 'in', role: 'core', weight: 8 },
+              { text: 'rail.', role: 'core', weight: 9 }
+            ],
+            formula: 'Trimmed Parallel Clauses: Ready to Front Negative Inversion',
+            note: 'Dead weight cleared. Pull Negative Inversion to swing "Not only do..." onto the inverted ceiling wire.'
+          },
+          transformed: {
+            tokens: [
+              { text: 'Not', role: 'pedestal', weight: 9 },
+              { text: 'only', role: 'pedestal', weight: 9 },
+              { text: 'do', role: 'pivot', weight: 8 },
+              { text: 'late', role: 'core', weight: 9 },
+              { text: 'trains', role: 'core', weight: 10 },
+              { text: 'really', role: 'dead', weight: 48 },
+              { text: 'delay', role: 'core', weight: 10 },
+              { text: 'commuters,', role: 'core', weight: 11 },
+              { text: 'but', role: 'pivot', weight: 8 },
+              { text: 'they', role: 'core', weight: 8 },
+              { text: 'also', role: 'pivot', weight: 9 },
+              { text: 'obviously', role: 'dead', weight: 50 },
+              { text: 'erode', role: 'core', weight: 10 },
+              { text: 'public', role: 'core', weight: 10 },
+              { text: 'trust', role: 'core', weight: 10 },
+              { text: 'in', role: 'core', weight: 8 },
+              { text: 'rail.', role: 'core', weight: 9 }
+            ],
+            formula: 'Not only + Auxiliary (do) + Subject + Verb, + but + Clause',
+            note: 'Inversion engaged cleanly. Strip Dead Weight to launch "really" and "obviously" off the wire.'
+          },
+          combined: {
+            tokens: [
+              { text: 'Not', role: 'pedestal', weight: 9 },
+              { text: 'only', role: 'pedestal', weight: 9 },
+              { text: 'do', role: 'pivot', weight: 8 },
+              { text: 'late', role: 'core', weight: 9 },
+              { text: 'trains', role: 'core', weight: 10 },
+              { text: 'delay', role: 'core', weight: 10 },
+              { text: 'commuters,', role: 'core', weight: 11 },
+              { text: 'but', role: 'pivot', weight: 8 },
+              { text: 'they', role: 'core', weight: 8 },
+              { text: 'also', role: 'pivot', weight: 9 },
+              { text: 'erode', role: 'core', weight: 10 },
+              { text: 'public', role: 'core', weight: 10 },
+              { text: 'trust', role: 'core', weight: 10 },
+              { text: 'in', role: 'core', weight: 8 },
+              { text: 'rail.', role: 'core', weight: 9 }
+            ],
+            formula: 'Not only + do + Subject + Verb, + but they also + Verb',
+            note: 'Belfast Red-Pen Clinic: fifteen balanced words turning a flat complaint into a crisp C1 negative inversion.'
+          }
         }
       ];
 
@@ -1782,6 +2848,15 @@
           if (next) {
             this.ensureContext();
             this.playSpotlightRelay(true, 0.35);
+          }
+        }
+
+        setSuspended(flag) {
+          if (!this.ctx) return;
+          if (flag && this.ctx.state === 'running') {
+            this.ctx.suspend().catch(() => {});
+          } else if (!flag && this.enabled && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
           }
         }
 
@@ -2207,11 +3282,14 @@
       const formulaEl = document.getElementById('blueprint-formula');
       const noteEl = document.getElementById('blueprint-note');
       const telemetryEl = document.getElementById('chamber-telemetry');
+      const depthGaugePill = document.getElementById('depth-gauge-pill');
+      const depthGaugeText = document.getElementById('depth-gauge-text');
 
       const btnPause = document.getElementById('btn-pause');
       const btnSound = document.getElementById('btn-sound');
       const btnReset = document.getElementById('btn-reset');
       const btnAbout = document.getElementById('btn-about');
+      const btnMorph = document.getElementById('btn-morph');
       const btnTiltNudge = document.getElementById('btn-tilt-nudge');
       const tiltSlider = document.getElementById('tilt-slider');
       const tiltReadout = document.getElementById('tilt-readout');
@@ -2311,30 +3389,39 @@
          7. MEASUREMENT & LAYOUT OF SUSPENDED SYNTAX WIRE BLOCKS
          -------------------------------------------------------------------- */
       function getWordFontSize() {
-        if (state.width < 460) return 17;
-        if (state.width < 760) return 20;
-        if (state.width < 1120) return 24;
-        return 27;
+        if (state.width < 460) return 15;
+        if (state.width < 760) return 19;
+        if (state.width < 1120) return 22;
+        return 25;
       }
 
-      function measureTokenBox(text, role) {
-        const fontSize = getWordFontSize();
+      function measureTokenBox(text, role, fontSizeOverride) {
+        const fontSize = fontSizeOverride || getWordFontSize();
         const weight = (role === 'pivot' || role === 'pedestal') ? '700' : '600';
         ctx.font = `${weight} ${fontSize}px 'Cormorant Garamond', Georgia, serif`;
         const metrics = ctx.measureText(text);
-        const padX = state.width < 520 ? 11 : 15;
-        const padY = state.width < 520 ? 7 : 10;
-        const w = Math.max(32, Math.ceil(metrics.width) + padX * 2);
-        const h = Math.ceil(fontSize * 1.28) + padY * 2;
+        const padX = Math.max(6, Math.round(fontSize * 0.54));
+        const padY = Math.max(4, Math.round(fontSize * 0.34));
+        const w = Math.max(24, Math.ceil(metrics.width) + padX * 2);
+        const h = Math.ceil(fontSize * 1.24) + padY * 2;
         return { w, h, fontSize };
       }
 
       function computeBounds() {
-        const topRect = topChromeEl.getBoundingClientRect();
-        const dockRect = dockEl.getBoundingClientRect();
-        const sidePad = state.width < 520 ? 16 : Math.min(72, Math.round(state.width * 0.055));
-        const top = Math.max(58, Math.round(topRect.bottom + 8));
-        const bottom = Math.max(top + 220, Math.round(dockRect.top - 12));
+        const isExhibition = document.body.classList.contains('exhibition-mode');
+        const sidePad = state.width < 520 ? 12 : Math.min(72, Math.round(state.width * 0.055));
+        let top;
+        let bottom;
+        if (isExhibition) {
+          top = 24;
+          bottom = Math.max(top + 160, state.height - 28);
+        } else {
+          const topRect = topChromeEl.getBoundingClientRect();
+          const dockRect = dockEl.getBoundingClientRect();
+          top = Math.max(54, Math.round(topRect.bottom + 8));
+          const rawBottom = Math.round(dockRect.top - 10);
+          bottom = rawBottom > top + 110 ? rawBottom : Math.max(top + 160, rawBottom);
+        }
         const left = sidePad;
         const right = state.width - sidePad;
         state.bounds = {
@@ -2351,25 +3438,34 @@
 
       function layoutWireBlocks(tokens, opts = {}) {
         const b = state.bounds;
-        const gapX = state.width < 520 ? 6 : 9;
-        const maxRowWidth = Math.max(240, b.w - (state.width < 520 ? 34 : 110));
         const isTwinForced = Boolean(opts.twinWire);
         const isArch = Boolean(opts.arch);
+        const maxRowWidth = Math.max(210, b.w - (state.width < 520 ? 44 : 96));
+        const topSafePad = state.width < 520 ? 12 : 24;
+        const botSafePad = state.width < 520 ? 16 : 26;
+        const usableH = Math.max(110, b.h - topSafePad - botSafePad);
+        const minFont = state.width < 520 ? 11 : 16;
 
-        const rows = [];
-        if (isTwinForced) {
-          const r0 = [];
-          const r1 = [];
-          tokens.forEach((tok) => {
-            const box = measureTokenBox(tok.text, tok.role);
-            const item = { tok, ...box };
-            if (tok.wire === 1) r1.push(item);
-            else r0.push(item);
-          });
-          [r0, r1].forEach((wireGroup, wireIdx) => {
+        let chosen = null;
+        for (let fontSize = getWordFontSize(); fontSize >= minFont; fontSize--) {
+          const gapX = state.width < 520
+            ? Math.max(5, Math.round(fontSize * 0.44))
+            : Math.max(10, Math.round(fontSize * 0.52));
+          const minVertGap = state.width < 520
+            ? Math.max(5, Math.round(fontSize * 0.36))
+            : Math.max(14, Math.round(fontSize * 0.6));
+          const wireClear = state.width < 520
+            ? Math.max(4, Math.round(fontSize * 0.28))
+            : Math.max(7, Math.round(fontSize * 0.32));
+          const deadSag = state.width < 520 ? 3 : 4;
+          const archLift = isArch ? (state.width < 520 ? 8 : 14) : 0;
+          const cleftLift = state.width < 520 ? 10 : 18;
+
+          const rows = [];
+          const packGroup = (groupItems, wireIdx) => {
             let current = [];
             let curW = 0;
-            wireGroup.forEach((item) => {
+            groupItems.forEach((item) => {
               const addW = current.length ? gapX + item.w : item.w;
               if (current.length && curW + addW > maxRowWidth) {
                 rows.push({ items: current, width: curW, wireGroup: wireIdx });
@@ -2381,47 +3477,97 @@
               }
             });
             if (current.length) rows.push({ items: current, width: curW, wireGroup: wireIdx });
+          };
+
+          if (isTwinForced) {
+            const r0 = [];
+            const r1 = [];
+            tokens.forEach((tok) => {
+              const item = { tok, ...measureTokenBox(tok.text, tok.role, fontSize) };
+              if (tok.wire === 1) r1.push(item);
+              else r0.push(item);
+            });
+            packGroup(r0, 0);
+            packGroup(r1, 1);
+          } else {
+            const allItems = tokens.map((tok) => ({ tok, ...measureTokenBox(tok.text, tok.role, fontSize) }));
+            packGroup(allItems, 0);
+          }
+
+          const rowMeta = rows.map((row) => {
+            let maxH = 0;
+            let hasDead = false;
+            let hasCleftFocus = false;
+            let hasPedestal = false;
+            row.items.forEach((it) => {
+              if (it.h > maxH) maxH = it.h;
+              if (it.tok.role === 'dead' || it.tok.role === 'bridge-dead') hasDead = true;
+              if (it.tok.cleft === 'focus') hasCleftFocus = true;
+              if (it.tok.role === 'pedestal') hasPedestal = true;
+            });
+            const hh = maxH * 0.5;
+            const topExtent = hh + wireClear + (hasCleftFocus ? cleftLift : 0) + archLift;
+            const botExtent = hh + (hasDead ? 5 + deadSag : 3.5) + (hasPedestal ? 8 : 0);
+            return { maxH, topExtent, botExtent };
           });
-        } else {
-          let current = [];
-          let curW = 0;
-          tokens.forEach((tok) => {
-            const box = measureTokenBox(tok.text, tok.role);
-            const item = { tok, ...box };
-            const addW = current.length ? gapX + item.w : item.w;
-            if (current.length && curW + addW > maxRowWidth) {
-              rows.push({ items: current, width: curW, wireGroup: 0 });
-              current = [item];
-              curW = item.w;
-            } else {
-              current.push(item);
-              curW += addW;
-            }
-          });
-          if (current.length) rows.push({ items: current, width: curW, wireGroup: 0 });
+
+          const rowOffsets = [0];
+          for (let r = 1; r < rows.length; r++) {
+            const twinExtra = (isTwinForced && rows[r].wireGroup === 1 && rows[r - 1].wireGroup === 0)
+              ? (state.width < 520 ? 5 : 10)
+              : 0;
+            const step = rowMeta[r - 1].botExtent + rowMeta[r].topExtent + minVertGap + twinExtra;
+            rowOffsets.push(rowOffsets[r - 1] + step);
+          }
+
+          const totalSpan = rows.length > 0
+            ? rowMeta[0].topExtent + rowOffsets[rows.length - 1] + rowMeta[rows.length - 1].botExtent
+            : 0;
+
+          chosen = {
+            rows,
+            rowMeta,
+            rowOffsets,
+            totalSpan,
+            gapX,
+            wireClear,
+            deadSag,
+            archLift,
+            cleftLift
+          };
+
+          if (totalSpan <= usableH || fontSize === minFont) {
+            break;
+          }
         }
 
-        const rowSpacing = state.width < 520 ? 54 : 68;
-        const totalRowsH = (rows.length - 1) * rowSpacing;
-        const anchorCenterY = b.top + b.h * (state.targetGravitySign < 0 ? 0.56 : 0.42);
-        const startY = anchorCenterY - totalRowsH * 0.5;
+        const { rows, rowMeta, rowOffsets, totalSpan, gapX, wireClear, deadSag, archLift, cleftLift } = chosen;
+        const desiredCenterY = b.top + b.h * (state.targetGravitySign < 0 ? 0.54 : 0.46);
+        const minTopY = b.top + topSafePad;
+        const maxBotY = b.bottom - botSafePad;
+        let blockTopY = desiredCenterY - totalSpan * 0.5;
+        if (blockTopY + totalSpan > maxBotY) blockTopY = maxBotY - totalSpan;
+        if (blockTopY < minTopY) blockTopY = minTopY;
 
+        const firstRowY = rows.length > 0 ? blockTopY + rowMeta[0].topExtent : desiredCenterY;
         const positioned = [];
+
         rows.forEach((row, rIdx) => {
           let cursorX = b.cx - row.width * 0.5;
-          const baseRowY = startY + rIdx * rowSpacing + (isTwinForced && row.wireGroup === 1 ? 12 : 0);
+          const baseRowY = firstRowY + rowOffsets[rIdx];
+          const wireAnchorY = baseRowY - rowMeta[rIdx].maxH * 0.5 - wireClear;
 
           row.items.forEach((item) => {
             const tx = cursorX + item.w * 0.5;
             const norm = row.width > 0 ? ((tx - b.cx) / (row.width * 0.5)) : 0;
             let ty = baseRowY;
             if (isArch) {
-              ty -= (1 - norm * norm) * (state.width < 520 ? 11 : 18);
+              ty -= (1 - norm * norm) * archLift;
             } else if (item.tok.role === 'dead' || item.tok.role === 'bridge-dead') {
-              ty += 5;
+              ty += deadSag;
             }
             if (item.tok.cleft === 'focus') {
-              ty -= state.width < 520 ? 14 : 24;
+              ty -= cleftLift;
             }
 
             positioned.push({
@@ -2436,13 +3582,15 @@
               fontSize: item.fontSize,
               tx,
               ty,
-              rowY: baseRowY
+              rowY: baseRowY,
+              wireAnchorY
             });
             cursorX += item.w + gapX;
           });
         });
 
-        return { positioned, rows, startY, rowSpacing };
+        const avgStep = rows.length > 1 ? rowOffsets[rows.length - 1] / (rows.length - 1) : 68;
+        return { positioned, rows, startY: firstRowY, rowSpacing: avgStep };
       }
 
       /* --------------------------------------------------------------------
@@ -2560,8 +3708,8 @@
             const prev = oldPool[matchedIdx];
             return {
               ...target,
-              x: prefersReducedMotion ? target.tx : prev.x,
-              y: prefersReducedMotion ? target.ty : prev.y,
+              x: (prefersReducedMotion || opts.instant) ? target.tx : prev.x,
+              y: (prefersReducedMotion || opts.instant) ? target.ty : prev.y,
               vx: 0,
               vy: 0,
               angle: 0,
@@ -2569,14 +3717,15 @@
             };
           }
 
+          const snapDirect = prefersReducedMotion || opts.instant || oldPool.length === 0;
           return {
             ...target,
             x: target.tx,
-            y: prefersReducedMotion ? target.ty : target.ty - 24 * state.gravitySign,
+            y: snapDirect ? target.ty : target.ty - 14 * state.gravitySign,
             vx: 0,
             vy: 0,
             angle: 0,
-            alpha: prefersReducedMotion ? 1 : 0.15
+            alpha: snapDirect ? 1 : 0.25
           };
         });
 
@@ -2684,12 +3833,159 @@
 
         tiltSlider.value = String(state.tiltDeg);
         tiltReadout.textContent = `${state.tiltDeg > 0 ? '+' : ''}${state.tiltDeg}\u00B0`;
+        syncMorphButton();
         updateTelemetry();
+      }
+
+      function isChamberUpgraded() {
+        if (state.chamberMode === 'custom') {
+          const hasDead = state.customRawTokens.some((t) => t.role === 'dead');
+          return hasDead && state.stripActive;
+        }
+        const ch = CHAMBERS[state.chamberMode];
+        if (!ch) return false;
+        return ch.showcaseLever === 'strip'
+          ? state.stripActive
+          : (state.stripActive && state.activeTransform === ch.showcaseLever);
+      }
+
+      function syncMorphButton() {
+        if (!btnMorph) return;
+        const upgraded = isChamberUpgraded();
+        btnMorph.dataset.morphState = upgraded ? 'after' : 'before';
+        btnMorph.textContent = upgraded ? 'Compare Band 6.5' : 'Upgrade to C1 \u2726';
+      }
+
+      function triggerBeforeAfterMorph() {
+        if (state.customPendingDropTimer) {
+          clearTimeout(state.customPendingDropTimer);
+          state.customPendingDropTimer = null;
+        }
+
+        if (state.chamberMode === 'custom') {
+          const hasDead = state.customRawTokens.some((t) => t.role === 'dead');
+          if (!hasDead) {
+            customInput.value = CUSTOM_SAMPLES[0];
+            loadChamber('custom', { stripActive: false, activeTransform: null, autoDropBallast: true });
+            announce('Loaded padded Band 6.5 sample to demonstrate dropping dead weight.');
+            return;
+          }
+          toggleLever('strip');
+          return;
+        }
+
+        const ch = CHAMBERS[state.chamberMode];
+        if (!ch) return;
+        const sig = ch.showcaseLever;
+        const upgraded = isChamberUpgraded();
+
+        if (upgraded) {
+          state.stripActive = false;
+          state.activeTransform = null;
+          applyChamberLightingAndGravity();
+          const variant = getCurrentChamberVariant();
+          reconcileWireBlocks(variant.tokens, {
+            twinWire: variant.twinWire,
+            arch: variant.arch
+          });
+          if (sig === 'cleft') audio.playSpotlightRelay(false);
+          syncUIControls();
+          announce(`Restored Band 6.5 draft for ${ch.name}.`);
+          return;
+        }
+
+        const wasStripped = state.stripActive;
+        const wasTransformed = state.activeTransform === sig;
+        state.stripActive = true;
+        if (sig !== 'strip') {
+          state.activeTransform = sig;
+        }
+
+        applyChamberLightingAndGravity();
+        const variant = getCurrentChamberVariant();
+        const dropRoles = [];
+        if (!wasStripped) dropRoles.push('dead');
+        if (sig === 'participle' && !wasTransformed) dropRoles.push('bridge-dead');
+        const ghostRoles = (sig === 'passive' && !wasTransformed) ? ['personal'] : [];
+
+        reconcileWireBlocks(variant.tokens, {
+          twinWire: variant.twinWire,
+          arch: variant.arch,
+          dropRoles,
+          ghostRoles
+        });
+
+        if (sig === 'cleft' && !wasTransformed) audio.playSpotlightRelay(true);
+        if (sig === 'participle' && !wasTransformed) audio.playMagneticFuse();
+
+        syncUIControls();
+        announce(`Upgraded ${ch.name} to C1/C2: ${variant.formula}`);
+      }
+
+      const SUBORDINATOR_KEYS = new Set([
+        'because', 'although', 'though', 'while', 'whereas', 'when', 'before',
+        'until', 'unless', 'whether', 'if', 'that', 'which', 'who', 'what',
+        'thereby', 'reducing', 'broadening', 'having', 'since'
+      ]);
+
+      function computeSubordinationMetrics(tokens) {
+        const list = Array.isArray(tokens) ? tokens : [];
+        if (list.length === 0) {
+          return { depth: 1, label: 'Direct Spine', balance: 'balanced', subCount: 0, deadRatio: 0 };
+        }
+        let subCount = 0;
+        let deadCount = 0;
+        let hasCleftFocus = false;
+        let hasPedestal = false;
+
+        for (let i = 0; i < list.length; i++) {
+          const tok = list[i];
+          const k = cleanWordKey(tok.text);
+          if (tok.role === 'dead' || tok.role === 'bridge-dead' || tok.role === 'personal') {
+            deadCount++;
+          }
+          if (tok.cleft === 'focus') hasCleftFocus = true;
+          if (tok.role === 'pedestal') hasPedestal = true;
+          if (SUBORDINATOR_KEYS.has(k) && tok.role !== 'dead' && tok.role !== 'bridge-dead') {
+            subCount++;
+          }
+        }
+
+        const deadRatio = deadCount / Math.max(1, list.length);
+        const structuralLayers = (hasCleftFocus ? 1 : 0) + (hasPedestal && state.activeTransform === 'inversion' ? 1 : 0);
+        const depth = Math.max(1, Math.min(3, 1 + Math.min(2, subCount) + (subCount >= 1 && structuralLayers >= 1 ? 1 : (subCount === 0 && structuralLayers >= 1 ? 1 : 0))));
+
+        let label;
+        let balance;
+        if (deadRatio >= 0.34) {
+          label = 'Ballast Drag';
+          balance = 'heavy';
+        } else if (depth >= 3) {
+          label = 'C1 Layered';
+          balance = 'layered';
+        } else if (depth === 2) {
+          label = 'Balanced';
+          balance = 'balanced';
+        } else {
+          label = 'Direct Spine';
+          balance = 'balanced';
+        }
+
+        return { depth, label, balance, subCount, deadRatio };
       }
 
       function updateTelemetry() {
         const gLabel = state.targetGravitySign < 0 ? '-1.0g inverted' : '+1.0g';
         telemetryEl.textContent = `${state.droppedGrams}g dropped \u00B7 ${gLabel}`;
+        if (depthGaugePill && depthGaugeText) {
+          const variant = getCurrentChamberVariant();
+          const metrics = computeSubordinationMetrics(variant ? variant.tokens : state.wireBlocks);
+          depthGaugePill.dataset.depth = String(metrics.depth);
+          depthGaugePill.dataset.balance = metrics.balance;
+          depthGaugeText.textContent = `Depth L${metrics.depth} \u00B7 ${metrics.label}`;
+          depthGaugePill.title = `Clause nesting level L${metrics.depth} (${metrics.subCount} subordinate pivot${metrics.subCount === 1 ? '' : 's'}, ${Math.round(metrics.deadRatio * 100)}% ballast)`;
+        }
+        if (typeof syncAllSpectacleLinks === 'function') syncAllSpectacleLinks();
       }
 
       function announce(message) {
@@ -2728,7 +4024,8 @@
         state.wireBlocks = [];
         reconcileWireBlocks(variant.tokens, {
           twinWire: variant.twinWire,
-          arch: variant.arch
+          arch: variant.arch,
+          instant: true
         });
 
         if (chamberKey === 'custom' && options.autoDropBallast) {
@@ -2764,7 +4061,10 @@
           return;
         }
 
-        const targetChamberIdx = CHAMBERS.findIndex((c) => c.showcaseLever === lever);
+        const curChamber = typeof state.chamberMode === 'number' ? CHAMBERS[state.chamberMode] : null;
+        const targetChamberIdx = (curChamber && curChamber.showcaseLever === lever)
+          ? state.chamberMode
+          : CHAMBERS.findIndex((c) => c.showcaseLever === lever);
 
         if (state.chamberMode !== targetChamberIdx) {
           loadChamber(targetChamberIdx, {
@@ -3074,7 +4374,7 @@
         ctx.strokeStyle = lerpRgba([28, 30, 36], [230, 220, 200], dark, lerp(0.16, 0.17, dark));
         ctx.strokeRect(bL, bT, bw, bh);
 
-        const romanLabels = ['I', 'II', 'III', 'IV', 'V'];
+        const romanLabels = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
         const mark = state.chamberMode === 'custom' ? 'W' : romanLabels[state.chamberMode];
         ctx.save();
         ctx.fillStyle = lerpRgba([28, 30, 36], [235, 224, 198], dark, lerp(0.045, 0.055, dark));
@@ -3251,19 +4551,22 @@
         if (state.wireBlocks.length === 0) return;
         const b = state.bounds;
         const dark = state.darkness;
-        const isArch = state.activeTransform === 'participle' && state.chamberMode === 4;
+        const isArch = state.activeTransform === 'participle'
+          && typeof state.chamberMode === 'number'
+          && Boolean(CHAMBERS[state.chamberMode] && CHAMBERS[state.chamberMode].showcaseLever === 'participle');
 
         const rowMap = new Map();
         state.wireBlocks.forEach((wb) => {
-          if (!rowMap.has(wb.wireRow)) rowMap.set(wb.wireRow, wb.rowY);
+          if (!rowMap.has(wb.wireRow)) {
+            rowMap.set(wb.wireRow, typeof wb.wireAnchorY === 'number' ? wb.wireAnchorY : (wb.rowY - wb.h * 0.5 - 6));
+          }
         });
 
         const wireColour = lerpRgba([146, 114, 62], [214, 178, 108], dark, 0.72);
         const anchorFill = lerpRgb([94, 78, 54], [198, 162, 98], dark);
 
-        rowMap.forEach((rowY) => {
-          const yAnchor = rowY - (state.width < 520 ? 19 : 25);
-          const midY = yAnchor + (isArch ? (state.width < 520 ? -14 : -22) : 2) + state.wireWave * 0.14;
+        rowMap.forEach((yAnchor) => {
+          const midY = yAnchor + (isArch ? (state.width < 520 ? -8 : -14) : 1.5) + state.wireWave * 0.14;
 
           ctx.strokeStyle = wireColour;
           ctx.lineWidth = 1.4;
@@ -3298,7 +4601,8 @@
         ctx.globalAlpha = wb.alpha;
         ctx.translate(wb.x, wb.y);
 
-        const wireYLocal = (wb.rowY - (state.width < 520 ? 19 : 25)) - wb.y;
+        const wireYAbs = typeof wb.wireAnchorY === 'number' ? wb.wireAnchorY : (wb.rowY - hh - 6);
+        const wireYLocal = wireYAbs - wb.y;
         ctx.strokeStyle = lerpRgba([146, 114, 62], [218, 182, 114], dark, isCleftDim ? 0.25 : 0.72);
         ctx.lineWidth = 1.25;
         ctx.beginPath();
@@ -3364,7 +4668,7 @@
           ctx.fillRect(-hw + 4, -hh, wb.w - 8, 2.5);
         }
 
-        if (isDead) {
+        if (isDead && wb.fontSize >= 15) {
           ctx.fillStyle = 'rgba(229, 224, 214, 0.45)';
           ctx.font = `500 8px 'JetBrains Mono', monospace`;
           ctx.textAlign = 'right';
@@ -3469,9 +4773,9 @@
       function drawGravityPlumbIndicator() {
         const b = state.bounds;
         const dark = state.darkness;
-        const cx = b.right - 26;
-        const cy = b.top + 26;
-        const r = 13;
+        const cx = b.right - (state.width < 520 ? 18 : 26);
+        const cy = b.top + (state.width < 520 ? 18 : 26);
+        const r = state.width < 520 ? 10 : 13;
         const tiltRad = (state.tiltDeg * Math.PI) / 180;
         const dirAngle = Math.PI * 0.5 - tiltRad + (state.gravitySign < 0 ? Math.PI : 0);
 
@@ -3591,7 +4895,8 @@
           const variant = getCurrentChamberVariant();
           reconcileWireBlocks(variant.tokens, {
             twinWire: variant.twinWire,
-            arch: variant.arch
+            arch: variant.arch,
+            instant: true
           });
         }
 
@@ -3707,6 +5012,10 @@
         btn.addEventListener('click', () => toggleLever(leverKey));
       });
 
+      if (btnMorph) {
+        btnMorph.addEventListener('click', () => triggerBeforeAfterMorph());
+      }
+
       customDrawer.addEventListener('submit', (e) => {
         e.preventDefault();
         if (!customInput.value.trim()) return;
@@ -3756,6 +5065,178 @@
         const next = !audio.enabled;
         audio.setEnabled(next);
         btnSound.textContent = next ? 'Sound On' : 'Sound Off';
+        announce(next ? 'Sound enabled.' : 'Sound muted.');
+      });
+
+      // Exhibition / Clean-Frame Mode (F to toggle, Esc to exit)
+      const btnCleanFrame = document.getElementById('btn-clean-frame');
+      const btnExitFrame = document.getElementById('btn-exit-frame');
+
+      function isTypingTarget(el) {
+        if (!el) return false;
+        const tag = el.tagName ? el.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (el.isContentEditable) return true;
+        if (typeof el.closest === 'function' && el.closest('[contenteditable="true"], [contenteditable=""]')) return true;
+        return false;
+      }
+
+      function closeSpectaclesPopover() {
+        const pop = document.getElementById('spectacles-popover');
+        if (!pop) return;
+        if (typeof pop.hidePopover === 'function') {
+          try { if (pop.matches(':popover-open')) pop.hidePopover(); } catch (_) {}
+        }
+        if (!('popover' in HTMLElement.prototype)) {
+          pop.hidden = true;
+          pop.classList.remove('is-open');
+        }
+      }
+
+      const btnShortcuts = document.getElementById('btn-shortcuts');
+      const shortcutsDialog = document.getElementById('shortcuts-dialog');
+
+      function closeShortcutsDialog() {
+        if (shortcutsDialog && shortcutsDialog.open) {
+          shortcutsDialog.close();
+        }
+      }
+
+      function toggleShortcutsDialog() {
+        if (!shortcutsDialog) return;
+        if (shortcutsDialog.open) {
+          shortcutsDialog.close();
+        } else if (!document.body.classList.contains('exhibition-mode') && !aboutDialog.open) {
+          shortcutsDialog.showModal();
+        }
+      }
+
+      if (btnShortcuts) {
+        btnShortcuts.addEventListener('click', () => toggleShortcutsDialog());
+      }
+
+      if (shortcutsDialog && !('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutsideShortcuts = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutsideShortcuts = false;
+        shortcutsDialog.addEventListener('pointerdown', (e) => {
+          pressedOutsideShortcuts = isOutsideShortcuts(e, shortcutsDialog);
+        });
+        shortcutsDialog.addEventListener('pointerup', (e) => {
+          if (pressedOutsideShortcuts && isOutsideShortcuts(e, shortcutsDialog)) {
+            shortcutsDialog.close();
+          }
+          pressedOutsideShortcuts = false;
+        });
+      }
+
+      function setExhibitionMode(active, opts) {
+        const next = Boolean(active);
+        const already = document.body.classList.contains('exhibition-mode');
+        if (next === already) return;
+        document.body.classList.toggle('exhibition-mode', next);
+        if (btnCleanFrame) btnCleanFrame.setAttribute('aria-pressed', String(next));
+        if (btnExitFrame) btnExitFrame.hidden = !next;
+        if (next) {
+          closeSpectaclesPopover();
+          closeShortcutsDialog();
+          if (aboutDialog && aboutDialog.open) aboutDialog.close();
+          if (isTypingTarget(document.activeElement) && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+          announce('Exhibition Clean Frame enabled. Press Escape or F to restore controls.');
+        } else {
+          if (opts && opts.restoreFocus && btnCleanFrame) {
+            btnCleanFrame.focus({ preventScroll: true });
+          }
+          announce('Exhibition Clean Frame closed. Controls restored.');
+        }
+        requestAnimationFrame(() => resizeCanvas());
+      }
+
+      function toggleExhibitionMode() {
+        setExhibitionMode(!document.body.classList.contains('exhibition-mode'));
+      }
+
+      if (btnCleanFrame) {
+        btnCleanFrame.addEventListener('click', () => toggleExhibitionMode());
+      }
+      if (btnExitFrame) {
+        btnExitFrame.addEventListener('click', () => setExhibitionMode(false, { restoreFocus: true }));
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (isTypingTarget(e.target) || isTypingTarget(document.activeElement)) return;
+          if (aboutDialog.open || document.body.classList.contains('exhibition-mode')) return;
+          e.preventDefault();
+          toggleShortcutsDialog();
+          return;
+        }
+
+        if (aboutDialog.open || (shortcutsDialog && shortcutsDialog.open)) return;
+
+        if (e.key === 'Escape' && document.body.classList.contains('exhibition-mode')) {
+          e.preventDefault();
+          setExhibitionMode(false);
+          return;
+        }
+
+        if (isTypingTarget(e.target) || isTypingTarget(document.activeElement)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleExhibitionMode();
+          return;
+        }
+
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          btnSound.click();
+          return;
+        }
+
+        if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          btnReset.click();
+          return;
+        }
+
+        if (e.key === 's' || e.key === 'S') {
+          e.preventDefault();
+          savePlatePng();
+          return;
+        }
+
+        const active = document.activeElement;
+        const aTag = active && active.tagName ? active.tagName : '';
+
+        if (e.code === 'Space' && aTag !== 'BUTTON' && aTag !== 'A') {
+          e.preventDefault();
+          triggerBeforeAfterMorph();
+          return;
+        }
+
+        if (e.key >= '1' && e.key <= '9') {
+          const idx = Number(e.key) - 1;
+          if (idx < CHAMBERS.length) {
+            e.preventDefault();
+            loadChamber(idx, { stripActive: false, activeTransform: null });
+            announce(`Loaded chamber: ${CHAMBERS[idx].name}`);
+          }
+          return;
+        }
+
+        if (aTag !== 'BUTTON' && aTag !== 'A' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+          e.preventDefault();
+          const cur = typeof state.chamberMode === 'number' ? state.chamberMode : 0;
+          const next = (cur + (e.key === 'ArrowRight' ? 1 : -1) + CHAMBERS.length) % CHAMBERS.length;
+          loadChamber(next, { stripActive: false, activeTransform: null });
+          announce(`Loaded chamber: ${CHAMBERS[next].name}`);
+        }
       });
 
       btnReset.addEventListener('click', () => {
@@ -3793,6 +5274,7 @@
 
       document.addEventListener('visibilitychange', () => {
         state.visibilityPaused = document.hidden;
+        audio.setSuspended(state.visibilityPaused);
         if (state.visibilityPaused) {
           stopLoop();
         } else {
@@ -3844,16 +5326,249 @@
           .slice(0, 400);
       }
 
-      document.querySelectorAll('.js-spectacle-link').forEach((link) => {
-        const baseHref = (link.getAttribute('href') || '').split('?')[0];
-        const syncHref = () => {
-          const txt = getCarryOverText();
+      // 1-Click Share Sentence (?text=) & 1-Click Save Plate (PNG)
+      const btnShare = document.getElementById('btn-share');
+      const btnSavePlate = document.getElementById('btn-save-plate');
+      const savePlateLabel = document.getElementById('save-plate-label');
+      const shareToast = document.getElementById('share-toast');
+      let shareToastTimer = 0;
+      let saveResetTimer = 0;
+
+      function fallbackCopyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus({ preventScroll: true });
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+        }
+        return Promise.resolve(fallbackCopyText(text));
+      }
+
+      function showToast(message) {
+        if (shareToast) {
+          shareToast.textContent = message;
+          shareToast.hidden = false;
+          requestAnimationFrame(() => shareToast.classList.add('is-visible'));
+        }
+        announce(message);
+        clearTimeout(shareToastTimer);
+        shareToastTimer = setTimeout(() => {
+          if (btnShare) btnShare.classList.remove('is-copied');
+          if (shareToast) {
+            shareToast.classList.remove('is-visible');
+            setTimeout(() => {
+              if (!shareToast.classList.contains('is-visible')) shareToast.hidden = true;
+            }, 200);
+          }
+        }, 2000);
+      }
+
+      function showShareConfirmation() {
+        if (btnShare) btnShare.classList.add('is-copied');
+        showToast('Link copied');
+      }
+
+      function showSaveConfirmation() {
+        if (btnSavePlate) btnSavePlate.classList.add('is-saved');
+        if (savePlateLabel) savePlateLabel.textContent = 'Saved PNG!';
+        showToast('Saved PNG!');
+        clearTimeout(saveResetTimer);
+        saveResetTimer = setTimeout(() => {
+          if (btnSavePlate) btnSavePlate.classList.remove('is-saved');
+          if (savePlateLabel) savePlateLabel.textContent = 'Save Plate';
+        }, 2000);
+      }
+
+      function truncateCaption(raw, maxLen) {
+        const clean = String(raw || '').replace(/\u2014/g, ', ').replace(/\s+/g, ' ').trim();
+        if (!clean) return '';
+        if (clean.length <= maxLen) return clean;
+        const cut = clean.slice(0, maxLen - 3).replace(/\s+\S*$/, '');
+        return `${cut || clean.slice(0, maxLen - 3)}...`;
+      }
+
+      function savePlatePng() {
+        try {
+          if (!canvas || !canvas.width || !canvas.height) return;
+          renderFrame();
+
+          const outW = Math.max(960, canvas.width);
+          const outH = Math.round(outW * (canvas.height / canvas.width));
+          const out = document.createElement('canvas');
+          out.width = outW;
+          out.height = outH;
+          const oc = out.getContext('2d');
+          if (!oc) return;
+
+          const isNight = state.darkness > 0.5;
+          oc.fillStyle = isNight ? '#121316' : '#F4F1EA';
+          oc.fillRect(0, 0, outW, outH);
+          oc.drawImage(canvas, 0, 0, outW, outH);
+
+          // Fine gallery archival hairline border
+          const inset = Math.round(Math.min(outW, outH) * 0.018);
+          oc.strokeStyle = isNight ? 'rgba(223, 182, 106, 0.28)' : 'rgba(24, 26, 31, 0.16)';
+          oc.lineWidth = Math.max(1, outW / 1100);
+          oc.strokeRect(inset, inset, outW - inset * 2, outH - inset * 2);
+
+          // Tasteful bottom-right editorial caption watermark
+          const snippet = truncateCaption(getCarryOverText(), 70);
+          const scale = Math.max(0.9, Math.min(1.45, outW / 1200));
+          const titleSize = Math.round(13 * scale);
+          const quoteSize = Math.round(15 * scale);
+          const titleLine = 'GarethEnglish.com \u00B7 The Gravity Room';
+          const quoteLine = snippet ? `"${snippet}"` : '';
+
+          oc.font = `600 ${titleSize}px "JetBrains Mono", ui-monospace, monospace`;
+          const titleW = oc.measureText(titleLine).width;
+          oc.font = `italic 500 ${quoteSize}px "Cormorant Garamond", Georgia, serif`;
+          const quoteW = quoteLine ? oc.measureText(quoteLine).width : 0;
+
+          const padX = Math.round(14 * scale);
+          const padY = Math.round(9 * scale);
+          const boxW = Math.min(outW - inset * 4, Math.max(titleW, quoteW) + padX * 2);
+          const boxH = quoteLine ? Math.round(titleSize + quoteSize + padY * 2 + 8 * scale) : Math.round(titleSize + padY * 2);
+          const boxX = outW - inset - Math.round(12 * scale) - boxW;
+          const boxY = outH - inset - Math.round(12 * scale) - boxH;
+
+          oc.save();
+          oc.fillStyle = isNight ? 'rgba(18, 19, 22, 0.86)' : 'rgba(250, 248, 243, 0.88)';
+          oc.strokeStyle = isNight ? 'rgba(223, 182, 106, 0.44)' : 'rgba(142, 44, 34, 0.34)';
+          oc.lineWidth = Math.max(1, scale);
+          oc.beginPath();
+          if (typeof oc.roundRect === 'function') {
+            oc.roundRect(boxX, boxY, boxW, boxH, Math.round(8 * scale));
+          } else {
+            oc.rect(boxX, boxY, boxW, boxH);
+          }
+          oc.fill();
+          oc.stroke();
+
+          oc.textAlign = 'right';
+          oc.textBaseline = 'top';
+          oc.font = `600 ${titleSize}px "JetBrains Mono", ui-monospace, monospace`;
+          oc.fillStyle = isNight ? '#DFB66A' : '#8E2C22';
+          oc.fillText(titleLine, boxX + boxW - padX, boxY + padY, boxW - padX * 2);
+
+          if (quoteLine) {
+            oc.font = `italic 500 ${quoteSize}px "Cormorant Garamond", Georgia, serif`;
+            oc.fillStyle = isNight ? 'rgba(241, 236, 226, 0.88)' : 'rgba(24, 26, 31, 0.84)';
+            oc.fillText(quoteLine, boxX + boxW - padX, boxY + padY + titleSize + Math.round(5 * scale), boxW - padX * 2);
+          }
+          oc.restore();
+
+          const filename = 'gravity-syntax-plate.png';
+          const triggerDownload = (href, revokeAfter) => {
+            const a = document.createElement('a');
+            a.href = href;
+            a.download = filename;
+            a.rel = 'noopener';
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            if (revokeAfter) {
+              setTimeout(() => { try { URL.revokeObjectURL(href); } catch (_) {} }, 1500);
+            }
+            showSaveConfirmation();
+          };
+
+          if (typeof out.toBlob === 'function') {
+            out.toBlob((blob) => {
+              if (blob && blob.size > 0 && window.URL && typeof URL.createObjectURL === 'function') {
+                if (btnSavePlate) {
+                  btnSavePlate.dataset.lastExportFilename = filename;
+                  btnSavePlate.dataset.lastExportBytes = String(blob.size);
+                }
+                triggerDownload(URL.createObjectURL(blob), true);
+              } else {
+                const dataUrl = out.toDataURL('image/png');
+                if (btnSavePlate) {
+                  btnSavePlate.dataset.lastExportFilename = filename;
+                  btnSavePlate.dataset.lastExportBytes = String(dataUrl.length);
+                }
+                triggerDownload(dataUrl, false);
+              }
+            }, 'image/png');
+          } else {
+            const dataUrl = out.toDataURL('image/png');
+            if (btnSavePlate) {
+              btnSavePlate.dataset.lastExportFilename = filename;
+              btnSavePlate.dataset.lastExportBytes = String(dataUrl.length);
+            }
+            triggerDownload(dataUrl, false);
+          }
+        } catch (_) {}
+      }
+
+      if (btnSavePlate) {
+        btnSavePlate.addEventListener('click', savePlatePng);
+      }
+
+      if (btnShare) {
+        btnShare.addEventListener('click', () => {
+          const txt = getCarryOverText().slice(0, 400);
+          const baseUrl = window.location.protocol === 'file:'
+            ? window.location.href.split(/[?#]/)[0]
+            : (window.location.origin + window.location.pathname);
+          const shareUrl = txt ? `${baseUrl}?text=${encodeURIComponent(txt)}` : baseUrl;
+          btnShare.dataset.lastSharedUrl = shareUrl;
+          copyTextToClipboard(shareUrl).finally(showShareConfirmation);
+        });
+      }
+
+      const spectacleLinks = Array.from(document.querySelectorAll('.js-spectacle-link'));
+      const specPopCarry = document.getElementById('spec-pop-carry');
+      const specBtnEl = document.getElementById('btn-spectacles');
+      const specPopEl = document.getElementById('spectacles-popover');
+
+      function syncAllSpectacleLinks() {
+        const txt = getCarryOverText();
+        spectacleLinks.forEach((link) => {
+          const baseHref = link.dataset.baseHref || (link.getAttribute('href') || '').split('?')[0];
+          link.dataset.baseHref = baseHref;
           link.setAttribute('href', txt ? `${baseHref}?text=${encodeURIComponent(txt)}` : baseHref);
-        };
-        link.addEventListener('pointerenter', syncHref);
-        link.addEventListener('focus', syncHref);
-        link.addEventListener('click', syncHref);
+        });
+        if (specPopCarry) {
+          specPopCarry.textContent = txt ? `Carrying: "${truncateCaption(txt, 58)}"` : '';
+        }
+      }
+
+      spectacleLinks.forEach((link) => {
+        link.dataset.baseHref = (link.getAttribute('href') || '').split('?')[0];
+        link.addEventListener('pointerenter', syncAllSpectacleLinks);
+        link.addEventListener('pointerdown', syncAllSpectacleLinks);
+        link.addEventListener('focus', syncAllSpectacleLinks);
+        link.addEventListener('contextmenu', syncAllSpectacleLinks);
+        link.addEventListener('auxclick', syncAllSpectacleLinks);
+        link.addEventListener('click', syncAllSpectacleLinks);
       });
+
+      if (specBtnEl) {
+        specBtnEl.addEventListener('click', syncAllSpectacleLinks);
+      }
+      if (specPopEl) {
+        specPopEl.addEventListener('beforetoggle', syncAllSpectacleLinks);
+        specPopEl.addEventListener('toggle', syncAllSpectacleLinks);
+      }
+      if (customInput) {
+        customInput.addEventListener('input', syncAllSpectacleLinks);
+      }
 
       if (!('popover' in HTMLElement.prototype)) {
         const specBtn = document.getElementById('btn-spectacles');
@@ -3862,6 +5577,7 @@
           specPop.hidden = true;
           specBtn.addEventListener('click', (e) => {
             e.stopPropagation();
+            syncAllSpectacleLinks();
             const willOpen = specPop.hidden;
             specPop.hidden = !willOpen;
             specPop.classList.toggle('is-open', willOpen);
@@ -3883,6 +5599,7 @@
       } else {
         loadChamber(0, { stripActive: false, activeTransform: null });
       }
+      syncAllSpectacleLinks();
       renderFrame();
       startLoop();
     })();

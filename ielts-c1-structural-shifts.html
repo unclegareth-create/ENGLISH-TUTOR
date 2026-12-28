@@ -87,18 +87,102 @@
   <link rel="stylesheet" href="style.min.css?v=15">
   
   <style>
+    html, body { overflow-x: clip; }
     :focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
-    details > summary { cursor: pointer; list-style: none; }
+    .gm-read-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; pointer-events: none; background: transparent; }
+    .gm-read-progress-bar { width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, #0f4c75 0%, #0284c7 65%, #175943 100%); transition: transform 0.08s linear; will-change: transform; }
+    details > summary { cursor: pointer; list-style: none; min-height: 44px; display: flex; align-items: center; }
     details > summary::-webkit-details-marker { display: none; }
     .reveal-panel { display: none; }
     .reveal-panel.open { display: block; animation: fadeIn 0.25s ease-out; }
+    .kwt-reveal-panel { animation: fadeIn 0.22s ease-out; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(-4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .gm-read-progress-bar { transition: none; }
+    }
+    [hidden] { display: none !important; }
+    .bg-slate-900 :focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    @media (max-width: 768px) {
+      header a:not(.hidden), footer nav a:not(.hidden), main button:not(.hidden) { min-height: 44px; display: inline-flex; align-items: center; }
+    }
+    @media print {
+      .gm-read-progress { display: none !important; }
+    }
+    /* 60-Second Desk Check */
+    #gm-desk-check {
+      --dc-accent: #047857;
+      --dc-accent-dark: #065f46;
+      --dc-tint: #ecfdf5;
+      --dc-border: #a7f3d0;
+      --dc-card-bg: #faf8f4;
+      --dc-item-bg: #ffffff;
+      background: var(--dc-card-bg);
+      border: 1px solid #d6cfc3;
+      border-top: 4px solid var(--dc-accent);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin: 2.5rem 0;
+      box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.08);
+      color: #0f172a;
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    #gm-desk-check *, #gm-desk-check *::before, #gm-desk-check *::after { box-sizing: border-box; }
+    #gm-desk-check .gm-dc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.9rem; margin-bottom: 1.15rem; }
+    #gm-desk-check .gm-dc-kicker { display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dc-accent-dark); background: var(--dc-tint); border: 1px solid var(--dc-border); padding: 0.2rem 0.65rem; border-radius: 999px; margin: 0 0 0.45rem; }
+    #gm-desk-check .gm-dc-title { font-size: 1.35rem; font-weight: 800; line-height: 1.25; color: #0f172a; margin: 0 0 0.3rem; letter-spacing: -0.015em; }
+    #gm-desk-check .gm-dc-sub { font-size: 0.88rem; line-height: 1.5; color: #475569; margin: 0; max-width: 60ch; }
+    #gm-desk-check .gm-dc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; flex-shrink: 0; }
+    #gm-desk-check .gm-dc-score { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 0.85rem; border-radius: 10px; background: #0f172a; color: #f8fafc; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+    #gm-desk-check .gm-dc-reset { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.45rem 0.9rem; border-radius: 10px; background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #gm-desk-check .gm-dc-reset:hover { border-color: var(--dc-accent); background: var(--dc-tint); color: var(--dc-accent-dark); }
+    #gm-desk-check .gm-dc-list { display: flex; flex-direction: column; gap: 0.9rem; }
+    #gm-desk-check .gm-dc-item { background: var(--dc-item-bg); border: 1px solid #e2ddd4; border-radius: 12px; padding: 1.05rem; }
+    #gm-desk-check .gm-dc-tag { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dc-accent-dark); margin: 0 0 0.35rem; }
+    #gm-desk-check .gm-dc-q { font-size: 0.93rem; font-weight: 700; line-height: 1.45; color: #0f172a; margin: 0 0 0.75rem; }
+    #gm-desk-check .gm-dc-options { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+    #gm-desk-check .gm-dc-opt { display: flex; width: 100%; min-height: 44px; align-items: flex-start; gap: 0.65rem; padding: 0.68rem 0.85rem; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 0.86rem; font-weight: 500; line-height: 1.42; text-align: left; cursor: pointer; overflow-wrap: anywhere; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #gm-desk-check .gm-dc-opt:hover:not(:disabled) { border-color: var(--dc-accent); background: var(--dc-tint); }
+    #gm-desk-check .gm-dc-opt:disabled { cursor: default; }
+    #gm-desk-check .gm-dc-opt.is-correct { border-color: #047857; background: #ecfdf5; color: #064e3b; }
+    #gm-desk-check .gm-dc-opt.is-wrong { border-color: #be123c; background: #fff1f2; color: #881337; }
+    #gm-desk-check .gm-dc-opt.is-muted { opacity: 0.62; }
+    #gm-desk-check .gm-dc-key { flex-shrink: 0; width: 1.45rem; height: 1.45rem; border-radius: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.72rem; font-weight: 800; color: #334155; display: inline-flex; align-items: center; justify-content: center; margin-top: 0.05rem; }
+    #gm-desk-check .gm-dc-opt.is-correct .gm-dc-key { background: #047857; border-color: #047857; color: #ffffff; }
+    #gm-desk-check .gm-dc-opt.is-wrong .gm-dc-key { background: #be123c; border-color: #be123c; color: #ffffff; }
+    #gm-desk-check .gm-dc-fb { margin: 0.7rem 0 0; padding: 0.65rem 0.85rem; border-radius: 9px; font-size: 0.83rem; line-height: 1.48; border: 1px solid #cbd5e1; }
+    #gm-desk-check .gm-dc-fb.is-correct { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
+    #gm-desk-check .gm-dc-fb.is-wrong { background: #fff1f2; border-color: #fda4af; color: #881337; }
+    #gm-desk-check .gm-dc-live-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    #gm-desk-check .gm-dc-summary { margin: 1rem 0 0; padding: 0.85rem 1rem; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #064e3b; font-size: 0.87rem; font-weight: 600; line-height: 1.48; }
+    #gm-desk-check .gm-dc-routes { margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid #e2ddd4; }
+    #gm-desk-check .gm-dc-routes-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #475569; margin: 0 0 0.6rem; }
+    #gm-desk-check .gm-dc-routes-grid { display: grid; grid-template-columns: 1fr; gap: 0.65rem; }
+    @media (min-width: 600px) {
+      #gm-desk-check .gm-dc-routes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    #gm-desk-check .gm-dc-route-link { display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; min-height: 44px; padding: 0.75rem 0.95rem; border-radius: 10px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; text-decoration: none; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #gm-desk-check .gm-dc-route-link:hover { border-color: var(--dc-accent); background: var(--dc-tint); }
+    #gm-desk-check .gm-dc-routes.is-ready .gm-dc-route-link { border-color: var(--dc-accent); }
+    #gm-desk-check .gm-dc-route-title { font-size: 0.88rem; font-weight: 800; color: var(--dc-accent-dark); line-height: 1.3; }
+    #gm-desk-check .gm-dc-route-desc { font-size: 0.78rem; color: #475569; line-height: 1.4; }
+    @media (max-width: 639px) {
+      #gm-desk-check { padding: 1.05rem; }
+      #gm-desk-check .gm-dc-item { padding: 0.85rem; }
+    }
   </style>
 </head>
 <body class="ed-page font-sans text-slate-800 bg-white antialiased">
+  <div class="gm-read-progress" aria-hidden="true"><div class="gm-read-progress-bar" id="gm-read-progress-bar"></div></div>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
@@ -330,7 +414,7 @@
           <p class="text-sm text-slate-700 italic mb-4">&ldquo;A lot of people think that artificial intelligence tools will replace creative workers very soon.&rdquo;</p>
           <p class="text-xs text-slate-500 mb-3"><strong>Your Task:</strong> Rewrite this claim aloud or in your notes using <em>It is widely contended that...</em>, removing "a lot of people".</p>
           
-          <button type="button" class="reveal-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="model-1">
+          <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="model-1" aria-expanded="false" aria-controls="model-1">
             👁️ Reveal Cambridge Model
           </button>
 
@@ -360,7 +444,7 @@
           <p class="text-sm text-slate-700 italic mb-4">&ldquo;Young graduates are leaving rural towns because there are no high-skilled career opportunities there.&rdquo;</p>
           <p class="text-xs text-slate-500 mb-3"><strong>Your Task:</strong> Transform this sentence using <em>What drives... is...</em> to place maximum emphasis on the lack of opportunities.</p>
           
-          <button type="button" class="reveal-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="model-2">
+          <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="model-2" aria-expanded="false" aria-controls="model-2">
             👁️ Reveal Cambridge Model
           </button>
 
@@ -390,7 +474,7 @@
           <p class="text-sm text-slate-700 italic mb-4">&ldquo;Investing in green public transport reduces carbon emissions. It also decreases urban respiratory illnesses.&rdquo;</p>
           <p class="text-xs text-slate-500 mb-3"><strong>Your Task:</strong> Combine these two sentences into one balanced period starting with <em>Not only would...</em></p>
           
-          <button type="button" class="reveal-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="model-3">
+          <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="model-3" aria-expanded="false" aria-controls="model-3">
             👁️ Reveal Cambridge Model
           </button>
 
@@ -420,7 +504,7 @@
           <p class="text-sm text-slate-700 italic mb-4">&ldquo;Universities now offer accredited online degrees, and this allows working adults to upskill without leaving their jobs.&rdquo;</p>
           <p class="text-xs text-slate-500 mb-3"><strong>Your Task:</strong> Replace <em>", and this allows..."</em> with a trailing participle clause using <em>thereby enabling</em>.</p>
           
-          <button type="button" class="reveal-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="model-4">
+          <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="model-4" aria-expanded="false" aria-controls="model-4">
             👁️ Reveal Cambridge Model
           </button>
 
@@ -451,7 +535,7 @@
           <p class="text-sm text-slate-700 italic mb-4">&ldquo;If the government taxed heavily processed foods, supermarkets would reformulate their products.&rdquo;</p>
           <p class="text-xs text-slate-500 mb-3"><strong>Your Task:</strong> Eliminate <em>If</em> and open the sentence with <em>Were authorities to...</em></p>
           
-          <button type="button" class="reveal-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="model-5">
+          <button type="button" class="reveal-btn inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer" data-target="model-5" aria-expanded="false" aria-controls="model-5">
             👁️ Reveal Cambridge Model
           </button>
 
@@ -486,40 +570,40 @@
 
       <div class="not-prose my-8 grid sm:grid-cols-2 gap-4">
         <div class="p-5 rounded-xl border border-slate-200 bg-white shadow-sm">
-          <h4 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
             1. Nominalisation (Noun-Packing)
-          </h4>
+          </h3>
           <p class="text-xs text-slate-600 leading-relaxed">
             Turning loose spoken verb chains (<em>"because people migrate to cities rapidly..."</em>) into muscular academic noun phrases (<em>"the rapid urbanization of metropolitan peripheries..."</em>). It gives your prose immediate academic gravity.
           </p>
         </div>
 
         <div class="p-5 rounded-xl border border-slate-200 bg-white shadow-sm">
-          <h4 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
             2. Concessive Fronting &amp; Thesis Balance
-          </h4>
+          </h3>
           <p class="text-xs text-slate-600 leading-relaxed">
             Moving beyond repetitive <em>"Although"</em> to master mature thesis counter-balances: <em>"Much as..."</em>, <em>"Be that as it may..."</em>, and <em>"In spite of considerable advances in..."</em>. This introduces scholarly nuance instead of simplistic black-and-white assertions.
           </p>
         </div>
 
         <div class="p-5 rounded-xl border border-slate-200 bg-white shadow-sm">
-          <h4 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-purple-500"></span>
             3. Double Comparatives &amp; Proportionality
-          </h4>
+          </h3>
           <p class="text-xs text-slate-600 leading-relaxed">
             Expressing dynamic cause-and-effect with poise: <em>"The more fragmented media consumption becomes, the less coherent civic dialogue remains."</em> It avoids lazy, repetitive <em>"because"</em> chains entirely.
           </p>
         </div>
 
         <div class="p-5 rounded-xl border border-slate-200 bg-white shadow-sm">
-          <h4 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             4. Epistemic Hedging &amp; Modality
-          </h4>
+          </h3>
           <p class="text-xs text-slate-600 leading-relaxed">
             Toning down dogmatic bluster. Weak candidates write absolute assertions (<em>"this will definitely destroy jobs"</em>); mature academic writers calibrate their claims (<em>"this could arguably accelerate redundancies"</em>). Knowing how to soften an argument is the hallmark of genuine C1 composure.
           </p>
@@ -547,10 +631,10 @@
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">Belfast Desk Audit Tool</span>
             <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Test Your Draft or Load 3 Sample Scripts</h3>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="loadScannerDraft(0)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 transition cursor-pointer">Sample 1: Band 6.0 (Cliché + Personal)</button>
-            <button type="button" onclick="loadScannerDraft(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition cursor-pointer">Sample 2: Band 7.0 (Clean Body Para)</button>
-            <button type="button" onclick="loadScannerDraft(2)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 transition cursor-pointer">Sample 3: Band 8.5 (268w Full Essay)</button>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Sample essay drafts">
+            <button type="button" data-sample-btn="0" aria-pressed="false" onclick="loadScannerDraft(0)" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 transition cursor-pointer">Sample 1: Band 6.0 (Cliché + Personal)</button>
+            <button type="button" data-sample-btn="1" aria-pressed="false" onclick="loadScannerDraft(1)" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition cursor-pointer">Sample 2: Band 7.0 (Clean Body Para)</button>
+            <button type="button" data-sample-btn="2" aria-pressed="true" onclick="loadScannerDraft(2)" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 transition cursor-pointer">Sample 3: Band 8.5 (268w Full Essay)</button>
           </div>
         </div>
 
@@ -597,6 +681,187 @@
       </ol>
 
       <div class="not-prose my-8 space-y-4" id="kwt-8-container"></div>
+
+      <section id="gm-desk-check" class="not-prose" aria-labelledby="gm-desk-check-heading">
+        <div class="gm-dc-head">
+          <div>
+            <p class="gm-dc-kicker">60-Second Desk Check &middot; 3 Syntactic Pivots</p>
+            <h2 id="gm-desk-check-heading" class="gm-dc-title">60-Second Desk Check: C1 Structural Shifts</h2>
+            <p class="gm-dc-sub">Three quick precision calls on Introductory <em>It</em>, Passive Reporting, and Participle Clauses (zero dangling subjects).</p>
+          </div>
+          <div class="gm-dc-controls">
+            <span id="gm-dc-score" class="gm-dc-score">Score: 0 / 3</span>
+            <button type="button" id="gm-dc-reset" class="gm-dc-reset">Reset Check</button>
+          </div>
+        </div>
+
+        <div class="gm-dc-list">
+          <div class="gm-dc-item" data-dc-q="0" data-correct="1">
+            <p class="gm-dc-tag">1 &middot; Introductory &lsquo;It&rsquo; Pivot</p>
+            <p class="gm-dc-q">Pick the accurate Introductory <em>It</em> shift for &ldquo;Local councils must upgrade flood defences before winter&rdquo;:</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 1 choices">
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>It is urgent for local councils upgrading flood defences before winter.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>It is imperative that local councils upgrade flood defences before winter.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>It is imperative for local councils that they must upgrading flood defences before winter.</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-0" hidden></p>
+          </div>
+
+          <div class="gm-dc-item" data-dc-q="1" data-correct="0">
+            <p class="gm-dc-tag">2 &middot; Passive Reporting Accuracy</p>
+            <p class="gm-dc-q">Pick the error-free C1 passive reporting sentence referring to a past impact:</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 2 choices">
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>Early-years reading programmes are widely believed to have narrowed the attainment gap.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>Early-years reading programmes are widely believing to narrow the attainment gap.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>It is widely believed early-years reading programmes to have narrowed the attainment gap.</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-1" hidden></p>
+          </div>
+
+          <div class="gm-dc-item" data-dc-q="2" data-correct="2">
+            <p class="gm-dc-tag">3 &middot; Participle Clause (Zero Dangling Subject)</p>
+            <p class="gm-dc-q">Spot the participle opener whose main-clause subject matches the action cleanly:</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 3 choices">
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>Having surveyed three hundred commuters, the new bus timetable was revised by the council.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>Walking through the restored market hall, the Victorian ironwork immediately caught my eye.</span></button>
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>Having surveyed three hundred commuters, the council revised the morning bus timetable.</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-2" hidden></p>
+          </div>
+        </div>
+
+        <p id="gm-dc-live" class="gm-dc-live-sr" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="gm-dc-summary" class="gm-dc-summary" hidden></div>
+
+        <div id="gm-dc-routes" class="gm-dc-routes">
+          <p class="gm-dc-routes-label">Next Step &middot; Matching Interactive Lab Desks</p>
+          <div class="gm-dc-routes-grid">
+            <a href="ielts-c1-syntax-workbench.html" class="gm-dc-route-link">
+              <span class="gm-dc-route-title">IELTS C1 Syntax Workbench &rarr;</span>
+              <span class="gm-dc-route-desc">Practise live sentence transformations across all five C1 shifts.</span>
+            </a>
+            <a href="grammar-crypt.html" class="gm-dc-route-link">
+              <span class="gm-dc-route-title">Grammar Crypt (C1 Word Order) &rarr;</span>
+              <span class="gm-dc-route-desc">Drill inversions, clefts, and fronting in quick daily runs.</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <script>
+        (function () {
+          var root = document.getElementById('gm-desk-check');
+          if (!root) return;
+          var FEEDBACK = [
+            'Introductory "It" takes either "It is imperative that + subject + base verb" or "It is vital for + agent + to + infinitive", never a tangled hybrid of both.',
+            'Subject-fronted passive reporting pairs "are widely believed" with a perfect infinitive ("to have narrowed") when referring to an earlier completed outcome.',
+            'The subject right after the comma must be the one performing the participle action: "the council" surveyed commuters, whereas a timetable cannot run a survey.'
+          ];
+          var items = Array.prototype.slice.call(root.querySelectorAll('.gm-dc-item'));
+          var scoreEl = document.getElementById('gm-dc-score');
+          var resetBtn = document.getElementById('gm-dc-reset');
+          var liveEl = document.getElementById('gm-dc-live');
+          var summaryEl = document.getElementById('gm-dc-summary');
+          var routesEl = document.getElementById('gm-dc-routes');
+          var answered = [false, false, false];
+          var score = 0;
+
+          function recordStudyDay() {
+            try {
+              var d = new Date();
+              var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+              var raw = window.localStorage.getItem('gm_study_days_v1');
+              var arr = raw ? JSON.parse(raw) : [];
+              if (!Array.isArray(arr)) arr = [];
+              if (arr.indexOf(today) === -1) {
+                arr.push(today);
+                arr.sort();
+                if (arr.length > 90) arr = arr.slice(-90);
+                window.localStorage.setItem('gm_study_days_v1', JSON.stringify(arr));
+              }
+            } catch (_) {}
+          }
+
+          function handlePick(qIdx, optIdx) {
+            if (answered[qIdx]) return;
+            var card = items[qIdx];
+            if (!card) return;
+            var correctIdx = parseInt(card.getAttribute('data-correct'), 10);
+            var isCorrect = optIdx === correctIdx;
+            answered[qIdx] = true;
+            if (isCorrect) score += 1;
+
+            var btns = card.querySelectorAll('.gm-dc-opt');
+            btns.forEach(function (btn, idx) {
+              btn.disabled = true;
+              btn.setAttribute('aria-pressed', idx === optIdx ? 'true' : 'false');
+              if (idx === correctIdx) btn.classList.add('is-correct');
+              else if (idx === optIdx) btn.classList.add('is-wrong');
+              else btn.classList.add('is-muted');
+            });
+
+            var fb = document.getElementById('gm-dc-fb-' + qIdx);
+            if (fb) {
+              fb.hidden = false;
+              fb.className = 'gm-dc-fb ' + (isCorrect ? 'is-correct' : 'is-wrong');
+              fb.textContent = (isCorrect ? 'Spot on. ' : 'Not quite. ') + FEEDBACK[qIdx];
+            }
+
+            if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / 3';
+            var doneCount = answered.filter(Boolean).length;
+
+            if (doneCount === 3) {
+              recordStudyDay();
+              var verdict = score === 3
+                ? 'Spot on (3 / 3). Today\'s study check is logged. Keep those C1 frames automatic in the two syntax labs below.'
+                : score === 2
+                  ? 'Solid read (2 / 3). Today\'s study check is logged. Check the grammar note above, then drill live in the syntax labs below.'
+                  : 'Good warm-up (' + score + ' / 3). Today\'s study check is logged. Review the three Belfast-desk notes above, hit Reset Check for a clean 3 / 3, or jump into the syntax labs below.';
+              if (summaryEl) {
+                summaryEl.hidden = false;
+                summaryEl.textContent = verdict;
+              }
+              if (routesEl) routesEl.classList.add('is-ready');
+              if (liveEl) liveEl.textContent = verdict;
+            } else if (liveEl) {
+              liveEl.textContent = 'Question ' + (qIdx + 1) + ': ' + (isCorrect ? 'Correct. ' : 'Not quite. ') + FEEDBACK[qIdx];
+            }
+          }
+
+          root.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              handlePick(parseInt(btn.getAttribute('data-q'), 10), parseInt(btn.getAttribute('data-opt'), 10));
+            });
+          });
+
+          if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+              answered = [false, false, false];
+              score = 0;
+              items.forEach(function (card, idx) {
+                card.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+                  btn.disabled = false;
+                  btn.setAttribute('aria-pressed', 'false');
+                  btn.classList.remove('is-correct', 'is-wrong', 'is-muted');
+                });
+                var fb = document.getElementById('gm-dc-fb-' + idx);
+                if (fb) {
+                  fb.hidden = true;
+                  fb.textContent = '';
+                  fb.className = 'gm-dc-fb';
+                }
+              });
+              if (scoreEl) scoreEl.textContent = 'Score: 0 / 3';
+              if (summaryEl) {
+                summaryEl.hidden = true;
+                summaryEl.textContent = '';
+              }
+              if (routesEl) routesEl.classList.remove('is-ready');
+              if (liveEl) liveEl.textContent = 'Desk check reset. Ready for Question 1.';
+            });
+          }
+        })();
+      </script>
 
       <!-- Interactive Workshop Callout -->
       <div class="not-prose my-10 p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white border border-slate-800 shadow-xl">
@@ -659,9 +924,11 @@
         var isOpen = panel.classList.contains('open');
         if (isOpen) {
           panel.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
           btn.textContent = '👁️ Reveal Cambridge Model';
         } else {
           panel.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
           btn.textContent = '🙈 Hide Cambridge Model';
         }
       });
@@ -677,6 +944,9 @@
       var ta = document.getElementById('depers-textarea');
       if (!ta || sampleDrafts[idx] === undefined) return;
       ta.value = sampleDrafts[idx];
+      document.querySelectorAll('[data-sample-btn]').forEach(function(b) {
+        b.setAttribute('aria-pressed', Number(b.getAttribute('data-sample-btn')) === idx ? 'true' : 'false');
+      });
       runDepersScanner();
     }
 
@@ -934,16 +1204,16 @@
           '<div id="kwt8-deficit-' + item.id + '" class="hidden mb-3 text-xs font-mono text-rose-800 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg">' + item.deficitNote + '</div>' +
           '<div class="flex flex-wrap items-center gap-2 text-sm text-slate-900 bg-slate-50 p-3.5 rounded-xl border border-slate-200 my-2">' +
             (item.pre ? '<span>' + item.pre + '</span>' : '') +
-            '<input type="text" id="kwt8-input-' + item.id + '" aria-label="Answer for transformation ' + item.id + '" placeholder="3–6 words including ' + item.keyword + '..." class="flex-1 min-w-[210px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 focus:border-indigo-600 focus:outline-none" />' +
+            '<input type="text" id="kwt8-input-' + item.id + '" aria-label="Answer for transformation ' + item.id + '" placeholder="3–6 words including ' + item.keyword + '..." onkeydown="if(event.key===\'Enter\'){event.preventDefault();checkKwt8(' + item.id + ');}" class="flex-1 min-w-[210px] min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-indigo-600 focus:outline-none" />' +
             '<span>' + item.post + '</span>' +
           '</div>' +
           '<div class="flex flex-wrap gap-2 mt-3">' +
-            '<button type="button" onclick="strikeEchoes8(' + item.id + ', this)" class="px-3.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-bold transition cursor-pointer">✂️ Strike Out the Echoes</button>' +
-            '<button type="button" onclick="checkKwt8(' + item.id + ')" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer">Check Answer</button>' +
-            '<button type="button" onclick="toggleKwt8Model(' + item.id + ', this)" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">👁️ Reveal Cambridge Model</button>' +
+            '<button type="button" aria-pressed="false" onclick="strikeEchoes8(' + item.id + ', this)" class="min-h-[44px] px-3.5 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-bold transition cursor-pointer">✂️ Strike Out the Echoes</button>' +
+            '<button type="button" onclick="checkKwt8(' + item.id + ')" class="min-h-[44px] px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer">Check Answer</button>' +
+            '<button type="button" aria-expanded="false" aria-controls="kwt8-model-' + item.id + '" onclick="toggleKwt8Model(' + item.id + ', this)" class="min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">👁️ Reveal Cambridge Model</button>' +
           '</div>' +
-          '<div id="kwt8-fb-' + item.id + '" class="hidden mt-3 p-3 rounded-lg text-xs leading-relaxed"></div>' +
-          '<div id="kwt8-model-' + item.id + '" class="hidden mt-3 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-slate-800 space-y-1">' +
+          '<div id="kwt8-fb-' + item.id + '" class="hidden mt-3 p-3 rounded-lg text-xs leading-relaxed" role="status" aria-live="polite"></div>' +
+          '<div id="kwt8-model-' + item.id + '" class="hidden kwt-reveal-panel mt-3 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-slate-800 space-y-1">' +
             '<div class="font-extrabold text-emerald-900 uppercase tracking-wider text-[11px]">✓ Cambridge Model (' + item.wordCount + ' Words):</div>' +
             '<p class="text-sm font-bold text-slate-900">' + (item.pre ? item.pre + ' ' : '') + '<span class="underline decoration-emerald-500 decoration-2 text-emerald-900">' + item.answer + '</span> ' + item.post + '</p>' +
             '<p class="text-xs text-slate-600"><strong>4-Step Breakdown:</strong> ' + item.explanation + '</p>' +
@@ -960,11 +1230,17 @@
       if (defEl.classList.contains('hidden')) {
         s1El.innerHTML = item.s1Struck;
         defEl.classList.remove('hidden');
-        if (btn) btn.textContent = '↺ Restore Full Sentence';
+        if (btn) {
+          btn.setAttribute('aria-pressed', 'true');
+          btn.textContent = '↺ Restore Full Sentence';
+        }
       } else {
         s1El.innerHTML = item.s1Plain;
         defEl.classList.add('hidden');
-        if (btn) btn.textContent = '✂️ Strike Out the Echoes';
+        if (btn) {
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent = '✂️ Strike Out the Echoes';
+        }
       }
     }
 
@@ -1001,16 +1277,44 @@
       if (!m) return;
       if (m.classList.contains('hidden')) {
         m.classList.remove('hidden');
-        if (btn) btn.textContent = '🙈 Hide Cambridge Model';
+        if (btn) {
+          btn.setAttribute('aria-expanded', 'true');
+          btn.textContent = '🙈 Hide Cambridge Model';
+        }
       } else {
         m.classList.add('hidden');
-        if (btn) btn.textContent = '👁️ Reveal Cambridge Model';
+        if (btn) {
+          btn.setAttribute('aria-expanded', 'false');
+          btn.textContent = '👁️ Reveal Cambridge Model';
+        }
       }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
       renderKwt8();
       loadScannerDraft(2);
+
+      var bar = document.getElementById('gm-read-progress-bar');
+      if (bar) {
+        var ticking = false;
+        function updateProgress() {
+          ticking = false;
+          var doc = document.documentElement;
+          var scrollTop = window.scrollY || doc.scrollTop || 0;
+          var maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+          var ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+          bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+        }
+        function onScroll() {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(updateProgress);
+          }
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        updateProgress();
+      }
     });
   </script>
   <script src="analytics.min.js?v=14" defer></script>

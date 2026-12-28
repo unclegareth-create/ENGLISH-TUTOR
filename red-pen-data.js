@@ -1,6 +1,6 @@
 /* ==========================================================
-   Red-Pen Speed-Run: C1 Error, Register & Restraint Clinic
-   20 Multi-Span Paragraphs · 60 Target Phrases · 4 Acts
+   Red-Pen Speed-Run: C1/C2 Error, Register & Restraint Clinic
+   30 Multi-Span Paragraphs · 90 Target Phrases · 6 Acts
    Exposes window.RED_PEN_DATA (and CommonJS module.exports)
    STRICT ANONYMISATION: Zero student names, cities, employers,
    or nationalities anywhere in data or comments.
@@ -40,6 +40,22 @@
             title: 'Act IV · Executive & Formal Correspondence',
             cefr: 'C1 / C2',
             description: 'Trim conversational office idioms into executive English without erasing polite hedging or past modals.'
+        },
+        {
+            act: 5,
+            id: 'act5',
+            shortTitle: 'C2 Precision',
+            title: 'Act V · C2 Precision & Subtlety',
+            cefr: 'C2',
+            description: 'Distinguish subtle C2 syntax, subordination, and policy precision from quiet collocation slips and conversational habits.'
+        },
+        {
+            act: 6,
+            id: 'act6',
+            shortTitle: 'Journal & Policy',
+            title: 'Act VI · Academic Journal & Policy Editing',
+            cefr: 'C2',
+            description: 'Edit peer-reviewed papers, parliamentary briefings, and ethics reviews with C2 syntactic accuracy and measured register.'
         }
     ];
 
@@ -671,7 +687,7 @@
             blueprint: {
                 device: "False Friends ('Prospects'), Time Clefts & 'Capable Of'",
                 formula: "It was not until + Clause + that + Clause  |  capable OF + -ing",
-                note: "Spellcheckers glide straight past 'job perspectives' because every word is spelled right—keep your eye on meaning and dependent prepositions."
+                note: "Spellcheckers glide straight past 'job perspectives' because every word is spelled right: keep your eye on meaning and dependent prepositions."
             },
             parts: [
                 { text: 'Survey returns from twelve technical colleges indicate that young engineers rarely emigrate out of restlessness alone. Rather, many relocate because domestic firms offer limited ' },
@@ -767,7 +783,7 @@
             blueprint: {
                 device: "Verb Valency ('Arrive At') & Inverted First Conditional",
                 formula: 'arrive AT + [event/venue]  |  Should + Subject + bare infinitive, Imperative',
-                note: "Formal correspondence shines when 'Should unforeseen delays arise,' opens a sentence cleanly—just watch 'arrive to' preposition slips."
+                note: "Formal correspondence shines when 'Should unforeseen delays arise,' opens a sentence cleanly: just watch 'arrive to' preposition slips."
             },
             parts: [
                 { text: 'Thank you for confirming your keynote slot for Thursday morning. When delegates ' },
@@ -990,6 +1006,480 @@
                 },
                 { text: ' revised marking rubrics at your earliest convenience.' }
             ]
+        },
+
+        /* ================= ACT V: C2 PRECISION & SUBTLETY (p5a..p5e) ================= */
+        {
+            id: 'p5a',
+            act: 5,
+            cefr: 'C2',
+            genre: 'C2 Policy Inquiry',
+            title: '21. Historic Docklands & Statutory Protection',
+            context: 'A C2 planning submission assessing heritage covenants and coastal redevelopment proposals.',
+            dossierCategory: 'phrasal_verbs',
+            blueprint: {
+                device: "Fronted Concessive 'Though' & Transitive 'Comprise'",
+                formula: "Adjective + though + Subject + may be, Clause  |  comprise + Direct Object (zero 'of')",
+                note: "Fronted concession ('Compelling though ... may be') is genuine C2 restraint; catch the stray 'of' after 'comprises' and upgrade 'push back hard' for public-inquiry tone."
+            },
+            parts: [
+                { text: 'Conservation officers rarely oppose adaptive reuse outright, provided that core brickwork survives intact. ' },
+                {
+                    id: 'p5a-1',
+                    verdict: 'natural',
+                    text: 'Compelling though the commercial case may be,',
+                    correction: 'Compelling though the commercial case may be,',
+                    grammarLabel: "Fronted Concessive Inversion ('Though')",
+                    formula: 'Adjective + though / as + Subject + may be, Main Clause',
+                    explanation: "Leave this alone: fronting an adjective before 'though' creates terse, idiomatic C2 concession that balances opposing interests cleanly."
+                },
+                { text: ' statutory covenants still prohibit dismantling nineteenth-century tidal locks. Inspectors raised immediate objections because the revised blueprint ' },
+                {
+                    id: 'p5a-2',
+                    verdict: 'error',
+                    text: 'comprises of three glass towers',
+                    correction: 'comprises three glass towers',
+                    grammarLabel: "Transitive Verb Valency ('Comprise')",
+                    formula: "comprise + [Direct Object] (zero 'of')  |  consist OF + [Noun Phrase]",
+                    explanation: "Actual grammar error: active 'comprise' means 'include' or 'be made up of', so it never takes 'of'. Write 'comprises three glass towers' or 'consists of three glass towers'."
+                },
+                { text: ' overhanging the listed quay wall. Unless developers revise the shoreline footprint, civic trusts will almost certainly ' },
+                {
+                    id: 'p5a-3',
+                    verdict: 'spoken',
+                    text: 'push back hard against',
+                    correction: 'mount a formal objection to',
+                    grammarLabel: 'Formal Policy Register',
+                    formula: 'mount a formal objection to / contest (replaces conversational push back hard against)',
+                    explanation: "Spoken slip: 'push back hard against' works naturally in newsroom chat, yet a statutory planning submission expects formal procedural phrasing."
+                },
+                { text: ' the amended permit at next month’s public hearing.' }
+            ]
+        },
+        {
+            id: 'p5b',
+            act: 5,
+            cefr: 'C2',
+            genre: 'C2 Economic Briefing',
+            title: '22. Central Bank Autonomy & Inflation Signals',
+            context: 'A C2 monetary-policy briefing reviewing interest-rate guidance and fiscal credibility.',
+            dossierCategory: 'inversion',
+            blueprint: {
+                device: "Restrictive 'Scarcely' Inversion & C2 Ellipsis",
+                formula: 'Scarcely + had + Subject + V3 + when + Past Simple  |  as indeed + Subject + Auxiliary',
+                note: "Do not expand clean ellipsis like 'as indeed they were bound to' into repetitive wording; focus your red pen on missing inversion after 'Scarcely' and casual verbs."
+            },
+            parts: [
+                { text: 'Bond markets react less to headline rate changes than to subtle shifts in forward guidance. ' },
+                {
+                    id: 'p5b-1',
+                    verdict: 'error',
+                    text: 'Scarcely the committee had published',
+                    correction: 'Scarcely had the committee published',
+                    grammarLabel: "Negative Adverbial Inversion ('Scarcely')",
+                    formula: 'Scarcely + had + Subject + V3 + when + Past Simple',
+                    explanation: "Actual grammar error: fronting restrictive 'Scarcely' triggers mandatory auxiliary inversion ('Scarcely had the committee published ... when ...')."
+                },
+                { text: ' its autumn inflation minutes when sovereign yields tightened across short maturities. Several commentators warned that hurried fiscal announcements could ' },
+                {
+                    id: 'p5b-2',
+                    verdict: 'spoken',
+                    text: 'mess up',
+                    correction: 'undermine',
+                    grammarLabel: 'Formal Economic Verb',
+                    formula: 'undermine / destabilise + [Abstract Noun] (replaces casual phrasal mess up)',
+                    explanation: "Spoken slip: 'mess up' belongs to informal conversation. In C2 economic analysis, 'undermine' captures loss of credibility with precision."
+                },
+                { text: ' hard-won institutional trust among overseas lenders. Even after energy prices cooled, rate-setters remained cautious, ' },
+                {
+                    id: 'p5b-3',
+                    verdict: 'natural',
+                    text: 'as indeed they were bound to',
+                    correction: 'as indeed they were bound to',
+                    grammarLabel: 'Comparative Clause with Modal Ellipsis',
+                    formula: 'as + (indeed) + Subject + Auxiliary / Modal [verb omitted to avoid repetition]',
+                    explanation: "Leave this alone: crisp verb-phrase ellipsis ('as indeed they were bound to') is natural, authoritative C2 prose that avoids clunky repetition."
+                },
+                { text: ' given persistent wage pressures in the services sector.' }
+            ]
+        },
+        {
+            id: 'p5c',
+            act: 5,
+            cefr: 'C2',
+            genre: 'C2 Academic Essay',
+            title: '23. Maritime Trade & Archaeological Inference',
+            context: 'A C2 academic paragraph evaluating cautious claims about Bronze Age coastal exchange.',
+            dossierCategory: 'cleft_clauses',
+            blueprint: {
+                device: 'C2 Academic Hedging & Preposition-Fronted Relatives',
+                formula: 'It would be premature to infer that + Clause  |  the extent TO WHICH + Clause',
+                note: "Leave restrained academic hedging ('It would be premature to infer that') intact; catch missing prepositions inside formal relative clauses ('the extent to which')."
+            },
+            parts: [
+                { text: 'Excavations along northern estuaries have recovered stamped amphorae far outside established caravan routes. While sensational headlines claim these shards ' },
+                {
+                    id: 'p5c-1',
+                    verdict: 'spoken',
+                    text: 'pretty much prove',
+                    correction: 'strongly suggest',
+                    grammarLabel: 'Hedged Academic Reporting Verb',
+                    formula: 'strongly suggest / point towards (replaces casual pretty much prove)',
+                    explanation: "Spoken slip: 'pretty much prove' blends conversational hedging ('pretty much') with overstatement ('prove'). Academic prose prefers measured inference ('strongly suggest')."
+                },
+                { text: ' continuous long-distance navigation, careful historians distinguish occasional gift exchange from permanent commerce. ' },
+                {
+                    id: 'p5c-2',
+                    verdict: 'natural',
+                    text: 'It would be premature to infer that',
+                    correction: 'It would be premature to infer that',
+                    grammarLabel: "Cautious Academic Hedging ('Premature To')",
+                    formula: 'It would be premature / unwise + to + infinitive + that + Clause',
+                    explanation: "Leave this alone: 'It would be premature to infer that...' is classic C2 academic hedging, qualifying a claim with authority rather than timid fillers."
+                },
+                { text: ' regular merchant fleets wintered in these harbours. Moreover, sediment cores leave unclear ' },
+                {
+                    id: 'p5c-3',
+                    verdict: 'error',
+                    text: 'the extent which',
+                    correction: 'the extent to which',
+                    grammarLabel: "Preposition + Relative Pronoun ('To Which')",
+                    formula: 'the extent / degree + TO WHICH + Subject + Verb (preposition required)',
+                    explanation: "Actual grammar error: the collocation is 'to an extent', so the relative pronoun requires 'to' ('the extent to which'). Dropping the preposition breaks the clause structure."
+                },
+                { text: ' seasonal storms curtailed winter crossings along the peninsula.' }
+            ]
+        },
+        {
+            id: 'p5d',
+            act: 5,
+            cefr: 'C2',
+            genre: 'C2 Legal & Policy Draft',
+            title: '24. Statutory Data-Governance Clauses',
+            context: 'A C2 regulatory policy note tightening statutory duties for automated public-sector scoring.',
+            dossierCategory: 'nominalisation',
+            blueprint: {
+                device: "Statutory 'Notwithstanding' & Prepositional 'To' + -ing",
+                formula: "Notwithstanding + Noun Phrase, Clause  |  with a view to + -ing (prepositional 'to')",
+                note: "High-level legal drafting uses 'Notwithstanding' cleanly; watch for the classic C2 trap of putting a bare infinitive after prepositional 'with a view to'."
+            },
+            parts: [
+                { text: 'Draft regulations governing automated eligibility checks must define accountability before deployment. ' },
+                {
+                    id: 'p5d-1',
+                    verdict: 'natural',
+                    text: 'Notwithstanding the operational urgency of',
+                    correction: 'Notwithstanding the operational urgency of',
+                    grammarLabel: "Formal Statutory Preposition ('Notwithstanding')",
+                    formula: 'Notwithstanding + Noun Phrase, Main Clause [= in spite of]',
+                    explanation: "Leave this alone: 'Notwithstanding' is exact, idiomatic legal and policy drafting English when weighing binding duties against operational pressure."
+                },
+                { text: ' clearing benefit backlogs, departments may not outsource final eligibility rulings without documented oversight. Officials should also avoid wording that lets contractors ' },
+                {
+                    id: 'p5d-2',
+                    verdict: 'spoken',
+                    text: 'wriggle out of',
+                    correction: 'evade',
+                    grammarLabel: 'Formal Legal & Policy Verb',
+                    formula: 'evade / circumvent + [Statutory Obligation] (replaces casual phrasal wriggle out of)',
+                    explanation: "Spoken slip: 'wriggle out of' carries lively journalistic colour, whereas statutory policy drafts demand neutral, unambiguous verbs such as 'evade'."
+                },
+                { text: ' independent audit inspections once contracts renew. Under section four, the commissioner has issued binding guidance ' },
+                {
+                    id: 'p5d-3',
+                    verdict: 'error',
+                    text: 'with a view to standardise',
+                    correction: 'with a view to standardising',
+                    grammarLabel: "Prepositional 'To' + Gerund ('With A View To')",
+                    formula: "with a view to / prior to / committed to + -ing (prepositional 'to', never infinitive)",
+                    explanation: "Actual grammar error: in 'with a view to', 'to' is a preposition rather than an infinitive marker, so it strictly requires a gerund ('with a view to standardising')."
+                },
+                { text: ' how regional registries log contested decisions.' }
+            ]
+        },
+        {
+            id: 'p5e',
+            act: 5,
+            cefr: 'C2',
+            genre: 'C2 Literary Criticism',
+            title: '25. Post-War Fiction & Unreliable Narration',
+            context: 'A C2 literary essay examining formal restraint and ironic distance in post-war novels.',
+            dossierCategory: 'word_formation',
+            blueprint: {
+                device: "Intransitive 'Lying' vs Transitive 'Laying' & 'Nowhere' Inversion",
+                formula: 'lie -> lying [intransitive]  ≠  lay -> laying + Object  |  Nowhere + BE + Subject + more + Adj + than',
+                note: "In literary criticism, leave clean 'Nowhere is...' inversion untouched, catch intransitive 'laying' errors, and upgrade conversational idioms like 'gives the game away'."
+            },
+            parts: [
+                { text: 'In her late domestic novels, the narrator conceals quiet resentment behind courteous tea-table small talk. Critics have long noted the sharp irony ' },
+                {
+                    id: 'p5e-1',
+                    verdict: 'error',
+                    text: 'laying beneath',
+                    correction: 'lying beneath',
+                    grammarLabel: "Intransitive 'Lie' vs Transitive 'Lay'",
+                    formula: 'lie -> lying [intransitive, no object]  ≠  lay -> laying + Direct Object',
+                    explanation: "Actual grammar error: 'lay' is strictly transitive and requires a direct object. Something situated beneath a surface is 'lying beneath', the present participle of intransitive 'lie'."
+                },
+                { text: ' those measured social exchanges. ' },
+                {
+                    id: 'p5e-2',
+                    verdict: 'natural',
+                    text: 'Nowhere is this restraint more evident than in',
+                    correction: 'Nowhere is this restraint more evident than in',
+                    grammarLabel: "Negative Place Inversion ('Nowhere')",
+                    formula: 'Nowhere + BE + Subject + comparative adjective + than in + Noun Phrase',
+                    explanation: "Leave this alone: fronting 'Nowhere' with smooth copula inversion gives literary criticism poise and balance without decorative clichés."
+                },
+                { text: ' the final chapter, where an omitted letter replaces open confrontation. Rather than lecturing the reader, a single unanswered question ' },
+                {
+                    id: 'p5e-3',
+                    verdict: 'spoken',
+                    text: 'gives the game away',
+                    correction: 'betrays the underlying fracture',
+                    grammarLabel: 'Formal Literary Verb Phrase',
+                    formula: 'betrays / reveals + [Abstract Noun] (replaces casual idiom gives the game away)',
+                    explanation: "Spoken slip: 'gives the game away' is lively everyday idiom, whereas C2 literary criticism favours precise, understated phrasing such as 'betrays the underlying fracture'."
+                },
+                { text: ' without breaking the novel’s cool, understated cadence.' }
+            ]
+        },
+
+        /* ================= ACT VI: ACADEMIC JOURNAL & POLICY EDITING (p6a..p6e) ================= */
+        {
+            id: 'p6a',
+            act: 6,
+            cefr: 'C2',
+            genre: 'Climate-Policy Journal Paper',
+            title: '26. District Heating & Decarbonisation Policy',
+            context: 'A peer-reviewed energy-policy paper evaluating municipal heat networks and winter peak abatement.',
+            dossierCategory: 'inversion',
+            blueprint: {
+                device: "Restrictive 'Only By' Inversion & 'The Number Of' Agreement",
+                formula: "Only by + -ing + modal + Subject + base verb  |  the number of + plural noun + singular verb",
+                note: "Keep clean 'Only by...' inversion intact in peer-reviewed policy prose; catch singular-plural confusion after 'the number of' and tighten casual verbs like 'drag their feet'."
+            },
+            parts: [
+                { text: 'Retrofitting Victorian housing stock remains the hardest hurdle in municipal decarbonisation plans. ' },
+                {
+                    id: 'p6a-1',
+                    verdict: 'natural',
+                    text: 'Only by pairing heat-pump grants with loft insulation can authorities',
+                    correction: 'Only by pairing heat-pump grants with loft insulation can authorities',
+                    grammarLabel: "Restrictive Inversion ('Only By')",
+                    formula: 'Only by + -ing + Modal / Auxiliary + Subject + Base Verb',
+                    explanation: "Leave this alone: fronting 'Only by...' properly triggers modal inversion ('can authorities'), giving peer-reviewed policy arguments clear logical weight."
+                },
+                { text: ' prevent winter tariff spikes across terraced streets. Yet recent audit appendices indicate that ' },
+                {
+                    id: 'p6a-2',
+                    verdict: 'error',
+                    text: 'the number of delayed grid connections have doubled',
+                    correction: 'the number of delayed grid connections has doubled',
+                    grammarLabel: "Subject-Verb Agreement ('The Number Of')",
+                    formula: 'the number of + plural noun + singular verb  ≠  a number of + plural noun + plural verb',
+                    explanation: "Actual grammar error: the head noun in 'the number of...' is singular 'number', so it strictly takes a singular verb ('has doubled'). Contrast 'a number of connections have...'."
+                },
+                { text: ' since regional targets tightened in 2023. Reviewers warn that if distribution operators continue to ' },
+                {
+                    id: 'p6a-3',
+                    verdict: 'spoken',
+                    text: 'drag their feet on',
+                    correction: 'delay',
+                    grammarLabel: 'Formal Policy Verb',
+                    formula: 'delay / defer + [Noun Phrase] (replaces idiomatic drag their feet on)',
+                    explanation: "Spoken slip: 'drag their feet on' carries lively journalistic colour, whereas a peer-reviewed energy journal expects neutral, concise phrasing such as 'delay'."
+                },
+                { text: ' substation upgrades, low-carbon heating targets will slip past mid-decade.' }
+            ]
+        },
+        {
+            id: 'p6b',
+            act: 6,
+            cefr: 'C2',
+            genre: 'Public-Health Meta-Analysis',
+            title: '27. Sodium Intake & Cohort Meta-Analysis',
+            context: 'A peer-reviewed public-health meta-analysis weighing pooled cardiovascular cohort evidence.',
+            dossierCategory: 'word_formation',
+            blueprint: {
+                device: "Latinate 'Criterion / Criteria' & Perfect Passive Infinitive Hedging",
+                formula: "this + criterion [singular]  |  Subject + appear + to have been + V3 + by + Agent",
+                note: "Meta-analyses frequently slip between singular 'criterion' and plural 'criteria'; keep measured hedging ('appear to have been confounded by') untouched while cutting chatty modifiers."
+            },
+            parts: [
+                { text: 'Pooling forty-two longitudinal dietary cohorts exposes sharp methodological gaps across earlier studies. Because ' },
+                {
+                    id: 'p6b-1',
+                    verdict: 'error',
+                    text: 'this strict inclusion criteria',
+                    correction: 'this strict inclusion criterion',
+                    grammarLabel: "Singular vs Plural Latinate Noun ('Criterion')",
+                    formula: 'this / a + criterion [singular]  |  these + criteria [plural]',
+                    explanation: "Actual grammar error: 'criteria' is plural and cannot pair with singular determiner 'this'. Write either 'this strict inclusion criterion' or 'these strict inclusion criteria'."
+                },
+                { text: ' excluded self-reported food diaries, eleven older trials were removed before statistical pooling. Even after adjusting for age and baseline blood pressure, the protective effect of ultra-low sodium targets looked ' },
+                {
+                    id: 'p6b-2',
+                    verdict: 'spoken',
+                    text: 'kind of shaky',
+                    correction: 'statistically fragile',
+                    grammarLabel: 'Formal Scientific Evaluative Phrase',
+                    formula: 'statistically fragile / inconclusive (replaces casual kind of shaky)',
+                    explanation: "Spoken slip: 'kind of shaky' fits a seminar discussion, yet published public-health reviews require calm, exact evaluative language such as 'statistically fragile'."
+                },
+                { text: ' across participants with pre-existing renal disease. In several regional subgroups, apparent mortality gains ' },
+                {
+                    id: 'p6b-3',
+                    verdict: 'natural',
+                    text: 'appear to have been confounded by',
+                    correction: 'appear to have been confounded by',
+                    grammarLabel: 'Perfect Passive Infinitive Hedging',
+                    formula: 'Subject + appear / seem + to have been + V3 + by + Agent',
+                    explanation: "Leave this alone: a perfect passive infinitive ('appear to have been confounded by') conveys cautious, authoritative retrospective inference in clinical prose."
+                },
+                { text: ' unrecorded potassium intake and concurrent medication changes.' }
+            ]
+        },
+        {
+            id: 'p6c',
+            act: 6,
+            cefr: 'C2',
+            genre: 'Parliamentary Select-Committee Briefing',
+            title: '28. Regional Rail Franchising & Treasury Scrutiny',
+            context: 'A parliamentary library briefing examining statutory rail-subsidy clauses ahead of committee questioning.',
+            dossierCategory: 'cleft_clauses',
+            blueprint: {
+                device: "Mandative Subjunctive & Correlative 'No Sooner ... Than'",
+                formula: "recommend that + Subject + base verb  |  No sooner + had + Subject + V3 + THAN + Past Simple",
+                note: "In parliamentary briefings, spare the mandative subjunctive ('that the department publish') and watch for the classic 'no sooner ... when' slip: comparative 'sooner' always demands 'than'."
+            },
+            parts: [
+                { text: 'Ahead of Tuesday’s transport-committee hearing, Treasury analysts reviewed five years of emergency rail subsidies. While ministerial statements ' },
+                {
+                    id: 'p6c-1',
+                    verdict: 'spoken',
+                    text: 'brush off',
+                    correction: 'dismiss',
+                    grammarLabel: 'Formal Analytical Verb',
+                    formula: 'dismiss / downplay + [Noun Phrase] (replaces colloquial phrasal brush off)',
+                    explanation: "Spoken slip: 'brush off' belongs to political commentary or speech; an impartial parliamentary briefing uses measured formal verbs such as 'dismiss'."
+                },
+                { text: ' concerns over rolling-stock leasing fees, audit tables reveal steep off-balance-sheet liabilities. Consequently, the scrutiny paper recommends ' },
+                {
+                    id: 'p6c-2',
+                    verdict: 'natural',
+                    text: 'that the department publish',
+                    correction: 'that the department publish',
+                    grammarLabel: 'Mandative Subjunctive Clause',
+                    formula: 'recommend / stipulate / require + that + Subject + bare infinitive',
+                    explanation: "Leave this alone: the mandative subjunctive ('that the department publish', without '-s') is textbook formal legislative and parliamentary English."
+                },
+                { text: ' unredacted operator performance bonuses before the autumn recess. During last year’s franchise transfer, ' },
+                {
+                    id: 'p6c-3',
+                    verdict: 'error',
+                    text: 'no sooner had the draft order cleared committee when',
+                    correction: 'no sooner had the draft order cleared committee than',
+                    grammarLabel: "Correlative Comparative ('No Sooner ... Than')",
+                    formula: "no sooner + had + Subject + V3 + THAN + Past Simple (never 'when')",
+                    explanation: "Actual grammar error: comparative 'no sooner' strictly pairs with 'than', whereas 'hardly' and 'scarcely' pair with 'when'."
+                },
+                { text: ' regional mayors filed an urgent formal challenge.' }
+            ]
+        },
+        {
+            id: 'p6d',
+            act: 6,
+            cefr: 'C2',
+            genre: 'Architectural Heritage Review',
+            title: '29. Limestone Conservation & Cathedral Facades',
+            context: 'A conservation-architecture review assessing lime-mortar repairs and weathering on a listed facade.',
+            dossierCategory: 'nominalisation',
+            blueprint: {
+                device: "Prepositional 'Object To' + -ing & Fronted Past-Participle Clauses",
+                formula: "object TO + -ing (never bare infinitive)  |  V3 + Prepositional Phrase, Matching Subject + Verb",
+                note: "Leave compact fronted past-participle clauses untouched in heritage reviews, while catching infinitives after prepositional 'object to' and conversational idioms."
+            },
+            parts: [
+                { text: 'Decades of cement patching have trapped moisture behind the west portico’s carved limestone arches. Although hurried contractors often ' },
+                {
+                    id: 'p6d-1',
+                    verdict: 'spoken',
+                    text: 'cut corners on',
+                    correction: 'compromise',
+                    grammarLabel: 'Formal Conservation Verb',
+                    formula: 'compromise / neglect + [Standard / Specification] (replaces idiom cut corners on)',
+                    explanation: "Spoken slip: 'cut corners on' is punchy everyday speech, whereas a formal heritage review expects measured, objective verbs such as 'compromise'."
+                },
+                { text: ' curing standards during wet autumn schedules, breathable lime mortar requires patient seasonal drying. Local conservationists strongly ' },
+                {
+                    id: 'p6d-2',
+                    verdict: 'error',
+                    text: 'object to replace',
+                    correction: 'object to replacing',
+                    grammarLabel: "Prepositional 'To' + Gerund ('Object To')",
+                    formula: "object TO / be opposed TO + -ing (prepositional 'to', never bare infinitive)",
+                    explanation: "Actual grammar error: the 'to' in 'object to' is a preposition, not an infinitive marker, so it must be followed by a gerund ('object to replacing')."
+                },
+                { text: ' weathered medieval ashlar with synthetic resin casts. ' },
+                {
+                    id: 'p6d-3',
+                    verdict: 'natural',
+                    text: 'Quarried from local oolitic beds,',
+                    correction: 'Quarried from local oolitic beds,',
+                    grammarLabel: 'Fronted Past-Participle Clause',
+                    formula: 'V3 + Prepositional Phrase, Matching Grammatical Subject + Main Verb',
+                    explanation: "Leave this alone: a fronted past-participle clause whose implied subject matches the main clause ('the original stone blocks') adds compact C2 polish."
+                },
+                { text: ' the original stone blocks respond far more reliably to traditional poultice cleaning.' }
+            ]
+        },
+        {
+            id: 'p6e',
+            act: 6,
+            cefr: 'C2',
+            genre: 'University Ethics Committee Report',
+            title: '30. Clinical Consent & Archival Biobank Review',
+            context: 'A university research-ethics committee report scrutinising secondary consent and anonymisation protocols.',
+            dossierCategory: 'phrasal_verbs',
+            blueprint: {
+                device: "Verb Valency ('Prevent ... From -ing') & Inverted Third Conditional",
+                formula: "prevent + Object + FROM + -ing  |  Had + Subject + V3, Subject + would have + V3",
+                note: "In formal ethics reports, keep inverted third conditionals ('Had the pilot team disclosed...') untouched, catch wrong verb complementation ('prevent ... to'), and replace casual office talk."
+            },
+            parts: [
+                { text: 'Secondary analysis of archived tissue samples raises delicate consent obligations once donors reach adulthood. Current encryption safeguards ' },
+                {
+                    id: 'p6e-1',
+                    verdict: 'error',
+                    text: 'prevent external analysts to trace',
+                    correction: 'prevent external analysts from tracing',
+                    grammarLabel: "Verb Valency ('Prevent ... From -ing')",
+                    formula: 'prevent + [Object] + FROM + -ing (never Object + to-infinitive)',
+                    explanation: "Actual grammar error: 'prevent' never takes 'object + to-infinitive'. Standard formal grammar requires 'prevent someone from doing something'."
+                },
+                { text: ' individual clinical histories back to rural hospital registries. ' },
+                {
+                    id: 'p6e-2',
+                    verdict: 'natural',
+                    text: 'Had the pilot team disclosed',
+                    correction: 'Had the pilot team disclosed',
+                    grammarLabel: 'Inverted Third Conditional',
+                    formula: 'Had + Subject + V3, Subject + would have + V3',
+                    explanation: "Leave this alone: 'Had the pilot team disclosed...' is formal C2 conditional inversion that weighs past oversight concisely without heavy phrasing."
+                },
+                { text: ' the commercial data-sharing clause in the original leaflet, ethics approval would have required re-consent from every participant. Until revised governance templates take effect, the panel will not ' },
+                {
+                    id: 'p6e-3',
+                    verdict: 'spoken',
+                    text: 'give the green light to',
+                    correction: 'authorise',
+                    grammarLabel: 'Formal Governance Verb',
+                    formula: 'authorise / approve + [Noun Phrase] (replaces casual idiom give the green light to)',
+                    explanation: "Spoken slip: 'give the green light to' works in everyday news talk, whereas a formal university ethics committee report expects exact institutional verbs such as 'authorise'."
+                },
+                { text: ' any third-party transfer of linked genetic records.' }
+            ]
         }
     ];
 
@@ -1054,17 +1544,18 @@
         const seed = (typeof seedStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(seedStr)) ? seedStr : getTodaySeed();
         const rng = mulberry32(hashSeed('RED_PEN_DAILY_' + seed));
 
-        const actPools = [1, 2, 3, 4].map((actNum) =>
-            allParagraphs.filter((p) => p.act === actNum).map((p) => p.id)
-        );
-        const pickedIds = actPools.map((pool) => pool[Math.floor(rng() * pool.length)]);
-        const remaining = allParagraphs
-            .map((p) => p.id)
-            .filter((id) => !pickedIds.includes(id));
-        const fifth = remaining[Math.floor(rng() * remaining.length)];
-        // Deterministic rotation of the 5th pick into slot 2 or 4 so Act order stays varied
-        const insertAt = Math.floor(rng() * 5);
-        pickedIds.splice(insertAt, 0, fifth);
+        const actNums = acts.map((a) => a.act);
+        for (let i = actNums.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            const tmp = actNums[i];
+            actNums[i] = actNums[j];
+            actNums[j] = tmp;
+        }
+        const chosenActs = actNums.slice(0, 5).sort((a, b) => a - b);
+        const pickedIds = chosenActs.map((actNum) => {
+            const pool = allParagraphs.filter((p) => p.act === actNum).map((p) => p.id);
+            return pool[Math.floor(rng() * pool.length)];
+        });
 
         const steps = pickedIds.map((id, idx) => {
             const para = findById(id);
@@ -1224,6 +1715,10 @@
             pool = allParagraphs.filter((p) => p.act === 1 || p.act === 2);
         } else if (presetKey === 'act3_4') {
             pool = allParagraphs.filter((p) => p.act === 3 || p.act === 4);
+        } else if (presetKey === 'c2_precision') {
+            pool = allParagraphs.filter((p) => p.act === 5);
+        } else if (presetKey === 'act6_policy') {
+            pool = allParagraphs.filter((p) => p.act === 6);
         } else if (presetKey === 'restraint_trap') {
             pool = allParagraphs.filter((p) => p.spans.some((sp) => sp.verdict === 'natural'));
         } else {
@@ -1261,8 +1756,8 @@
         const corporateWe = /\b(we|our|ours)\b/i;
         const allowedDossierCats = new Set(['register_shift', 'inversion', 'cleft_clauses', 'nominalisation', 'phrasal_verbs', 'word_formation']);
 
-        if (acts.length !== 4) fail(`expected 4 acts, got ${acts.length}`);
-        if (allParagraphs.length !== 20) fail(`expected 20 paragraphs, got ${allParagraphs.length}`);
+        if (acts.length !== 6) fail(`expected 6 acts, got ${acts.length}`);
+        if (allParagraphs.length !== 30) fail(`expected 30 paragraphs, got ${allParagraphs.length}`);
 
         acts.forEach((a) => {
             const actText = `${a.title} ${a.shortTitle} ${a.description}`;
@@ -1275,19 +1770,27 @@
             1: { error: 0, spoken: 0, natural: 0 },
             2: { error: 0, spoken: 0, natural: 0 },
             3: { error: 0, spoken: 0, natural: 0 },
-            4: { error: 0, spoken: 0, natural: 0 }
+            4: { error: 0, spoken: 0, natural: 0 },
+            5: { error: 0, spoken: 0, natural: 0 },
+            6: { error: 0, spoken: 0, natural: 0 }
         };
         const seenParaIds = new Set();
         const seenSpanIds = new Set();
 
         allParagraphs.forEach((p, idx) => {
             const pPrefix = p.id || `para#${idx}`;
-            if (!/^p[1-4][a-e]$/.test(p.id)) fail(`${pPrefix} invalid paragraph ID`);
+            if (!/^p[1-6][a-e]$/.test(p.id)) fail(`${pPrefix} invalid paragraph ID`);
             if (seenParaIds.has(p.id)) fail(`${pPrefix} duplicate paragraph ID`);
             seenParaIds.add(p.id);
             if (!p.title || !p.context || !p.genre || !p.blueprint) fail(`${pPrefix} missing metadata or blueprint`);
             if (!allowedDossierCats.has(p.dossierCategory)) fail(`${pPrefix} invalid dossierCategory "${p.dossierCategory}"`);
             if (!Array.isArray(p.spans) || p.spans.length !== 3) fail(`${pPrefix} must have exactly 3 target spans`);
+            if (p.act === 6) {
+                const pVerdicts = p.spans.map((s) => s.verdict);
+                if (!pVerdicts.includes('error') || !pVerdicts.includes('spoken') || !pVerdicts.includes('natural')) {
+                    fail(`${pPrefix} Act VI paragraph must contain exactly 1 error, 1 spoken, and 1 natural span`);
+                }
+            }
 
             const orig = renderOriginalParagraph(p);
             const clean = renderCleanModel(p);
@@ -1320,7 +1823,7 @@
                 // Grammar-label alignment sanity checks against corrected phrase
                 const gl = sp.grammarLabel.toLowerCase();
                 const corrLower = sp.correction.toLowerCase();
-                if (gl.includes('negative adverbial inversion') && !/\b(not only did|rarely does)\b/.test(corrLower)) {
+                if (gl.includes('negative adverbial inversion') && !/\b(not only did|rarely does|scarcely had)\b/.test(corrLower)) {
                     fail(`${sPrefix} grammarLabel "${sp.grammarLabel}" does not match corrected phrase "${sp.correction}"`);
                 }
                 if (gl.includes("preparatory 'it'") && !/\bit is\b/.test(corrLower)) {
@@ -1339,6 +1842,7 @@
                     fail(`${sPrefix} US spelling or banned phrase: "${hitB && hitB[0]}"`);
                 }
                 if (mdAsterisk.test(spanBlob)) fail(`${sPrefix} unrendered markdown asterisk`);
+                if (spanBlob.includes('\u2014')) fail(`${sPrefix} contains forbidden em-dash`);
                 if (corporateWe.test(sp.explanation)) {
                     const hitW = sp.explanation.match(corporateWe);
                     fail(`${sPrefix} corporate we/our in explanation: "${hitW && hitW[0]}"`);
@@ -1354,49 +1858,63 @@
                 fail(`${pPrefix} US spelling or banned phrase: "${hitB && hitB[0]}"`);
             }
             if (mdAsterisk.test(paraBlob)) fail(`${pPrefix} unrendered markdown asterisk`);
+            if (paraBlob.includes('\u2014')) fail(`${pPrefix} contains forbidden em-dash`);
             if (corporateWe.test(p.blueprint.note)) fail(`${pPrefix} corporate we/our in blueprint note`);
         });
 
-        if (verdictCounts.error !== 20 || verdictCounts.spoken !== 20 || verdictCounts.natural !== 20) {
-            fail(`expected 20/20/20 verdict balance, got ${JSON.stringify(verdictCounts)}`);
+        if (verdictCounts.error !== 30 || verdictCounts.spoken !== 30 || verdictCounts.natural !== 30) {
+            fail(`expected 30/30/30 verdict balance, got ${JSON.stringify(verdictCounts)}`);
         }
-        [1, 2, 3, 4].forEach((actNum) => {
+        [1, 2, 3, 4, 5, 6].forEach((actNum) => {
             const av = actVerdicts[actNum];
             if (av.error !== 5 || av.spoken !== 5 || av.natural !== 5) {
                 fail(`Act ${actNum} expected 5/5/5 balance, got ${JSON.stringify(av)}`);
             }
         });
 
-        // Daily 5 determinism check
+        // Daily 5 determinism and 6-Act coverage check
         const dg1 = dailyGauntlet('2026-11-18');
         const dg2 = dailyGauntlet('2026-11-18');
         const dg3 = dailyGauntlet('2026-11-19');
         const dgKey = (g) => g.steps.map((s) => s.id).join(',');
         if (dg1.steps.length !== 5 || dgKey(dg1) !== dgKey(dg2) || dgKey(dg1) === dgKey(dg3) ||
-            new Set(dg1.steps.map((s) => s.id)).size !== 5) {
+            new Set(dg1.steps.map((s) => s.id)).size !== 5 ||
+            new Set(dg1.steps.map((s) => s.act)).size !== 5) {
             fail('dailyGauntlet determinism check failed');
+        }
+        const seenDailyActs = new Set();
+        for (let day = 1; day <= 30; day++) {
+            const dSeed = `2026-11-${String(day).padStart(2, '0')}`;
+            const dg = dailyGauntlet(dSeed);
+            if (dg.steps.length !== 5 || new Set(dg.steps.map((s) => s.act)).size !== 5) {
+                fail(`dailyGauntlet(${dSeed}) did not pick 5 distinct acts`);
+            }
+            dg.steps.forEach((s) => seenDailyActs.add(s.act));
+        }
+        if (seenDailyActs.size !== 6) {
+            fail(`dailyGauntlet 30-day sweep covered only ${seenDailyActs.size}/6 acts`);
         }
 
         // Duel encode / decode check (strictly anonymised name)
-        const tok = encodeDuel({ ids: ['p1a', 'p2b', 'p3c', 'p4a', 'p4e'], correct: 13, restraint: 90, sec: 64, by: '<script>Tester!' });
+        const tok = encodeDuel({ ids: ['p1a', 'p2b', 'p3c', 'p5e', 'p6a'], correct: 13, restraint: 90, sec: 64, by: '<script>Tester!' });
         if (!tok) fail('encodeDuel failed to produce token');
         const decoded = decodeDuel(tok);
-        if (!decoded || decoded.ids.join(',') !== 'p1a,p2b,p3c,p4a,p4e' ||
+        if (!decoded || decoded.ids.join(',') !== 'p1a,p2b,p3c,p5e,p6a' ||
             decoded.correct !== 13 || decoded.restraint !== 90 || decoded.sec !== 64 ||
             decoded.by !== 'scriptTester' || decoded.steps.length !== 5) {
             fail('decodeDuel round-trip failed');
         }
         const tampered = tok.slice(0, -1) + (tok.slice(-1) === 'A' ? 'B' : 'A');
         if (decodeDuel(tampered) !== null) fail('decodeDuel accepted tampered checksum');
-        if (decodeDuel('p1a,p2b,p3c,p4a') === null) fail('decodeDuel rejected valid comma shorthand');
+        if (decodeDuel('p1a,p2b,p5a,p6e') === null) fail('decodeDuel rejected valid comma shorthand');
         if (decodeDuel('p1a,p1a,p2b') !== null) fail('decodeDuel accepted duplicate IDs');
         if (decodeDuel('p1a,p2b') !== null) fail('decodeDuel accepted <3 IDs');
         if (decodeDuel('p1a,p2b,p3c,p4a,p4b,p4c') !== null) fail('decodeDuel accepted >5 IDs');
         if (decodeDuel('p1a,p9z,p2b') !== null) fail('decodeDuel accepted unknown ID');
 
-        lines.push(`(a) validated ${allParagraphs.length} paragraphs and ${allSpans.length} spans across ${acts.length} acts (20 error / 20 spoken / 20 natural, 5/5/5 per act)`);
+        lines.push(`(a) validated ${allParagraphs.length} paragraphs and ${allSpans.length} spans across ${acts.length} acts (30 error / 30 spoken / 30 natural, 5/5/5 per act)`);
         lines.push(`(b) British spelling & zero banned phrases passed (student privacy roster tested locally in tools/test-red-pen-privacy.js)`);
-        lines.push(`(c) dailyGauntlet('2026-11-18') -> [${dgKey(dg1)}]`);
+        lines.push(`(c) dailyGauntlet('2026-11-18') -> [${dgKey(dg1)}] (all 6 acts covered across 30-day sweep)`);
         lines.push(`(d) encodeDuel / decodeDuel + comma shorthand + tamper checks passed`);
         return { pass, lines };
     }

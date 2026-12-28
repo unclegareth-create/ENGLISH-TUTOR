@@ -38,6 +38,22 @@
             title: 'Act IV · Tarmac & High-Stakes Verbal Fencing',
             cefr: 'C2',
             description: 'Cut through institutional bluster with inverted conditionals, contrastive clefts, and icy courtesy.'
+        },
+        {
+            act: 5,
+            id: 'act5',
+            shortTitle: 'Negotiation',
+            title: 'Act V · Peer Review & High-Stakes Negotiation',
+            cefr: 'C1 / C2',
+            description: 'Read doctoral committee reservations, diplomatic walk-away signals, and boardroom vetoes, then counter with composed restraint.'
+        },
+        {
+            act: 6,
+            id: 'act6',
+            shortTitle: 'Viva & Summit',
+            title: 'Act VI · Academic Viva & Diplomatic Summit',
+            cefr: 'C2',
+            description: 'Read doctoral viva traps, summit corridor refusals, and editorial board verdicts, then respond with composed C2 precision.'
         }
     ];
 
@@ -224,7 +240,7 @@
                 ],
                 scalpelIndex: 1,
                 scalpelDevice: "Downtoned Praise ('quite promising')",
-                wrongSpanHint: "Look at the tempered praise phrase using 'quite'—paired with a gradable adjective, it signals mild disappointment."
+                wrongSpanHint: "Look at the tempered praise phrase using 'quite': paired with a gradable adjective, it signals mild disappointment."
             },
             meanings: [
                 {
@@ -1012,7 +1028,7 @@
             context: 'After an inquiry hearing, an official denies ever seeing an emergency memo before midnight.',
             speakerA: {
                 name: 'Deputy Director',
-                line: 'Nobody in my office ever laid eyes on an urgent alert before midnight—I am quite certain of that.'
+                line: 'Nobody in my office ever laid eyes on an urgent alert before midnight; I am quite certain of that.'
             },
             speakerB: {
                 name: 'Senior Inspector',
@@ -1277,7 +1293,7 @@
             context: 'Leaving a strained bilateral meeting, a patronising minister tries to brush aside a junior envoy with light dismissal.',
             speakerA: {
                 name: 'Senior Minister',
-                line: 'Well, run along and enjoy the reception—try not to fret over the small print tonight.'
+                line: 'Well, run along and enjoy the reception, and try not to fret over the small print tonight.'
             },
             speakerB: {
                 name: 'Junior Envoy',
@@ -1320,6 +1336,752 @@
             formula: 'Nor + Modal Auxiliary (should/can) + Subject + Base Verb + Clause',
             modelNote: "Fronting 'nor should anyone assume...' triggers crisp C2 negative inversion ('anyone', never double-negative 'nobody') and closes an exchange with quiet steel.",
             dossierCategory: 'inversion'
+        },
+
+        /* ===== ACT 5: PEER REVIEW & HIGH-STAKES NEGOTIATION (s5a..s5f) ===== */
+        {
+            id: 's5a',
+            act: 5,
+            actTitle: acts[4].title,
+            cefr: 'C2',
+            title: '25. The Unsubstantiated Leap',
+            context: 'During an Oxford viva, an external examiner questions a doctoral chapter that leaps from two archival letters to a national economic claim.',
+            speakerA: {
+                name: 'Doctoral Candidate',
+                line: 'Those two Bristol shipping letters clearly prove that maritime wages collapsed across every northern port in 1842.'
+            },
+            speakerB: {
+                name: 'External Examiner',
+                segments: [
+                    'The archival detective work',
+                    'is thorough,',
+                    'yet the inferential leap',
+                    'does rather outpace the evidence',
+                    'presented in chapter four.'
+                ],
+                scalpelIndex: 3,
+                scalpelDevice: "Emphatic 'Does' + Downtoner ('does rather outpace the evidence')",
+                wrongSpanHint: "Spot the hedged verb phrase using 'does rather' that softens a sharp charge of an unsupported jump in logic."
+            },
+            meanings: [
+                {
+                    kind: 'literal',
+                    correct: false,
+                    text: 'The examiner praises the argument for moving briskly ahead of older scholarship.',
+                    explanation: "Literal trap: saying a claim 'outpaces the evidence' flags an unsupported leap, not pioneering speed."
+                },
+                {
+                    kind: 'correct',
+                    correct: true,
+                    text: 'The examiner respects the archival effort, yet judges the nationwide conclusion completely unsubstantiated.',
+                    explanation: "Pairing emphatic 'does' with the downtoner 'rather' softens a blunt verdict ('you cannot prove that') into composed Oxford critique."
+                },
+                {
+                    kind: 'overread',
+                    correct: false,
+                    text: 'The examiner believes the Bristol shipping letters are modern forgeries.',
+                    explanation: 'Overread trap: the problem is over-generalising from two letters, not doubting their authenticity.'
+                }
+            ],
+            bluntPrompt: 'You cannot jump from two local letters to a nationwide claim.',
+            replyBefore: 'What the chapter',
+            replyAfter: 'a solid bridge between local letters and national trends.',
+            targetTokens: ['has', 'yet', 'to', 'establish', 'is'],
+            distractorTokens: ['did', 'establishing', 'are'],
+            formula: 'What + Subject + has yet to + Base Verb + BE (singular) + Noun Phrase',
+            modelNote: "Using 'has yet to establish' inside a Wh-cleft lets me pinpoint an unsubstantiated leap constructively: it names the missing proof without sounding hostile.",
+            dossierCategory: 'cleft_clauses'
+        },
+        {
+            id: 's5b',
+            act: 5,
+            actTitle: acts[4].title,
+            cefr: 'C1',
+            title: '26. The Retainer Revision',
+            context: 'An external agency director asks a London law firm’s managing partner to approve a thirty-five percent retainer increase mid-contract.',
+            speakerA: {
+                name: 'Agency Director',
+                line: 'Given our expanded slide decks this quarter, raising the monthly retainer by thirty-five percent from next week feels fair.'
+            },
+            speakerB: {
+                name: 'Senior Partner',
+                segments: [
+                    'While we value',
+                    'your team’s responsiveness,',
+                    'I would struggle to justify',
+                    'an adjustment on that scale',
+                    'to the finance committee.'
+                ],
+                scalpelIndex: 2,
+                scalpelDevice: "Modal Refusal Softener ('I would struggle to justify')",
+                wrongSpanHint: "Focus on the hedged 'would + verb' phrase that turns a flat refusal on the fee rise into apparent institutional constraint."
+            },
+            meanings: [
+                {
+                    kind: 'correct',
+                    correct: true,
+                    text: 'The partner is firmly rejecting the fee increase while keeping the working relationship civil.',
+                    explanation: "In British commercial negotiation, 'I would struggle to justify...' is a polite, settled refusal rather than an invitation to debate."
+                },
+                {
+                    kind: 'literal',
+                    correct: false,
+                    text: 'The partner wants the agency to draft extra talking points so the committee approves the thirty-five percent rise.',
+                    explanation: 'Literal trap: citing the finance committee is a polite shield for a decision the partner has already taken.'
+                },
+                {
+                    kind: 'overread',
+                    correct: false,
+                    text: 'The partner is cancelling the agency retainer immediately without paying this quarter.',
+                    explanation: 'Overread trap: rejecting an extra mid-contract rise leaves the current retainer intact.'
+                }
+            ],
+            bluntPrompt: 'I cannot agree to raise the retainer until the contract actually renews.',
+            replyBefore: 'Not until',
+            replyAfter: 'consider revising the current retainer.',
+            targetTokens: ['the', 'annual', 'review', 'can', 'I'],
+            distractorTokens: ['during', 'am', 'considering'],
+            formula: 'Not until + Time Phrase + Modal Auxiliary (can) + Subject + Base Verb',
+            modelNote: "Fronting 'Not until the annual review' forces strict inversion ('can I consider') and lets me hold a firm commercial line without sounding confrontational.",
+            dossierCategory: 'inversion'
+        },
+        {
+            id: 's5c',
+            act: 5,
+            actTitle: acts[4].title,
+            cefr: 'C2',
+            title: '27. An Energetic Resubmission',
+            context: 'A quarterly journal editor writes back after an author submits a lightly tweaked draft that ignored two core methodological objections.',
+            speakerA: {
+                name: 'Submitting Author',
+                line: 'I shortened the introduction by two hundred words and refreshed the title; is it now ready for proofs?'
+            },
+            speakerB: {
+                name: 'Managing Editor',
+                segments: [
+                    'This revised draft',
+                    'is certainly an energetic read,',
+                    'yet the editorial board feels',
+                    'it belongs in a venue',
+                    'with a rather narrower remit.'
+                ],
+                scalpelIndex: 1,
+                scalpelDevice: "Damning Faint Praise ('is certainly an energetic read,')",
+                wrongSpanHint: 'Look for the politely admiring phrase praising style rather than rigour: editors use it right before a polite rejection.'
+            },
+            meanings: [
+                {
+                    kind: 'overread',
+                    correct: false,
+                    text: 'The editor is banning the author from submitting future papers to any academic journal.',
+                    explanation: 'Overread trap: declining one unrevised manuscript does not blacklist the author.'
+                },
+                {
+                    kind: 'literal',
+                    correct: false,
+                    text: 'The editor loved the lively tone and plans to fast-track the article into a specialist supplement.',
+                    explanation: "Literal trap: calling an academic paper 'an energetic read' damns it with faint praise while sending it elsewhere."
+                },
+                {
+                    kind: 'correct',
+                    correct: true,
+                    text: 'The editor is declining the resubmission politely because the core flaws went unaddressed.',
+                    explanation: "Praising surface 'energy' while steering a paper toward an unnamed 'narrower venue' is a classic editorial desk rejection."
+                }
+            ],
+            bluntPrompt: 'Cosmetic edits alone are not enough to make this paper publishable.',
+            replyBefore: 'Light stylistic revisions',
+            replyAfter: 'the deeper methodological flaws raised earlier.',
+            targetTokens: ['do', 'little', 'to', 'resolve'],
+            distractorTokens: ['make', 'few', 'resolving'],
+            formula: 'Subject + do/does little to + Base Verb + Object',
+            modelNote: "The understated frame 'do little to resolve' lets me decline an inadequate revision cleanly without resorting to blunt words like 'useless' or 'ignored'.",
+            dossierCategory: 'register_shift'
+        },
+        {
+            id: 's5d',
+            act: 5,
+            actTitle: acts[4].title,
+            cefr: 'C2',
+            title: '28. Closing the Folder',
+            context: 'Late in a cross-border licensing negotiation, the counterparty demands exclusivity across Europe without adding a single pound to the fee.',
+            speakerA: {
+                name: 'Counterparty Lead',
+                line: 'Throw in five-year European exclusivity at the same price, and my directors will sign before lunch.'
+            },
+            speakerB: {
+                name: 'Lead Negotiator',
+                segments: [
+                    'If exclusivity at that figure',
+                    'is non-negotiable,',
+                    'I rather suspect',
+                    'there is little left to detain either side',
+                    'this afternoon.'
+                ],
+                scalpelIndex: 3,
+                scalpelDevice: "Understated Walk-Away ('there is little left to detain either side')",
+                wrongSpanHint: 'Select the calm, courteous clause that quietly signals the talks are over unless the demand is dropped.'
+            },
+            meanings: [
+                {
+                    kind: 'literal',
+                    correct: false,
+                    text: 'The negotiator believes all terms are agreed and both teams can leave early to celebrate.',
+                    explanation: "Literal trap: 'little left to detain either side' following a red line means walking away without a deal, not early celebration."
+                },
+                {
+                    kind: 'overread',
+                    correct: false,
+                    text: 'The negotiator is threatening immediate litigation for negotiating in bad faith.',
+                    explanation: 'Overread trap: the remark signals a calm walk-away from deadlocked terms, not a lawsuit.'
+                },
+                {
+                    kind: 'correct',
+                    correct: true,
+                    text: 'The negotiator is calmly signalling a walk-away unless the exclusivity demand is withdrawn.',
+                    explanation: 'Ending talks politely without raising a voice carries far more leverage than an angry ultimatum.'
+                }
+            ],
+            bluntPrompt: 'If your side insists on those terms, I will end these talks right now.',
+            replyBefore: '',
+            replyAfter: 'those terms remain fixed, further discussion would serve little purpose.',
+            targetTokens: ['Should', 'your', 'position', 'on'],
+            distractorTokens: ['If', 'will', 'remaining'],
+            formula: 'Should + Subject + Base Verb..., Subject + would + Base Verb',
+            modelNote: "Opening with inverted 'Should' instead of 'If' gives a walk-away warning cool C2 authority while keeping the door open for the other side to retreat gracefully.",
+            dossierCategory: 'inversion'
+        },
+        {
+            id: 's5e',
+            act: 5,
+            actTitle: acts[4].title,
+            cefr: 'C1',
+            title: '29. The Final Shortlist',
+            context: 'After a senior director interview, a hiring panel chair responds to a recruiter eager to issue an offer that evening.',
+            speakerA: {
+                name: 'Executive Recruiter',
+                line: 'She answered every question with real confidence; shall I draft the offer letter before five?'
+            },
+            speakerB: {
+                name: 'Panel Chair',
+                segments: [
+                    'She clearly brings',
+                    'considerable polish,',
+                    'though I came away',
+                    'with slight reservations about her depth',
+                    'on budget governance.'
+                ],
+                scalpelIndex: 3,
+                scalpelDevice: "Minimised Objection ('with slight reservations about her depth')",
+                wrongSpanHint: "Spot the downtoned phrase using 'slight reservations' that signals a serious doubt blocking an immediate hire."
+            },
+            meanings: [
+                {
+                    kind: 'correct',
+                    correct: true,
+                    text: 'The chair doubts the candidate has the core financial grasp needed and is pausing any offer.',
+                    explanation: "In British hiring debriefs, 'slight reservations about depth' on a core duty translates cleanly to a major red flag."
+                },
+                {
+                    kind: 'literal',
+                    correct: false,
+                    text: 'The chair has only one tiny concern and wants the offer letter sent before five.',
+                    explanation: "Literal trap: 'slight reservations' paired with 'polish' is understated British shorthand for smooth surface but thin substance."
+                },
+                {
+                    kind: 'overread',
+                    correct: false,
+                    text: 'The chair suspects the candidate lied about her employment history.',
+                    explanation: 'Overread trap: questioning technical depth in an interview is not an accusation of dishonesty.'
+                }
+            ],
+            bluntPrompt: 'Her smooth presentation is not the issue; she lacked detail on managing real budgets.',
+            replyBefore: 'It is not',
+            replyAfter: ', but her limited grasp of budget controls.',
+            targetTokens: ['her', 'polish', 'that', 'gives', 'me', 'pause'],
+            distractorTokens: ['what', 'give', 'pausing'],
+            formula: 'It is not + Noun Phrase A + that gives me pause, but + Noun Phrase B',
+            modelNote: "The idiom 'gives me pause' inside a contrastive It-cleft lets me acknowledge strengths cleanly while pinning scrutiny onto the real gap.",
+            dossierCategory: 'cleft_clauses'
+        },
+        {
+            id: 's5f',
+            act: 5,
+            actTitle: acts[4].title,
+            cefr: 'C1',
+            title: '30. The Pet Feature',
+            context: 'Before a regional transit launch, a programme sponsor responds to a department lead pushing an expensive custom loyalty badge.',
+            speakerA: {
+                name: 'Department Lead',
+                line: 'Adding animated commuter badges will only delay launch by six weeks; can we squeeze them into phase one?'
+            },
+            speakerB: {
+                name: 'Programme Sponsor',
+                segments: [
+                    'It is a lovely notion,',
+                    'yet for launch day',
+                    'we had better park that for a later phase',
+                    'until core ticketing',
+                    'has bedded in properly.'
+                ],
+                scalpelIndex: 2,
+                scalpelDevice: "Strategic Deferral ('we had better park that for a later phase')",
+                wrongSpanHint: 'Pick the polite postponement clause that quietly kills a pet feature while pretending it might return later.'
+            },
+            meanings: [
+                {
+                    kind: 'overread',
+                    correct: false,
+                    text: 'The sponsor is cancelling the entire regional transit launch.',
+                    explanation: 'Overread trap: cutting one optional add-on protects the core launch date rather than cancelling it.'
+                },
+                {
+                    kind: 'correct',
+                    correct: true,
+                    text: 'The sponsor is gently killing the custom badge idea indefinitely to protect the core launch.',
+                    explanation: "In British programme governance, 'park that for a later phase' after 'a lovely notion' is a courteous burial."
+                },
+                {
+                    kind: 'literal',
+                    correct: false,
+                    text: 'The sponsor has reserved budget to build the animated badges immediately after launch week.',
+                    explanation: "Literal trap: a 'later phase' with no date or budget is polite deferral, not a scheduled promise."
+                }
+            ],
+            bluntPrompt: 'Drop the decorative badges so the ticketing launch does not slip.',
+            replyBefore: 'While the concept has charm,',
+            replyAfter: 'core ticketing before adding extras.',
+            targetTokens: ['it', 'would', 'seem', 'prudent', 'to', 'prioritise'],
+            distractorTokens: ['seems', 'prudently', 'prioritising'],
+            formula: 'While + Concessive Clause, it would seem + Adjective + to + Base Verb',
+            modelNote: "Note British 'prioritise' (-ise) inside a preparatory 'it would seem prudent' frame: I grant the idea brief charm, then close the debate calmly.",
+            dossierCategory: 'register_shift'
+        },
+
+        /* ===== ACT 6: ACADEMIC VIVA & DIPLOMATIC SUMMIT (s6a..s6f) ===== */
+        {
+            id: 's6a',
+            act: 6,
+            actTitle: acts[5].title,
+            cefr: 'C2',
+            title: '31. The Solitary Footnote',
+            context: 'During a doctoral viva defence, an internal examiner probes a candidate whose entire third chapter hinges on one disputed secondary footnote.',
+            speakerA: {
+                name: 'Doctoral Candidate',
+                line: 'That single 1978 footnote settles the dating controversy beyond question, so I built chapter three directly upon it.'
+            },
+            speakerB: {
+                name: 'Internal Examiner',
+                segments: [
+                    'I admire the ingenuity',
+                    'of the reconstruction,',
+                    'though one is left wondering whether',
+                    'a solitary secondary footnote',
+                    'can quite bear that much weight.'
+                ],
+                scalpelIndex: 2,
+                scalpelDevice: "Impersonal Academic Hedge ('though one is left wondering whether')",
+                wrongSpanHint: 'Look for the impersonal concessive clause using "one is left wondering" that quietly questions the core of the chapter.'
+            },
+            meanings: [
+                {
+                    kind: 'literal',
+                    correct: false,
+                    text: 'The examiner feels mildly curious and invites the candidate to explore the footnote further after graduation.',
+                    explanation: 'Literal trap: in a British viva defence, "one is left wondering whether" flags a serious structural weakness rather than idle curiosity.'
+                },
+                {
+                    kind: 'correct',
+                    correct: true,
+                    text: 'The examiner doubts the chapter holds up because its core premise rests on far too thin a source.',
+                    explanation: 'Spot on: impersonal "one is left wondering" pairs with "bear that much weight" to challenge an entire chapter without raising a voice.'
+                },
+                {
+                    kind: 'overread',
+                    correct: false,
+                    text: 'The examiner is accusing the candidate of inventing the 1978 footnote out of thin air.',
+                    explanation: 'Overread trap: questioning whether one secondary footnote can support a chapter critiques over-reliance, not fabrication.'
+                }
+            ],
+            bluntPrompt: 'You cannot rest a whole chapter on one unverified footnote.',
+            replyBefore: 'A single unverified footnote',
+            replyAfter: 'the weight of an entire thesis chapter.',
+            targetTokens: ['can', 'scarcely', 'be', 'expected', 'to', 'bear'],
+            distractorTokens: ['hardly', 'expecting', 'bearing'],
+            formula: 'Subject + can scarcely be expected to + Base Verb + Object',
+            modelNote: "Pairing the understated adverb 'scarcely' with a passive infinitive ('can scarcely be expected to bear') lets me challenge an overstretched source calmly in C2 academic prose.",
+            dossierCategory: 'register_shift'
+        },
+        {
+            id: 's6b',
+            act: 6,
+            actTitle: acts[5].title,
+            cefr: 'C2',
+            title: '32. The Corridor Side-Letter',
+            context: 'In the marble corridor outside a maritime climate summit, a visiting envoy presses for an unwritten side-letter exempting coastal shipping.',
+            speakerA: {
+                name: 'Visiting Envoy',
+                line: 'Slip a quiet two-paragraph side-letter into my briefcase before plenary, and my delegation will drop its objections to the preamble.'
+            },
+            speakerB: {
+                name: 'Chief Delegate',
+                segments: [
+                    'I appreciate',
+                    'the spirit of pragmatism,',
+                    'yet I would be most reluctant',
+                    'to see our mandate stretched',
+                    'beyond the published text.'
+                ],
+                scalpelIndex: 2,
+                scalpelDevice: "Modal Refusal Downtoner ('yet I would be most reluctant')",
+                wrongSpanHint: 'Focus on the hedged conditional phrase using "would be most reluctant" that delivers a settled diplomatic refusal.'
+            },
+            meanings: [
+                {
+                    kind: 'correct',
+                    correct: true,
+                    text: 'The delegate is refusing the secret exemption outright while keeping the corridor exchange polite.',
+                    explanation: 'In diplomatic British English, "I would be most reluctant to..." is a closed door wrapped in smooth formality.'
+                },
+                {
+                    kind: 'literal',
+                    correct: false,
+                    text: 'The delegate feels slightly hesitant yet is open to drafting the side-letter if pressed once more.',
+                    explanation: 'Literal trap: diplomatic "reluctance" paired with a published mandate signals a fixed red line, not mild hesitation.'
+                },
+                {
+                    kind: 'overread',
+                    correct: false,
+                    text: 'The delegate is reporting the visiting envoy to summit security for attempted bribery.',
+                    explanation: 'Overread trap: declining an informal backroom exemption keeps the refusal procedural without escalating to formal charges.'
+                }
+            ],
+            bluntPrompt: 'Never agree to unwritten side-deals outside the published treaty text.',
+            replyBefore: '',
+            replyAfter: 'consent to an unpublished exemption outside the agreed text.',
+            targetTokens: ['Under', 'no', 'circumstances', 'can', 'this', 'delegation'],
+            distractorTokens: ['In', 'is', 'delegations'],
+            formula: 'Under no circumstances + Modal Auxiliary (can) + Subject + Base Verb',
+            modelNote: "Fronting 'Under no circumstances' triggers strict subject-auxiliary inversion ('can this delegation consent') and draws an unmistakable diplomatic red line without losing composure.",
+            dossierCategory: 'inversion'
+        },
+        {
+            id: 's6c',
+            act: 6,
+            actTitle: acts[5].title,
+            cefr: 'C2',
+            title: '33. The Monograph Board Verdict',
+            context: 'At a university press editorial board review, the series chair assesses a draft monograph that stitches together ten-year-old articles with little fresh synthesis.',
+            speakerA: {
+                name: 'Commissioning Editor',
+                line: 'Given his reputation in the field, should the board approve the manuscript straight for autumn typesetting?'
+            },
+            speakerB: {
+                name: 'Series Chair',
+                segments: [
+                    'The collected chapters',
+                    'read handsomely enough,',
+                    'yet as a cohesive monograph',
+                    'the volume leaves rather a lot to be desired',
+                    'in terms of fresh synthesis.'
+                ],
+                scalpelIndex: 3,
+                scalpelDevice: "British Understated Idiom ('leaves rather a lot to be desired')",
+                wrongSpanHint: 'Select the classic British understated idiom that delivers a firm verdict of inadequacy while sounding thoroughly civil.'
+            },
+            meanings: [
+                {
+                    kind: 'literal',
+                    correct: false,
+                    text: 'The chair likes the book so much that readers will eagerly wish for an expanded sequel.',
+                    explanation: 'Literal trap: "leaves a lot to be desired" never means an enjoyable cliffhanger; it always means noticeably deficient.'
+                },
+                {
+                    kind: 'overread',
+                    correct: false,
+                    text: 'The chair suspects the author plagiarised rival scholars across the collected chapters.',
+                    explanation: 'Overread trap: flagging recycled essays with thin synthesis critiques coherence and originality, not plagiarism.'
+                },
+                {
+                    kind: 'correct',
+                    correct: true,
+                    text: 'The chair judges the book seriously underwhelming as a unified work and is blocking immediate typesetting.',
+                    explanation: 'Spot on: slipping "rather" into "leaves a lot to be desired" turns a polite editorial comment into a decisive rejection.'
+                }
+            ],
+            bluntPrompt: 'Nobody doubts the earlier essays; the real issue is the lack of a fresh uniting argument.',
+            replyBefore: 'What the board',
+            replyAfter: 'a fresh uniting argument across these reprinted essays.',
+            targetTokens: ['expects', 'to', 'see', 'is'],
+            distractorTokens: ['expecting', 'seeing', 'are'],
+            formula: 'What + Subject + expects to see + BE (singular) + Noun Phrase',
+            modelNote: "Opening with a diagnostic Wh-cleft ('What the board expects to see is...') sidesteps a senior author's ego and keeps the critique fixed cleanly on editorial standards.",
+            dossierCategory: 'cleft_clauses'
+        },
+        {
+            id: 's6d',
+            act: 6,
+            actTitle: acts[5].title,
+            cefr: 'C2',
+            title: '34. A Modest Divergence of Views',
+            context: 'Outside a late-night bilateral fisheries session, a senior envoy faces reporters minutes after two delegations nearly walked out over quota maps.',
+            speakerA: {
+                name: 'Summit Correspondent',
+                line: 'Delegates left the drafting room shouting over the coastal maps; have the quota talks collapsed entirely?'
+            },
+            speakerB: {
+                name: 'Senior Envoy',
+                segments: [
+                    'It would be fair to say',
+                    'that',
+                    'a modest divergence of views',
+                    'has emerged over',
+                    'the outer maritime coordinates.'
+                ],
+                scalpelIndex: 2,
+                scalpelDevice: "Diplomatic Euphemism ('a modest divergence of views')",
+                wrongSpanHint: 'Isolate the understated noun phrase that shrinks a bitter shouting match into mild committee disagreement.'
+            },
+            meanings: [
+                {
+                    kind: 'overread',
+                    correct: false,
+                    text: 'The envoy is announcing an immediate naval blockade across the disputed waters.',
+                    explanation: 'Overread trap: diplomatic understatement softens a deadlocked drafting room, not military escalation.'
+                },
+                {
+                    kind: 'correct',
+                    correct: true,
+                    text: 'Both delegations clashed sharply over the maps, yet the envoy refuses to declare the talks dead on camera.',
+                    explanation: 'Classic summit understatement: calling a loud standoff "a modest divergence of views" buys room for overnight mediation.'
+                },
+                {
+                    kind: 'literal',
+                    correct: false,
+                    text: 'Both sides essentially agree on the coordinates apart from a minor wording tweak.',
+                    explanation: 'Literal trap: in diplomatic English, "modest divergence" almost always masks serious substantive conflict.'
+                }
+            ],
+            bluntPrompt: 'Both delegations are completely deadlocked over the coastal quota boundary.',
+            replyBefore: 'Both delegations remain',
+            replyAfter: 'on the final coastal quota boundary.',
+            targetTokens: ['some', 'way', 'short', 'of', 'agreement'],
+            distractorTokens: ['very', 'shorter', 'agreed'],
+            formula: 'Subject + remain + some way short of + Noun Phrase',
+            modelNote: "The understated idiom 'some way short of agreement' translates a noisy deadlock into composed C2 diplomatic prose without handing reporters a sensational quote.",
+            dossierCategory: 'register_shift'
+        },
+        {
+            id: 's6e',
+            act: 6,
+            actTitle: acts[5].title,
+            cefr: 'C2',
+            title: '35. The Uncited Predecessor',
+            context: 'Late in a doctoral viva defence, an external examiner challenges a candidate claiming total originality while omitting a landmark 2016 study on the exact same dataset.',
+            speakerA: {
+                name: 'Doctoral Candidate',
+                line: 'To the best of my knowledge, nobody has ever applied longitudinal modelling to these parish tax rolls before.'
+            },
+            speakerB: {
+                name: 'External Examiner',
+                segments: [
+                    'Might I gently direct your attention',
+                    'to Professor Hale’s 2016 monograph,',
+                    'which analysed',
+                    'those very parish rolls',
+                    'eight years ago?'
+                ],
+                scalpelIndex: 0,
+                scalpelDevice: "Icy Modal Pushback ('Might I gently direct your attention')",
+                wrongSpanHint: 'Click the opening polite modal question that uses exaggerated gentleness to expose a major gap in the literature review.'
+            },
+            meanings: [
+                {
+                    kind: 'correct',
+                    correct: true,
+                    text: 'The examiner is exposing a glaring literature gap that demolishes the candidate’s claim to be first.',
+                    explanation: 'In a doctoral viva defence, "Might I gently direct your attention to..." signals polite devastation: an essential prior book was missed.'
+                },
+                {
+                    kind: 'literal',
+                    correct: false,
+                    text: 'The examiner is sharing an optional bonus reading tip for after the thesis passes unchanged.',
+                    explanation: 'Literal trap: citing a landmark book covering the exact same dataset undermines the originality claim right away.'
+                },
+                {
+                    kind: 'overread',
+                    correct: false,
+                    text: 'The examiner is suspending the viva immediately on suspicion of deliberate academic misconduct.',
+                    explanation: 'Overread trap: exposing an overlooked study points to an incomplete literature review, not proven dishonesty.'
+                }
+            ],
+            bluntPrompt: 'This thesis can only claim originality if it engages seriously with earlier studies.',
+            replyBefore: 'Only by engaging with earlier studies',
+            replyAfter: 'its claim to original method.',
+            targetTokens: ['can', 'this', 'thesis', 'justify'],
+            distractorTokens: ['is', 'justifying', 'theses'],
+            formula: 'Only by + Gerund Phrase + Modal Auxiliary (can) + Subject + Base Verb',
+            modelNote: "Fronting 'Only by engaging with...' forces crisp main-clause inversion ('can this thesis justify') and turns a sharp viva rebuke into a constructive condition for passing.",
+            dossierCategory: 'inversion'
+        },
+        {
+            id: 's6f',
+            act: 6,
+            actTitle: acts[5].title,
+            cefr: 'C2',
+            title: '36. The Unchecked Appendix',
+            context: 'Before final sign-off for a flagship annual review, the board’s senior editor confronts a guest contributor over an unverified statistical appendix.',
+            speakerA: {
+                name: 'Guest Contributor',
+                line: 'The main essay sparkles from start to finish; surely nobody on the board will fuss over a few unverified appendix tables?'
+            },
+            speakerB: {
+                name: 'Senior Editor',
+                segments: [
+                    'The prose itself',
+                    'is admirably clear,',
+                    'yet the board would feel rather uneasy',
+                    'about going to press',
+                    'with unchecked tables attached.'
+                ],
+                scalpelIndex: 2,
+                scalpelDevice: "Hedged Institutional Veto ('yet the board would feel rather uneasy')",
+                wrongSpanHint: 'Spot the understated conditional clause where "rather uneasy" translates a firm publication freeze into polite concern.'
+            },
+            meanings: [
+                {
+                    kind: 'overread',
+                    correct: false,
+                    text: 'The senior editor is permanently revoking the contributor’s fellowship and cancelling the annual issue.',
+                    explanation: 'Overread trap: halting print until appendix tables are verified protects editorial standards without cancelling the whole issue.'
+                },
+                {
+                    kind: 'literal',
+                    correct: false,
+                    text: 'The board feels mild nerves yet will print the unchecked tables tomorrow regardless.',
+                    explanation: 'Literal trap: in British editorial boards, "would feel rather uneasy about going to press" means publication is halted.'
+                },
+                {
+                    kind: 'correct',
+                    correct: true,
+                    text: 'The editor is blocking publication until every table in the appendix is independently verified.',
+                    explanation: 'Spot on: softening a hard veto into "rather uneasy" keeps relations civil while holding the printing press firmly shut.'
+                }
+            ],
+            bluntPrompt: 'Nobody objects to your writing style; the real blocker is the unchecked data in the appendix.',
+            replyBefore: 'It is',
+            replyAfter: 'the unverified tables that halt publication.',
+            targetTokens: ['less', 'your', 'prose', 'than'],
+            distractorTokens: ['fewer', 'then', 'about'],
+            formula: 'It is less + Noun Phrase A + than + Noun Phrase B + that + Verb',
+            modelNote: "The comparative cleft 'It is less X than Y that...' lets me separate stylistic praise from an uncompromising editorial veto in one lean C2 sentence.",
+            dossierCategory: 'cleft_clauses'
+        }
+    ];
+
+    /* ---------------- BRITISH SUBTEXT FIELD GUIDE ---------------- */
+    const fieldGuide = [
+        {
+            code: '01',
+            id: 'litotes',
+            name: 'Understatement / Litotes',
+            mechanism: 'Double Negation & Downtoners',
+            note: 'Softens a sharp verdict by negating its opposite or trimming an adjective with "somewhat", "rather", or "little".',
+            pairs: [
+                {
+                    say: 'Your summary is not entirely unhelpful.',
+                    mean: 'The draft misses the core point and needs a thorough rewrite.'
+                },
+                {
+                    say: 'That schedule strikes me as somewhat ambitious.',
+                    mean: 'That deadline is completely unrealistic under current rules.'
+                }
+            ]
+        },
+        {
+            code: '02',
+            id: 'polite_shields',
+            name: 'Prepositional Polite Shields',
+            mechanism: 'Courtesy Before Contradiction',
+            note: 'Wraps an imminent refusal or documentary contradiction in formal deference so the blow lands without raised voices.',
+            pairs: [
+                {
+                    say: 'With the greatest respect, that carries considerable risk.',
+                    mean: 'I strongly disagree; drop this proposal now.'
+                },
+                {
+                    say: 'Far be it from me to doubt your recollection, yet page four is signed.',
+                    mean: 'The written record directly contradicts what you just claimed.'
+                }
+            ]
+        },
+        {
+            code: '03',
+            id: 'faint_praise',
+            name: 'Damning Faint Praise',
+            mechanism: 'Ironic Surface Compliment',
+            note: 'Praises courage, energy, or charm solely to brand a plan reckless or flag a manuscript as thin on substance.',
+            pairs: [
+                {
+                    say: 'That is certainly a brave proposal for audit week.',
+                    mean: 'That plan is naive, risky, and will fail badly in committee.'
+                },
+                {
+                    say: 'This revised draft is certainly an energetic read.',
+                    mean: 'Lively prose cannot rescue unaddressed flaws; declined.'
+                }
+            ]
+        },
+        {
+            code: '04',
+            id: 'modal_softeners',
+            name: 'Modal Softeners',
+            mechanism: 'Distanced Institutional Authority',
+            note: 'Uses "would", "might", and impersonal "one" to deliver firm refusals or icy rebukes while staying strictly composed.',
+            pairs: [
+                {
+                    say: 'One might have hoped for rather clearer oversight.',
+                    mean: 'Sending this late and unchecked was completely unacceptable.'
+                },
+                {
+                    say: 'I would struggle to justify an adjustment on that scale.',
+                    mean: 'No. I am rejecting that fee increase.'
+                }
+            ]
+        },
+        {
+            code: '05',
+            id: 'concessive_pivots',
+            name: 'Concessive Pivots',
+            mechanism: 'Brief Credit, Sharp Strike',
+            note: 'Grants quick credit to intent or polish in a "While..." or "Though..." clause so the main objection lands cleanly.',
+            pairs: [
+                {
+                    say: "While the authors' ambition is commendable, fourteen students prove little.",
+                    mean: 'Good intentions cannot salvage an unconvincing sample size.'
+                },
+                {
+                    say: 'She brings considerable polish, though I have slight reservations on depth.',
+                    mean: 'Smooth interview delivery, yet serious doubts on core competence.'
+                }
+            ]
+        },
+        {
+            code: '06',
+            id: 'strategic_deferral',
+            name: 'Strategic Deferral',
+            mechanism: 'Courteous Indefinite Shelving',
+            note: 'Parks an unwanted proposal in an undated future phase or consultation instead of uttering a blunt refusal.',
+            pairs: [
+                {
+                    say: 'I will certainly bear that in mind next autumn.',
+                    mean: 'That idea is shelved now, and will almost certainly never happen.'
+                },
+                {
+                    say: 'We had better park that for a later phase.',
+                    mean: 'That feature is cut indefinitely to protect launch day.'
+                }
+            ]
         }
     ];
 
@@ -1382,14 +2144,17 @@
     function dailyGauntlet(seedStr) {
         const seed = (typeof seedStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(seedStr)) ? seedStr : getTodaySeed();
         const rng = mulberry32(hashSeed('SUBTEXT_DAILY_' + seed));
-        // 5 distinct brackets strictly drawn from C1 and C2 exchanges across Acts 1-4
-        const brackets = [
+        // 6 distinct C1/C2 brackets across Acts 1-6; deterministically select 5 Acts per day so Daily 5 draws across all 6 Acts
+        const allBrackets = [
             ['s1c', 's1e', 's1f'],
-            ['s2a', 's2b', 's2c'],
-            ['s2d', 's2e', 's2f'],
+            ['s2a', 's2b', 's2c', 's2d', 's2e', 's2f'],
             ['s3a', 's3b', 's3c', 's3d', 's3e', 's3f'],
-            ['s4a', 's4b', 's4c', 's4d', 's4e', 's4f']
+            ['s4a', 's4b', 's4c', 's4d', 's4e', 's4f'],
+            ['s5a', 's5b', 's5c', 's5d', 's5e', 's5f'],
+            ['s6a', 's6b', 's6c', 's6d', 's6e', 's6f']
         ];
+        const skipIdx = Math.floor(rng() * allBrackets.length);
+        const brackets = allBrackets.filter((_, idx) => idx !== skipIdx);
         const steps = brackets.map((pool, idx) => {
             const pickedId = pool[Math.floor(rng() * pool.length)];
             const ex = findById(pickedId);
@@ -1544,6 +2309,10 @@
             pool = allExchanges.filter((e) => e.act === 1 || e.act === 2);
         } else if (presetKey === 'act3_4') {
             pool = allExchanges.filter((e) => e.act === 3 || e.act === 4);
+        } else if (presetKey === 'act5') {
+            pool = allExchanges.filter((e) => e.act === 5);
+        } else if (presetKey === 'act6') {
+            pool = allExchanges.filter((e) => e.act === 6);
         } else if (presetKey === 'c2_fencing') {
             pool = allExchanges.filter((e) => e.cefr === 'C2');
         } else {
@@ -1579,18 +2348,28 @@
         const corporateWe = /\b(we|our|ours)\b/i;
         const allowedDossierCats = new Set(['register_shift', 'inversion', 'cleft_clauses']);
 
-        if (acts.length !== 4) fail(`expected 4 acts, got ${acts.length}`);
-        if (allExchanges.length !== 24) fail(`expected 24 exchanges, got ${allExchanges.length}`);
+        if (acts.length !== 6) fail(`expected 6 acts, got ${acts.length}`);
+        if (allExchanges.length !== 36) fail(`expected 36 exchanges, got ${allExchanges.length}`);
+        if (!Array.isArray(fieldGuide) || fieldGuide.length !== 6) fail(`expected 6 field guide moves, got ${fieldGuide && fieldGuide.length}`);
 
         acts.forEach((a) => {
             if (usOrBanned.test(a.title + ' ' + a.description)) fail(`act ${a.act} banned wording`);
             if (corporateWe.test(a.description)) fail(`act ${a.act} description uses corporate we/our`);
+            if (/\u2014/.test(a.title + ' ' + a.description)) fail(`act ${a.act} contains em-dash`);
+        });
+
+        fieldGuide.forEach((fg) => {
+            const fgText = [fg.name, fg.mechanism, fg.note, ...fg.pairs.map((p) => p.say + ' ' + p.mean)].join(' ');
+            if (usOrBanned.test(fgText)) fail(`fieldGuide ${fg.id} banned wording`);
+            if (corporateWe.test(fg.note)) fail(`fieldGuide ${fg.id} note uses corporate we/our`);
+            if (/\u2014/.test(fgText)) fail(`fieldGuide ${fg.id} contains em-dash`);
+            if (!Array.isArray(fg.pairs) || fg.pairs.length < 2) fail(`fieldGuide ${fg.id} missing pairs`);
         });
 
         const seenIds = new Set();
         allExchanges.forEach((ex, idx) => {
             const prefix = `${ex.id || 'item#' + idx}`;
-            if (!/^s[1-4][a-f]$/.test(ex.id)) fail(`${prefix} invalid ID format`);
+            if (!/^s[1-6][a-f]$/.test(ex.id)) fail(`${prefix} invalid ID format`);
             if (seenIds.has(ex.id)) fail(`${prefix} duplicate ID`);
             seenIds.add(ex.id);
             if (!ex.context || !ex.speakerA || !ex.speakerA.name || !ex.speakerA.line) fail(`${prefix} missing Phase 1 context/speakerA`);
@@ -1657,6 +2436,7 @@
                 const hit = allText.match(usOrBanned);
                 fail(`${prefix} US spelling or banned phrase: "${hit && hit[0]}"`);
             }
+            if (/\u2014/.test(allText)) fail(`${prefix} contains forbidden em-dash`);
             if (mdAsterisk.test(allText)) fail(`${prefix} unrendered markdown asterisk`);
 
             const editorialOnly = [
@@ -1671,19 +2451,25 @@
         });
 
         // findById checks
-        if (!findById('s1a') || !findById('s4f') || findById('s9z') !== null) {
+        if (!findById('s1a') || !findById('s4f') || !findById('s5f') || !findById('s6f') || findById('s9z') !== null) {
             fail('findById lookup check failed');
         }
 
-        // dailyGauntlet checks
+        // dailyGauntlet checks (determinism, C1/C2 only, and full 6-Act coverage across seeds)
         const dg1 = dailyGauntlet('2026-11-17');
         const dg2 = dailyGauntlet('2026-11-17');
         const dg3 = dailyGauntlet('2026-11-18');
         const dgKey = (g) => g.steps.map((s) => s.id).join(',');
+        const dailyActsSeen = new Set();
+        for (let d = 1; d <= 30; d++) {
+            const g = dailyGauntlet(`2026-11-${String(d).padStart(2, '0')}`);
+            g.steps.forEach((s) => dailyActsSeen.add(s.act));
+        }
         if (dg1.steps.length !== 5 || dgKey(dg1) !== dgKey(dg2) || dgKey(dg1) === dgKey(dg3) ||
             new Set(dg1.steps.map((s) => s.id)).size !== 5 ||
-            dg1.steps.some((s) => !/^C[12]$/.test(s.cefr))) {
-            fail('dailyGauntlet determinism / C1-C2 check failed');
+            dg1.steps.some((s) => !/^C[12]$/.test(s.cefr)) ||
+            dailyActsSeen.size !== 6) {
+            fail('dailyGauntlet determinism / C1-C2 / 6-Act coverage check failed');
         }
 
         // encodeDuel / decodeDuel checks
@@ -1704,17 +2490,18 @@
         if (decodeDuel('s1a,s9z,s2b') !== null) fail('decodeDuel accepted unknown ID');
         if (encodeDuel({ ids: ['s1a', 's2b'] }) !== '') fail('encodeDuel accepted <3 IDs');
 
-        lines.push(`(a) validated ${allExchanges.length} exchanges across ${acts.length} acts (Phase 1 segments + Phase 2 3-6 word forge)`);
-        lines.push(`(b) British spelling, Gareth voice & zero banned phrases verified across all 24 items`);
+        lines.push(`(a) validated ${allExchanges.length} exchanges across ${acts.length} acts + ${fieldGuide.length} Field Guide moves`);
+        lines.push(`(b) British spelling, Gareth voice, zero em-dashes & zero banned phrases verified across all ${allExchanges.length} items`);
         lines.push(`(c) dailyGauntlet('2026-11-17') -> [${dgKey(dg1)}]`);
         lines.push(`(d) encodeDuel / decodeDuel + comma shorthand + tamper checks passed`);
         return { pass, lines };
     }
 
     const api = {
-        version: 1,
+        version: 3,
         acts,
         allExchanges,
+        fieldGuide,
         findById,
         formatReply,
         getTodaySeed,

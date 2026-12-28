@@ -163,6 +163,10 @@
       --third-soft: light-dark(rgba(159, 18, 57, 0.11), rgba(251, 113, 133, 0.17));
       --third-border: light-dark(rgba(159, 18, 57, 0.38), rgba(251, 113, 133, 0.46));
 
+      --invert: light-dark(#6d28d9, #c084fc);
+      --invert-soft: light-dark(rgba(109, 40, 217, 0.11), rgba(192, 132, 252, 0.17));
+      --invert-border: light-dark(rgba(109, 40, 217, 0.38), rgba(192, 132, 252, 0.48));
+
       --danger: light-dark(#b91c1c, #f87171);
       --danger-soft: light-dark(rgba(185, 28, 28, 0.12), rgba(248, 113, 113, 0.18));
       --ok: light-dark(#15803d, #4ade80);
@@ -181,7 +185,8 @@
     :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
 
     body {
       background-color: var(--bg);
@@ -191,6 +196,7 @@
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
       padding-bottom: 72px;
+      overflow-x: clip;
     }
 
     /* Sticky Briefing Header */
@@ -205,49 +211,161 @@
     }
 
     .hud-top {
-      max-width: 1120px;
+      max-width: 1360px;
       margin: 0 auto;
-      padding: 10px 20px 6px;
+      padding: 8px 18px 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .brand-block { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-block { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .brand-seal {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 6px;
       background: var(--surface-soft);
       border: 1px solid var(--line-strong);
       color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .student-tag {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
       background: var(--zero-soft);
       color: var(--zero);
       border: 1px solid var(--zero-border);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .hud-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hud-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    @media (min-width: 1120px) {
+      .hud-top { flex-wrap: nowrap; }
+      .brand-block, .hud-controls { flex-wrap: nowrap; }
+    }
+
+    .pb-badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--first-soft);
+      color: var(--first);
+      border: 1px solid var(--first-border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .c2-drill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 780px) { .c2-drill-grid { grid-template-columns: 1fr; } }
+
+    .c2-drill-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .c2-drill-card.is-solved {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+    .c2-drill-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .c2-opt-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+    .c2-opt-btn:hover { border-color: var(--third); }
+    .c2-opt-btn.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .c2-opt-btn.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    .study-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1.5px solid var(--first-border);
+      margin-bottom: 16px;
+    }
+    .study-summary-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .study-summary-copy strong {
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+    .study-summary-copy span {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-soft);
+    }
+
+    .gm-toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 999;
+      background: var(--ink);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.7rem 1.1rem;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+    }
 
     .hud-pill {
       font-family: var(--font-sans);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 700;
-      padding: 6px 12px;
+      min-height: 44px;
+      padding: 8px 11px;
       border-radius: 999px;
       border: 1px solid var(--line-strong);
       background: var(--surface);
@@ -256,6 +374,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: border-color 0.16s ease, background-color 0.16s ease;
     }
 
@@ -263,8 +383,22 @@
 
     .hud-pill:focus-visible, button:focus-visible, input:focus-visible,
     textarea:focus-visible, select:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible {
-      outline: 2px solid var(--zero);
+      outline: 2.5px solid var(--zero);
       outline-offset: 2px;
+    }
+
+    .hud-progress-track {
+      height: 3px;
+      width: 100%;
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .hud-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--zero), var(--first), var(--second), var(--third));
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .hud-pill.tier-btn {
@@ -281,13 +415,15 @@
 
     .streak-badge {
       font-family: var(--font-mono);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
       background: var(--second-soft);
       color: var(--second);
       border: 1px solid var(--second-border);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Accessible Single-Row Scrollable Tablist */
@@ -313,13 +449,14 @@
       border: none;
       color: var(--muted);
       font-family: var(--font-sans);
-      font-size: 0.84rem;
+      font-size: 0.81rem;
       font-weight: 700;
-      padding: 10px 14px 12px;
+      min-height: 44px;
+      padding: 10px 10px 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       white-space: nowrap;
       transition: color 0.16s ease;
     }
@@ -394,6 +531,7 @@
 
     .strip-chip {
       text-align: left;
+      min-height: 44px;
       padding: 10px 11px;
       border-radius: 10px;
       border: 1px solid var(--line);
@@ -455,6 +593,302 @@
     .tag-first { background: var(--first-soft); color: var(--first); border-color: var(--first-border); }
     .tag-second { background: var(--second-soft); color: var(--second); border-color: var(--second-border); }
     .tag-third { background: var(--third-soft); color: var(--third); border-color: var(--third-border); }
+    .tag-invert { background: var(--invert-soft); color: var(--invert); border-color: var(--invert-border); }
+
+    .clause-invert { background: var(--invert-soft); color: var(--invert); border: 1px solid var(--invert-border); }
+
+    /* Formation Blueprint Bar for Drills */
+    .blueprint-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--line-strong);
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .blueprint-bar .bp-label {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .kbd-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 4px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-soft);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .btn-retry {
+      border-color: var(--third-border);
+      background: var(--third-soft);
+      color: var(--third);
+    }
+
+    .btn-retry:hover, .btn-retry.is-filtering {
+      background: var(--third);
+      border-color: var(--third);
+      color: #ffffff;
+    }
+
+    .btn-retry[hidden] { display: none; }
+    .is-filtered-out { display: none !important; }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      clip-path: inset(50%) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+      margin: -1px !important;
+      padding: 0 !important;
+    }
+
+    /* ======================================================
+       PAST -> PRESENT -> FUTURE CONDITIONAL TIMELINE DIAGRAM
+       ====================================================== */
+    .timeline-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tl-tab {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface-soft);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .tl-tab:hover { border-color: var(--ink); color: var(--ink); }
+    .tl-tab[data-tl="second"][aria-pressed="true"] { background: var(--second); border-color: var(--second); color: #ffffff; }
+    .tl-tab[data-tl="third"][aria-pressed="true"]  { background: var(--third);  border-color: var(--third);  color: #ffffff; }
+    .tl-tab[data-tl="mixedA"][aria-pressed="true"] { background: var(--third);  border-color: var(--third);  color: #ffffff; }
+    .tl-tab[data-tl="mixedB"][aria-pressed="true"] { background: var(--second); border-color: var(--second); color: #ffffff; }
+    .tl-tab[data-tl="invert"][aria-pressed="true"] { background: var(--invert); border-color: var(--invert); color: #ffffff; }
+    .tl-tab[aria-pressed="true"] .kbd-cap { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.48); color: #ffffff; }
+
+    .tl-inv-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--invert-soft);
+      border: 1px solid var(--invert-border);
+      align-items: center;
+    }
+
+    .tl-inv-subbar[hidden] { display: none; }
+
+    .tl-sub-btn {
+      min-height: 44px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1.5px solid var(--invert-border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tl-sub-btn[aria-pressed="true"] {
+      background: var(--invert);
+      border-color: var(--invert);
+      color: #ffffff;
+    }
+
+    .timeline-stage {
+      background: var(--chassis);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .timeline-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .timeline-zones {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .timeline-zones { grid-template-columns: 1fr; }
+    }
+
+    .tl-zone {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .tl-zone.is-cond { border-color: var(--zero); background: var(--zero-soft); }
+    .tl-zone.is-res  { border-color: var(--second); background: var(--second-soft); }
+    .tl-zone.is-both { border-color: var(--third); background: var(--third-soft); }
+    .tl-zone.is-inv  { border-color: var(--invert); background: var(--invert-soft); }
+
+    .tl-zone-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .tl-role-pill {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+    }
+
+    .tl-zone-text {
+      font-size: 0.86rem;
+      color: var(--ink);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .tl-sentence-box {
+      background: var(--surface);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tl-sentence-main {
+      font-family: var(--font-display);
+      font-size: clamp(1.12rem, 2.1vw, 1.42rem);
+      line-height: 1.32;
+      color: var(--ink);
+    }
+
+    /* C1 Formal Inversion Drill Grid */
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 780px) { .inv-grid { grid-template-columns: 1fr; } }
+
+    .inv-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .inv-card.is-active-kbd {
+      border-color: var(--invert);
+      box-shadow: 0 0 0 2px var(--invert-soft);
+    }
+
+    .inv-card.is-solved {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      box-shadow: none;
+    }
+
+    .inv-opts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    @media (max-width: 480px) { .inv-opts { grid-template-columns: 1fr; } }
+
+    .inv-opt {
+      min-height: 44px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .inv-opt:hover { border-color: var(--invert); }
+    .inv-opt.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .inv-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    .arena-card.is-active-kbd,
+    .clinic-card.is-active-kbd {
+      border-color: var(--zero);
+      box-shadow: 0 0 0 2px var(--zero-soft);
+    }
 
     .scene-split { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 20px; align-items: stretch; }
     @media (max-width: 800px) { .scene-split { grid-template-columns: 1fr; } }
@@ -525,6 +959,7 @@
       font-family: var(--font-sans);
       font-size: 0.85rem;
       font-weight: 700;
+      min-height: 44px;
       padding: 9px 15px;
       border-radius: 9px;
       border: 1px solid var(--line-strong);
@@ -559,19 +994,25 @@
       font-family: var(--font-sans);
       font-size: 0.84rem;
       font-weight: 700;
-      padding: 7px 14px;
+      min-height: 44px;
+      padding: 8px 14px;
       border-radius: 999px;
       border: 1px solid var(--line-strong);
       background: var(--surface-soft);
       color: var(--ink-soft);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .angle-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .angle-btn[aria-pressed="true"] .kbd-cap { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.4); color: var(--bg); }
 
     .text-input, .pad-area {
       width: 100%;
       font-family: var(--font-sans);
       font-size: 0.92rem;
+      min-height: 44px;
       padding: 10px 13px;
       border-radius: 9px;
       border: 1px solid var(--line-strong);
@@ -579,7 +1020,7 @@
       color: var(--ink);
     }
     .pin-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .pin-row .text-input { flex: 1; min-width: 220px; }
+    .pin-row .text-input { flex: 1; min-width: min(220px, 100%); }
 
     /* ======================================================
        INSTRUMENT 00: CHRONOGRAPH WATCH & 3D FLIP CARD
@@ -622,7 +1063,8 @@
       font-family: var(--font-mono);
       font-size: 0.8rem;
       font-weight: 700;
-      padding: 6px 12px;
+      min-height: 44px;
+      padding: 8px 13px;
       border-radius: 999px;
       border: 1px solid var(--line-strong);
       background: var(--surface);
@@ -659,7 +1101,8 @@
 
     .rotary-svg {
       width: 248px;
-      height: 248px;
+      max-width: 100%;
+      height: auto;
       cursor: grab;
       overflow: visible;
     }
@@ -768,7 +1211,7 @@
     }
     .clause-card {
       flex: 1;
-      min-width: 240px;
+      min-width: min(240px, 100%);
       border-radius: 12px;
       padding: 18px 20px;
       border: 1.5px solid var(--line-strong);
@@ -1013,7 +1456,8 @@
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
-      padding: 4px 2px;
+      min-height: 44px;
+      padding: 6px 2px;
       text-align: center;
       border-radius: 6px;
     }
@@ -1215,12 +1659,16 @@
       font-family: var(--font-mono);
       font-size: 0.8rem;
       font-weight: 700;
-      padding: 6px 11px;
+      min-height: 44px;
+      padding: 8px 12px;
       border-radius: 8px;
       border: 1px solid var(--line-strong);
       background: var(--surface);
       color: var(--ink);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
     .fix-opt:hover { border-color: var(--second); }
     .clinic-msg { font-size: 0.82rem; font-weight: 700; min-height: 1.2em; }
@@ -1244,7 +1692,7 @@
       user-select: none;
       touch-action: none;
     }
-    .wheel-svg { width: 274px; height: 274px; cursor: grab; overflow: visible; }
+    .wheel-svg { width: 274px; max-width: 100%; height: auto; cursor: grab; overflow: visible; }
     .wheel-svg.dragging { cursor: grabbing; }
     .wheel-rotor { transform-origin: 137px 137px; }
     .wheel-flapper { transform-origin: 137px 14px; transition: transform 0.08s ease; }
@@ -1331,7 +1779,8 @@
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
-      padding: 4px;
+      min-height: 44px;
+      padding: 6px 4px;
       border-radius: 6px;
     }
     .scrub-stop-btn[aria-pressed="true"] { color: var(--third); background: var(--third-soft); }
@@ -1405,12 +1854,16 @@
       font-family: var(--font-mono);
       font-size: 0.74rem;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 7px;
+      min-height: 44px;
+      padding: 8px 11px;
+      border-radius: 8px;
       border: 1px solid var(--line-strong);
       background: var(--surface);
       color: var(--ink);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .arena-pill.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
     .arena-pill.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
@@ -1514,6 +1967,24 @@
       margin-top: 8px;
     }
 
+    @media (max-width: 600px) {
+      .briefing-hud { position: static; }
+      .hud-top { padding: 8px 12px 6px; gap: 8px; }
+      .stage-tabs-wrap { padding: 0 12px; }
+      .studio-shell { padding: 0 12px; margin-top: 14px; }
+      .hero-copy { padding: 18px 16px; }
+      .card { padding: 16px 14px; }
+      .console-deck { padding: 14px 12px; }
+      .patch-bay-chassis { padding: 12px 10px; }
+      .wire-board-wrap { gap: 14px; }
+      .wire-node { padding: 10px 8px; font-size: 0.78rem; gap: 6px; }
+      .jack-socket { width: 18px; height: 18px; }
+      .bridge-visual { grid-template-columns: 1fr; justify-items: center; }
+      .bridge-bar { width: 10px; height: 34px; }
+      .fader-labels { font-size: 0.64rem; }
+      .scrub-stops { grid-template-columns: repeat(2, 1fr); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1533,8 +2004,9 @@
       </div>
       <div class="hud-controls">
         <span id="streakBadge" class="streak-badge" aria-live="polite">0 solved</span>
+        <span id="personalBestBadge" class="pb-badge" aria-live="polite">Best: 0</span>
         <button type="button" id="tierToggleBtn" class="hud-pill tier-btn" aria-pressed="false">+ Unlock 3rd &amp; Mixed</button>
-        <button type="button" id="sfxToggleBtn" class="hud-pill" aria-pressed="true">Sound: On</button>
+        <button type="button" id="sfxToggleBtn" class="hud-pill" aria-pressed="true" title="Toggle studio sound effects (M)">Sound: On</button>
         <button type="button" id="schemeToggleBtn" class="hud-pill" aria-label="Switch colour theme">Theme</button>
       </div>
     </div>
@@ -1545,7 +2017,7 @@
           <span class="tab-dot"></span>00 Warm-Up
         </button>
         <button type="button" role="tab" class="stage-tab" id="tab-switchboard" aria-selected="false" data-panel="panel-switchboard">
-          <span class="tab-dot"></span>01 Reality Dial
+          <span class="tab-dot"></span>01 Dial &amp; Timeline
         </button>
         <button type="button" role="tab" class="stage-tab" id="tab-zero" aria-selected="false" data-accent="zero" data-panel="panel-zero">
           <span class="tab-dot"></span>02 Zero Patch Bay
@@ -1557,12 +2029,15 @@
           <span class="tab-dot"></span>04 Second Wheel
         </button>
         <button type="button" role="tab" class="stage-tab" id="tab-third" aria-selected="false" data-accent="third" data-panel="panel-third" hidden>
-          <span class="tab-dot"></span>05 Third Tape Deck
+          <span class="tab-dot"></span>05 Third, Mixed &amp; Inv.
         </button>
         <button type="button" role="tab" class="stage-tab" id="tab-arena" aria-selected="false" data-panel="panel-arena">
           <span class="tab-dot"></span>06 Arena &amp; Pad
         </button>
       </div>
+    </div>
+    <div class="hud-progress-track" aria-hidden="true">
+      <div class="hud-progress-fill" id="hudProgressFill"></div>
     </div>
   </header>
 
@@ -1595,7 +2070,7 @@
         </div>
       </div>
       <div class="hero-photo-frame">
-        <img src="assets/conditionals/cond-hero-desk.jpg" alt="Sunlit oak desk overlooking the coast with a nautical chart, brass compass, espresso cup, and four colour-coded dossiers" width="1344" height="756" fetchpriority="high">
+        <img src="assets/conditionals/cond-hero-desk.webp" alt="Sunlit oak desk overlooking the coast with a nautical chart, brass compass, espresso cup, and four colour-coded dossiers" width="1344" height="756" fetchpriority="high" decoding="async">
       </div>
     </section>
 
@@ -1616,9 +2091,9 @@
             </div>
 
             <div class="angle-bar" role="group" aria-label="Warm-up angle">
-              <button type="button" class="angle-btn" data-angle="always" aria-pressed="true">Always (Everyday Laws)</button>
-              <button type="button" class="angle-btn" data-angle="tonight" aria-pressed="false">Tonight (Real Future)</button>
-              <button type="button" class="angle-btn" data-angle="whatif" aria-pressed="false">What If (Wildcard)</button>
+              <button type="button" class="angle-btn" data-angle="always" aria-pressed="true"><span class="kbd-cap">1</span> Always (Everyday Laws)</button>
+              <button type="button" class="angle-btn" data-angle="tonight" aria-pressed="false"><span class="kbd-cap">2</span> Tonight (Real Future)</button>
+              <button type="button" class="angle-btn" data-angle="whatif" aria-pressed="false"><span class="kbd-cap">3</span> What If (Wildcard)</button>
             </div>
 
             <div class="warmup-grid">
@@ -1817,6 +2292,76 @@
             </div>
             <div id="swMorphModel" class="model-reveal" hidden></div>
           </section>
+
+          <!-- PAST -> PRESENT -> FUTURE CONDITIONAL TIMELINE & C1 INVERSION SWITCHER -->
+          <section class="card timeline-card" id="conditionalTimelineCard" aria-label="Past, Present and Future Conditional Timeline">
+            <div class="card-head">
+              <div>
+                <h2>Past &rarr; Present &rarr; Future Conditional Timeline</h2>
+                <p class="rubric">Switch badges below to trace exactly where the condition and result sit in time across 2nd, 3rd, Mixed, and formal C1 Inverted conditionals (<em>Should / Were / Had</em>).</p>
+              </div>
+              <span id="tlRegisterTag" class="tag-pill tag-second">Unreal Present / Future</span>
+            </div>
+
+            <div class="timeline-switcher" id="tlSwitcher" role="group" aria-label="Select conditional timeline mode">
+              <button type="button" class="tl-tab" data-tl="second" aria-pressed="true">2nd &middot; Unreal Now</button>
+              <button type="button" class="tl-tab" data-tl="third" aria-pressed="false">3rd &middot; Closed Past</button>
+              <button type="button" class="tl-tab" data-tl="mixedA" aria-pressed="false">Mixed A &middot; Past &rarr; Now</button>
+              <button type="button" class="tl-tab" data-tl="mixedB" aria-pressed="false">Mixed B &middot; Always &rarr; Past</button>
+              <button type="button" class="tl-tab" data-tl="invert" aria-pressed="false">C1 Inverted &middot; Drop "If"</button>
+            </div>
+
+            <div class="tl-inv-subbar" id="tlInvSubbar" role="group" aria-label="Choose C1 inverted conditional pattern" hidden>
+              <span class="kicker" style="margin:0; color:var(--invert);">Invert &amp; Drop "If":</span>
+              <button type="button" class="tl-sub-btn" data-inv-sub="should" aria-pressed="true">Should you require...</button>
+              <button type="button" class="tl-sub-btn" data-inv-sub="were" aria-pressed="false">Were they to...</button>
+              <button type="button" class="tl-sub-btn" data-inv-sub="had" aria-pressed="false">Had she known...</button>
+            </div>
+
+            <div class="timeline-stage">
+              <svg id="timelineSvg" class="timeline-svg" viewBox="0 0 660 112" role="img" aria-label="Visual arc linking Past, Present, and Future conditional time zones">
+                <line x1="56" y1="78" x2="604" y2="78" stroke="var(--line-strong)" stroke-width="3" stroke-linecap="round"/>
+                <polygon points="604,72 618,78 604,84" fill="var(--line-strong)"/>
+                <!-- Axis Nodes -->
+                <circle id="tlNodePast" cx="110" cy="78" r="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="3"/>
+                <circle id="tlNodePresent" cx="330" cy="78" r="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="3"/>
+                <circle id="tlNodeFuture" cx="550" cy="78" r="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="3"/>
+                <!-- Axis Labels -->
+                <text x="110" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--muted)">PAST (FINISHED)</text>
+                <text x="330" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--muted)">PRESENT (NOW)</text>
+                <text x="550" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--muted)">FUTURE (AHEAD)</text>
+                <!-- Dynamic Arc & Label -->
+                <path id="tlArcPath" d="M 330 66 Q 440 16 550 66" fill="none" stroke="var(--second)" stroke-width="4" stroke-linecap="round"/>
+                <text id="tlArcLabel" x="440" y="24" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--second)">UNREAL NOW / FUTURE BRIDGE</text>
+              </svg>
+
+              <div class="timeline-zones">
+                <div id="tlZonePast" class="tl-zone">
+                  <div class="tl-zone-head"><span>Past</span><span id="tlRolePast" class="tl-role-pill">Inactive</span></div>
+                  <div id="tlTextPast" class="tl-zone-text">No finished past anchor in this structure.</div>
+                </div>
+                <div id="tlZonePresent" class="tl-zone">
+                  <div class="tl-zone-head"><span>Present</span><span id="tlRolePresent" class="tl-role-pill">Condition</span></div>
+                  <div id="tlTextPresent" class="tl-zone-text">Imaginary present condition.</div>
+                </div>
+                <div id="tlZoneFuture" class="tl-zone">
+                  <div class="tl-zone-head"><span>Future</span><span id="tlRoleFuture" class="tl-role-pill">Result</span></div>
+                  <div id="tlTextFuture" class="tl-zone-text">Hypothetical present or future outcome.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="blueprint-bar" id="tlBlueprintBar" aria-live="polite"></div>
+
+            <div class="tl-sentence-box">
+              <div id="tlSentenceMain" class="tl-sentence-main"></div>
+              <p id="tlExplain" style="font-size: 0.9rem; color: var(--ink-soft);"></p>
+              <div class="btn-row" style="margin-top: 4px;">
+                <button type="button" class="btn btn-reveal" data-reveal-target="tlContrastModel">👁️ Reveal Model</button>
+              </div>
+              <div id="tlContrastModel" class="model-reveal" hidden></div>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -1836,7 +2381,7 @@
 
             <div class="scene-split">
               <div class="scene-photo">
-                <img src="assets/conditionals/cond-zero-signal.jpg" alt="Coastal railway crossing with glowing red signal and lowered barrier as a train passes" width="1344" height="756" loading="lazy">
+                <img src="assets/conditionals/cond-zero-signal.webp" alt="Coastal railway crossing with glowing red signal and lowered barrier as a train passes" width="1344" height="756" loading="lazy" decoding="async">
                 <span class="scene-caption">When a train approaches, the barrier drops.</span>
               </div>
               <div class="formula-box">
@@ -1861,10 +2406,17 @@
                 <p class="rubric"><strong>Grab any left brass socket</strong> and drag a live braided cable into its matching right socket (or tap left then right).</p>
               </div>
               <div class="btn-row">
-                <span id="wireScore" class="tag-pill tag-zero">0 / 6 patched</span>
+                <span id="wireScore" class="tag-pill tag-zero" aria-live="polite">0 / 6 patched</span>
                 <button type="button" id="wireSpeedBtn" class="btn">30s Speed Round</button>
                 <button type="button" id="wireResetBtn" class="btn">Unplug All</button>
               </div>
+            </div>
+
+            <div class="blueprint-bar">
+              <span class="bp-label">Blueprint</span>
+              <span class="clause-badge clause-if">If / When + Present Simple</span>
+              <span>,</span>
+              <span class="clause-badge clause-if">Present Simple</span>
             </div>
 
             <div class="patch-bay-chassis">
@@ -1917,7 +2469,7 @@
 
             <div class="scene-split">
               <div class="scene-photo">
-                <img src="assets/conditionals/cond-first-ferry.jpg" alt="Traveller hurrying along a sunlit Mediterranean stone quay toward a departing ferry" width="1344" height="756" loading="lazy">
+                <img src="assets/conditionals/cond-first-ferry.webp" alt="Traveller hurrying along a sunlit Mediterranean stone quay toward a departing ferry" width="1344" height="756" loading="lazy" decoding="async">
                 <span class="scene-caption">If he doesn't sprint, he'll miss the ferry.</span>
               </div>
               <div class="formula-box">
@@ -1990,6 +2542,13 @@
               <button type="button" class="angle-btn" data-trig="2" aria-pressed="false">If my laptop dies before class</button>
             </div>
 
+            <div class="blueprint-bar">
+              <span class="bp-label">Blueprint</span>
+              <span class="clause-badge clause-if">If + Present Simple (NO "will")</span>
+              <span>,</span>
+              <span class="clause-badge clause-first">will / going to / might + verb</span>
+            </div>
+
             <div class="domino-stage">
               <div class="domino-rail" id="dominoRail"></div>
             </div>
@@ -2021,7 +2580,7 @@
 
             <div class="scene-split">
               <div class="scene-photo">
-                <img src="assets/conditionals/cond-second-hideout.jpg" alt="Glass and cedar cabin perched on a green volcanic sea stack above turquoise water with a seaplane moored below" width="1344" height="756" loading="lazy">
+                <img src="assets/conditionals/cond-second-hideout.webp" alt="Glass and cedar cabin perched on a green volcanic sea stack above turquoise water with a seaplane moored below" width="1344" height="756" loading="lazy" decoding="async">
                 <span class="scene-caption">If I owned that island, I'd arrive by seaplane.</span>
               </div>
               <div class="formula-box">
@@ -2072,9 +2631,19 @@
                 <p class="rubric">Click each broken red verb to snip it open, then graft the clean 2nd-conditional fix.</p>
               </div>
               <div class="btn-row">
-                <span id="clinicCount" class="tag-pill tag-second">0 / 6 cleared</span>
+                <span id="clinicCount" class="tag-pill tag-second" aria-live="polite">0 / 6 cleared</span>
+                <button type="button" id="clinicRetryBtn" class="btn btn-retry" hidden>Retry Missed</button>
+                <button type="button" id="clinicResetBtn" class="btn">Reset</button>
                 <button type="button" class="btn btn-reveal" data-reveal-target="clinicAllModels">👁️ Reveal Model</button>
               </div>
+            </div>
+
+            <div class="blueprint-bar">
+              <span class="bp-label">Blueprint</span>
+              <span class="clause-badge clause-if">If + Past Simple (NO "would")</span>
+              <span>,</span>
+              <span class="clause-badge clause-res">would / could + bare verb</span>
+              <span style="margin-left:auto; font-size:0.72rem; color:var(--muted);">Keys: Enter snip &middot; 1-3 graft</span>
             </div>
 
             <div class="clinic-grid" id="clinicGrid"></div>
@@ -2158,7 +2727,7 @@
 
             <div class="scene-split">
               <div class="scene-photo">
-                <img src="assets/conditionals/cond-third-platform.jpg" alt="Forgotten brown leather briefcase on a quiet European railway station bench as a train pulls away" width="1344" height="756" loading="lazy">
+                <img src="assets/conditionals/cond-third-platform.webp" alt="Forgotten brown leather briefcase on a quiet European railway station bench as a train pulls away" width="1344" height="756" loading="lazy" decoding="async">
                 <span class="scene-caption">If he had checked the bench, he wouldn't have lost his case.</span>
               </div>
               <div class="formula-box">
@@ -2182,6 +2751,13 @@
                 <p class="rubric">Drag the brass scrub head across the tape (watch the reels spin!) to inspect each turning point, then lock both verb halves.</p>
               </div>
               <button type="button" class="btn btn-reveal" data-reveal-target="rewindModel">👁️ Reveal Model</button>
+            </div>
+
+            <div class="blueprint-bar">
+              <span class="bp-label">Blueprint</span>
+              <span class="clause-badge clause-if">If + had / hadn't + V3</span>
+              <span>,</span>
+              <span class="clause-badge clause-third">would / wouldn't have + V3</span>
             </div>
 
             <div class="tape-console">
@@ -2235,7 +2811,7 @@
                 <p id="rewindBuilder" style="font-size: 0.96rem; line-height: 2;"></p>
                 <div class="btn-row" style="margin-top: 10px;">
                   <button type="button" id="checkRewindBtn" class="btn btn-primary">Check Rewind</button>
-                  <span id="rewindStatus" class="clinic-msg"></span>
+                  <span id="rewindStatus" class="clinic-msg" aria-live="polite"></span>
                 </div>
               </div>
             </div>
@@ -2264,7 +2840,7 @@
 
             <div class="scene-split">
               <div class="scene-photo">
-                <img src="assets/conditionals/cond-mixed-rain.jpg" alt="Two travellers under an umbrella checking a map outside closed stone museum gates in the rain" width="1344" height="756" loading="lazy">
+                <img src="assets/conditionals/cond-mixed-rain.webp" alt="Two travellers under an umbrella checking a map outside closed stone museum gates in the rain" width="1344" height="756" loading="lazy" decoding="async">
                 <span class="scene-caption">If they had checked the hours, they wouldn't be soaked now.</span>
               </div>
               <div class="bridge-panel">
@@ -2290,6 +2866,78 @@
               3. I didn't charge my camera last night, so it is dead today &rarr; <em>If I <strong>had charged</strong> my camera last night, it <strong>would work</strong> today.</em>
             </div>
           </section>
+
+          <!-- C1 FORMAL INVERSION WORKSHOP (SHOULD / WERE / HAD) -->
+          <section class="card" style="border-top: 4px solid var(--invert);">
+            <div class="card-head">
+              <div>
+                <h2>C1 Formal Inversion Workshop: Drop "If"</h2>
+                <p class="rubric">In formal reports, emails, and Cambridge C1 essays, drop <code>if</code> and invert the auxiliary to the front. Pick the crisp C1 opener (or press keys 1 to 4 for the highlighted card).</p>
+              </div>
+              <div class="btn-row">
+                <span id="invCount" class="tag-pill tag-invert" aria-live="polite">0 / 4 mastered</span>
+                <button type="button" id="invRetryBtn" class="btn btn-retry" hidden>Retry Missed</button>
+                <button type="button" id="invResetBtn" class="btn">Reset</button>
+                <button type="button" class="btn btn-reveal" data-reveal-target="invAllModels">👁️ Reveal Model</button>
+              </div>
+            </div>
+
+            <div class="blueprint-bar">
+              <span class="bp-label">C1 Frames</span>
+              <span class="clause-badge clause-invert">Should + S + bare verb</span>
+              <span class="clause-badge clause-invert">Were + S + to-inf.</span>
+              <span class="clause-badge clause-invert">Had + S + V3</span>
+            </div>
+
+            <div class="inv-grid" id="invGrid"></div>
+
+            <div id="invAllModels" class="model-reveal" hidden>
+              <strong>C1 Formal Inversion Models:</strong><br>
+              1. <strong>Should you require</strong> any further documentation, please reply before Friday. (1st Conditional formal)<br>
+              2. <strong>Were they to relocate</strong> the headquarters, regional staffing would drop sharply. (2nd Conditional formal)<br>
+              3. <strong>Had she known</strong> about the rail strike earlier, she would have flown on Tuesday. (3rd Conditional formal)<br>
+              4. <strong>Were it not for</strong> the backup generator, the whole archive would be offline now. (Mixed / 2nd fixed C1 frame)
+            </div>
+          </section>
+
+          <!-- C2 INVERTED CONDITIONAL & MIXED-TIME DRILLS (6 ITEMS) -->
+          <section class="card accent-third" id="c2MixedLabCard">
+            <div class="card-head">
+              <div>
+                <h2>C2 Inverted Conditional &amp; Mixed-Time Drills</h2>
+                <p class="rubric">Six high-scoring Cambridge C2 and IELTS Band 8+ frames covering <em>Were the council to...</em>, <em>Had it not been for...</em>, <em>Should you require...</em>, <em>But for...</em>, and two mixed-time past-regret to present-result bridges.</p>
+              </div>
+              <div class="btn-row">
+                <span id="c2MixedCount" class="tag-pill tag-third" aria-live="polite">0 / 6 cleared</span>
+                <button type="button" id="c2MixedRetryBtn" class="btn btn-retry" hidden>Retry Missed</button>
+                <button type="button" id="c2MixedResetBtn" class="btn">Reset</button>
+                <button type="button" class="btn btn-reveal" data-reveal-target="c2MixedAllModels">👁️ Reveal Model</button>
+                <button type="button" id="copyStudyNotesC2Btn" class="btn btn-primary">Copy Study Notes</button>
+                <button type="button" id="shareResultC2Btn" class="btn">📤 Share Result</button>
+              </div>
+            </div>
+
+            <div class="blueprint-bar">
+              <span class="bp-label">C2 Blueprints</span>
+              <span class="clause-badge clause-invert">Were + S + to + verb</span>
+              <span class="clause-badge clause-third">Had it not been for + NP</span>
+              <span class="clause-badge clause-first">Should + S + bare verb</span>
+              <span class="clause-badge clause-res">But for + NP</span>
+              <span class="clause-badge clause-third">Had + S + V3 &rarr; would + verb (now)</span>
+            </div>
+
+            <div class="c2-drill-grid" id="c2MixedGrid"></div>
+
+            <div id="c2MixedAllModels" class="model-reveal" hidden>
+              <strong>All 6 C2 Inverted &amp; Mixed-Time Models:</strong><br>
+              1. <strong>Were the council to convert</strong> the dockside warehouses into studios, independent makers would return within a year.<br>
+              2. <strong>Had it not been for</strong> the harbour pilot's quick call, the ferry would have grounded on the sandbank.<br>
+              3. <strong>Should you require</strong> a revised timetable before Monday's seminar, please email the study desk directly.<br>
+              4. <strong>But for</strong> the late winter frost, the orchard would have produced its heaviest harvest in a decade.<br>
+              5. Had we invested in regional rail twenty years ago, commuters <strong>would not be spending</strong> hours in motorway queues today.<br>
+              6. If she had accepted the fellowship in Edinburgh in 2021, she <strong>would be leading</strong> the research department right now.
+            </div>
+          </section>
         </div>
       </div>
 
@@ -2299,12 +2947,34 @@
       <div role="tabpanel" id="panel-arena" aria-labelledby="tab-arena" hidden="until-found">
         <div class="panel-inner">
           <section class="card">
+            <div class="study-summary-bar" id="condSummaryBar">
+              <div class="study-summary-copy">
+                <strong>Conditionals Studio Progress &amp; Personal Best</strong>
+                <span id="condSummaryStats">0 solved this session &middot; Personal Best: 0</span>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="copyStudyNotesBtn" class="btn btn-primary">Copy Study Notes</button>
+                <button type="button" id="shareResultBtn" class="btn">📤 Share Result</button>
+              </div>
+            </div>
             <div class="card-head">
               <div>
                 <h2>Live Decision Arena</h2>
                 <p class="rubric">Read the situation, lock in which conditional fits best, build the full sentence aloud, and reveal the model to check.</p>
               </div>
-              <span id="arenaScore" class="tag-pill">0 verified</span>
+              <div class="btn-row">
+                <span id="arenaScore" class="tag-pill" aria-live="polite">0 verified</span>
+                <button type="button" id="arenaRetryBtn" class="btn btn-retry" hidden>Retry Missed</button>
+                <button type="button" id="arenaResetBtn" class="btn">Reset</button>
+              </div>
+            </div>
+            <div class="blueprint-bar">
+              <span class="bp-label">Quick Key</span>
+              <span class="clause-badge clause-if">0 Fact</span>
+              <span class="clause-badge clause-first">1 Future</span>
+              <span class="clause-badge clause-res">2 Unreal Now</span>
+              <span class="clause-badge clause-third">3 Closed Past</span>
+              <span class="clause-badge clause-invert">M Mixed / Inv Drop-If</span>
             </div>
             <div class="arena-grid" id="arenaGrid"></div>
           </section>
@@ -2400,6 +3070,12 @@
                 <td><code>If + had + V3, would + verb now</code></td>
                 <td>If I had saved last year, I would own that bike now.</td>
               </tr>
+              <tr>
+                <td><strong>C1 Inverted</strong></td>
+                <td>Formal, concise writing or diplomatic speech (drop "if")</td>
+                <td><code>Should / Were ... to / Had + S + ...</code></td>
+                <td>Had she known earlier, she would have intervened.</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -2452,9 +3128,12 @@
   </main>
 
   <footer class="footer-bar">
-    <span>GarethEnglish &middot; The Field Briefing: Conditionals Studio (FCE / CAE / IELTS / General English)</span>
+    <span>GarethEnglish &middot; The Field Briefing: Conditionals Studio (FCE / CAE / IELTS / General English) &middot; Keys: 1-4 pick &middot; Enter next/check &middot; M mute</span>
     <a href="lab.html">&larr; Back to The Study Lab</a>
   </footer>
+
+  <div id="gm-copy-toast" class="gm-toast" role="status" aria-live="polite" hidden>Result copied!</div>
+  <div id="studioLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <script>
     (() => {
@@ -2475,10 +3154,13 @@
       const copyBtnInit = document.getElementById('copyPadBtn');
       if (copyBtnInit) copyBtnInit.textContent = 'Copy Notes';
 
+      let savedSfx = true;
+      try { if (localStorage.getItem('ge-cond-sfx') === 'off') savedSfx = false; } catch {}
+
       const state = {
         student: rawStudent,
         tier: initialTier,
-        sfx: true,
+        sfx: savedSfx,
         solvedSet: new Set(),
         warmupAngle: 'always',
         warmupIdx: 0,
@@ -2488,6 +3170,8 @@
         swPreset: 'rain',
         swStop: 0,
         swFlipped: false,
+        tlMode: 'second',
+        tlInvSub: 'should',
         wireSelectedLeft: null,
         wireMatched: new Set(),
         wireSpeedTimer: null,
@@ -2498,15 +3182,68 @@
         dominoFallen: false,
         magnetLocked: false,
         clinicCleared: new Set(),
+        clinicMissed: new Set(),
+        clinicFilterMissed: false,
         wheelAngle: 0,
         wheelSpinning: false,
         dilemmaIdx: 0,
         rewindIdx: 0,
         bridgeMode: 0,
+        invSolved: new Set(),
+        invMissed: new Set(),
+        invFilterMissed: false,
+        c2Solved: new Set(),
+        c2Missed: new Set(),
+        c2FilterMissed: false,
         arenaSolved: new Set(),
+        arenaMissed: new Set(),
+        arenaFilterMissed: false,
         pinnedQuotes: [],
         customLaws: []
       };
+
+      const COND_BEST_KEY = 'gm_cond_best_v1';
+      const STUDY_DAYS_KEY = 'gm_study_days_v1';
+      function recordStudyDay() {
+        try {
+          if (/[?&]selftest=1\b/.test(location.search)) return;
+          const d = new Date();
+          const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const raw = localStorage.getItem(STUDY_DAYS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          const list = Array.isArray(parsed)
+            ? parsed.filter(item => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+            : [];
+          if (list.indexOf(today) === -1) {
+            list.push(today);
+            list.sort();
+            localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-90)));
+          }
+        } catch {}
+      }
+      let condBest = { bestSolved: 0, totalGoal: 34, bestPct: 0, c2Best: 0 };
+      try {
+        const rawBest = localStorage.getItem(COND_BEST_KEY);
+        if (rawBest) {
+          const parsed = JSON.parse(rawBest);
+          if (parsed && typeof parsed.bestSolved === 'number') {
+            condBest = Object.assign(condBest, parsed);
+          }
+        }
+      } catch {}
+
+      function saveCondBest() {
+        try {
+          localStorage.setItem(COND_BEST_KEY, JSON.stringify(condBest));
+        } catch {}
+      }
+
+      const studioLiveEl = document.getElementById('studioLive');
+      function announce(msg) {
+        if (!studioLiveEl) return;
+        studioLiveEl.textContent = '';
+        setTimeout(() => { studioLiveEl.textContent = msg; }, 20);
+      }
 
       const padKey = () => `ge_cond_v1:${state.student}:${state.tier}`;
 
@@ -2613,10 +3350,40 @@
         }
       }
 
+      function updateProgressHUD() {
+        const totalGoal = state.tier === 'full' ? 34 : 18;
+        const count = state.solvedSet.size;
+        const pct = Math.min(100, Math.round((count / totalGoal) * 100));
+        if (count > condBest.bestSolved || state.c2Solved.size > condBest.c2Best) {
+          if (count > condBest.bestSolved) {
+            condBest.bestSolved = count;
+            condBest.totalGoal = totalGoal;
+            condBest.bestPct = pct;
+          }
+          if (state.c2Solved.size > condBest.c2Best) {
+            condBest.c2Best = state.c2Solved.size;
+          }
+          condBest.updatedAt = new Date().toISOString();
+          saveCondBest();
+        }
+        const badge = document.getElementById('streakBadge');
+        if (badge) badge.textContent = `${count} solved (${pct}%)`;
+        const pbBadge = document.getElementById('personalBestBadge');
+        if (pbBadge) pbBadge.textContent = `Best: ${condBest.bestSolved}/${condBest.totalGoal || totalGoal}`;
+        const summaryStats = document.getElementById('condSummaryStats');
+        if (summaryStats) {
+          const missedTotal = state.clinicMissed.size + state.invMissed.size + state.c2Missed.size + state.arenaMissed.size;
+          summaryStats.textContent = `${count}/${totalGoal} solved (${pct}%) | C2 Drills: ${state.c2Solved.size}/6 | Missed flagged: ${missedTotal} | Personal Best: ${condBest.bestSolved}/${condBest.totalGoal || totalGoal}`;
+        }
+        const fill = document.getElementById('hudProgressFill');
+        if (fill) fill.style.width = `${pct}%`;
+      }
+
       function markSolved(id) {
         if (!state.solvedSet.has(id)) {
           state.solvedSet.add(id);
-          document.getElementById('streakBadge').textContent = `${state.solvedSet.size} solved`;
+          updateProgressHUD();
+          recordStudyDay();
         }
       }
 
@@ -2743,6 +3510,7 @@
         }
         renderArena();
         loadPad();
+        updateProgressHUD();
       }
 
       tierBtn.addEventListener('click', () => {
@@ -2750,12 +3518,21 @@
         applyTier(state.tier === 'full' ? 'core' : 'full');
       });
 
-      document.getElementById('sfxToggleBtn').addEventListener('click', (e) => {
+      const sfxToggleBtn = document.getElementById('sfxToggleBtn');
+      function syncSfxBtn() {
+        if (!sfxToggleBtn) return;
+        sfxToggleBtn.setAttribute('aria-pressed', String(state.sfx));
+        sfxToggleBtn.textContent = state.sfx ? 'Sound: On' : 'Sound: Off';
+      }
+      function toggleSfx() {
         state.sfx = !state.sfx;
-        e.currentTarget.setAttribute('aria-pressed', String(state.sfx));
-        e.currentTarget.textContent = state.sfx ? 'Sound: On' : 'Sound: Off';
+        try { localStorage.setItem('ge-cond-sfx', state.sfx ? 'on' : 'off'); } catch {}
+        syncSfxBtn();
         if (state.sfx) playSfx('click');
-      });
+        announce(state.sfx ? 'Sound effects on' : 'Sound effects muted');
+      }
+      syncSfxBtn();
+      sfxToggleBtn.addEventListener('click', toggleSfx);
 
       document.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-reveal-target]');
@@ -3088,6 +3865,223 @@
         state.swFlipped = !state.swFlipped;
         e.currentTarget.setAttribute('aria-pressed', String(state.swFlipped));
         renderSwitchboard(true);
+      });
+
+      /* =========================================
+         6B. PAST -> PRESENT -> FUTURE TIMELINE & C1 INVERSION DIAGRAM
+         ========================================= */
+      const TIMELINE_DATA = {
+        second: {
+          tag: '2nd Conditional · Unreal Now / Future',
+          tagCls: 'tag-pill tag-second',
+          arcD: 'M 330 66 Q 440 14 550 66',
+          arcColor: 'var(--second)',
+          arcDash: '7 5',
+          arcLabel: 'UNREAL PRESENT / FUTURE HYPOTHETICAL',
+          arcLabelX: 440,
+          nodes: { past: 'off', present: 'cond', future: 'res' },
+          zones: {
+            past: { cls: '', role: 'Inactive', text: 'Past Simple verb form signals unreality, not yesterday.' },
+            present: { cls: 'is-cond', role: 'Condition (If)', text: 'Imaginary condition now: If I owned that island...' },
+            future: { cls: 'is-res', role: 'Result (Would)', text: 'Hypothetical outcome now/ahead: ...I would arrive by seaplane.' }
+          },
+          blueprint: '<span class="bp-label">Blueprint</span><span class="clause-badge clause-if">If + Past Simple</span><span>,</span><span class="clause-badge clause-res">would / could / might + bare verb</span>',
+          sentence: 'If I <strong>owned</strong> that island, I <strong>would arrive</strong> by seaplane.',
+          explain: 'Both halves live in an imaginary present or future. Never place "would" inside the if-clause.',
+          contrast: '<strong>Standard vs C1 Formal:</strong> Standard: <em>If they relocated the studio, costs would drop.</em> &middot; C1 Inverted: <em><strong>Were they to relocate</strong> the studio, costs would drop.</em>'
+        },
+        third: {
+          tag: '3rd Conditional · Closed Past',
+          tagCls: 'tag-pill tag-third',
+          arcD: 'M 72 66 C 72 14, 148 14, 148 66',
+          arcColor: 'var(--third)',
+          arcDash: '',
+          arcLabel: 'CLOSED PAST LOOP (UNCHANGEABLE)',
+          arcLabelX: 165,
+          nodes: { past: 'both', present: 'off', future: 'off' },
+          zones: {
+            past: { cls: 'is-both', role: 'Condition + Result', text: 'Both halves happened (or failed to happen) in the finished past.' },
+            present: { cls: '', role: 'Closed', text: 'Today is unaffected in a pure 3rd conditional.' },
+            future: { cls: '', role: 'Closed', text: 'No future action left to take.' }
+          },
+          blueprint: '<span class="bp-label">Blueprint</span><span class="clause-badge clause-if">If + had + V3</span><span>,</span><span class="clause-badge clause-third">would / wouldn\'t have + V3</span>',
+          sentence: 'If he <strong>had checked</strong> the platform bench, he <strong>wouldn\'t have lost</strong> his briefcase.',
+          explain: 'Pure hindsight: both the missed action and its consequence are completely finished.',
+          contrast: '<strong>Standard vs C1 Formal:</strong> Standard: <em>If she had known earlier, she would have intervened.</em> &middot; C1 Inverted: <em><strong>Had she known</strong> earlier, she would have intervened.</em>'
+        },
+        mixedA: {
+          tag: 'Mixed A · Past Action -> Present Result',
+          tagCls: 'tag-pill tag-third',
+          arcD: 'M 110 66 Q 220 10 330 66',
+          arcColor: 'var(--third)',
+          arcDash: '',
+          arcLabel: 'PAST CAUSE -> PRESENT CONSEQUENCE',
+          arcLabelX: 220,
+          nodes: { past: 'cond', present: 'res', future: 'off' },
+          zones: {
+            past: { cls: 'is-cond', role: 'Condition (3rd)', text: 'Finished past decision: If I had saved money last year...' },
+            present: { cls: 'is-res', role: 'Result (2nd)', text: 'Live consequence right now: ...I would own that bike today.' },
+            future: { cls: '', role: 'Indirect', text: 'Focus stays sharply on right now ("now / today").' }
+          },
+          blueprint: '<span class="bp-label">Blueprint</span><span class="clause-badge clause-third">If + had + V3 (Past)</span><span>&rarr;</span><span class="clause-badge clause-res">would + bare verb (Now)</span>',
+          sentence: 'If I <strong>had saved</strong> last year, I <strong>would own</strong> that road bike now.',
+          explain: 'Bridges a finished past choice (3rd half) directly into a present reality (2nd half).',
+          contrast: '<strong>C1 Upgrade:</strong> Drop "if" and invert: <em><strong>Had I saved</strong> last year, I would own that road bike now.</em>'
+        },
+        mixedB: {
+          tag: 'Mixed B · Permanent Truth -> Past Result',
+          tagCls: 'tag-pill tag-second',
+          arcD: 'M 330 66 Q 220 10 110 66',
+          arcColor: 'var(--second)',
+          arcDash: '6 4',
+          arcLabel: 'PERMANENT TRAIT -> PAST ACTION',
+          arcLabelX: 220,
+          nodes: { past: 'res', present: 'cond', future: 'off' },
+          zones: {
+            past: { cls: 'is-res', role: 'Result (3rd)', text: 'Past action explained: ...she wouldn\'t have climbed that tower yesterday.' },
+            present: { cls: 'is-cond', role: 'Condition (2nd)', text: 'Permanent trait (always true): If she feared heights...' },
+            future: { cls: '', role: 'Inactive', text: 'Explains why a finished past event occurred.' }
+          },
+          blueprint: '<span class="bp-label">Blueprint</span><span class="clause-badge clause-res">If + Past Simple (Always)</span><span>&rarr;</span><span class="clause-badge clause-third">would have + V3 (Past)</span>',
+          sentence: 'If she <strong>feared</strong> heights, she <strong>wouldn\'t have climbed</strong> that tower yesterday.',
+          explain: 'Uses an ongoing character trait (2nd half) to explain a completed event in the past (3rd half).',
+          contrast: '<strong>C1 Upgrade:</strong> With "be", invert cleanly: <em><strong>Were she</strong> afraid of heights, she wouldn\'t have climbed that tower yesterday.</em>'
+        },
+        invert: {
+          should: {
+            tag: 'C1 Inverted 1st · Polite Future',
+            tagCls: 'tag-pill tag-invert',
+            arcD: 'M 330 66 Q 440 12 550 66',
+            arcColor: 'var(--invert)',
+            arcDash: '',
+            arcLabel: 'FORMAL FUTURE: SHOULD + SUBJECT + VERB',
+            arcLabelX: 440,
+            nodes: { past: 'off', present: 'inv', future: 'inv' },
+            zones: {
+              past: { cls: '', role: 'Inactive', text: 'Strictly forward-looking (1st conditional register).' },
+              present: { cls: 'is-inv', role: 'Inverted Condition', text: 'Drop "if", front "Should": Should you require assistance...' },
+              future: { cls: 'is-inv', role: 'Polite Result', text: 'Action ahead: ...please contact our desk directly.' }
+            },
+            blueprint: '<span class="bp-label">C1 Inversion</span><span class="clause-badge clause-invert">Should + Subject + bare verb</span><span>,</span><span class="clause-badge clause-first">will / imperative / modal</span>',
+            sentence: '<strong>Should you require</strong> further information, please do not hesitate to reply.',
+            explain: 'Replaces "If you happen to require..." with crisp diplomatic elegance for emails, briefings, and C1 writing.',
+            contrast: '<strong>Standard vs Inverted:</strong> <em>If any issues arise, let me know.</em> &rarr; <em><strong>Should any issues arise</strong>, let me know.</em>'
+          },
+          were: {
+            tag: 'C1 Inverted 2nd · Formal Hypothetical',
+            tagCls: 'tag-pill tag-invert',
+            arcD: 'M 330 66 Q 440 12 550 66',
+            arcColor: 'var(--invert)',
+            arcDash: '7 4',
+            arcLabel: 'UNLIKELY HYPOTHETICAL: WERE + S + TO VERB',
+            arcLabelX: 440,
+            nodes: { past: 'off', present: 'inv', future: 'inv' },
+            zones: {
+              past: { cls: '', role: 'Inactive', text: 'No past reference; signals remote present or future scenario.' },
+              present: { cls: 'is-inv', role: 'Inverted Condition', text: 'Drop "if", front "Were": Were they to relocate...' },
+              future: { cls: 'is-inv', role: 'Result (Would)', text: 'Hypothetical consequence: ...operating costs would fall.' }
+            },
+            blueprint: '<span class="bp-label">C1 Inversion</span><span class="clause-badge clause-invert">Were + Subject + to + bare verb</span><span>,</span><span class="clause-badge clause-res">would / could + bare verb</span>',
+            sentence: '<strong>Were they to</strong> expand into northern markets, turnover <strong>would rise</strong> quickly.',
+            explain: 'For action verbs, use <code>Were + Subject + to + verb</code>. With adjectives/nouns, use <code>Were I in your position...</code> (no "to").',
+            contrast: '<strong>Standard vs Inverted:</strong> <em>If the council cut funding, libraries would close.</em> &rarr; <em><strong>Were the council to cut</strong> funding, libraries would close.</em>'
+          },
+          had: {
+            tag: 'C1 Inverted 3rd · Formal Retrospect',
+            tagCls: 'tag-pill tag-invert',
+            arcD: 'M 72 66 C 72 12, 148 12, 148 66',
+            arcColor: 'var(--invert)',
+            arcDash: '',
+            arcLabel: 'CLOSED PAST INVERSION: HAD + S + V3',
+            arcLabelX: 165,
+            nodes: { past: 'inv', present: 'off', future: 'off' },
+            zones: {
+              past: { cls: 'is-inv', role: 'Inverted Past', text: 'Drop "if", front "Had": Had she known earlier...' },
+              present: { cls: '', role: 'Optional Mix', text: 'Can also bridge to now: "...she would be ready today."' },
+              future: { cls: '', role: 'Closed', text: 'High-scoring C1/C2 essay structure for historical analysis.' }
+            },
+            blueprint: '<span class="bp-label">C1 Inversion</span><span class="clause-badge clause-invert">Had + Subject + (not) + V3</span><span>,</span><span class="clause-badge clause-third">would have + V3 (or would + verb now)</span>',
+            sentence: '<strong>Had she known</strong> about the delay, she <strong>would have taken</strong> the earlier flight.',
+            explain: 'Negatives stay uncontracted after the subject: <code>Had they not acted...</code> (never <em>Hadn\'t they acted...</em>).',
+            contrast: '<strong>Standard vs Inverted:</strong> <em>If the team had not checked the figures, the audit would have failed.</em> &rarr; <em><strong>Had the team not checked</strong> the figures, the audit would have failed.</em>'
+          }
+        }
+      };
+
+      function renderTimeline() {
+        const isInv = state.tlMode === 'invert';
+        const data = isInv ? TIMELINE_DATA.invert[state.tlInvSub] : TIMELINE_DATA[state.tlMode];
+        const subbar = document.getElementById('tlInvSubbar');
+        if (subbar) subbar.hidden = !isInv;
+
+        document.querySelectorAll('#tlSwitcher .tl-tab').forEach(b => {
+          b.setAttribute('aria-pressed', String(b.dataset.tl === state.tlMode));
+        });
+        document.querySelectorAll('#tlInvSubbar .tl-sub-btn').forEach(b => {
+          b.setAttribute('aria-pressed', String(b.dataset.invSub === state.tlInvSub));
+        });
+
+        const tag = document.getElementById('tlRegisterTag');
+        tag.className = data.tagCls;
+        tag.textContent = data.tag;
+
+        const arcPath = document.getElementById('tlArcPath');
+        arcPath.setAttribute('d', data.arcD);
+        arcPath.setAttribute('stroke', data.arcColor);
+        if (data.arcDash) arcPath.setAttribute('stroke-dasharray', data.arcDash);
+        else arcPath.removeAttribute('stroke-dasharray');
+
+        const arcLabel = document.getElementById('tlArcLabel');
+        arcLabel.textContent = data.arcLabel;
+        arcLabel.setAttribute('x', String(data.arcLabelX));
+        arcLabel.setAttribute('fill', data.arcColor);
+
+        const nodeFillMap = {
+          off: { fill: 'var(--surface)', stroke: 'var(--line-strong)' },
+          cond: { fill: 'var(--zero)', stroke: 'var(--surface)' },
+          res: { fill: 'var(--second)', stroke: 'var(--surface)' },
+          both: { fill: 'var(--third)', stroke: 'var(--surface)' },
+          inv: { fill: 'var(--invert)', stroke: 'var(--surface)' }
+        };
+        [['past', 'tlNodePast'], ['present', 'tlNodePresent'], ['future', 'tlNodeFuture']].forEach(([k, id]) => {
+          const el = document.getElementById(id);
+          const style = nodeFillMap[data.nodes[k]] || nodeFillMap.off;
+          el.setAttribute('fill', style.fill);
+          el.setAttribute('stroke', style.stroke);
+        });
+
+        [['past', 'Past'], ['present', 'Present'], ['future', 'Future']].forEach(([k, Cap]) => {
+          const z = data.zones[k];
+          const box = document.getElementById(`tlZone${Cap}`);
+          box.className = `tl-zone ${z.cls}`.trim();
+          document.getElementById(`tlRole${Cap}`).textContent = z.role;
+          document.getElementById(`tlText${Cap}`).textContent = z.text;
+        });
+
+        document.getElementById('tlBlueprintBar').innerHTML = data.blueprint;
+        document.getElementById('tlSentenceMain').innerHTML = data.sentence;
+        document.getElementById('tlExplain').innerHTML = data.explain;
+        const mEl = document.getElementById('tlContrastModel');
+        mEl.innerHTML = data.contrast;
+        mEl.hidden = true;
+        const revBtn = document.querySelector('[data-reveal-target="tlContrastModel"]');
+        if (revBtn) revBtn.textContent = '👁️ Reveal Model';
+      }
+
+      document.querySelectorAll('#tlSwitcher .tl-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playSfx('detent');
+          state.tlMode = btn.dataset.tl;
+          renderTimeline();
+        });
+      });
+
+      document.querySelectorAll('#tlInvSubbar .tl-sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playSfx('click');
+          state.tlInvSub = btn.dataset.invSub;
+          renderTimeline();
+        });
       });
 
       /* =========================================
@@ -3661,12 +4655,41 @@
         ]}
       ];
 
+      function syncClinicUI() {
+        document.getElementById('clinicCount').textContent = `${state.clinicCleared.size} / ${CLINIC_ITEMS.length} cleared`;
+        const retryBtn = document.getElementById('clinicRetryBtn');
+        if (retryBtn) {
+          if (state.clinicMissed.size > 0) {
+            retryBtn.hidden = false;
+            retryBtn.classList.toggle('is-filtering', state.clinicFilterMissed);
+            retryBtn.textContent = state.clinicFilterMissed
+              ? 'Show All 6 Cases'
+              : `Retry Missed (${state.clinicMissed.size})`;
+          } else {
+            state.clinicFilterMissed = false;
+            retryBtn.hidden = true;
+            retryBtn.classList.remove('is-filtering');
+          }
+        }
+        const cards = Array.from(document.querySelectorAll('#clinicGrid .clinic-card'));
+        cards.forEach(c => {
+          const hide = state.clinicFilterMissed && !state.clinicMissed.has(c.dataset.cid);
+          c.classList.toggle('is-filtered-out', hide);
+          c.classList.remove('is-active-kbd');
+        });
+        const nextActive = cards.find(c => !c.classList.contains('is-filtered-out') && !c.classList.contains('cleared'));
+        if (nextActive) nextActive.classList.add('is-active-kbd');
+      }
+
       function buildClinic() {
         const grid = document.getElementById('clinicGrid');
         grid.innerHTML = '';
         CLINIC_ITEMS.forEach((item, idx) => {
           const card = document.createElement('div');
           card.className = 'clinic-card';
+          card.dataset.cid = item.id;
+          if (state.clinicCleared.has(item.id)) card.classList.add('cleared');
+
           const sent = document.createElement('p');
           sent.className = 'clinic-sentence';
           const numSpan = document.createElement('strong');
@@ -3674,7 +4697,8 @@
           const bugBtn = document.createElement('button');
           bugBtn.type = 'button';
           bugBtn.className = 'bug-token';
-          bugBtn.textContent = item.bug;
+          const correctOpt = item.options.find(o => o.ok);
+          bugBtn.textContent = state.clinicCleared.has(item.id) && correctOpt ? correctOpt.text : item.bug;
           sent.append(numSpan, document.createTextNode(item.before), bugBtn, document.createTextNode(item.after));
 
           const optsWrap = document.createElement('div');
@@ -3682,24 +4706,28 @@
           optsWrap.hidden = true;
           const msg = document.createElement('div');
           msg.className = 'clinic-msg';
+          msg.setAttribute('aria-live', 'polite');
 
           bugBtn.addEventListener('click', () => {
             if (state.clinicCleared.has(item.id)) return;
             playSfx('snip');
             bugBtn.classList.add('snipped');
             optsWrap.hidden = false;
+            document.querySelectorAll('#clinicGrid .clinic-card').forEach(c => c.classList.remove('is-active-kbd'));
+            card.classList.add('is-active-kbd');
           });
 
-          item.options.forEach(opt => {
+          item.options.forEach((opt, optIdx) => {
             const ob = document.createElement('button');
             ob.type = 'button';
             ob.className = 'fix-opt';
-            ob.textContent = opt.text;
+            ob.innerHTML = `<span class="kbd-cap">${optIdx + 1}</span><span>${escHtml(opt.text)}</span>`;
             ob.addEventListener('click', () => {
               if (state.clinicCleared.has(item.id)) return;
               if (opt.ok) {
                 playSfx('snap');
                 state.clinicCleared.add(item.id);
+                if (state.clinicFilterMissed) state.clinicMissed.delete(item.id);
                 bugBtn.textContent = opt.text;
                 card.classList.remove('shield-hit');
                 card.classList.add('cleared');
@@ -3707,15 +4735,17 @@
                 msg.className = 'clinic-msg ok';
                 msg.textContent = `CLEARED: ${opt.msg}`;
                 markSolved(`clinic-${item.id}`);
-                document.getElementById('clinicCount').textContent = `${state.clinicCleared.size} / ${CLINIC_ITEMS.length} cleared`;
+                syncClinicUI();
                 if (state.clinicCleared.size === CLINIC_ITEMS.length) playSfx('chime');
               } else {
                 playSfx('repel');
+                state.clinicMissed.add(item.id);
                 card.classList.remove('shield-hit');
                 void card.offsetWidth;
                 card.classList.add('shield-hit');
                 msg.className = 'clinic-msg err';
                 msg.textContent = opt.msg;
+                syncClinicUI();
               }
             });
             optsWrap.appendChild(ob);
@@ -3724,7 +4754,30 @@
           card.append(sent, optsWrap, msg);
           grid.appendChild(card);
         });
+        syncClinicUI();
       }
+
+      document.getElementById('clinicRetryBtn').addEventListener('click', () => {
+        if (state.clinicFilterMissed) {
+          state.clinicFilterMissed = false;
+          playSfx('click');
+          syncClinicUI();
+          return;
+        }
+        state.clinicFilterMissed = true;
+        state.clinicMissed.forEach(id => state.clinicCleared.delete(id));
+        playSfx('detent');
+        buildClinic();
+        announce(`Retrying ${state.clinicMissed.size} missed clinic cases`);
+      });
+
+      document.getElementById('clinicResetBtn').addEventListener('click', () => {
+        playSfx('click');
+        state.clinicCleared.clear();
+        state.clinicMissed.clear();
+        state.clinicFilterMissed = false;
+        buildClinic();
+      });
 
       /* REAL SPINNING 6-SECTOR BRASS DILEMMA WHEEL */
       const DILEMMAS = [
@@ -4025,6 +5078,311 @@
       });
 
       /* =========================================
+         10B. C1 FORMAL INVERSION WORKSHOP (SHOULD / WERE / HAD)
+         ========================================= */
+      const INV_ITEMS = [
+        {
+          id: 'inv1',
+          prompt: '______ any further documentation, please reply before Friday.',
+          hint: 'Formal 1st Conditional (future polite email)',
+          opts: ['Should you require', 'Were you require', 'Had you require', 'If should you require'],
+          ans: 0,
+          explain: '1st Conditional inversion: Should + Subject + bare infinitive (zero "if").'
+        },
+        {
+          id: 'inv2',
+          prompt: '______ the headquarters, regional staffing would drop sharply.',
+          hint: 'Formal 2nd Conditional (unlikely hypothetical)',
+          opts: ['Had they relocated', 'Were they to relocate', 'Should they to relocate', 'Were they relocating to'],
+          ans: 1,
+          explain: '2nd Conditional inversion with action verbs: Were + Subject + to-infinitive.'
+        },
+        {
+          id: 'inv3',
+          prompt: '______ about the rail strike earlier, she would have flown on Tuesday.',
+          hint: 'Formal 3rd Conditional (closed past)',
+          opts: ['Were she known', 'Should she have known', 'Had she known', 'Had she knew'],
+          ans: 2,
+          explain: '3rd Conditional inversion: Had + Subject + past participle (V3).'
+        },
+        {
+          id: 'inv4',
+          prompt: '______ the backup generator, the whole archive would be offline now.',
+          hint: 'Fixed C1 Conditional frame (without X)',
+          opts: ['Should it not for', 'Had it not for', 'Were not it for', 'Were it not for'],
+          ans: 3,
+          explain: 'Classic C1 negative inversion: "Were it not for + noun" (= If it weren\'t for...).'
+        }
+      ];
+
+      function syncInvUI() {
+        document.getElementById('invCount').textContent = `${state.invSolved.size} / ${INV_ITEMS.length} mastered`;
+        const retryBtn = document.getElementById('invRetryBtn');
+        if (retryBtn) {
+          if (state.invMissed.size > 0) {
+            retryBtn.hidden = false;
+            retryBtn.classList.toggle('is-filtering', state.invFilterMissed);
+            retryBtn.textContent = state.invFilterMissed ? 'Show All 4 Items' : `Retry Missed (${state.invMissed.size})`;
+          } else {
+            state.invFilterMissed = false;
+            retryBtn.hidden = true;
+            retryBtn.classList.remove('is-filtering');
+          }
+        }
+        const cards = Array.from(document.querySelectorAll('#invGrid .inv-card'));
+        cards.forEach(c => {
+          const hide = state.invFilterMissed && !state.invMissed.has(c.dataset.invId);
+          c.classList.toggle('is-filtered-out', hide);
+          c.classList.remove('is-active-kbd');
+        });
+        const nextActive = cards.find(c => !c.classList.contains('is-filtered-out') && !c.classList.contains('is-solved'));
+        if (nextActive) nextActive.classList.add('is-active-kbd');
+      }
+
+      function buildInversionDrill() {
+        const grid = document.getElementById('invGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        INV_ITEMS.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'inv-card';
+          card.dataset.invId = item.id;
+          if (state.invSolved.has(item.id)) card.classList.add('is-solved');
+
+          card.innerHTML = `<span class="kicker">C1 Item 0${idx + 1} &middot; ${escHtml(item.hint)}</span><p style="font-size:0.95rem; font-weight:700;">${escHtml(item.prompt)}</p><div class="inv-opts"></div><div class="clinic-msg" aria-live="polite"></div>`;
+          const optsWrap = card.querySelector('.inv-opts');
+          const msg = card.querySelector('.clinic-msg');
+          if (state.invSolved.has(item.id)) {
+            msg.className = 'clinic-msg ok';
+            msg.textContent = `SPOT ON: ${item.explain}`;
+          }
+
+          item.opts.forEach((optText, oIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'inv-opt';
+            btn.innerHTML = `<span>${escHtml(optText)}</span><span class="kbd-cap">${oIdx + 1}</span>`;
+            if (state.invSolved.has(item.id) && oIdx === item.ans) btn.classList.add('right');
+            btn.addEventListener('click', () => {
+              if (state.invSolved.has(item.id)) return;
+              if (oIdx === item.ans) {
+                playSfx('snap');
+                btn.classList.add('right');
+                card.classList.add('is-solved');
+                state.invSolved.add(item.id);
+                if (state.invFilterMissed) state.invMissed.delete(item.id);
+                msg.className = 'clinic-msg ok';
+                msg.textContent = `SPOT ON: ${item.explain}`;
+                markSolved(`inv-${item.id}`);
+                syncInvUI();
+                if (state.invSolved.size === INV_ITEMS.length) playSfx('chime');
+              } else {
+                playSfx('repel');
+                btn.classList.add('wrong');
+                state.invMissed.add(item.id);
+                msg.className = 'clinic-msg err';
+                msg.textContent = 'Check the inverted auxiliary + verb frame (drop "if").';
+                syncInvUI();
+                setTimeout(() => btn.classList.remove('wrong'), 420);
+              }
+            });
+            optsWrap.appendChild(btn);
+          });
+          grid.appendChild(card);
+        });
+        syncInvUI();
+      }
+
+      document.getElementById('invRetryBtn').addEventListener('click', () => {
+        if (state.invFilterMissed) {
+          state.invFilterMissed = false;
+          playSfx('click');
+          syncInvUI();
+          return;
+        }
+        state.invFilterMissed = true;
+        state.invMissed.forEach(id => state.invSolved.delete(id));
+        playSfx('detent');
+        buildInversionDrill();
+        announce(`Retrying ${state.invMissed.size} missed inversion items`);
+      });
+
+      document.getElementById('invResetBtn').addEventListener('click', () => {
+        playSfx('click');
+        state.invSolved.clear();
+        state.invMissed.clear();
+        state.invFilterMissed = false;
+        buildInversionDrill();
+      });
+
+      /* =========================================
+         10C. 6 C2 INVERTED CONDITIONAL & MIXED-TIME DRILLS
+         ========================================= */
+      const C2_MIXED_DRILLS = [
+        {
+          id: 'c2d1',
+          tag: 'C2 Inverted 2nd · Were the council to...',
+          prompt: '______ the dockside warehouses into studios, independent makers would return within a year.',
+          opts: ['Were the council to convert', 'Were the council converting to', 'Had the council to convert'],
+          ans: 0,
+          model: 'Were the council to convert the dockside warehouses into studios, independent makers would return within a year.',
+          explain: 'Formal 2nd inversion for action verbs: Were + Subject + to + bare infinitive (never add "if").'
+        },
+        {
+          id: 'c2d2',
+          tag: 'C2 Inverted 3rd · Had it not been for...',
+          prompt: '______ the harbour pilot\'s quick call, the ferry would have grounded on the sandbank.',
+          opts: ['Hadn\'t it been for', 'Had it not been for', 'Were it not been for'],
+          ans: 1,
+          model: 'Had it not been for the harbour pilot\'s quick call, the ferry would have grounded on the sandbank.',
+          explain: 'Always keep "not" uncontracted after the subject in inverted conditionals (never "Hadn\'t it been for").'
+        },
+        {
+          id: 'c2d3',
+          tag: 'C2 Inverted 1st · Should you require...',
+          prompt: '______ a revised timetable before Monday\'s seminar, please email the study desk directly.',
+          opts: ['Should you to require', 'If should you require', 'Should you require'],
+          ans: 2,
+          model: 'Should you require a revised timetable before Monday\'s seminar, please email the study desk directly.',
+          explain: 'Polite formal 1st inversion: Should + Subject + bare infinitive, dropping "if" completely.'
+        },
+        {
+          id: 'c2d4',
+          tag: 'C2 Compact Nominal · But for...',
+          prompt: '______ the late winter frost, the orchard would have produced its heaviest harvest in a decade.',
+          opts: ['But for', 'But without', 'Except for had'],
+          ans: 0,
+          model: 'But for the late winter frost, the orchard would have produced its heaviest harvest in a decade.',
+          explain: '"But for + noun phrase" replaces "If it hadn\'t been for..." in crisp C2 writing and speaking.'
+        },
+        {
+          id: 'c2d5',
+          tag: 'Mixed-Time Regret -> Present Result (1)',
+          prompt: 'Had we invested in regional rail twenty years ago, commuters ______ hours in motorway queues today.',
+          opts: ['would not have spent', 'would not be spending', 'will not spend'],
+          ans: 1,
+          model: 'Had we invested in regional rail twenty years ago, commuters would not be spending hours in motorway queues today.',
+          explain: 'Inverted past cause ("Had we invested") linked to an ongoing present consequence ("would not be spending ... today").'
+        },
+        {
+          id: 'c2d6',
+          tag: 'Mixed-Time Regret -> Present Result (2)',
+          prompt: 'If she had accepted the fellowship in Edinburgh in 2021, she ______ the research department right now.',
+          opts: ['would have led', 'had led', 'would be leading'],
+          ans: 2,
+          model: 'If she had accepted the fellowship in Edinburgh in 2021, she would be leading the research department right now.',
+          explain: 'Finished past decision ("had accepted") bridging straight into a live present reality ("would be leading ... right now").'
+        }
+      ];
+
+      function syncC2MixedUI() {
+        const countEl = document.getElementById('c2MixedCount');
+        if (countEl) countEl.textContent = `${state.c2Solved.size} / ${C2_MIXED_DRILLS.length} cleared`;
+        const retryBtn = document.getElementById('c2MixedRetryBtn');
+        if (retryBtn) {
+          if (state.c2Missed.size > 0) {
+            retryBtn.hidden = false;
+            retryBtn.classList.toggle('is-filtering', state.c2FilterMissed);
+            retryBtn.textContent = state.c2FilterMissed ? 'Show All 6 Drills' : `Retry Missed (${state.c2Missed.size})`;
+          } else {
+            state.c2FilterMissed = false;
+            retryBtn.hidden = true;
+            retryBtn.classList.remove('is-filtering');
+          }
+        }
+        const cards = Array.from(document.querySelectorAll('#c2MixedGrid .c2-drill-card'));
+        cards.forEach(c => {
+          const hide = state.c2FilterMissed && !state.c2Missed.has(c.dataset.c2Id);
+          c.classList.toggle('is-filtered-out', hide);
+        });
+        updateProgressHUD();
+      }
+
+      function buildC2MixedDrills() {
+        const grid = document.getElementById('c2MixedGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        C2_MIXED_DRILLS.forEach((item, idx) => {
+          const card = document.createElement('article');
+          card.className = 'c2-drill-card';
+          card.dataset.c2Id = item.id;
+          if (state.c2Solved.has(item.id)) card.classList.add('is-solved');
+          const revealId = `c2-reveal-${item.id}`;
+          card.innerHTML = `
+            <span class="kicker">Drill 0${idx + 1} &middot; ${escHtml(item.tag)}</span>
+            <p style="font-size:0.95rem; font-weight:700;">${escHtml(item.prompt)}</p>
+            <div class="c2-drill-opts"></div>
+            <div class="clinic-msg" aria-live="polite"></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-reveal" data-reveal-target="${revealId}">👁️ Reveal Model</button>
+            </div>
+            <div id="${revealId}" class="model-reveal" hidden><strong>C2 Model:</strong> "${escHtml(item.model)}"<br><small>${escHtml(item.explain)}</small></div>
+          `;
+          const optsWrap = card.querySelector('.c2-drill-opts');
+          const msg = card.querySelector('.clinic-msg');
+          if (state.c2Solved.has(item.id)) {
+            msg.className = 'clinic-msg ok';
+            msg.textContent = `CLEARED: ${item.explain}`;
+          }
+          item.opts.forEach((optText, oIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'c2-opt-btn';
+            btn.innerHTML = `<span>${escHtml(optText)}</span><span class="kbd-cap">${String.fromCharCode(65 + oIdx)}</span>`;
+            if (state.c2Solved.has(item.id) && oIdx === item.ans) btn.classList.add('right');
+            btn.addEventListener('click', () => {
+              if (state.c2Solved.has(item.id)) return;
+              if (oIdx === item.ans) {
+                playSfx('snap');
+                btn.classList.add('right');
+                card.classList.add('is-solved');
+                state.c2Solved.add(item.id);
+                if (state.c2FilterMissed) state.c2Missed.delete(item.id);
+                msg.className = 'clinic-msg ok';
+                msg.textContent = `CLEARED: ${item.explain}`;
+                markSolved(`c2-${item.id}`);
+                syncC2MixedUI();
+                if (state.c2Solved.size === C2_MIXED_DRILLS.length) playSfx('chime');
+              } else {
+                playSfx('repel');
+                btn.classList.add('wrong');
+                state.c2Missed.add(item.id);
+                msg.className = 'clinic-msg err';
+                msg.textContent = 'Check the inversion frame or time anchor ("today" / "right now" signals a present result).';
+                syncC2MixedUI();
+                setTimeout(() => btn.classList.remove('wrong'), 420);
+              }
+            });
+            optsWrap.appendChild(btn);
+          });
+          grid.appendChild(card);
+        });
+        syncC2MixedUI();
+      }
+
+      document.getElementById('c2MixedRetryBtn').addEventListener('click', () => {
+        if (state.c2FilterMissed) {
+          state.c2FilterMissed = false;
+          playSfx('click');
+          syncC2MixedUI();
+          return;
+        }
+        state.c2FilterMissed = true;
+        state.c2Missed.forEach(id => state.c2Solved.delete(id));
+        playSfx('detent');
+        buildC2MixedDrills();
+        announce(`Retrying ${state.c2Missed.size} missed C2 drills`);
+      });
+
+      document.getElementById('c2MixedResetBtn').addEventListener('click', () => {
+        playSfx('click');
+        state.c2Solved.clear();
+        state.c2Missed.clear();
+        state.c2FilterMissed = false;
+        buildC2MixedDrills();
+      });
+
+      /* =========================================
          11. STAGE 06: ARENA & HOMEWORK PAD
          ========================================= */
       const ARENA_ITEMS = [
@@ -4035,39 +5393,72 @@
         { id: 'a5', tier: 'core', scene: 'Warning a friend holding a steaming mug near your keyboard.', ans: '1', model: 'If you knock that mug over, you are going to ruin my keyboard!' },
         { id: 'a6', tier: 'core', scene: 'Giving advice to a friend about signing a tricky phone contract.', ans: '2', model: 'If I were you, I would read the cancellation clause before signing.' },
         { id: 'a7', tier: 'full', scene: 'You left your concert tickets on the kitchen table yesterday.', ans: '3', model: 'If I had checked my bag before leaving, I wouldn\'t have missed the opening band.' },
-        { id: 'a8', tier: 'full', scene: 'You did not save money last year, so you still cannot afford that road bike today.', ans: 'M', model: 'If I had saved last year, I would own that bike now.' }
+        { id: 'a8', tier: 'full', scene: 'You did not save money last year, so you still cannot afford that road bike today.', ans: 'M', model: 'If I had saved last year, I would own that bike now.' },
+        { id: 'a9', tier: 'full', scene: 'Formal board email: politely invite questions without using the word "if".', ans: 'I', model: 'Should you require any further details, please contact our office directly.' },
+        { id: 'a10', tier: 'full', scene: 'Formal C1 essay retrospect: the committee missed the warning sign in 2019 (drop "if").', ans: 'I', model: 'Had the committee heeded the warning in 2019, the shortage would have been avoided.' }
       ];
+
+      function syncArenaUI() {
+        const visibleCount = ARENA_ITEMS.filter(item => state.tier === 'full' || item.tier === 'core').length;
+        document.getElementById('arenaScore').textContent = `${state.arenaSolved.size} / ${visibleCount} verified`;
+        const retryBtn = document.getElementById('arenaRetryBtn');
+        if (retryBtn) {
+          if (state.arenaMissed.size > 0) {
+            retryBtn.hidden = false;
+            retryBtn.classList.toggle('is-filtering', state.arenaFilterMissed);
+            retryBtn.textContent = state.arenaFilterMissed ? 'Show All Cases' : `Retry Missed (${state.arenaMissed.size})`;
+          } else {
+            state.arenaFilterMissed = false;
+            retryBtn.hidden = true;
+            retryBtn.classList.remove('is-filtering');
+          }
+        }
+        const cards = Array.from(document.querySelectorAll('#arenaGrid .arena-card'));
+        cards.forEach(c => {
+          const hide = state.arenaFilterMissed && !state.arenaMissed.has(c.dataset.aid);
+          c.classList.toggle('is-filtered-out', hide);
+          c.classList.remove('is-active-kbd');
+        });
+        const nextActive = cards.find(c => !c.classList.contains('is-filtered-out') && !state.arenaSolved.has(c.dataset.aid));
+        if (nextActive) nextActive.classList.add('is-active-kbd');
+      }
 
       function renderArena() {
         const grid = document.getElementById('arenaGrid');
         grid.innerHTML = '';
         const visible = ARENA_ITEMS.filter(item => state.tier === 'full' || item.tier === 'core');
         const choiceList = state.tier === 'full'
-          ? [{ code: '0', label: '0 Zero' }, { code: '1', label: '1 First' }, { code: '2', label: '2 Second' }, { code: '3', label: '3 Third' }, { code: 'M', label: 'Mixed' }]
-          : [{ code: '0', label: '0 Zero' }, { code: '1', label: '1 First' }, { code: '2', label: '2 Second' }];
+          ? [{ code: '0', label: '0 Zero', k: '1' }, { code: '1', label: '1 First', k: '2' }, { code: '2', label: '2 Second', k: '3' }, { code: '3', label: '3 Third', k: '4' }, { code: 'M', label: 'Mixed', k: '5' }, { code: 'I', label: 'C1 Inv', k: '6' }]
+          : [{ code: '0', label: '0 Zero', k: '1' }, { code: '1', label: '1 First', k: '2' }, { code: '2', label: '2 Second', k: '3' }];
 
         visible.forEach((item, idx) => {
           const card = document.createElement('div');
           card.className = 'arena-card';
+          card.dataset.aid = item.id;
           const modelId = `arena-model-${item.id}`;
-          card.innerHTML = `<span class="kicker">Case 0${idx + 1}</span><p style="font-size:0.95rem; font-weight:600;">${item.scene}</p><div class="arena-choices"></div><div class="btn-row"><button type="button" class="btn btn-reveal" data-reveal-target="${modelId}">👁️ Reveal Model</button></div><div id="${modelId}" class="model-reveal" hidden><strong>Model:</strong> "${item.model}"</div>`;
+          const numStr = String(idx + 1).padStart(2, '0');
+          card.innerHTML = `<span class="kicker">Case ${numStr}</span><p style="font-size:0.95rem; font-weight:600;">${escHtml(item.scene)}</p><div class="arena-choices"></div><div class="btn-row"><button type="button" class="btn btn-reveal" data-reveal-target="${modelId}">👁️ Reveal Model</button></div><div id="${modelId}" class="model-reveal" hidden><strong>Model:</strong> "${escHtml(item.model)}"</div>`;
           const choicesWrap = card.querySelector('.arena-choices');
           choiceList.forEach(ch => {
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'arena-pill';
-            b.textContent = ch.label;
+            b.dataset.code = ch.code;
+            b.innerHTML = `<span class="kbd-cap">${ch.k}</span><span>${ch.label}</span>`;
             if (state.arenaSolved.has(item.id) && ch.code === item.ans) b.classList.add('right');
             b.addEventListener('click', () => {
               if (ch.code === item.ans) {
                 playSfx('snap');
                 b.classList.add('right');
                 state.arenaSolved.add(item.id);
+                if (state.arenaFilterMissed) state.arenaMissed.delete(item.id);
                 markSolved(`arena-${item.id}`);
-                document.getElementById('arenaScore').textContent = `${state.arenaSolved.size} verified`;
+                syncArenaUI();
               } else {
                 playSfx('repel');
                 b.classList.add('wrong');
+                state.arenaMissed.add(item.id);
+                syncArenaUI();
                 setTimeout(() => b.classList.remove('wrong'), 400);
               }
             });
@@ -4075,8 +5466,103 @@
           });
           grid.appendChild(card);
         });
-        document.getElementById('arenaScore').textContent = `${state.arenaSolved.size} verified`;
+        syncArenaUI();
       }
+
+      document.getElementById('arenaRetryBtn').addEventListener('click', () => {
+        if (state.arenaFilterMissed) {
+          state.arenaFilterMissed = false;
+          playSfx('click');
+          syncArenaUI();
+          return;
+        }
+        state.arenaFilterMissed = true;
+        state.arenaMissed.forEach(id => state.arenaSolved.delete(id));
+        playSfx('detent');
+        renderArena();
+        announce(`Retrying ${state.arenaMissed.size} missed arena cases`);
+      });
+
+      document.getElementById('arenaResetBtn').addEventListener('click', () => {
+        playSfx('click');
+        state.arenaSolved.clear();
+        state.arenaMissed.clear();
+        state.arenaFilterMissed = false;
+        renderArena();
+      });
+
+      /* =========================================
+         11B. STUDIO KEYBOARD SHORTCUTS (1-4, Enter, M)
+         ========================================= */
+      document.addEventListener('keydown', (e) => {
+        const activeEl = document.activeElement;
+        const tag = activeEl ? activeEl.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleSfx();
+          return;
+        }
+
+        const activeTab = allTabs.find(t => t.getAttribute('aria-selected') === 'true');
+        const panelId = activeTab ? activeTab.dataset.panel : '';
+
+        if (panelId === 'panel-warmup') {
+          const angles = ['always', 'tonight', 'whatif'];
+          if (e.key >= '1' && e.key <= '3') {
+            e.preventDefault();
+            const btn = document.querySelector(`[data-angle="${angles[Number(e.key) - 1]}"]`);
+            if (btn) btn.click();
+          } else if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+            e.preventDefault();
+            document.getElementById('nextWarmupBtn').click();
+          }
+        } else if (panelId === 'panel-switchboard') {
+          if (e.key >= '1' && e.key <= '4') {
+            e.preventDefault();
+            state.swStop = Number(e.key) - 1;
+            playSfx('detent');
+            renderSwitchboard(true);
+          } else if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+            e.preventDefault();
+            document.getElementById('flipClausesBtn').click();
+          }
+        } else if (panelId === 'panel-second') {
+          const activeCard = document.querySelector('#clinicGrid .clinic-card.is-active-kbd');
+          if (!activeCard) return;
+          const optsWrap = activeCard.querySelector('.fix-options');
+          if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+            if (optsWrap && optsWrap.hidden) {
+              e.preventDefault();
+              const bugBtn = activeCard.querySelector('.bug-token');
+              if (bugBtn) bugBtn.click();
+            }
+          } else if (e.key >= '1' && e.key <= '3' && optsWrap && !optsWrap.hidden) {
+            const btn = optsWrap.querySelectorAll('.fix-opt')[Number(e.key) - 1];
+            if (btn) { e.preventDefault(); btn.click(); }
+          }
+        } else if (panelId === 'panel-third') {
+          const activeCard = document.querySelector('#invGrid .inv-card.is-active-kbd');
+          if (e.key >= '1' && e.key <= '4' && activeCard) {
+            const btn = activeCard.querySelectorAll('.inv-opt')[Number(e.key) - 1];
+            if (btn) { e.preventDefault(); btn.click(); }
+          } else if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+            e.preventDefault();
+            document.getElementById('checkRewindBtn').click();
+          }
+        } else if (panelId === 'panel-arena') {
+          const activeCard = document.querySelector('#arenaGrid .arena-card.is-active-kbd');
+          if (!activeCard) return;
+          if (e.key >= '1' && e.key <= '6') {
+            const btn = activeCard.querySelectorAll('.arena-pill')[Number(e.key) - 1];
+            if (btn) { e.preventDefault(); btn.click(); }
+          } else if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+            const rev = activeCard.querySelector('[data-reveal-target]');
+            if (rev) { e.preventDefault(); rev.click(); }
+          }
+        }
+      });
 
       const padFields = {
         zero: document.getElementById('padZero'),
@@ -4134,7 +5620,153 @@
 
       Object.values(padFields).forEach(f => f.addEventListener('input', savePad));
 
-      document.getElementById('copyPadBtn').addEventListener('click', async (e) => {
+      let condToastTimer = null;
+      function showCondToast(msg) {
+        const toast = document.getElementById('gm-copy-toast');
+        if (!toast) return;
+        toast.textContent = msg || 'Copied!';
+        toast.hidden = false;
+        clearTimeout(condToastTimer);
+        condToastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
+      }
+
+      function copyWithFallback(text, btn, resetLabel, toastMsg) {
+        const cleanText = String(text || '').replace(/\u2014/g, ': ');
+        const done = () => {
+          btn.textContent = toastMsg === 'Result copied!' ? '✓ Result copied!' : 'Copied!';
+          showCondToast(toastMsg || 'Copied!');
+          announce(toastMsg === 'Result copied!' ? 'Result card copied to clipboard.' : 'Study notes copied to clipboard.');
+          setTimeout(() => { btn.textContent = resetLabel; }, 2000);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(cleanText).then(done).catch(() => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = cleanText;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.left = '-9999px';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+              done();
+            } catch {
+              btn.textContent = 'Select & Copy Manually';
+              setTimeout(() => { btn.textContent = resetLabel; }, 1800);
+            }
+          });
+        } else {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = cleanText;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          } catch {
+            btn.textContent = 'Select & Copy Manually';
+            setTimeout(() => { btn.textContent = resetLabel; }, 1800);
+          }
+        }
+      }
+
+      function buildCondShareResult() {
+        const totalGoal = state.tier === 'full' ? 34 : 18;
+        const count = state.solvedSet.size;
+        const pct = Math.min(100, Math.round((count / totalGoal) * 100));
+        const lines = [
+          'GarethEnglish.com | Conditionals Studio (B2 to C2 Inversion Lab)',
+          `Session: ${count}/${totalGoal} solved (${pct}%) · C2 Inverted Drills: ${state.c2Solved.size}/${C2_MIXED_DRILLS.length} cleared`,
+          `Personal Best: ${condBest.bestSolved}/${condBest.totalGoal || totalGoal} (C2 Best: ${condBest.c2Best}/${C2_MIXED_DRILLS.length})`,
+          'https://garethenglish.com/conditionals-studio.html'
+        ];
+        return lines.join('\n').replace(/\u2014/g, ': ');
+      }
+
+      function buildCondStudyNotes() {
+        const totalGoal = state.tier === 'full' ? 34 : 18;
+        const lines = [
+          'GarethEnglish Conditionals Studio: Study Notes',
+          `Progress: ${state.solvedSet.size}/${totalGoal} solved | Personal Best: ${condBest.bestSolved}/${condBest.totalGoal || totalGoal}`,
+          `C2 Inverted & Mixed-Time Drills: ${state.c2Solved.size}/${C2_MIXED_DRILLS.length} cleared`,
+          ''
+        ];
+
+        const missedLines = [];
+        CLINIC_ITEMS.forEach(item => {
+          if (state.clinicMissed.has(item.id)) {
+            const okOpt = item.options.find(o => o.ok);
+            missedLines.push(`- Would-Guard Clinic: ${item.before}${okOpt ? okOpt.text : ''}${item.after}`);
+          }
+        });
+        INV_ITEMS.forEach(item => {
+          if (state.invMissed.has(item.id)) {
+            missedLines.push(`- C1 Inversion: ${item.prompt.replace('______', item.opts[item.ans])}`);
+          }
+        });
+        C2_MIXED_DRILLS.forEach(item => {
+          if (state.c2Missed.has(item.id)) {
+            missedLines.push(`- ${item.tag}: ${item.model}`);
+          }
+        });
+        ARENA_ITEMS.forEach(item => {
+          if (state.arenaMissed.has(item.id)) {
+            missedLines.push(`- Decision Arena (${item.ans}): ${item.model}`);
+          }
+        });
+
+        if (missedLines.length) {
+          lines.push('Missed Items & Target Models:');
+          lines.push(...missedLines);
+          lines.push('');
+        } else {
+          lines.push('Missed Items: None flagged this session.');
+          lines.push('');
+        }
+
+        lines.push('Target C1/C2 Conditional Blueprints:');
+        lines.push('- Formal 1st Inversion: Should you require..., please contact...');
+        lines.push('- Formal 2nd Inversion: Were the council to convert..., local makers would...');
+        lines.push('- Formal 3rd Inversion: Had it not been for..., ...would have + V3');
+        lines.push('- Compact Nominal: But for + noun phrase, ...would have + V3');
+        lines.push('- Mixed Past -> Present: Had + S + V3, S + would (not) be + -ing today');
+
+        const padLines = [];
+        if (padFields.zero.value.trim()) padLines.push(`00 Zero: ${padFields.zero.value.trim()}`);
+        if (padFields.first.value.trim()) padLines.push(`01 First: ${padFields.first.value.trim()}`);
+        if (padFields.second.value.trim()) padLines.push(`02 Second: ${padFields.second.value.trim()}`);
+        if (state.tier === 'full' && padFields.third.value.trim()) padLines.push(`03 Third/Mixed: ${padFields.third.value.trim()}`);
+        if (state.pinnedQuotes.length) padLines.push(`Pinned Warm-Up: ${state.pinnedQuotes.join(' | ')}`);
+        if (padLines.length) {
+          lines.push('');
+          lines.push('Personal Studio Drafts:');
+          lines.push(...padLines);
+        }
+        return lines.join('\n');
+      }
+
+      [document.getElementById('copyStudyNotesBtn'), document.getElementById('copyStudyNotesC2Btn')].forEach(btn => {
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          playSfx('snap');
+          copyWithFallback(buildCondStudyNotes(), btn, 'Copy Study Notes', 'Copied!');
+        });
+      });
+
+      [document.getElementById('shareResultBtn'), document.getElementById('shareResultC2Btn')].forEach(btn => {
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          playSfx('snap');
+          copyWithFallback(buildCondShareResult(), btn, '📤 Share Result', 'Result copied!');
+        });
+      });
+
+      document.getElementById('copyPadBtn').addEventListener('click', (e) => {
         playSfx('snap');
         const btn = e.currentTarget;
         const lines = [
@@ -4146,15 +5778,7 @@
         if (state.tier === 'full') lines.push(`03 Third / Mixed: ${padFields.third.value.trim() || '(none)'}`);
         if (state.pinnedQuotes.length) lines.push(`Warm-Up Quotes: ${state.pinnedQuotes.join(' | ')}`);
         if (state.dominoChain.length) lines.push(`Domino Chain (${DOMINO_STARTS[state.dominoTrig].trigger}): ${state.dominoChain.join(' -> ')}`);
-        const resetLabel = 'Copy Notes';
-        try {
-          await navigator.clipboard.writeText(lines.join('\n'));
-          btn.textContent = 'Copied!';
-          setTimeout(() => { btn.textContent = resetLabel; }, 1600);
-        } catch {
-          btn.textContent = 'Select & Copy Manually';
-          setTimeout(() => { btn.textContent = resetLabel; }, 1800);
-        }
+        copyWithFallback(lines.join('\n'), btn, 'Copy Notes');
       });
 
       document.getElementById('clearPadBtn').addEventListener('click', () => {
@@ -4171,6 +5795,7 @@
       renderWarmup(false);
       updateClockUI();
       renderSwitchboard(true);
+      renderTimeline();
       buildWireBoard();
       positionFader(0);
       renderDominoes();
@@ -4179,7 +5804,10 @@
       buildRewindSteps();
       renderRewind();
       renderBridge();
+      buildInversionDrill();
+      buildC2MixedDrills();
       applyTier(state.tier);
+      updateProgressHUD();
       selectTab(document.getElementById('tab-warmup'));
     })();
   </script>

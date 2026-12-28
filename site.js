@@ -13,6 +13,9 @@
         const iconClose = document.getElementById('menu-icon-close');
         const MENU_OPEN_SVG = '<svg id="menu-icon-open" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>';
         const MENU_CLOSE_SVG = '<svg id="menu-icon-close" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+        const getMenuFocusables = () => [btn, ...menu.querySelectorAll('a[href], button:not([disabled])')]
+            .filter((el) => el && !el.hasAttribute('hidden') && !el.closest('[hidden]'));
+
         const setOpen = (open, moveFocus = false) => {
             menu.classList.toggle('hidden', !open);
             menu.setAttribute('aria-hidden', String(!open));
@@ -26,7 +29,7 @@
             }
             if (open && moveFocus) {
                 const firstLink = menu.querySelector('a[href], button:not([disabled])');
-                if (firstLink) {
+                if (firstLink && typeof firstLink.focus === 'function') {
                     requestAnimationFrame(() => firstLink.focus());
                 }
             }
@@ -37,13 +40,22 @@
             setOpen(willOpen, true);
         });
         menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+        document.addEventListener('click', (e) => {
+            if (menu.classList.contains('hidden')) return;
+            const target = e.target;
+            if (target && !menu.contains(target) && !btn.contains(target)) {
+                setOpen(false);
+            }
+        });
         document.addEventListener('keydown', (e) => {
             if (menu.classList.contains('hidden')) return;
-            if (e.key === 'Escape') {
+            if (e.key === 'Escape' || e.key === 'Esc') {
+                e.preventDefault();
                 setOpen(false);
-                btn.focus();
+                if (typeof btn.focus === 'function') btn.focus();
             } else if (e.key === 'Tab') {
-                const focusables = [btn, ...menu.querySelectorAll('a[href], button:not([disabled])')];
+                const focusables = getMenuFocusables();
+                if (!focusables.length) return;
                 const first = focusables[0];
                 const last = focusables[focusables.length - 1];
                 if (e.shiftKey && document.activeElement === first) {
@@ -55,8 +67,41 @@
                 }
             }
         });
-        window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+        const desktopMq = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 1024px)') : null;
+        if (desktopMq) {
+            const handleDesktopMq = (e) => { if (e.matches) setOpen(false); };
+            if (typeof desktopMq.addEventListener === 'function') {
+                desktopMq.addEventListener('change', handleDesktopMq);
+            } else if (typeof desktopMq.addListener === 'function') {
+                desktopMq.addListener(handleDesktopMq);
+            }
+        }
     }
+
+    /* ---------- Skip-Link Focus Management (ensures <main> receives focus cleanly) ---------- */
+    const focusSkipTarget = (skipLink) => {
+        if (!skipLink) return;
+        const rawHref = skipLink.getAttribute('href') || '';
+        const targetId = rawHref.startsWith('#') ? rawHref.slice(1) : '';
+        const target = (targetId && document.getElementById(targetId)) || document.querySelector('main');
+        if (!target) return;
+        if (!target.hasAttribute('tabindex')) {
+            target.setAttribute('tabindex', '-1');
+        }
+        const applyFocus = () => {
+            try {
+                target.focus({ preventScroll: false });
+            } catch (_) {
+                if (typeof target.focus === 'function') target.focus();
+            }
+        };
+        applyFocus();
+        requestAnimationFrame(applyFocus);
+    };
+
+    document.querySelectorAll('a.skip-link[href^="#"], a.lab-skip-link[href^="#"]').forEach((skipLink) => {
+        skipLink.addEventListener('click', () => focusSkipTarget(skipLink));
+    });
 
     /* ---------- Click-to-Load Vimeo Video Facade (Zero Cookie / Fast LCP) ---------- */
     const videoFacadeBtn = document.getElementById('video-facade-btn');
@@ -107,7 +152,7 @@
 
     if (isHomePage) {
         document.addEventListener('click', (e) => {
-            const link = e.target.closest('a[href^="#"]');
+            const link = e.target && typeof e.target.closest === 'function' ? e.target.closest('a[href^="#"]') : null;
             if (!link) return;
             const href = link.getAttribute('href');
             if (href && LEGACY_HASH_MAP[href] && !document.getElementById(href.slice(1))) {
@@ -115,7 +160,7 @@
                 if (mappedTarget) {
                     e.preventDefault();
                     mappedTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    history.pushState(null, '', href);
+                    try { history.pushState(null, '', href); } catch (_) {}
                 }
             }
         });
@@ -159,7 +204,9 @@
         }, 150);
 
         // Clean up the URL query parameter while preserving hash
-        window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+        try {
+            window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+        } catch (_) {}
     }
 
     if (urlParams.get('subscribed') === 'true') {
@@ -199,7 +246,9 @@
 
         // Clean up the URL after DOMContentLoaded so other scripts (e.g. lab.js) can read ?subscribed=true first
         const cleanSubscribedUrl = () => {
-            window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+            try {
+                window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+            } catch (_) {}
         };
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => setTimeout(cleanSubscribedUrl, 0), { once: true });
@@ -684,7 +733,7 @@
             const enquiryCard = document.getElementById('enquiry-card');
             if (enquiryCard) {
                 e.preventDefault();
-                history.replaceState(null, '', '?support=billing#enquiry-card');
+                try { history.replaceState(null, '', '?support=billing#enquiry-card'); } catch (_) {}
                 applyBillingSupportPrefill();
             }
         });

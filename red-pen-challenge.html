@@ -126,8 +126,304 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%23161614'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Georgia,serif'%20font-size='20'%20font-weight='500'%20text-anchor='middle'%20fill='%23faf8f4'%3EG%3C/text%3E%3C/svg%3E" />
   <link rel="preload" href="assets/fonts/eb-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/cash-sans-500-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="style.min.css?v=15" />
-  <link rel="stylesheet" href="assets/css/red-pen-challenge.css?v=2" />
+  <link rel="stylesheet" href="style.min.css?v=16" />
+  <link rel="stylesheet" href="assets/css/red-pen-challenge.min.css?v=1" />
+  <style>
+    /* Pass-2: the hidden attribute always wins over component display rules */
+    [hidden] {
+      display: none !important;
+    }
+    #rp-arena-section,
+    #rp-verdict-section {
+      scroll-margin-top: 84px;
+    }
+    /* Wave 2 Archival Proof-Sheet Polish, Live Progress, Streak & A11y */
+    .rp-progress-rail {
+      height: 5px;
+      width: 100%;
+      background: #e9e3d8;
+      overflow: hidden;
+    }
+
+    .rp-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--rp-crimson) 0%, var(--rp-emerald) 100%);
+      transition: width 0.25s ease;
+    }
+
+    .rp-streak-cluster {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .rp-streak-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--rp-surface);
+      border: 1px solid var(--rp-border-strong);
+      font-family: var(--rp-font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--rp-ink-muted);
+    }
+
+    .rp-streak-badge.is-hot {
+      background: var(--rp-emerald-soft);
+      border-color: var(--rp-emerald);
+      color: var(--rp-emerald-dark);
+    }
+
+    .rp-streak-badge.is-score {
+      background: var(--rp-paper);
+      color: var(--rp-navy);
+    }
+
+    .rp-missed-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 22px;
+      background: var(--rp-amber-soft);
+      border-bottom: 1px solid var(--rp-amber-border);
+      color: #78350f;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    /* Warm Archival Proof-Sheet Surface */
+    .rp-manuscript {
+      background:
+        linear-gradient(90deg, transparent 26px, #f6b8c0 26px, #f6b8c0 27.5px, transparent 27.5px, transparent 30px, rgba(166, 50, 38, 0.22) 30px, rgba(166, 50, 38, 0.22) 31px, transparent 31px),
+        repeating-linear-gradient(180deg, transparent 0, transparent 43px, rgba(22, 22, 20, 0.045) 43px, rgba(22, 22, 20, 0.045) 44px),
+        #fffdf9;
+    }
+
+    .rp-manuscript.is-marked-clean {
+      background:
+        linear-gradient(90deg, transparent 26px, #6ee7b7 26px, #6ee7b7 27.5px, transparent 27.5px),
+        repeating-linear-gradient(180deg, transparent 0, transparent 43px, rgba(23, 89, 67, 0.05) 43px, rgba(23, 89, 67, 0.05) 44px),
+        #f6fdf9;
+    }
+
+    @media (max-width: 560px) {
+      .rp-manuscript {
+        padding: 20px 14px 18px 26px;
+        background:
+          linear-gradient(90deg, transparent 14px, #f6b8c0 14px, #f6b8c0 15.5px, transparent 15.5px),
+          repeating-linear-gradient(180deg, transparent 0, transparent 43px, rgba(22, 22, 20, 0.045) 43px, rgba(22, 22, 20, 0.045) 44px),
+          #fffdf9;
+      }
+      .rp-manuscript.is-marked-clean {
+        background:
+          linear-gradient(90deg, transparent 14px, #6ee7b7 14px, #6ee7b7 15.5px, transparent 15.5px),
+          #f6fdf9;
+      }
+    }
+
+    .rp-proof-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--rp-font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--rp-crimson-dark);
+      opacity: 0.78;
+      margin-bottom: 6px;
+    }
+
+    /* Animated Red-Ink Correction Reveals */
+    del.rp-del {
+      position: relative;
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    del.rp-del::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      top: 53%;
+      height: 2px;
+      background: var(--rp-crimson);
+      transform-origin: left center;
+      transform: scaleX(1) rotate(-1.5deg);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      del.rp-del::after {
+        animation: rpRedInkSweep 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      ins.rp-ins {
+        display: inline-block;
+        animation: rpGreenInkReveal 0.36s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .rp-streak-badge.is-hot {
+        animation: rpBadgePop 0.28s ease-out;
+      }
+      @keyframes rpRedInkSweep {
+        from { transform: scaleX(0) rotate(-1.5deg); }
+        to { transform: scaleX(1) rotate(-1.5deg); }
+      }
+      @keyframes rpGreenInkReveal {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes rpBadgePop {
+        0% { transform: scale(0.92); }
+        60% { transform: scale(1.06); }
+        100% { transform: scale(1); }
+      }
+    }
+
+    /* Keyboard Keycap Badges & Shortcut Bar */
+    .rp-kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid currentColor;
+      font-family: var(--rp-font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1.25;
+      opacity: 0.82;
+    }
+
+    .rp-kbd-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--rp-border);
+      font-size: 0.75rem;
+      color: var(--rp-ink-muted);
+    }
+
+    .rp-kbd-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .rp-kbd-strip .rp-kbd {
+      border-color: var(--rp-border-strong);
+      background: var(--rp-surface);
+      color: var(--rp-ink);
+      opacity: 1;
+    }
+
+    /* >= 44px Touch Targets & Mobile Overflow Safety */
+    .rp-mini-btn,
+    .rp-filter-chip,
+    .rp-details summary {
+      min-block-size: 44px;
+      min-inline-size: 44px;
+    }
+
+    .rp-token {
+      min-block-size: 44px;
+      min-inline-size: 44px;
+      padding: 6px 9px;
+    }
+
+    @media (min-width: 1024px) {
+      .rp-arena-head {
+        flex-wrap: nowrap;
+        gap: 10px;
+        padding: 14px 18px;
+      }
+
+      .rp-progress-wrap {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .rp-pip {
+        width: 16px;
+      }
+
+      .rp-streak-cluster {
+        flex-wrap: nowrap;
+        gap: 5px;
+      }
+
+      .rp-streak-badge {
+        padding: 3px 8px;
+        font-size: 0.69rem;
+        white-space: nowrap;
+      }
+
+      .rp-meta-pills {
+        flex-wrap: nowrap;
+        gap: 5px;
+      }
+
+      .rp-meta-pill {
+        padding: 3px 8px;
+        font-size: 0.69rem;
+        white-space: nowrap;
+      }
+    }
+
+    .rp-arena-card,
+    .rp-scorecard,
+    .rp-verdict-card,
+    .rp-section-card {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .rp-btn-amber {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: var(--rp-font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--rp-amber-soft);
+      border: 1.5px solid var(--rp-amber-border);
+      color: #78350f;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .rp-btn-amber:hover {
+      background: #fef3c7;
+      border-color: var(--rp-amber);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
 
 <body class="ed-page rp-body antialiased selection:bg-brand-100 selection:text-brand-900">
@@ -322,7 +618,7 @@
 
             <button type="button" id="rp-mode-clinic" class="rp-mode-btn" aria-pressed="false">
               <span class="rp-mode-title">Clinic Filter Mode</span>
-              <span class="rp-mode-sub">Endless 5-sentence rounds filtered by habit: typos, gerunds, articles, clauses, or lexis.</span>
+              <span class="rp-mode-sub">Endless 5-sentence rounds filtered by habit: Band 6.5 -> 8.5 frames, typos, gerunds, articles, clauses, or lexis.</span>
             </button>
           </div>
         </div>
@@ -347,7 +643,7 @@
               <span id="rp-timer-display">2:00</span>
             </div>
 
-            <button type="button" id="rp-pause-btn" class="rp-mini-btn">Start Clock</button>
+            <button type="button" id="rp-pause-btn" class="rp-mini-btn">Start Clock [4]</button>
             <button type="button" id="rp-clock-toggle-btn" class="rp-mini-btn" aria-pressed="true" hidden>2:00 Timer: On</button>
 
             <button type="button" id="rp-sound-btn" class="rp-mini-btn" aria-pressed="true">
@@ -355,7 +651,7 @@
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
               </svg>
-              <span class="rp-sound-label">Desk SFX: On</span>
+              <span class="rp-sound-label">Desk SFX: On (M)</span>
             </button>
           </div>
 
@@ -369,15 +665,30 @@
 
     <!-- 2. Interactive Red-Pen Manuscript Arena -->
     <section id="rp-arena-section" class="rp-arena-card" aria-labelledby="rp-step-counter">
+      <div class="rp-progress-rail" aria-hidden="true">
+        <div id="rp-progress-fill" class="rp-progress-fill"></div>
+      </div>
+
+      <div id="rp-missed-banner" class="rp-missed-banner" hidden>
+        <span id="rp-missed-banner-text">Debrief Loop: Replaying missed clauses.</span>
+        <button type="button" id="rp-exit-missed-btn" class="rp-mini-btn">Exit Debrief Loop</button>
+      </div>
+
       <div class="rp-arena-head">
         <div class="rp-progress-wrap">
           <h2 id="rp-step-counter" class="rp-step-counter" style="margin:0;">Sentence 1 of 5</h2>
           <div id="rp-pip-strip" class="rp-pip-strip" aria-label="Round progress"></div>
+          <div class="rp-streak-cluster">
+            <span id="rp-streak-badge" class="rp-streak-badge" aria-live="polite">Streak: 0</span>
+            <span id="rp-live-score-pill" class="rp-streak-badge is-score">Score: 0 / 5</span>
+            <span id="rp-best-pill" class="rp-streak-badge rp-best-pill">Best: None yet</span>
+          </div>
         </div>
         <div id="rp-meta-pills" class="rp-meta-pills"></div>
       </div>
 
       <div id="rp-manuscript" class="rp-manuscript">
+        <span class="rp-proof-stamp">Archival Proof Sheet &middot; Belfast Marking Desk</span>
         <div class="rp-prompt-rubric">
           <p class="rp-prompt-text">Click every faulty word to slash it with red ink, or call the sentence spotless.</p>
           <span id="rp-mark-counter" class="rp-mark-counter">0 words slashed</span>
@@ -390,6 +701,16 @@
         <p class="rp-hint-line">
           Tip: If a word is missing (such as "a", "the", or a preposition), click either word right next to the gap. Use Left/Right arrows to move across words by keyboard.
         </p>
+
+        <div class="rp-kbd-strip" aria-label="Keyboard shortcuts">
+          <span class="rp-kbd-item"><kbd class="rp-kbd">1</kbd> Clean (No Slip)</span>
+          <span class="rp-kbd-item"><kbd class="rp-kbd">2</kbd> Clear Marks</span>
+          <span class="rp-kbd-item"><kbd class="rp-kbd">3</kbd> Check / Rule Blueprint</span>
+          <span class="rp-kbd-item"><kbd class="rp-kbd">4</kbd> Clock</span>
+          <span class="rp-kbd-item"><kbd class="rp-kbd">Enter</kbd> Check / Next</span>
+          <span class="rp-kbd-item"><kbd class="rp-kbd">N</kbd> / <kbd class="rp-kbd">&rarr;</kbd> Next</span>
+          <span class="rp-kbd-item"><kbd class="rp-kbd">M</kbd> Mute SFX</span>
+        </div>
       </div>
 
       <div class="rp-action-bar">
@@ -397,19 +718,32 @@
           <button type="button" id="rp-clean-btn" class="rp-btn-emerald" aria-pressed="false">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
             <span>Sentence Is Clean (No Slip)</span>
+            <kbd class="rp-kbd" aria-hidden="true">1</kbd>
           </button>
-          <button type="button" id="rp-clear-btn" class="rp-btn-secondary">Clear Marks</button>
+          <button type="button" id="rp-clear-btn" class="rp-btn-secondary">
+            <span>Clear Marks</span>
+            <kbd class="rp-kbd" aria-hidden="true">2</kbd>
+          </button>
         </div>
 
         <div class="rp-action-group">
           <p id="rp-inline-alert" class="rp-inline-alert" hidden></p>
-          <button type="button" id="rp-check-btn" class="rp-btn-crimson" aria-disabled="true">Check My Red Pen</button>
-          <button type="button" id="rp-next-btn" class="rp-btn-primary" hidden>Next Sentence &rarr;</button>
+          <button type="button" id="rp-check-btn" class="rp-btn-crimson" aria-disabled="true">Check My Red Pen (Enter)</button>
+          <button type="button" id="rp-next-btn" class="rp-btn-primary" hidden>Next Sentence (Enter) &rarr;</button>
         </div>
       </div>
 
       <!-- Immediate Graded Feedback Drawer -->
       <div id="rp-feedback-panel" class="rp-feedback-panel" hidden></div>
+
+      <!-- Mid-Session Study Notes Quick Export -->
+      <div id="rp-mid-notes-bar" class="rp-mid-notes-bar" hidden>
+        <span id="rp-mid-notes-label" class="rp-mid-notes-label">Study notes ready (0 clauses graded)</span>
+        <div class="rp-mid-notes-actions">
+          <button type="button" id="rp-mid-copy-notes-btn" class="rp-mini-btn rp-notes-btn">Copy Study Notes</button>
+          <span id="rp-mid-notes-status" class="rp-notes-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
     </section>
 
     <!-- 3. End-of-Round Belfast-Desk Verdict Card (Container Query Host) -->
@@ -419,6 +753,7 @@
           <div>
             <span id="rp-verdict-kicker" class="rp-verdict-kicker">Belfast-Desk Verdict</span>
             <h2 id="rp-verdict-title" class="rp-verdict-title">Sharp Belfast-Desk Eye</h2>
+            <div id="rp-verdict-badges" class="rp-mastery-badges" hidden></div>
             <p id="rp-verdict-summary" class="rp-verdict-summary"></p>
           </div>
           <div id="rp-verdict-tiles" class="rp-tile-row" aria-label="Sentence-by-sentence score tiles"></div>
@@ -463,11 +798,49 @@
             <span class="copy-tip" role="status"></span>
           </span>
 
+          <span class="rp-notes-copy-wrap">
+            <button type="button" id="rp-copy-notes-btn" class="rp-btn-primary rp-notes-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              <span>Copy Study Notes</span>
+            </button>
+            <span id="rp-notes-status" class="rp-notes-status" role="status" aria-live="polite"></span>
+          </span>
+
+          <span class="rp-notes-copy-wrap">
+            <button type="button" id="rp-share-result-btn" class="rp-btn-secondary rp-notes-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+              <span>Share Result</span>
+            </button>
+            <span id="rp-share-status" class="rp-notes-status" role="status" aria-live="polite"></span>
+          </span>
+
+          <button type="button" id="rp-replay-missed-btn" class="rp-btn-amber" hidden>Replay Missed Clauses</button>
           <button type="button" id="rp-replay-btn" class="rp-btn-secondary">Play This Round Again</button>
           <button type="button" id="rp-verdict-clinic-btn" class="rp-btn-crimson">Deal Fresh Clinic Set &rarr;</button>
         </div>
 
         <pre id="verdict-copy-text" class="rp-verdict-pre" tabindex="0">Finish a 5-sentence sprint above to generate your shareable Belfast-desk verdict.</pre>
+
+        <details id="rp-notes-details" class="rp-details">
+          <summary>
+            <span>Preview Plain-Text Study Notes Sheet</span>
+            <svg class="rp-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="rp-details-body">
+            <pre id="rp-study-notes-pre" class="rp-verdict-pre" tabindex="0">Check at least one sentence above to generate your plain-text red-pen study notes.</pre>
+          </div>
+        </details>
 
         <details class="rp-details">
           <summary>
@@ -605,8 +978,8 @@
     </div>
   </footer>
 
-  <script src="site.min.js?v=14" defer></script>
+  <script src="site.min.js?v=15" defer></script>
   <script src="analytics.min.js?v=14" defer></script>
-  <script src="assets/js/red-pen-challenge.js?v=1" defer></script>
+  <script src="assets/js/red-pen-challenge.min.js?v=2" defer></script>
 </body>
 </html>

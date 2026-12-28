@@ -153,7 +153,67 @@
   <link rel="preload" href="assets/fonts/cash-sans-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="style.min.css?v=15" />
   <style>
+    html, body { overflow-x: clip; }
+    [hidden] { display: none !important; }
     :focus-visible { outline: 2px solid #0f4c75; outline-offset: 3px; }
+    .cal-choice-btn {
+      min-height: 44px;
+      padding: 0.55rem 0.95rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #161614;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .cal-choice-btn:hover { border-color: #0f4c75; background: #f0f7fc; }
+    .cal-choice-btn[aria-pressed="true"] {
+      border-color: #151614;
+      background: #151614;
+      color: #faf8f4;
+    }
+    .cal-choice-btn.cal-is-right {
+      border-color: #175943;
+      background: #eef6f2;
+      color: #0e3d2d;
+    }
+    .cal-choice-btn.cal-is-wrong {
+      border-color: #a63226;
+      background: #fcf3f1;
+      color: #a63226;
+    }
+    .cal-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.68rem 0.95rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #161614;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .cal-input:focus { border-color: #0f4c75; outline: none; }
+    .cal-feedback {
+      margin-top: 0.7rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.75rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .cal-feedback.ok {
+      background: #eef6f2;
+      border: 1px solid rgba(23, 89, 67, 0.28);
+      color: #0e3d2d;
+    }
+    .cal-feedback.err {
+      background: #fcf3f1;
+      border: 1px solid rgba(166, 50, 38, 0.25);
+      color: #8f251b;
+    }
     .cpe-stone { background-color: #faf8f4; }
     .cpe-navy-btn { background-color: #151614; color: #faf8f4; }
     .cpe-navy-btn:hover { background-color: #0f4c75; }
@@ -161,7 +221,21 @@
     details.cpe-reveal > summary { list-style: none; cursor: pointer; }
     details.cpe-reveal > summary::-webkit-details-marker { display: none; }
     details.cpe-reveal[open] .cpe-chevron { transform: rotate(180deg); }
+    details.cpe-reveal[open] > div,
+    details.cpe-reveal[open] > p { animation: cpeFadeIn 0.2s ease-out; }
     .cpe-chevron { transition: transform 0.2s ease; }
+    @keyframes cpeFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 
@@ -182,6 +256,7 @@
         <a href="cambridge-c2-cpe-tutor.html" class="ed-nav-link" aria-current="page">C2 Proficiency</a>
         <a href="/#pricing" class="ed-nav-link">Pricing</a>
         <a href="lab.html" class="ed-nav-link">Free Lab</a>
+        <a href="blog.html" class="ed-nav-link">Study Guides</a>
       </nav>
 
       <div class="hidden lg:flex items-center gap-3 shrink-0">
@@ -198,14 +273,15 @@
 
     <nav id="mobile-menu" aria-label="Mobile" aria-hidden="true" class="hidden lg:hidden px-6 pt-3 pb-6 border-b border-black/10 bg-[#faf8f4]/95 backdrop-blur-md flex flex-col gap-3 text-[#161614] font-medium shadow-xl">
       <div class="grid grid-cols-2 gap-1 py-1">
-        <a href="/#services" class="px-3 py-3 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">1-to-1 Coaching</a>
-        <a href="how-i-mark.html" class="px-3 py-3 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">How I Mark</a>
-        <a href="cambridge-c2-cpe-tutor.html" class="px-3 py-3 rounded-lg bg-[#eae4d8]/70 text-[#161614] text-sm font-bold" aria-current="page">C2 Proficiency</a>
-        <a href="/#pricing" class="px-3 py-3 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">Pricing</a>
-        <a href="lab.html" class="px-3 py-3 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">Free Lab</a>
+        <a href="/#services" class="flex items-center min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">1-to-1 Coaching</a>
+        <a href="how-i-mark.html" class="flex items-center min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">How I Mark</a>
+        <a href="cambridge-c2-cpe-tutor.html" class="flex items-center min-h-[44px] px-3 py-2.5 rounded-lg bg-[#eae4d8]/70 text-[#161614] text-sm font-bold" aria-current="page">C2 Proficiency</a>
+        <a href="/#pricing" class="flex items-center min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">Pricing</a>
+        <a href="lab.html" class="flex items-center min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">Free Lab</a>
+        <a href="blog.html" class="flex items-center min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">Study Guides</a>
       </div>
       <div class="pt-2 border-t border-black/10 flex flex-col gap-2.5">
-        <a href="#cpe-book" class="w-full text-center py-3 rounded-full bg-[#151614] hover:bg-[#0f4c75] text-[#faf8f4] font-semibold text-sm block transition">
+        <a href="#cpe-book" class="flex items-center justify-center min-h-[48px] w-full text-center py-3 rounded-full bg-[#151614] hover:bg-[#0f4c75] text-[#faf8f4] font-semibold text-sm transition">
           Free 15-min call
         </a>
       </div>
@@ -220,7 +296,7 @@
           <div class="lg:col-span-7 space-y-6">
             <!-- Mobile compact portrait + trust chip -->
             <div class="flex items-center gap-3.5 lg:hidden pb-4 border-b border-black/10">
-              <img src="gareth-portrait.webp" alt="Gareth Montgomery, Cambridge C2 Proficiency online tutor" width="767" height="1024" class="w-16 h-16 rounded-full object-cover object-top ring-1 ring-black/10 shrink-0" />
+              <img src="gareth-portrait.webp" alt="Gareth Montgomery, Cambridge C2 Proficiency online tutor" width="767" height="1024" decoding="async" class="w-16 h-16 rounded-full object-cover object-top ring-1 ring-black/10 shrink-0" />
               <div>
                 <span class="block font-display text-lg font-medium text-[#161614] leading-tight">Gareth Montgomery &middot; CELTA (2007)</span>
                 <span class="text-xs text-[#68645d]">2,190+ 1-to-1 lessons &bull; 4.9/5 (50 reviews)</span>
@@ -258,7 +334,7 @@
 
           <div class="hidden lg:block lg:col-span-5">
             <div class="relative max-w-sm ml-auto">
-              <img src="gareth-portrait.webp" alt="Gareth Montgomery, Cambridge C2 Proficiency tutor in Northern Ireland" width="767" height="1024" fetchpriority="high" class="w-full rounded-3xl object-cover shadow-lg border border-slate-200 bg-white" />
+              <img src="gareth-portrait.webp" alt="Gareth Montgomery, Cambridge C2 Proficiency tutor in Northern Ireland" width="767" height="1024" fetchpriority="high" decoding="async" class="w-full rounded-3xl object-cover shadow-lg border border-slate-200 bg-white" />
               <div class="mt-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm text-sm">
                 <p class="font-bold text-slate-900">Recent verified CPE passes</p>
                 <p class="text-slate-600 mt-0.5">Grade A (full marks in two C2 papers) and Grade B, 219 overall (230/230 in Reading &amp; Use of English).</p>
@@ -386,6 +462,106 @@
       </div>
     </section>
 
+    <!-- ================= 3B. 60-SECOND C2 PROFICIENCY CALIBRATION CHECK ================= -->
+    <section class="py-14 sm:py-18 bg-[#faf8f4] border-b border-slate-200/80 scroll-mt-24" id="cpe-calibration-check" aria-labelledby="cpe-cal-heading">
+      <div class="max-w-4xl mx-auto px-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-brand-700 mb-2">Interactive Diagnostic &bull; Instant Scoring</p>
+            <h2 id="cpe-cal-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              60-Second C2 Proficiency Calibration Check
+            </h2>
+            <p class="text-slate-600 mt-2 text-sm sm:text-base max-w-2xl">
+              Test your exact C2 reflexes across Part 1 collocations, Part 3 double-affix word formation, and Part 4 key word transformation (strictly <strong>3 to 6 words</strong>, keeping the capitalised keyword unchanged).
+            </p>
+          </div>
+          <span id="cal-score-badge" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full bg-white border border-slate-300 font-mono text-sm font-bold text-slate-900 shrink-0" aria-live="polite">
+            Score: 0 / 3
+          </span>
+        </div>
+
+        <div class="space-y-5">
+          <!-- Calibration Item 1: Part 1 Lexical Precision -->
+          <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider cpe-accent-text">Check 1 &bull; Part 1 Lexical Precision (Collocation)</span>
+              <span class="text-xs font-semibold text-slate-600">Choose 1 option</span>
+            </div>
+            <p class="text-sm sm:text-base text-slate-900 font-medium mb-4">
+              The committee&rsquo;s late U-turn <span class="font-mono text-brand-700">_____</span> serious doubt on whether the timetable could still be met.
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" role="group" aria-label="Part 1 collocation options">
+              <button type="button" class="cal-choice-btn" data-cal-q1="dropped" aria-pressed="false">A) dropped</button>
+              <button type="button" class="cal-choice-btn" data-cal-q1="cast" aria-pressed="false">B) cast</button>
+              <button type="button" class="cal-choice-btn" data-cal-q1="threw" aria-pressed="false">C) threw</button>
+              <button type="button" class="cal-choice-btn" data-cal-q1="laid" aria-pressed="false">D) laid</button>
+            </div>
+            <div id="cal-fb-1" class="cal-feedback" hidden></div>
+          </div>
+
+          <!-- Calibration Item 2: Part 3 Double-Affix Word Formation -->
+          <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider cpe-accent-text">Check 2 &bull; Part 3 Double-Affix Word Formation</span>
+              <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded bg-slate-900 text-white tracking-wider">REPAIR</span>
+            </div>
+            <p class="text-sm sm:text-base text-slate-900 font-medium mb-3">
+              Without urgent roof work, winter damp will cause <span class="font-mono text-brand-700">_____</span> damage to the historic library ceiling.
+            </p>
+            <label for="cal-q2-input" class="block text-xs font-bold text-slate-600 mb-1.5">Type one word using both a negative prefix and an adjective suffix:</label>
+            <input id="cal-q2-input" type="text" class="cal-input" autocomplete="off" spellcheck="false" placeholder="e.g. type the transformed adjective..." />
+            <div id="cal-fb-2" class="cal-feedback" hidden></div>
+          </div>
+
+          <!-- Calibration Item 3: Part 4 Key Word Transformation (strictly 3-6 words, unchanged keyword) -->
+          <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider cpe-accent-text">Check 3 &bull; Part 4 Key Word Transformation</span>
+              <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded bg-slate-900 text-white tracking-wider">POINT</span>
+            </div>
+            <p class="text-sm sm:text-base text-slate-800 mb-2">
+              1. The committee was just about to reject the draft when new figures arrived.
+            </p>
+            <p class="text-sm sm:text-base text-slate-900 font-medium mb-3">
+              2. The committee was <span class="font-mono text-brand-700">_____</span> the draft when new figures arrived.
+            </p>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label for="cal-q3-input" class="text-xs font-bold text-slate-600">Use <strong>3 to 6 words</strong>, including the unchanged word <strong>POINT</strong>:</label>
+              <span id="cal-q3-count" class="font-mono text-xs font-bold text-slate-600">0 words (target: 3 to 6)</span>
+            </div>
+            <input id="cal-q3-input" type="text" class="cal-input" autocomplete="off" spellcheck="false" placeholder="Type 3 to 6 words including POINT..." />
+            <div id="cal-fb-3" class="cal-feedback" hidden></div>
+          </div>
+        </div>
+
+        <!-- Score Action Bar & Tailored Lab Links -->
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <button type="button" id="cal-check-btn" class="cpe-navy-btn min-h-[48px] px-6 py-3 rounded-full font-bold text-sm transition cursor-pointer">
+            Check My C2 Calibration
+          </button>
+          <button type="button" id="cal-reset-btn" class="min-h-[48px] px-5 py-3 rounded-full bg-white hover:bg-slate-100 border border-slate-300 text-slate-900 font-bold text-sm transition cursor-pointer">
+            Reset Check
+          </button>
+        </div>
+
+        <div id="cal-summary-box" class="mt-5 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3" hidden aria-live="polite">
+          <p id="cal-summary-verdict" class="text-sm sm:text-base font-bold text-slate-900"></p>
+          <p class="text-xs sm:text-sm text-slate-600">Open the exact free Lab desk matched to your result:</p>
+          <div class="flex flex-wrap gap-2.5">
+            <a href="cpe-lexical-precision-part1.html" class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-[#faf8f4] hover:bg-slate-100 border border-slate-300 text-sm font-bold text-slate-900 transition">
+              Part 1 Lexical Precision Lab &rarr;
+            </a>
+            <a href="factory.html" class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-[#faf8f4] hover:bg-slate-100 border border-slate-300 text-sm font-bold text-slate-900 transition">
+              Part 3 Word Factory (57 Roots) &rarr;
+            </a>
+            <a href="part4-elimination-workbench.html" class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-[#faf8f4] hover:bg-slate-100 border border-slate-300 text-sm font-bold text-slate-900 transition">
+              4-Step Part 4 Workbench &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= 4. INTERACTIVE 3-ITEM C2 PREVIEW ================= -->
     <section class="py-14 sm:py-18 bg-white border-b border-slate-200/80" id="cpe-preview">
       <div class="max-w-4xl mx-auto px-6">
@@ -481,6 +657,14 @@
               </div>
             </details>
           </div>
+        </div>
+
+        <div class="mt-7 p-5 rounded-2xl cpe-stone border border-slate-200 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-700">
+          <span class="font-bold text-slate-900">Keep drilling C2 precision free in my Study Lab:</span>
+          <a href="red-pen-speedrun.html?act=5" class="inline-flex items-center min-h-[44px] ed-link-inline">Red-Pen Speedrun: Act V C2 Precision &rarr;</a>
+          <a href="factory.html" class="inline-flex items-center min-h-[44px] ed-link-inline">Word Factory (57 Part 3 Roots) &rarr;</a>
+          <a href="reactor.html" class="inline-flex items-center min-h-[44px] ed-link-inline">Phrasal Reactor (50 C1/C2 Verbs) &rarr;</a>
+          <a href="part4-elimination-workbench.html" class="inline-flex items-center min-h-[44px] ed-link-inline">4-Step Part 4 Workbench &rarr;</a>
         </div>
       </div>
     </section>
@@ -617,20 +801,20 @@
               <div id="cal-loading-placeholder" class="p-6 text-center text-sm text-slate-600">
                 Loading live calendar slots&hellip;
                 <div class="mt-2">
-                  <a href="https://cal.com/gareth-montgomery-jgaefz/15min" target="_blank" rel="noopener noreferrer" class="font-bold text-brand-700 underline hover:text-brand-800">Open Cal.com directly &rarr;</a>
+                  <a href="https://cal.com/gareth-montgomery-jgaefz/15min" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] font-bold text-brand-700 underline hover:text-brand-800">Open Cal.com directly &rarr;</a>
                 </div>
               </div>
               <div id="my-cal-inline" class="w-full min-h-[520px] overflow-auto"></div>
             </div>
 
-            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
               <span>Times adjust automatically to your local time zone.</span>
-              <a href="https://cal.com/gareth-montgomery-jgaefz/15min" target="_blank" rel="noopener noreferrer" data-track="cpe_cal_open_direct_15" class="font-semibold text-brand-700 underline hover:text-brand-800">Open full calendar &rarr;</a>
+              <a href="https://cal.com/gareth-montgomery-jgaefz/15min" target="_blank" rel="noopener noreferrer" data-track="cpe_cal_open_direct_15" class="inline-flex items-center min-h-[44px] font-semibold text-brand-700 underline hover:text-brand-800">Open full calendar &rarr;</a>
             </div>
 
             <!-- Collapsible Manual Request Fallback -->
             <details id="cal-manual-fallback" class="mt-4 rounded-2xl bg-white border border-slate-200 p-4">
-              <summary class="cursor-pointer font-bold text-sm text-slate-800 py-1">
+              <summary class="cursor-pointer font-bold text-sm text-slate-800 inline-flex items-center min-h-[44px] py-1">
                 Can&rsquo;t see a time that fits? Request a CPE call manually
               </summary>
               <p class="text-xs sm:text-sm text-slate-600 mt-2 mb-4">
@@ -742,7 +926,7 @@
     <div class="max-w-6xl mx-auto px-6">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/10">
         <div class="md:col-span-4 space-y-3">
-          <a href="/" class="inline-flex items-center gap-2.5 text-[#faf8f4]">
+          <a href="/" class="inline-flex items-center min-h-[44px] gap-2.5 text-[#faf8f4]">
             <span class="w-8 h-8 rounded-lg bg-[#faf8f4] text-[#151614] flex items-center justify-center font-display text-lg font-medium" aria-hidden="true">G</span>
             <span class="font-display text-xl">Gareth Montgomery</span>
           </a>
@@ -750,8 +934,8 @@
             1-to-1 online IELTS, Cambridge C1/C2, and advanced spoken English coaching from Northern Ireland. 19 years teaching, 15 at Belfast Metropolitan College.
           </p>
           <div class="text-sm flex flex-wrap items-center gap-5">
-            <a href="mailto:gareth@garethenglish.com" class="text-[#faf8f4] hover:text-[#84d2b4] underline underline-offset-4 font-medium">gareth@garethenglish.com</a>
-            <a href="https://www.youtube.com/@GarethEnglishCom" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-[#dedad0] hover:text-white font-medium">
+            <a href="mailto:gareth@garethenglish.com" class="inline-flex items-center min-h-[44px] text-[#faf8f4] hover:text-[#84d2b4] underline underline-offset-4 font-medium">gareth@garethenglish.com</a>
+            <a href="https://www.youtube.com/@GarethEnglishCom" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] gap-2 text-[#dedad0] hover:text-white font-medium">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="color:#f87171;flex-shrink:0;" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
               <span>YouTube</span>
             </a>
@@ -760,33 +944,33 @@
 
         <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm text-[#b7b3a8]">
           <div>
-            <h3 class="font-mono text-[0.7rem] uppercase tracking-widest text-[#8f8b80] mb-3">Coaching</h3>
-            <ul class="space-y-2.5">
-              <li><a href="/#services" class="hover:text-[#faf8f4]">1-to-1 Coaching</a></li>
-              <li><a href="how-i-mark.html" class="hover:text-[#faf8f4]">How I Mark Writing</a></li>
-              <li><a href="cambridge-c2-cpe-tutor.html" class="text-[#faf8f4] font-semibold">Cambridge C2 (CPE)</a></li>
-              <li><a href="/#pricing" class="hover:text-[#faf8f4]">Pricing</a></li>
-              <li><a href="#cpe-book" class="hover:text-[#faf8f4]">Free 15-Min Call</a></li>
+            <h3 class="font-mono text-[0.7rem] uppercase tracking-widest text-[#8f8b80] mb-2">Coaching</h3>
+            <ul class="flex flex-col gap-0.5">
+              <li><a href="/#services" class="inline-flex items-center min-h-[44px] hover:text-[#faf8f4]">1-to-1 Coaching</a></li>
+              <li><a href="how-i-mark.html" class="inline-flex items-center min-h-[44px] hover:text-[#faf8f4]">How I Mark Writing</a></li>
+              <li><a href="cambridge-c2-cpe-tutor.html" class="inline-flex items-center min-h-[44px] text-[#faf8f4] font-semibold">Cambridge C2 (CPE)</a></li>
+              <li><a href="/#pricing" class="inline-flex items-center min-h-[44px] hover:text-[#faf8f4]">Pricing</a></li>
+              <li><a href="#cpe-book" class="inline-flex items-center min-h-[44px] hover:text-[#faf8f4]">Free 15-Min Call</a></li>
             </ul>
           </div>
 
           <div>
-            <h3 class="font-mono text-[0.7rem] uppercase tracking-widest text-[#8f8b80] mb-3">Free Resources</h3>
-            <ul class="space-y-2.5">
-              <li><a href="lab.html" class="hover:text-[#faf8f4]">Interactive Exam Lab</a></li>
-              <li><a href="blog.html" class="hover:text-[#faf8f4]">Study Guides</a></li>
-              <li><a href="cpe-speaking-studio.html" class="hover:text-[#faf8f4]">CPE Speaking Studio</a></li>
-              <li><a href="cpe-writing-part1-synthesis.html" class="hover:text-[#faf8f4]">CPE Part 1 Synthesis</a></li>
-              <li><a href="cpe-part4-top-10-patterns.html" class="hover:text-[#faf8f4]">CPE Part 4 Top 10</a></li>
+            <h3 class="font-mono text-[0.7rem] uppercase tracking-widest text-[#8f8b80] mb-2">Free Resources</h3>
+            <ul class="flex flex-col gap-0.5">
+              <li><a href="lab.html" class="inline-flex items-center min-h-[44px] hover:text-[#faf8f4]">Interactive Exam Lab</a></li>
+              <li><a href="blog.html" class="inline-flex items-center min-h-[44px] hover:text-[#faf8f4]">Study Guides</a></li>
+              <li><a href="cpe-speaking-studio.html" class="inline-flex items-center min-h-[44px] hover:text-[#faf8f4]">CPE Speaking Studio</a></li>
+              <li><a href="cpe-writing-part1-synthesis.html" class="inline-flex items-center min-h-[44px] hover:text-[#faf8f4]">CPE Part 1 Synthesis</a></li>
+              <li><a href="cpe-part4-top-10-patterns.html" class="inline-flex items-center min-h-[44px] hover:text-[#faf8f4]">CPE Part 4 Top 10</a></li>
             </ul>
           </div>
 
           <div>
-            <h3 class="font-mono text-[0.7rem] uppercase tracking-widest text-[#8f8b80] mb-3">Info &amp; Legal</h3>
-            <ul class="space-y-2.5">
-              <li><a href="/#testimonials" class="hover:text-[#faf8f4]">Student Reviews</a></li>
-              <li><a href="privacy-policy.html" class="hover:text-[#faf8f4]">Privacy Policy</a></li>
-              <li><a href="terms.html" class="hover:text-[#faf8f4]">Terms &amp; Conditions</a></li>
+            <h3 class="font-mono text-[0.7rem] uppercase tracking-widest text-[#8f8b80] mb-2">Info &amp; Legal</h3>
+            <ul class="flex flex-col gap-0.5">
+              <li><a href="/#testimonials" class="inline-flex items-center min-h-[44px] hover:text-[#faf8f4]">Student Reviews</a></li>
+              <li><a href="privacy-policy.html" class="inline-flex items-center min-h-[44px] hover:text-[#faf8f4]">Privacy Policy</a></li>
+              <li><a href="terms.html" class="inline-flex items-center min-h-[44px] hover:text-[#faf8f4]">Terms &amp; Conditions</a></li>
             </ul>
           </div>
         </div>
@@ -802,5 +986,149 @@
   <script src="site.min.js?v=14" defer></script>
   <script src="analytics.min.js?v=14" defer></script>
   <script src="dossier.min.js?v=13" defer></script>
+  <script>
+    (function () {
+      var selectedQ1 = '';
+      var q1Btns = document.querySelectorAll('[data-cal-q1]');
+      var q2Input = document.getElementById('cal-q2-input');
+      var q3Input = document.getElementById('cal-q3-input');
+      var q3Count = document.getElementById('cal-q3-count');
+      var checkBtn = document.getElementById('cal-check-btn');
+      var resetBtn = document.getElementById('cal-reset-btn');
+      var scoreBadge = document.getElementById('cal-score-badge');
+      var summaryBox = document.getElementById('cal-summary-box');
+      var summaryVerdict = document.getElementById('cal-summary-verdict');
+
+      function cleanWords(raw) {
+        return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9'\s-]/g, '').replace(/\s+/g, ' ').trim();
+      }
+
+      function countWords(raw) {
+        var norm = cleanWords(raw);
+        if (!norm) return 0;
+        return norm.split(' ').filter(Boolean).length;
+      }
+
+      function updateWordCounter() {
+        if (!q3Input || !q3Count) return;
+        var n = countWords(q3Input.value);
+        q3Count.textContent = n + (n === 1 ? ' word' : ' words') + ' (target: 3 to 6)';
+        if (n > 0 && (n < 3 || n > 6)) {
+          q3Count.style.color = '#a63226';
+        } else if (n >= 3 && n <= 6) {
+          q3Count.style.color = '#175943';
+        } else {
+          q3Count.style.color = '#475569';
+        }
+      }
+
+      q1Btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedQ1 = btn.getAttribute('data-cal-q1');
+          q1Btns.forEach(function (b) {
+            b.classList.remove('cal-is-right', 'cal-is-wrong');
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+        });
+      });
+
+      if (q3Input) {
+        q3Input.addEventListener('input', updateWordCounter);
+      }
+
+      if (checkBtn) {
+        checkBtn.addEventListener('click', function () {
+          var score = 0;
+          var missed = [];
+
+          // Item 1: cast doubt on
+          var fb1 = document.getElementById('cal-fb-1');
+          var q1Ok = selectedQ1 === 'cast';
+          q1Btns.forEach(function (b) {
+            b.classList.remove('cal-is-right', 'cal-is-wrong');
+            var val = b.getAttribute('data-cal-q1');
+            if (val === 'cast') b.classList.add('cal-is-right');
+            else if (val === selectedQ1 && !q1Ok) b.classList.add('cal-is-wrong');
+          });
+          if (q1Ok) score += 1;
+          else missed.push('Part 1 collocations');
+          if (fb1) {
+            fb1.hidden = false;
+            fb1.className = 'cal-feedback ' + (q1Ok ? 'ok' : 'err');
+            fb1.innerHTML = (q1Ok ? '<strong>Spot on:</strong> ' : '<strong>Model answer: cast.</strong> ') +
+              'In C2 Part 1, <em>cast doubt on</em> is the exact fixed collocation. Near-synonyms like <em>throw</em> or <em>drop</em> miss the lexical mark.';
+          }
+
+          // Item 2: irreparable
+          var fb2 = document.getElementById('cal-fb-2');
+          var q2Val = cleanWords(q2Input ? q2Input.value : '');
+          var q2Ok = q2Val === 'irreparable';
+          if (q2Ok) score += 1;
+          else missed.push('Part 3 double-affix morphology');
+          if (fb2) {
+            fb2.hidden = false;
+            fb2.className = 'cal-feedback ' + (q2Ok ? 'ok' : 'err');
+            fb2.innerHTML = (q2Ok ? '<strong>Spot on:</strong> ' : '<strong>Model answer: irreparable.</strong> ') +
+              'Classic C2 double affix: negative prefix <em>ir-</em> + adjective suffix <em>-able</em>, with the root spelling shift <em>repair &rarr; repar-</em>.';
+          }
+
+          // Item 3: on the point of rejecting (5 words, POINT unchanged)
+          var fb3 = document.getElementById('cal-fb-3');
+          var q3Val = cleanWords(q3Input ? q3Input.value : '');
+          var q3Tokens = q3Val ? q3Val.split(' ').filter(Boolean) : [];
+          var hasExactKey = q3Tokens.indexOf('point') !== -1;
+          var inRange = q3Tokens.length >= 3 && q3Tokens.length <= 6;
+          var q3Ok = q3Val === 'on the point of rejecting';
+          if (q3Ok) score += 1;
+          else missed.push('Part 4 key word transformations');
+          if (fb3) {
+            fb3.hidden = false;
+            fb3.className = 'cal-feedback ' + (q3Ok ? 'ok' : 'err');
+            var extraWarn = '';
+            if (!q3Ok && q3Val && !hasExactKey) {
+              extraWarn = ' Keep the key word <strong>POINT</strong> unchanged.';
+            } else if (!q3Ok && q3Val && !inRange) {
+              extraWarn = ' Watch the strict 3 to 6 word limit (you wrote ' + q3Tokens.length + ').';
+            }
+            fb3.innerHTML = (q3Ok ? '<strong>Spot on (5 words):</strong> ' : '<strong>Model answer (5 words): on the point | of rejecting.</strong> ') +
+              '1 mark for <em>on the point</em>, 1 mark for preposition <em>of</em> + gerund <em>rejecting</em>.' + extraWarn;
+          }
+
+          if (scoreBadge) {
+            scoreBadge.textContent = 'Score: ' + score + ' / 3';
+          }
+          if (summaryBox && summaryVerdict) {
+            summaryBox.hidden = false;
+            if (score === 3) {
+              summaryVerdict.textContent = '3 / 3: Strong C2 instincts across all three papers. Stress-test your speed in the full Lab desks below, or send a Part 1 synthesis essay for my £19 red-pen check.';
+            } else if (score === 2) {
+              summaryVerdict.textContent = '2 / 3: Solid C1/C2 base. Focus your next 15 minutes on ' + missed.join(' and ') + ' using the free Lab desks below.';
+            } else {
+              summaryVerdict.textContent = score + ' / 3: Good diagnostic snapshot. Start by drilling ' + missed.join(', ') + ' in the free Lab desks below before booking a call.';
+            }
+          }
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          selectedQ1 = '';
+          q1Btns.forEach(function (b) {
+            b.classList.remove('cal-is-right', 'cal-is-wrong');
+            b.setAttribute('aria-pressed', 'false');
+          });
+          if (q2Input) q2Input.value = '';
+          if (q3Input) q3Input.value = '';
+          updateWordCounter();
+          ['cal-fb-1', 'cal-fb-2', 'cal-fb-3'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) { el.hidden = true; el.innerHTML = ''; }
+          });
+          if (scoreBadge) scoreBadge.textContent = 'Score: 0 / 3';
+          if (summaryBox) summaryBox.hidden = true;
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

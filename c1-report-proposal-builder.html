@@ -75,7 +75,9 @@
   <link rel="stylesheet" href="style.min.css?v=15">
 
   <style>
-    :focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
+    html, body { max-width: 100%; overflow-x: clip; }
+    [hidden] { display: none !important; }
+    :where(a, button, summary, input, textarea, select):focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
     details > summary { cursor: pointer; list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
     .reveal-panel { display: none; }
@@ -111,6 +113,310 @@
       background-color: #0284c7 !important;
       color: #ffffff !important;
       border-color: #0284c7 !important;
+    }
+
+    /* Live C1 Target-Language & Word-Count Radar */
+    .rp-radar-bar {
+      background: #FAF8F4;
+      border: 1.5px solid #e2dfd7;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .rp-radar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rp-radar-title {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #0f2942;
+    }
+    .rp-radar-status {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .rp-radar-status.in-range {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #10b981;
+    }
+    .rp-radar-status.near-range {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+    .rp-radar-status.over-range {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #ef4444;
+    }
+    .rp-radar-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: #e9e4dc;
+      border: 1px solid #d6cfc4;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .rp-radar-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 78.57%;
+      width: 14.29%;
+      background: rgba(16, 185, 129, 0.22);
+      border-left: 1.5px dashed #10b981;
+      border-right: 1.5px dashed #10b981;
+      pointer-events: none;
+      transition: left 0.2s ease, width 0.2s ease;
+    }
+    .rp-radar-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #0284c7;
+      transition: width 0.22s ease, background-color 0.22s ease;
+    }
+    .rp-radar-fill.in-range { background: #10b981; }
+    .rp-radar-fill.near-range { background: #f59e0b; }
+    .rp-radar-fill.over-range { background: #ef4444; }
+    .rp-radar-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .rp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .rp-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .rp-chip.lit {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+    .rp-chip.lit .rp-chip-dot {
+      background: #10b981;
+    }
+    .rp-chip.warn {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+    .rp-chip.warn .rp-chip-dot {
+      background: #ef4444;
+    }
+    .rp-pb-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #10b981;
+    }
+    .rp-rhythm-strip {
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px solid #e2dfd7;
+      border-radius: 10px;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .rp-rhythm-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      margin-bottom: 6px;
+    }
+    .rp-rhythm-label {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #0f2942;
+    }
+    .rp-rhythm-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.67rem;
+      color: #64748b;
+    }
+    .rp-rhythm-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .rp-rhythm-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .rp-rhythm-dot.is-short, .rp-rhythm-bar.is-short { background: #0284c7; }
+    .rp-rhythm-dot.is-medium, .rp-rhythm-bar.is-medium { background: #10b981; }
+    .rp-rhythm-dot.is-complex, .rp-rhythm-bar.is-complex { background: #0f2942; }
+    .rp-rhythm-bars {
+      display: flex;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 15px;
+      margin-bottom: 6px;
+    }
+    .rp-rhythm-bar {
+      height: 11px;
+      border-radius: 999px;
+      min-width: 14px;
+      max-width: 100%;
+      transition: width 0.18s ease, background-color 0.18s ease;
+    }
+    .rp-rhythm-bar-empty {
+      height: 8px;
+      width: 100%;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px dashed #cbd5e1;
+    }
+    .rp-rhythm-note {
+      font-size: 0.78rem;
+      color: #475569;
+      line-height: 1.42;
+    }
+    .rp-specimen-btn.is-active {
+      background-color: #0f172a !important;
+      color: #ffffff !important;
+      border-color: #0f172a !important;
+    }
+    .gm-toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 999;
+      background: #0f172a;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.7rem 1.1rem;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+    }
+    .rp-print-sheet {
+      display: none;
+    }
+
+    @media (min-width: 1024px) {
+      header > div,
+      header nav {
+        flex-wrap: nowrap;
+      }
+      header nav a {
+        white-space: nowrap;
+      }
+    }
+
+    @media (max-width: 640px), (pointer: coarse) {
+      .choice-btn, .switcher-tab-btn, .reveal-btn, #rp-coldwrite-section button, #executive-part4-drill button, #executive-part4-drill input, header a, header nav a, footer nav a {
+        min-height: 44px;
+      }
+      header a, header nav a, footer nav a {
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      header, footer, aside, #temporal-modal-switcher, #drill-container, #executive-part4-drill, #free-redpen-check,
+      article > *:not(#rp-coldwrite-section),
+      #rp-coldwrite-section > *:not(.rp-print-sheet) {
+        display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #rp-coldwrite-section {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .rp-print-sheet {
+        display: block !important;
+        color: #111827;
+        font-size: 11pt;
+        line-height: 1.65;
+      }
+      .rp-print-sheet h3 {
+        font-size: 15pt;
+        margin-bottom: 4pt;
+        border-bottom: 1.5pt solid #0f2942;
+        padding-bottom: 6pt;
+      }
+      .rp-print-meta {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9pt;
+        color: #475569;
+        margin-bottom: 12pt;
+      }
+      .rp-print-body {
+        white-space: pre-wrap;
+        font-size: 11pt;
+      }
     }
   </style>
 </head>
@@ -339,9 +645,10 @@
 
       <!-- Score Bar -->
       <div class="not-prose my-6 p-4 rounded-xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4 border border-slate-800">
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <span class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 font-mono text-xs font-bold">LIVE SCORE</span>
           <span id="drill-score-text" class="text-sm font-bold text-slate-200">0 / 6 Classified Correctly</span>
+          <span id="rp-pb-classifier" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 font-mono text-[11px] font-bold">Best: 0 / 6</span>
         </div>
         <button type="button" id="reset-drill-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
           Reset Workout
@@ -544,9 +851,10 @@
 
         <!-- Score & Action Bar -->
         <div class="my-6 p-4 rounded-2xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4 border border-slate-800 shadow-md">
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <span class="px-3 py-1 rounded-lg bg-sky-500/20 border border-sky-400/30 text-sky-300 font-mono text-xs font-bold">PART 4 SCORE</span>
             <span id="exec-p4-score" class="text-sm font-bold text-slate-100">0 / 8 Solved (16 Marks Available)</span>
+            <span id="rp-pb-part4" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 font-mono text-[11px] font-bold">Best: 0 / 8</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="exec-p4-strike-all" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 text-xs font-bold transition cursor-pointer">
@@ -563,43 +871,99 @@
         </div>
       </section>
 
-      <!-- ================= 90-120W COLD-WRITE: RECOMMENDATIONS OR FUNDING PITCH ================= -->
+      <!-- ================= COLD-WRITE STUDIO: FULL CAE DRAFT (220-260W) OR SINGLE SECTION ================= -->
       <section id="rp-coldwrite-section" class="not-prose my-10 rounded-3xl border-2 border-sky-200 bg-white p-6 sm:p-8 shadow-sm" aria-labelledby="rp-coldwrite-heading">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
-            <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold uppercase tracking-wider mb-1">Active Production · No Dropdowns</span>
-            <h2 id="rp-coldwrite-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Cold-Write a Recommendations or Funding Pitch Section (90–120 Words)</h2>
+            <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold uppercase tracking-wider mb-1">Active Production · Auto-Saving Studio</span>
+            <h2 id="rp-coldwrite-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Draft Your C1 Report or Proposal (Cambridge 220–260w Radar)</h2>
           </div>
-          <span id="rp-cold-wc" class="text-xs font-mono font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">0 / 90–120 words</span>
+          <span id="rp-cold-wc" class="text-xs font-mono font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">0 / 220–260 words</span>
         </div>
 
         <p class="text-sm text-slate-600 leading-relaxed mb-4">
-          Choose either a <strong>Report</strong> (evaluating past findings and offering measured recommendations) or a <strong>Proposal</strong> (persuading a committee to approve a future grant). Include one concise section heading on line 1, aim for 90–120 words, and avoid inventing fake survey percentages.
+          Choose either a <strong>Report</strong> (evaluating past findings and offering measured recommendations) or a <strong>Proposal</strong> (persuading a committee to approve a future grant). Switch between a <strong>Full CAE Part 2 Draft (220–260 words)</strong> or a quick <strong>Single Section (90–120 words)</strong>, start line 1 with a concise heading, and watch the C1 grammar radar light up as you write.
         </p>
 
-        <div class="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Cold-write genre selector">
-          <button type="button" id="rp-mode-report" data-cw-mode="report" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold transition cursor-pointer">Report: Retrospective Recommendations</button>
-          <button type="button" id="rp-mode-proposal" data-cw-mode="proposal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-extrabold transition cursor-pointer">Proposal: £15,000 Funding Pitch</button>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap gap-2" role="tablist" aria-label="Cold-write genre selector">
+            <button type="button" id="rp-mode-report" data-cw-mode="report" role="tab" aria-selected="true" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold transition cursor-pointer">Report: Retrospective Recommendations</button>
+            <button type="button" id="rp-mode-proposal" data-cw-mode="proposal" role="tab" aria-selected="false" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-extrabold transition cursor-pointer">Proposal: £15,000 Funding Pitch</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5" role="group" aria-label="Target word count scope">
+            <button type="button" id="rp-len-full" data-len-mode="full" aria-pressed="true" class="px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-bold transition cursor-pointer">Full CAE (220–260w)</button>
+            <button type="button" id="rp-len-section" data-len-mode="section" aria-pressed="false" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer">1 Section (90–120w)</button>
+          </div>
         </div>
 
         <div id="rp-cold-brief" class="mb-4 p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-sky-950 leading-relaxed">
-          <strong>Report Brief:</strong> Following an autumn student survey highlighting noise on the upper reading gallery and ageing ground-floor terminals, draft your <em>Findings &amp; Recommendations</em> section (include a line-1 heading + C1 reporting quantifiers instead of fake percentages).
+          <strong>Report Brief:</strong> Following an autumn student survey highlighting noise on the upper reading gallery and ageing ground-floor terminals, draft your <em>Findings &amp; Recommendations</em> report (include a line-1 heading + C1 reporting quantifiers instead of fake percentages).
+        </div>
+
+        <!-- Auto-Updating C1 Target-Language & Word-Count Radar -->
+        <div class="rp-radar-bar" id="rp-radar-bar" aria-label="Live C1 target-language and word-count radar">
+          <div class="rp-radar-top">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <span class="rp-radar-title">C1 Structure Checklist &amp; Word-Count Radar</span>
+              <span class="rp-pb-pill" id="rp-pb-radar">Personal Best: 0/6 C1 · 0/8 Part 4</span>
+            </div>
+            <span class="rp-radar-status" id="rp-radar-status" aria-live="polite">0 words · Sweet spot 220–260</span>
+          </div>
+          <div class="rp-radar-track" role="progressbar" aria-label="Draft word count toward target range" aria-valuemin="0" aria-valuemax="260" aria-valuenow="0" id="rp-radar-progress">
+            <div class="rp-radar-zone" id="rp-radar-zone" title="Cambridge target word-count sweet spot"></div>
+            <div class="rp-radar-fill" id="rp-radar-fill"></div>
+          </div>
+          <div class="rp-rhythm-strip" id="rp-rhythm-strip" aria-label="Live sentence-length rhythm">
+            <div class="rp-rhythm-top">
+              <span class="rp-rhythm-label">Sentence Rhythm</span>
+              <span class="rp-rhythm-legend">
+                <span class="rp-rhythm-key"><span class="rp-rhythm-dot is-short" aria-hidden="true"></span>Short &le;10w</span>
+                <span class="rp-rhythm-key"><span class="rp-rhythm-dot is-medium" aria-hidden="true"></span>Med 11&ndash;22w</span>
+                <span class="rp-rhythm-key"><span class="rp-rhythm-dot is-complex" aria-hidden="true"></span>Complex 23+w</span>
+              </span>
+            </div>
+            <div class="rp-rhythm-bars" id="rp-rhythm-bars" role="img" aria-label="Sentence pacing bars">
+              <span class="rp-rhythm-bar-empty" aria-hidden="true"></span>
+            </div>
+            <div class="rp-rhythm-note" id="rp-rhythm-note" aria-live="polite">Draft a couple of sentences to see your pacing mix (short anchors, medium bridges, complex clauses).</div>
+          </div>
+          <div class="rp-radar-chips">
+            <span class="rp-chip" id="rp-chip-passive"><span class="rp-chip-dot" aria-hidden="true"></span>Passive Reporting</span>
+            <span class="rp-chip" id="rp-chip-cleft"><span class="rp-chip-dot" aria-hidden="true"></span>Cleft Sentence</span>
+            <span class="rp-chip" id="rp-chip-inversion"><span class="rp-chip-dot" aria-hidden="true"></span>Negative Inversion</span>
+            <span class="rp-chip" id="rp-chip-participle"><span class="rp-chip-dot" aria-hidden="true"></span>Participle Clause</span>
+            <span class="rp-chip" id="rp-chip-concession"><span class="rp-chip-dot" aria-hidden="true"></span>Concession</span>
+            <span class="rp-chip" id="rp-chip-subjunctive"><span class="rp-chip-dot" aria-hidden="true"></span>Subjunctive / Purpose</span>
+            <span class="rp-chip lit" id="rp-chip-cliche"><span class="rp-chip-dot" aria-hidden="true"></span>Zero Clichés</span>
+          </div>
         </div>
 
         <label for="rp-cold-input" class="sr-only">Write your C1 Report or Proposal section</label>
-        <textarea id="rp-cold-input" rows="5" placeholder="Recommendations for Upper Gallery &amp; Terminals&#10;Following the autumn undergraduate audit, widespread concern was expressed regarding..." class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white p-3.5 text-sm text-slate-900 leading-relaxed focus:outline-none focus:border-sky-600"></textarea>
+        <textarea id="rp-cold-input" rows="7" placeholder="Recommendations for Upper Gallery &amp; Terminals&#10;Following the autumn undergraduate audit, widespread concern was expressed regarding..." class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white p-3.5 text-sm text-slate-900 leading-relaxed focus:outline-none focus:border-sky-600"></textarea>
 
-        <div class="flex flex-wrap items-center gap-3 mt-3">
-          <button type="button" id="rp-cold-audit-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">Check Register &amp; Percentage Guard</button>
-          <button type="button" id="rp-copy-to-desk-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">Copy Section + Check to Gareth's Desk &darr;</button>
+        <div class="flex flex-wrap items-center gap-2.5 mt-3">
+          <button type="button" id="rp-cold-audit-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">Check Register &amp; Guard</button>
+          <button type="button" id="rp-load-model-btn" aria-pressed="false" class="rp-specimen-btn px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition cursor-pointer">&#10024; Load Band 8.5 Model</button>
+          <button type="button" id="rp-copy-clean-btn" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold transition cursor-pointer">Copy Clean Draft &amp; Notes</button>
+          <button type="button" id="rp-share-result-btn" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold transition cursor-pointer">&#128228; Share Practice</button>
+          <button type="button" id="rp-print-btn" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition cursor-pointer">Print Draft</button>
+          <button type="button" id="rp-copy-to-desk-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">Send to Gareth's Desk &darr;</button>
+          <button type="button" id="rp-clear-draft-btn" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition cursor-pointer">Clear</button>
+          <span id="rp-copy-status" class="text-xs font-mono font-bold text-emerald-700" role="status" aria-live="polite"></span>
         </div>
 
         <div id="rp-cold-diagnostics" class="mt-4 space-y-2 text-xs text-slate-700">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">Draft 90–120 words above to check line-1 heading presence, invented survey percentages, and Report vs Proposal register fit.</div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">Start drafting above to track Cambridge word-count range, line-1 heading presence, invented survey percentages, and live C1 structures.</div>
         </div>
         <p class="mt-3 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
           <strong>What browser checks cannot judge:</strong> automated rules catch percentages and surface markers, yet only a human marker can confirm mandative subjunctive inflection (<em>that the board approve</em>), audience tone, and Error-vs-Style nuance.
         </p>
+
+        <div class="rp-print-sheet" id="rp-print-sheet" aria-hidden="true">
+          <h3 id="rp-print-title">Cambridge C1 Advanced Report Draft</h3>
+          <div class="rp-print-meta" id="rp-print-meta">0 words | GarethEnglish.com</div>
+          <div class="rp-print-body" id="rp-print-body"></div>
+        </div>
       </section>
 
       <h2>Frequently Asked Questions: C1 Advanced Reports &amp; Proposals</h2>
@@ -717,6 +1081,8 @@
     </aside>
   </main>
 
+  <div id="gm-copy-toast" class="gm-toast" role="status" aria-live="polite" hidden>Copied!</div>
+
   <footer class="mb-14 sm:mb-12 border-t border-slate-200 text-slate-500 text-sm">
     <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
       <p>&copy; 2026 Gareth Montgomery</p>
@@ -736,11 +1102,99 @@
       var scoreText = document.getElementById('drill-score-text');
       var resetBtn = document.getElementById('reset-drill-btn');
 
+      var RP_PB_KEY = 'gm_c1report_best_v1';
+      var STUDY_DAYS_KEY = 'gm_study_days_v1';
+      function recordStudyDay() {
+        try {
+          if (/[?&]selftest=1\b/.test(location.search)) return;
+          var d = new Date();
+          var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          var raw = localStorage.getItem(STUDY_DAYS_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          var list = Array.isArray(parsed)
+            ? parsed.filter(function(item) { return typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item); })
+            : [];
+          if (list.indexOf(today) === -1) {
+            list.push(today);
+            list.sort();
+            localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-90)));
+          }
+        } catch (_) {}
+      }
+      var rpBest = { bestClassifier: 0, bestPart4: 0, bestRadar: 0 };
+      try {
+        var savedPb = JSON.parse(localStorage.getItem(RP_PB_KEY) || 'null');
+        if (savedPb && typeof savedPb === 'object') {
+          rpBest.bestClassifier = Math.max(0, Number(savedPb.bestClassifier) || 0);
+          rpBest.bestPart4 = Math.max(0, Number(savedPb.bestPart4) || 0);
+          rpBest.bestRadar = Math.max(0, Number(savedPb.bestRadar) || 0);
+        }
+      } catch (_) {}
+
+      function syncRpPersonalBest(clsScore, p4Score, radarScore) {
+        var changed = false;
+        if (typeof clsScore === 'number' && clsScore > rpBest.bestClassifier) { rpBest.bestClassifier = clsScore; changed = true; }
+        if (typeof p4Score === 'number' && p4Score > rpBest.bestPart4) { rpBest.bestPart4 = p4Score; changed = true; }
+        if (typeof radarScore === 'number' && radarScore > rpBest.bestRadar) { rpBest.bestRadar = radarScore; changed = true; }
+        if (changed) {
+          try {
+            localStorage.setItem(RP_PB_KEY, JSON.stringify({
+              bestClassifier: rpBest.bestClassifier,
+              bestPart4: rpBest.bestPart4,
+              bestRadar: rpBest.bestRadar,
+              updatedAt: new Date().toISOString()
+            }));
+          } catch (_) {}
+        }
+        var clsEl = document.getElementById('rp-pb-classifier');
+        var p4El = document.getElementById('rp-pb-part4');
+        var radEl = document.getElementById('rp-pb-radar');
+        if (clsEl) clsEl.textContent = 'Best: ' + rpBest.bestClassifier + ' / 6';
+        if (p4El) p4El.textContent = 'Best: ' + rpBest.bestPart4 + ' / 8';
+        if (radEl) radEl.textContent = 'Personal Best: ' + rpBest.bestRadar + '/6 C1 · ' + rpBest.bestPart4 + '/8 Part 4';
+      }
+
+      var rpToastTimer = null;
+      function showRpToast(msg) {
+        var toast = document.getElementById('gm-copy-toast');
+        if (!toast) return;
+        toast.textContent = msg || 'Copied!';
+        toast.hidden = false;
+        clearTimeout(rpToastTimer);
+        rpToastTimer = setTimeout(function() { toast.hidden = true; }, 2200);
+      }
+
+      function copyRpTextSafe(text, onDone) {
+        var clean = String(text || '').replace(/\u2014/g, ': ');
+        var fallback = function() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = clean;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (onDone) onDone();
+          } catch (_) {}
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(clean).then(function() {
+            if (onDone) onDone();
+          }).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
       function updateScore() {
         var correctCount = Object.keys(answered).filter(function(k) { return answered[k]; }).length;
         if (scoreText) {
           scoreText.textContent = correctCount + ' / ' + totalItems + ' Classified Correctly';
         }
+        syncRpPersonalBest(correctCount, undefined, undefined);
       }
 
       document.querySelectorAll('[data-item]').forEach(function(card) {
@@ -772,6 +1226,7 @@
                 ? 'this assesses an existing/past situation, so it belongs in a Report.'
                 : 'this persuades a decision-maker about a future plan, so it belongs in a Proposal.');
             }
+            recordStudyDay();
             updateScore();
           });
         });
@@ -1025,6 +1480,8 @@
         if (p4ScoreEl) {
           p4ScoreEl.textContent = count + ' / ' + EXEC_PART4_ITEMS.length + ' Solved (' + (count * 2) + ' / 16 Marks)';
         }
+        if (count > 0) recordStudyDay();
+        syncRpPersonalBest(undefined, count, undefined);
       }
 
       function renderP4Items() {
@@ -1051,7 +1508,7 @@
               '<p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Sentence 2 (Complete with 3–6 words including ' + item.keyword + '):</p>' +
               '<div class="flex flex-wrap items-center gap-2 text-sm sm:text-base text-slate-900 font-semibold bg-white p-3.5 rounded-xl border border-slate-300 mb-4">' +
                 '<span>' + item.pre + '</span>' +
-                '<input type="text" id="p4-input-' + item.id + '" data-p4-id="' + item.id + '" placeholder="3–6 words incl. ' + item.keyword + '..." class="flex-1 min-w-[210px] px-3 py-1.5 rounded-lg border border-sky-400 bg-sky-50/40 font-mono text-sm text-slate-900 focus:outline-none focus:border-sky-600" />' +
+                '<input type="text" id="p4-input-' + item.id + '" data-p4-id="' + item.id + '" placeholder="3–6 words incl. ' + item.keyword + '..." class="flex-1 min-w-[160px] w-full sm:w-auto px-3 py-2 rounded-lg border border-sky-400 bg-sky-50/40 font-mono text-sm text-slate-900 focus:outline-none focus:border-sky-600" />' +
                 '<span>' + item.post + '</span>' +
               '</div>' +
               '<div class="flex flex-wrap items-center gap-2">' +
@@ -1064,11 +1521,18 @@
           );
         }).join('');
 
-        // Bind input listeners
+        // Bind input listeners + Enter submit inside Part 4 text inputs
         p4ListEl.querySelectorAll('[data-p4-id]').forEach(function(inp) {
           inp.addEventListener('input', function() {
             var id = parseInt(inp.getAttribute('data-p4-id'), 10);
             onP4Input(id);
+          });
+          inp.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              var id = parseInt(inp.getAttribute('data-p4-id'), 10);
+              checkP4Item(id);
+            }
           });
         });
 
@@ -1218,17 +1682,214 @@
 
       renderP4Items();
 
-      // ================= COLD-WRITE SECTION + INLINE BELFAST DESK HANDOFF =================
+      // ================= COLD-WRITE STUDIO + C1 TARGET-LANGUAGE RADAR + INLINE BELFAST DESK HANDOFF =================
+      var RP_DRAFT_KEY = 'gm_c1_report_proposal_draft_v1';
       var rpMode = 'report';
+      var rpLenMode = 'full';
       var rpColdSummary = '';
       var rpModeReportBtn = document.getElementById('rp-mode-report');
       var rpModeProposalBtn = document.getElementById('rp-mode-proposal');
+      var rpLenFullBtn = document.getElementById('rp-len-full');
+      var rpLenSectionBtn = document.getElementById('rp-len-section');
       var rpColdBrief = document.getElementById('rp-cold-brief');
       var rpColdInput = document.getElementById('rp-cold-input');
       var rpColdWc = document.getElementById('rp-cold-wc');
       var rpColdDiag = document.getElementById('rp-cold-diagnostics');
       var rpAuditBtn = document.getElementById('rp-cold-audit-btn');
       var rpCopyBtn = document.getElementById('rp-copy-to-desk-btn');
+      var rpCopyCleanBtn = document.getElementById('rp-copy-clean-btn');
+      var rpPrintBtn = document.getElementById('rp-print-btn');
+      var rpClearDraftBtn = document.getElementById('rp-clear-draft-btn');
+      var rpCopyStatus = document.getElementById('rp-copy-status');
+
+      function saveRpDraft() {
+        try {
+          localStorage.setItem(RP_DRAFT_KEY, JSON.stringify({
+            mode: rpMode,
+            lenMode: rpLenMode,
+            text: rpColdInput ? rpColdInput.value : ''
+          }));
+        } catch (_) {}
+      }
+
+      var RP_CLICHE_PATTERNS = [
+        { rx: /\bevery\s+coin\s+has\s+two\s+sides\b/i, label: '"every coin has two sides"', fix: 'State the exact trade-off directly.' },
+        { rx: /\bin\s+a\s+nutshell\b/i, label: '"in a nutshell"', fix: 'Use "In summary," or "Overall," instead.' },
+        { rx: /\bnowadays\b/i, label: '"nowadays"', fix: 'Replace conversational "nowadays" with "At present," or "Over the past year,".' },
+        { rx: /\bsince\s+the\s+dawn\s+of\s+time\b/i, label: '"since the dawn of time"', fix: 'Anchor your report to the concrete institutional timeframe.' },
+        { rx: /\bdouble[-\s]+edged\s+sword\b/i, label: '"double-edged sword"', fix: 'Name the specific advantage and limitation in plain academic prose.' },
+        { rx: /\b(?:plethora|conundrum|ubiquitous|myriad)\b/i, label: 'memorised thesaurus filler', fix: 'Use plain institutional collocations ("a wide range of", "acute challenge").' },
+        { rx: /\bin\s+my\s+personal\s+opinion\b/i, label: '"in my personal opinion"', fix: 'Use depersonalised reporting ("It is strongly recommended that...").' }
+      ];
+
+      function detectRpC1Radar(raw) {
+        var text = raw || '';
+        var nonQ = text.replace(/[^.!?\n]*\?/g, ' ');
+        var clicheHits = RP_CLICHE_PATTERNS.filter(function(item) { return item.rx.test(text); });
+        return {
+          passive: /\b(?:it\s+(?:was|is|has\s+been)\s+(?:widely|commonly|frequently|generally|broadly)\s+(?:noted|reported|believed|argued|observed|acknowledged|recognised|recognized)\s+that|(?:was|were|is|are)\s+(?:widely|broadly|generally|frequently)\s+(?:praised|noted|believed|considered|reported|criticised|criticized|found|understood)\s+(?:to|for|by)|dissatisfaction\s+was\s+expressed|concern\s+was\s+expressed|consensus\s+among\s+[a-z\s]+?\s+suggests|respondents\s+reported\s+having)\b/i.test(text),
+          cleft: /\bwhat\s+(?!if\b|a\b|an\b|is\b|are\b|was\b|were\b|do\b|does\b|did\b)[a-z][a-z\s,'-]{3,55}\s+(?:is|was)\s+(?:that|to|the|a|an|[a-z]{2,})\b|\bit\s+(?:is|was)\s+(?:precisely\s+|primarily\s+|only\s+through\s+|through\s+)[a-z][a-z\s'-]{2,40}\s+(?:that|who)\b/i.test(nonQ),
+          inversion: /\b(?:not\s+only\s+(?:would|does|do|did|is|are|has|have|will|can|should)|were\s+[a-z][a-z\s]{1,30}\s+to\s+[a-z]+|should\s+(?:the\s+|this\s+|these\s+|our\s+|any\s+)?[a-z][a-z\s]{1,28}\s+(?:be|adopt|allocate|approve|implement|invest|subsidise|subsidize|decide|introduce|establish|fund)|had\s+[a-z][a-z\s]{1,25}\s+(?:not\s+)?[a-z]{3,}(?:ed|en|t)\b|on\s+no\s+account\s+(?:must|should|can)|under\s+no\s+circumstances\s+(?:must|should|can)|rarely\s+(?:has|have|does|do|did|is|are)|at\s+no\s+time\s+(?:did|has|have|was|were))\b/i.test(nonQ),
+          participle: /(?:,\s*(?:thereby|thus|hence)\s+(?!morning\b|evening\b|thing\b|building\b|meeting\b|funding\b|working\b)[a-z]{3,}ing\b|(?:^|[.!?]\s+|\n)(?:having\s+(?:been\s+)?[a-z]{3,}(?:ed|en|t)\b[^.!?\n]{2,60},|following\s+[^.!?\n]{4,},|given\s+[^.!?\n]{4,},))/i.test(text),
+          concession: /(?:^|[.!?]\s+|\n)(?:while|whereas|although|even\s+though|despite|in\s+spite\s+of)\s+[^.!?\n]{6,},\s+[a-z]|\b(?:in\s+spite\s+of|despite)\s+(?:the\s+|this\s+|these\s+|such\s+|its\s+|their\s+|record\s+|strong\s+)?[a-z]{3,}/i.test(text),
+          subjunctive: /\b(?:it\s+is\s+(?:strongly\s+|therefore\s+)?(?:recommended|imperative|vital|essential|proposed)\s+that|with\s+a\s+view\s+to\s+[a-z]{3,}ing|it\s+is\s+high\s+time\s+[a-z]+)\b/i.test(text),
+          clicheHits: clicheHits
+        };
+      }
+
+      var RP_BAND85_SPECIMENS = {
+        reportFull: [
+          'Review of Campus Study Facilities',
+          'The principal aim of this report is to evaluate current undergraduate study spaces based on feedback gathered during the autumn library audit across four faculties. Student expectations have shifted markedly over the past two academic years.',
+          'Findings on Acoustics and Equipment',
+          'While the ground-floor digital terminals were widely praised for their reliability during term time, considerable dissatisfaction was expressed regarding the absence of acoustic insulation on the upper reading gallery. Furthermore, a sizable proportion of respondents reported having queued for over twenty minutes during pre-exam weeks to secure a silent desk. Peak crowding remains severe.',
+          'Not only does persistent corridor noise disrupt sustained reading across the mezzanine, but outdated electrical sockets along the western wall also force postgraduates into noisy cafes off campus. Despite recent timetable adjustments introduced by library staff, the underlying shortfall in quiet individual seating remains unresolved across every weekday afternoon.',
+          'Recommendations for Next Term',
+          'In light of these findings, what the library urgently requires is the installation of glazed acoustic partitions along the upper gallery, thereby separating collaborative group tables from individual silent bays. Quiet desks matter most. It is strongly recommended that the estates team replace ageing desktop terminals and expand recessed power access before the spring examinations begin. Implementing these practical upgrades would swiftly restore calm, focused study conditions across the entire campus building.'
+        ].join('\n\n'),
+        reportSection: [
+          'Findings and Recommendations for Upper Gallery',
+          'While the ground-floor terminals were widely praised during the autumn audit, considerable dissatisfaction was expressed regarding persistent corridor noise on the upper reading gallery. Silent desks remain scarce. Not only does constant hallway chatter disrupt sustained reading, but worn electrical sockets also deter postgraduates from staying past five. In light of these findings, what the library urgently requires is glazed acoustic panelling along the mezzanine, thereby separating collaborative group tables from individual quiet bays. It is strongly recommended that the estates team complete these practical upgrades before the spring examinations.'
+        ].join('\n'),
+        proposalFull: [
+          'Proposal for the Estates Modernisation Grant',
+          'This proposal outlines how the municipal estates grant could best be utilised to modernise the upper reading gallery and ground-floor study terminals ahead of the next academic year. Student demand has steadily outgrown current rooms across every academic department.',
+          'Case for Targeted Investment',
+          'Although the main reading hall remains well attended throughout the semester, it has been widely noted that recurring noise complaints and outdated desktop hardware undermine independent study during peak examination periods. Quiet focus drives strong results. Were the committee to allocate capital funds toward glazed acoustic partitions on the upper balcony, disruptive corridor sound would be sharply reduced, thereby allowing undergraduates to work without constant interruption.',
+          'Not only would upgrading twenty ground-floor terminals accelerate specialist coursework across science and engineering faculties, but adding recessed desk sockets would also eliminate hazardous trailing cables along busy walkways. What the campus urgently requires is a phased installation timetable that keeps half the reading gallery open throughout the winter term.',
+          'Expected Institutional Impact',
+          'With a view to raising postgraduate retention and easing peak library queues during revision weeks, it is imperative that the board approve contractor tenders before January. Careful phasing avoids disruption. Should these sensible measures be implemented on schedule, they would deliver durable, quiet study spaces for the entire college community over the coming decade.'
+        ].join('\n\n'),
+        proposalSection: [
+          'Proposed Allocation of the Estates Grant',
+          'Although the main reading hall remains popular, it has been widely noted that persistent gallery noise undermines independent exam preparation. Quiet space matters. Were the committee to allocate capital funds toward glazed acoustic partitions on the balcony, disruptive corridor sound would fall sharply, thereby restoring calm study conditions for undergraduates. Not only would twenty refreshed terminals accelerate coursework, but recessed desk sockets would also remove trailing cables. What the campus urgently requires is phased winter installation. With a view to raising retention, it is imperative that the board approve tenders before January.'
+        ].join('\n')
+      };
+
+      var rpSavedUserDraft = null;
+      var rpModelActive = false;
+      var rpLoadModelBtn = document.getElementById('rp-load-model-btn');
+      var rpShareResultBtn = document.getElementById('rp-share-result-btn');
+
+      function getCurrentRpSpecimen() {
+        var key = rpMode === 'proposal'
+          ? (rpLenMode === 'section' ? 'proposalSection' : 'proposalFull')
+          : (rpLenMode === 'section' ? 'reportSection' : 'reportFull');
+        return RP_BAND85_SPECIMENS[key];
+      }
+
+      function syncRpModelBtn() {
+        if (!rpLoadModelBtn) return;
+        rpLoadModelBtn.setAttribute('aria-pressed', rpModelActive ? 'true' : 'false');
+        rpLoadModelBtn.classList.toggle('is-active', rpModelActive);
+        rpLoadModelBtn.textContent = rpModelActive ? '\u21BA Restore My Draft' : '\u2728 Load Band 8.5 Model';
+      }
+
+      function analyzeRpRhythm(raw) {
+        var text = String(raw || '').trim();
+        if (!text) {
+          return {
+            sentences: [],
+            note: 'Draft a couple of sentences to see your pacing mix (short anchors, medium bridges, complex clauses).'
+          };
+        }
+        var lines = text.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+        if (lines.length >= 2) {
+          lines = lines.filter(function(l, idx) {
+            var lw = l.split(/\s+/).filter(Boolean).length;
+            var isHeading = lw >= 2 && lw <= 9 && !/[.!?]$/.test(l) && idx < lines.length - 1;
+            return !isHeading;
+          });
+        }
+        var prose = lines.join(' ').replace(/\b(Mr|Mrs|Ms|Dr|Prof|St|vs|etc|Fig|No|e\.g|i\.e)\./gi, '$1\u0000');
+        var rawSents = prose.split(/(?<=[.!?])\s+/).map(function(s) { return s.replace(/\u0000/g, '.').trim(); }).filter(Boolean);
+        var sentences = rawSents
+          .map(function(s) {
+            var w = s.split(/\s+/).filter(Boolean).length;
+            var b = w <= 10 ? 'short' : (w <= 22 ? 'medium' : 'complex');
+            return { words: w, bucket: b };
+          })
+          .filter(function(s) { return s.words >= 2; });
+
+        var shortC = 0, medC = 0, compC = 0, maxCompRun = 0, curComp = 0, maxShortRun = 0, curShort = 0, maxW = 0;
+        sentences.forEach(function(s) {
+          if (s.words > maxW) maxW = s.words;
+          if (s.bucket === 'complex') { compC++; curComp++; curShort = 0; }
+          else if (s.bucket === 'short') { shortC++; curShort++; curComp = 0; }
+          else { medC++; curComp = 0; curShort = 0; }
+          if (curComp > maxCompRun) maxCompRun = curComp;
+          if (curShort > maxShortRun) maxShortRun = curShort;
+        });
+
+        var note = '';
+        if (sentences.length === 0) {
+          note = 'Draft a couple of sentences to see your pacing mix (short anchors, medium bridges, complex clauses).';
+        } else if (sentences.length === 1) {
+          var w = sentences[0].words;
+          if (w <= 10) note = 'Crisp opening (' + w + 'w): follow with a fuller clause to build momentum.';
+          else if (w <= 22) note = 'Steady opening (' + w + 'w): add your next sentence to check the pacing mix.';
+          else note = 'Long opening (' + w + 'w): balance it next with a shorter, punchier anchor.';
+        } else if (maxCompRun >= 3) {
+          note = (maxCompRun === 3 ? 'Three' : maxCompRun) + ' long sentences in a row: try splitting one for breath.';
+        } else if (maxW >= 36) {
+          note = 'One sentence stretches to ' + maxW + ' words: tighten or split it so the main verb stays plain as day.';
+        } else if (maxShortRun >= 3) {
+          note = 'Several short sentences in a row: link two with a participle or concession clause.';
+        } else if (shortC > 0 && compC > 0) {
+          note = 'Good mix of punchy anchors and complex clauses.';
+        } else if (medC > 0 && compC > 0) {
+          note = 'Steady rhythm: balanced medium sentences alongside longer C1 clauses.';
+        } else if (shortC > 0 && medC > 0) {
+          note = 'Clear, readable pace: weave in one longer complex clause where an idea needs nuance.';
+        } else if (compC === sentences.length) {
+          note = 'Two long clauses back to back: a brief anchor sentence next will steady the pace.';
+        } else if (shortC === sentences.length) {
+          note = 'Brief sentences so far: develop the next idea into a fuller C1 clause.';
+        } else {
+          note = 'Even medium pacing across ' + sentences.length + ' sentences: add a short anchor or a fuller C1 clause for variety.';
+        }
+        return { sentences: sentences, shortC: shortC, medC: medC, compC: compC, note: note };
+      }
+
+      function renderRpRhythmStrip(raw) {
+        var barsEl = document.getElementById('rp-rhythm-bars');
+        var noteEl = document.getElementById('rp-rhythm-note');
+        if (!barsEl || !noteEl) return;
+        var res = analyzeRpRhythm(raw);
+        if (!res.sentences.length) {
+          barsEl.innerHTML = '<span class="rp-rhythm-bar-empty" aria-hidden="true"></span>';
+          barsEl.setAttribute('aria-label', 'No sentences drafted yet');
+        } else {
+          barsEl.innerHTML = res.sentences.map(function(s, idx) {
+            var widthPx = Math.min(72, Math.max(14, Math.round(s.words * 2.1)));
+            var bLabel = s.bucket === 'short' ? 'Short' : (s.bucket === 'medium' ? 'Medium' : 'Complex');
+            return '<span class="rp-rhythm-bar is-' + s.bucket + '" style="width:' + widthPx + 'px" title="Sentence ' + (idx + 1) + ': ' + s.words + ' words (' + bLabel + ')"></span>';
+          }).join('');
+          barsEl.setAttribute('aria-label', res.sentences.length + ' sentences: ' + res.shortC + ' short, ' + res.medC + ' medium, ' + res.compC + ' complex');
+        }
+        noteEl.textContent = res.note;
+      }
+
+      function setRpLenMode(nextLen) {
+        rpLenMode = nextLen === 'section' ? 'section' : 'full';
+        if (rpLenFullBtn && rpLenSectionBtn) {
+          var isFull = rpLenMode === 'full';
+          rpLenFullBtn.setAttribute('aria-pressed', isFull ? 'true' : 'false');
+          rpLenSectionBtn.setAttribute('aria-pressed', isFull ? 'false' : 'true');
+          rpLenFullBtn.className = isFull
+            ? 'px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-bold transition cursor-pointer'
+            : 'px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer';
+          rpLenSectionBtn.className = !isFull
+            ? 'px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-bold transition cursor-pointer'
+            : 'px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer';
+        }
+        if (rpModelActive && rpColdInput) {
+          rpColdInput.value = getCurrentRpSpecimen();
+        } else {
+          saveRpDraft();
+        }
+        runRpcColdAudit();
+      }
 
       function setRpMode(nextMode) {
         rpMode = nextMode === 'proposal' ? 'proposal' : 'report';
@@ -1237,21 +1898,30 @@
 
         if (rpModeReportBtn && rpModeProposalBtn) {
           if (rpMode === 'report') {
+            rpModeReportBtn.setAttribute('aria-selected', 'true');
+            rpModeProposalBtn.setAttribute('aria-selected', 'false');
             rpModeReportBtn.className = 'px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold transition cursor-pointer';
             rpModeProposalBtn.className = 'px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-extrabold transition cursor-pointer';
           } else {
+            rpModeReportBtn.setAttribute('aria-selected', 'false');
+            rpModeProposalBtn.setAttribute('aria-selected', 'true');
             rpModeProposalBtn.className = 'px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold transition cursor-pointer';
             rpModeReportBtn.className = 'px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-extrabold transition cursor-pointer';
           }
         }
         if (rpColdBrief) {
           if (rpMode === 'report') {
-            rpColdBrief.innerHTML = '<strong>Report Brief:</strong> Following an autumn student survey highlighting noise on the upper reading gallery and ageing ground-floor terminals, draft your <em>Findings &amp; Recommendations</em> section (include a line-1 heading + C1 reporting quantifiers instead of fake percentages).';
+            rpColdBrief.innerHTML = '<strong>Report Brief:</strong> Following an autumn student survey highlighting noise on the upper reading gallery and ageing ground-floor terminals, draft your <em>Findings &amp; Recommendations</em> report (include a line-1 heading + C1 reporting quantifiers instead of fake percentages).';
             if (rpColdInput) rpColdInput.placeholder = 'Recommendations for Upper Gallery & Terminals\nFollowing the autumn undergraduate audit, widespread dissatisfaction was expressed regarding...';
           } else {
             rpColdBrief.innerHTML = '<strong>Proposal Brief:</strong> Persuade the Estates Committee to allocate £15,000 for acoustic glass partitions and silent study booths (include a line-1 heading + forward C1 structures such as <em>Were the committee to...</em> or <em>it is recommended that... be...</em>).';
             if (rpColdInput) rpColdInput.placeholder = 'Proposed Allocation of the Estates Grant\nWere the estates committee to allocate £15,000 toward acoustic glass partitions...';
           }
+        }
+        if (rpModelActive && rpColdInput) {
+          rpColdInput.value = getCurrentRpSpecimen();
+        } else {
+          saveRpDraft();
         }
         runRpcColdAudit();
       }
@@ -1260,21 +1930,99 @@
         if (!rpColdInput || !rpColdWc || !rpColdDiag) return '';
         var raw = rpColdInput.value.trim();
         var words = raw ? raw.split(/\s+/).filter(Boolean).length : 0;
+        var minW = rpLenMode === 'full' ? 220 : 90;
+        var maxW = rpLenMode === 'full' ? 260 : 120;
+        var scaleMax = rpLenMode === 'full' ? 280 : 140;
+        var nearW = rpLenMode === 'full' ? 180 : 70;
+        var rangeLabel = minW + '–' + maxW;
+
+        var radar = detectRpC1Radar(raw);
+        var radarKeys = ['passive', 'cleft', 'inversion', 'participle', 'concession', 'subjunctive'];
+        var radarLitCount = radarKeys.filter(function(k) { return radar[k]; }).length;
+        renderRpRhythmStrip(raw);
+        if (!rpModelActive && words >= 8) syncRpPersonalBest(undefined, undefined, radarLitCount);
+        var chipMap = {
+          'rp-chip-passive': radar.passive,
+          'rp-chip-cleft': radar.cleft,
+          'rp-chip-inversion': radar.inversion,
+          'rp-chip-participle': radar.participle,
+          'rp-chip-concession': radar.concession,
+          'rp-chip-subjunctive': radar.subjunctive
+        };
+        Object.keys(chipMap).forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.classList.toggle('lit', Boolean(chipMap[id]));
+        });
+        var clicheChipEl = document.getElementById('rp-chip-cliche');
+        if (clicheChipEl) {
+          if (radar.clicheHits.length > 0) {
+            clicheChipEl.classList.remove('lit');
+            clicheChipEl.classList.add('warn');
+            clicheChipEl.innerHTML = '<span class="rp-chip-dot" aria-hidden="true"></span>Cliché Flag (' + radar.clicheHits.length + ')';
+          } else {
+            clicheChipEl.classList.remove('warn');
+            clicheChipEl.classList.add('lit');
+            clicheChipEl.innerHTML = '<span class="rp-chip-dot" aria-hidden="true"></span>Zero Clichés';
+          }
+        }
+
+        var zoneEl = document.getElementById('rp-radar-zone');
+        var fillEl = document.getElementById('rp-radar-fill');
+        var statusEl = document.getElementById('rp-radar-status');
+        var progEl = document.getElementById('rp-radar-progress');
+        if (zoneEl) {
+          zoneEl.style.left = ((minW / scaleMax) * 100).toFixed(2) + '%';
+          zoneEl.style.width = (((maxW - minW) / scaleMax) * 100).toFixed(2) + '%';
+        }
+        var stateCls = '';
+        var radarText = words + ' words · Sweet spot ' + rangeLabel + ' · ' + radarLitCount + '/6 C1 shifts';
+        if (words >= minW && words <= maxW) {
+          stateCls = 'in-range';
+          radarText = words + ' words · Sweet spot hit (' + rangeLabel + ') · ' + radarLitCount + '/6 C1 shifts';
+        } else if (words >= nearW && words < minW) {
+          stateCls = 'near-range';
+          radarText = words + ' words · ' + (minW - words) + 'w to sweet spot · ' + radarLitCount + '/6 C1 shifts';
+        } else if (words > maxW) {
+          stateCls = 'over-range';
+          radarText = words + ' words · Trim ' + (words - maxW) + 'w for ' + rangeLabel + ' · ' + radarLitCount + '/6 C1 shifts';
+        }
+        if (fillEl) {
+          fillEl.style.width = Math.min(100, Math.round((words / scaleMax) * 100)) + '%';
+          fillEl.className = 'rp-radar-fill' + (stateCls ? ' ' + stateCls : '');
+        }
+        if (statusEl) {
+          statusEl.textContent = radarText;
+          statusEl.className = 'rp-radar-status' + (stateCls ? ' ' + stateCls : '');
+        }
+        if (progEl) {
+          progEl.setAttribute('aria-valuemax', String(maxW));
+          progEl.setAttribute('aria-valuenow', String(Math.min(maxW, words)));
+        }
+
+        var printTitle = document.getElementById('rp-print-title');
+        var printMeta = document.getElementById('rp-print-meta');
+        var printBody = document.getElementById('rp-print-body');
+        if (printTitle) printTitle.textContent = rpMode === 'report' ? 'Cambridge C1 Advanced Report Draft' : 'Cambridge C1 Advanced Proposal Draft';
+        if (printMeta) printMeta.textContent = words + ' words (Target: ' + rangeLabel + ') | ' + radarLitCount + '/6 C1 Radar Shifts | GarethEnglish.com';
+        if (printBody) printBody.textContent = raw || '(No draft entered yet.)';
 
         if (!raw) {
           rpColdWc.className = 'text-xs font-mono font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200';
-          rpColdWc.textContent = '0 / 90–120 words';
-          rpColdDiag.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200">Draft 90–120 words above to check line-1 heading presence, invented survey percentages, and Report vs Proposal register fit.</div>';
+          rpColdWc.textContent = '0 / ' + rangeLabel + ' words';
+          rpColdDiag.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200">Draft ' + rangeLabel + ' words above to check line-1 heading presence, invented survey percentages, live C1 radar shifts, and Report vs Proposal register fit.</div>';
           rpColdSummary = '';
           return '';
         }
 
-        if (words >= 90 && words <= 120) {
+        if (words >= minW && words <= maxW) {
           rpColdWc.className = 'text-xs font-mono font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
-          rpColdWc.textContent = words + ' words (Target 90–120 ✓)';
+          rpColdWc.textContent = words + ' words (Target ' + rangeLabel + ' ✓)';
+        } else if (words > maxW) {
+          rpColdWc.className = 'text-xs font-mono font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+          rpColdWc.textContent = words + ' words (Over ' + maxW + ')';
         } else {
           rpColdWc.className = 'text-xs font-mono font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300';
-          rpColdWc.textContent = words + ' words (Aim 90–120)';
+          rpColdWc.textContent = words + ' words (Aim ' + rangeLabel + ')';
         }
 
         var lines = raw.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
@@ -1313,19 +2061,122 @@
           }
         }
 
-        if (words < 90 || words > 120) {
-          cards.push('<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900"><strong>Length Check (' + words + ' words):</strong> Aim for <strong>90–120 words</strong> for a single high-impact body section.</div>');
+        if (radar.clicheHits.length > 0) {
+          var clList = radar.clicheHits.map(function(c) { return c.label; }).join(', ');
+          cards.push('<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900"><strong>⚠️ Polite Cliché Flag (' + clList + '):</strong> Memorised exam clichés lower your Communicative Achievement register. <em>Tip: ' + radar.clicheHits[0].fix + '</em></div>');
+        }
+
+        if (words < minW || words > maxW) {
+          cards.push('<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900"><strong>Length Check (' + words + ' words):</strong> Aim for <strong>' + rangeLabel + ' words</strong> (' + (rpLenMode === 'full' ? 'official Cambridge CAE Part 2 target' : 'single high-impact body section') + ').</div>');
         }
 
         rpColdDiag.innerHTML = cards.join('');
-        rpColdSummary = 'Mode: ' + rpMode + ' | Words: ' + words + '/90-120 | Heading: ' + (hasHeading ? 'yes' : 'no') + ' | Percentage flags: ' + (fakePctHits.length ? fakePctHits.join('/') : 'none') + ' | Register frame: ' + (rpMode === 'report' ? (reportFit ? 'ok' : 'needs reporting frame') : (proposalFit ? 'ok' : 'needs proposal frame'));
+        rpColdSummary = 'Mode: ' + rpMode + ' | Words: ' + words + '/' + minW + '-' + maxW + ' | C1 Radar: ' + radarLitCount + '/6 | Cliches: ' + (radar.clicheHits.length ? radar.clicheHits.map(function(c) { return c.label; }).join(', ') : 'none') + ' | Heading: ' + (hasHeading ? 'yes' : 'no') + ' | Percentage flags: ' + (fakePctHits.length ? fakePctHits.join('/') : 'none') + ' | Register frame: ' + (rpMode === 'report' ? (reportFit ? 'ok' : 'needs reporting frame') : (proposalFit ? 'ok' : 'needs proposal frame'));
         return rpColdSummary;
       }
 
       if (rpModeReportBtn) rpModeReportBtn.addEventListener('click', function() { setRpMode('report'); });
       if (rpModeProposalBtn) rpModeProposalBtn.addEventListener('click', function() { setRpMode('proposal'); });
-      if (rpColdInput) rpColdInput.addEventListener('input', runRpcColdAudit);
-      if (rpAuditBtn) rpAuditBtn.addEventListener('click', runRpcColdAudit);
+      if (rpLenFullBtn) rpLenFullBtn.addEventListener('click', function() { setRpLenMode('full'); });
+      if (rpLenSectionBtn) rpLenSectionBtn.addEventListener('click', function() { setRpLenMode('section'); });
+      if (rpColdInput) rpColdInput.addEventListener('input', function() {
+        if (rpModelActive) {
+          rpModelActive = false;
+          rpSavedUserDraft = null;
+          syncRpModelBtn();
+        }
+        if (rpColdInput.value.trim()) recordStudyDay();
+        saveRpDraft();
+        runRpcColdAudit();
+      });
+      if (rpAuditBtn) rpAuditBtn.addEventListener('click', function() {
+        recordStudyDay();
+        runRpcColdAudit();
+      });
+      if (rpLoadModelBtn) {
+        rpLoadModelBtn.addEventListener('click', function() {
+          if (!rpColdInput) return;
+          if (rpModelActive) {
+            rpColdInput.value = rpSavedUserDraft !== null ? rpSavedUserDraft : '';
+            rpSavedUserDraft = null;
+            rpModelActive = false;
+            syncRpModelBtn();
+            saveRpDraft();
+            runRpcColdAudit();
+            showRpToast('Your draft restored.');
+          } else {
+            rpSavedUserDraft = rpColdInput.value;
+            rpModelActive = true;
+            rpColdInput.value = getCurrentRpSpecimen();
+            syncRpModelBtn();
+            recordStudyDay();
+            runRpcColdAudit();
+          }
+        });
+      }
+      if (rpShareResultBtn) {
+        rpShareResultBtn.addEventListener('click', function() {
+          var btn = this;
+          var text = rpColdInput ? rpColdInput.value.trim() : '';
+          var words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+          var radar = detectRpC1Radar(text);
+          var lit = ['passive', 'cleft', 'inversion', 'participle', 'concession', 'subjunctive'].filter(function(k) { return radar[k]; }).length;
+          var clsCount = Object.keys(answered).filter(function(k) { return answered[k]; }).length;
+          var p4Count = Object.keys(p4Solved).filter(function(k) { return p4Solved[k]; }).length;
+          var shareLines = [
+            'GarethEnglish.com | Cambridge C1 Report vs Proposal Builder',
+            'Classifier: ' + clsCount + '/6 | Executive Part 4: ' + p4Count + '/8 | Draft: ' + words + 'w (' + lit + '/6 C1 Shifts)',
+            'Personal Best: ' + rpBest.bestClassifier + '/6 Classifier | ' + rpBest.bestPart4 + '/8 Part 4 | ' + rpBest.bestRadar + '/6 C1 Radar',
+            'https://garethenglish.com/c1-report-proposal-builder.html'
+          ];
+          var origLabel = btn.dataset.origLabel || btn.textContent;
+          if (!btn.dataset.origLabel) btn.dataset.origLabel = origLabel;
+          copyRpTextSafe(shareLines.join('\n'), function() {
+            btn.textContent = '\u2713 Result copied!';
+            showRpToast('Result copied!');
+            setTimeout(function() { btn.textContent = origLabel; }, 2200);
+          });
+        });
+      }
+      if (rpCopyCleanBtn) {
+        rpCopyCleanBtn.addEventListener('click', function() {
+          var summary = runRpcColdAudit();
+          var text = rpColdInput ? rpColdInput.value.trim() : '';
+          var clsCount = Object.keys(answered).filter(function(k) { return answered[k]; }).length;
+          var p4Count = Object.keys(p4Solved).filter(function(k) { return p4Solved[k]; }).length;
+          var outLines = [
+            'GarethEnglish.com: C1 Report vs Proposal Builder Draft & Study Notes',
+            'Genre: ' + (rpMode === 'report' ? 'Report (Past/Present Evaluation)' : 'Proposal (Future Persuasion)'),
+            'Classifier Score: ' + clsCount + ' / 6 (Personal Best: ' + rpBest.bestClassifier + ' / 6)',
+            'Part 4 Executive Drill: ' + p4Count + ' / 8 (Personal Best: ' + rpBest.bestPart4 + ' / 8)',
+            'Cold-Write Radar Best: ' + rpBest.bestRadar + ' / 6 C1 Structures'
+          ];
+          if (summary) outLines.push('Live Audit: ' + summary);
+          outLines.push('', '--- Clean Draft ---', text || '(No draft written yet.)');
+          copyRpTextSafe(outLines.join('\n'), function() {
+            if (rpCopyStatus) rpCopyStatus.textContent = 'Copied!';
+            showRpToast('Copied!');
+            setTimeout(function() { if (rpCopyStatus) rpCopyStatus.textContent = ''; }, 2000);
+          });
+        });
+      }
+      if (rpPrintBtn) {
+        rpPrintBtn.addEventListener('click', function() {
+          runRpcColdAudit();
+          window.print();
+        });
+      }
+      if (rpClearDraftBtn) {
+        rpClearDraftBtn.addEventListener('click', function() {
+          rpModelActive = false;
+          rpSavedUserDraft = null;
+          syncRpModelBtn();
+          if (rpColdInput) rpColdInput.value = '';
+          saveRpDraft();
+          runRpcColdAudit();
+          if (rpColdInput) rpColdInput.focus();
+        });
+      }
       if (rpCopyBtn) {
         rpCopyBtn.addEventListener('click', function() {
           var summary = runRpcColdAudit();
@@ -1334,9 +2185,9 @@
           if (msgEl) {
             var draft = rpColdInput ? rpColdInput.value.trim() : '';
             if (draft) {
-              msgEl.value = ('[CAE ' + rpMode.toUpperCase() + ' Cold-Write | ' + summary + ']\n\n' + draft).slice(0, 2200);
+              msgEl.value = ('[CAE ' + rpMode.toUpperCase() + ' Draft | ' + summary + ']\n\n' + draft).slice(0, 2200);
             } else {
-              msgEl.value = '[CAE ' + rpMode.toUpperCase() + ' Cold-Write]\nPaste your 90–120 word section here...';
+              msgEl.value = '[CAE ' + rpMode.toUpperCase() + ' Draft]\nPaste your Report/Proposal draft here...';
             }
           }
           if (formSection && typeof formSection.scrollIntoView === 'function') {
@@ -1345,6 +2196,19 @@
           if (msgEl) msgEl.focus();
         });
       }
+
+      // Restore saved draft if present
+      try {
+        var savedRp = JSON.parse(localStorage.getItem(RP_DRAFT_KEY) || 'null');
+        if (savedRp && typeof savedRp === 'object') {
+          if (rpColdInput && typeof savedRp.text === 'string') rpColdInput.value = savedRp.text;
+          if (savedRp.lenMode === 'section' || savedRp.lenMode === 'full') rpLenMode = savedRp.lenMode;
+          if (savedRp.mode === 'proposal' || savedRp.mode === 'report') rpMode = savedRp.mode;
+        }
+      } catch (_) {}
+      setRpLenMode(rpLenMode);
+      setRpMode(rpMode);
+      syncRpPersonalBest();
 
       function readPlayedDossierSummary() {
         var parts = [];

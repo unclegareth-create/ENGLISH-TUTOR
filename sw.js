@@ -5,12 +5,12 @@
    ========================================================== */
 'use strict';
 
-const CACHE_NAME = 'grammar-crypt-v9';
+const CACHE_NAME = 'grammar-crypt-v17';
 const PRECACHE_ASSETS = [
     './grammar-crypt.html',
-    './crypt.css',
-    './crypt-levels.js',
-    './crypt.js',
+    './crypt.min.css',
+    './crypt-levels.min.js',
+    './crypt.min.js',
     './wasm-webgl-engine.js',
     './assets/wasm/arcade_physics.wasm',
     './audio.js',
@@ -34,7 +34,7 @@ const PRECACHE_ASSETS = [
     './assets/fonts/cormorant-garamond-italic-latin.woff2'
 ];
 
-const NETWORK_FIRST_PATTERN = /\/(grammar-crypt\.html|crypt\.(css|js)|crypt-levels\.js|wasm-webgl-engine\.js|audio\.js|course-bridge\.js|teacher-white-label\.js)$/;
+const NETWORK_FIRST_PATTERN = /\/(grammar-crypt\.html|crypt(\.min)?\.(css|js)|crypt-levels(\.min)?\.js|wasm-webgl-engine\.js|audio\.js|course-bridge\.js|teacher-white-label\.js)$/;
 const SWR_STATIC_PATTERN = /(\/(style\.min\.css|site\.min\.js|analytics\.min\.js|dossier\.min\.js|arcade_physics\.wasm|manifest\.json|icon-(192|512)(-maskable)?\.png|confetti\.browser\.min\.js)|\/assets\/fonts\/(fonts\.css|.*\.woff2)|\/assets\/audio\/crypt\/.*\.mp3|\/assets\/arcade\/grammar_crypt(_3d)?\.svg)$/;
 
 self.addEventListener('install', (event) => {
@@ -71,8 +71,10 @@ self.addEventListener('fetch', (event) => {
     const isSwrStatic = SWR_STATIC_PATTERN.test(url.pathname);
     if (!isNetworkFirst && !isSwrStatic) return;
 
-    // Normalize cache key by stripping query parameters (?v=14 / ?v=15) to avoid duplicate entries and precache misses.
-    const normalizedKey = url.origin + url.pathname;
+    // Keep exact query-versioned keys for non-precached site-wide CSS/JS so ?v= bumps bust cache immediately,
+    // while normalizing precached assets (?v=15 / ?v=16 / ?v=17) to avoid duplicate entries and precache misses.
+    const isVersionedBundle = /\/(style\.min\.css|site\.min\.js)$/.test(url.pathname) && Boolean(url.search);
+    const normalizedKey = isVersionedBundle ? (url.origin + url.pathname + url.search) : (url.origin + url.pathname);
 
     // Network-first for Grammar Crypt HTML and app logic so deployments never suffer version skew.
     if (isNetworkFirst) {
@@ -92,7 +94,7 @@ self.addEventListener('fetch', (event) => {
 
     // Stale-while-revalidate for core static bundles, fonts, icons, and runtime-played boss audio.
     event.respondWith(
-        caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
+        caches.match(event.request, { ignoreSearch: !isVersionedBundle }).then((cachedResponse) => {
             const fetchPromise = fetch(event.request)
                 .then((networkResponse) => {
                     if (networkResponse && networkResponse.status === 200) {
@@ -103,7 +105,7 @@ self.addEventListener('fetch', (event) => {
                     }
                     return networkResponse;
                 })
-                .catch(() => cachedResponse);
+                .catch(() => cachedResponse || (isVersionedBundle ? caches.match(event.request, { ignoreSearch: true }) : undefined));
 
             return cachedResponse || fetchPromise;
         })

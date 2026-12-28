@@ -922,7 +922,7 @@
       msg =
         'Keep this quick check under 180 words (you currently have ' +
         words +
-        '). For a full essay, use the £29 Written Essay Feedback option below.';
+        '). For a full essay, use the £19 Written Essay Audit option below.';
     }
 
     setFieldErrorState(textarea, errorEl, msg);
@@ -952,6 +952,9 @@
             '<span class="clinic-opt-text">' +
             escapeHtml(opt.label) +
             '</span>' +
+            '<kbd class="kbd-cap clinic-opt-kbd" aria-hidden="true">' +
+            (idx + 1) +
+            '</kbd>' +
             '</button>'
         )
         .join('');
@@ -1407,6 +1410,119 @@
       clinicBar.style.width = pct + '%';
     }
 
+    // Smooth 4-step segmented progress bar
+    const overallPct = Math.min(
+      100,
+      15 + Math.round((data.answeredCount / CLINIC_ITEMS.length) * 65) + (state.scanResult ? 20 : 0)
+    );
+    const overallFill = document.getElementById('overall-progress-fill');
+    const overallBar = document.getElementById('overall-progress-bar');
+    const overallPctEl = document.getElementById('overall-progress-pct');
+    if (overallFill) overallFill.style.width = overallPct + '%';
+    if (overallBar) overallBar.setAttribute('aria-valuenow', String(overallPct));
+    if (overallPctEl) {
+      overallPctEl.textContent = overallPct >= 100 ? '100% complete' : overallPct + '% complete';
+    }
+    const dot2 = document.getElementById('dot-step-2');
+    const dot3 = document.getElementById('dot-step-3');
+    const dot4 = document.getElementById('dot-step-4');
+    if (dot2) {
+      dot2.classList.toggle('is-done', data.answeredCount === CLINIC_ITEMS.length);
+      dot2.classList.toggle('is-current', data.answeredCount < CLINIC_ITEMS.length);
+    }
+    if (dot3) {
+      dot3.classList.toggle('is-done', Boolean(state.scanResult));
+      dot3.classList.toggle('is-current', data.answeredCount === CLINIC_ITEMS.length && !state.scanResult);
+    }
+    if (dot4) {
+      dot4.classList.toggle('is-done', data.answeredCount === CLINIC_ITEMS.length);
+    }
+
+    // Refined Visual Readiness Profile Card (warm, honest, zero guarantee hype)
+    const profileBadge = document.getElementById('profile-signal-badge');
+    const profileTitle = document.getElementById('profile-signal-title');
+    const profileNote = document.getElementById('profile-signal-note');
+    const profileStrip = document.getElementById('profile-seg-strip');
+    const reviewMissedBtn = document.getElementById('review-missed-clinic-btn');
+    if (profileBadge && profileTitle && profileNote) {
+      const totalFlags = data.missedItems.length + (state.scanResult ? state.scanResult.habits.length : 0);
+      profileBadge.className = 'profile-signal-badge';
+      if (data.answeredCount === 0 && !state.scanResult) {
+        profileBadge.textContent = 'Awaiting Check';
+        profileTitle.textContent = 'Complete the 6-item clinic or 2-sentence check above';
+        profileNote.textContent =
+          'Your honest readiness snapshot across Accuracy, C1 Structure, Spoken Tense, and Register updates here live as you answer.';
+      } else if (data.answeredCount === CLINIC_ITEMS.length && totalFlags === 0) {
+        profileBadge.classList.add('is-strong');
+        profileBadge.textContent = data.track.shortLabel + ' · Sharp Red-Pen Eye';
+        profileTitle.textContent = 'All 6 core habits spotted cleanly (zero surface flags)';
+        profileNote.textContent =
+          'You caught every repeating agreement, clause, tense, and register slip in the clinic. Next high-leverage step is timed writing execution and nuanced task development rather than basic grammar drills.';
+      } else if (totalFlags <= 2) {
+        profileBadge.classList.add('is-mixed');
+        profileBadge.textContent = data.track.shortLabel + ' · Solid Core, Minor Leaks';
+        profileTitle.textContent =
+          data.correctCount +
+          ' / ' +
+          Math.max(data.answeredCount, 1) +
+          ' clinic items clean (' +
+          totalFlags +
+          ' pattern' +
+          (totalFlags === 1 ? '' : 's') +
+          ' to tighten)';
+        profileNote.textContent =
+          'Your underlying C1 instincts are steady, with just ' +
+          totalFlags +
+          ' repeatable leak' +
+          (totalFlags === 1 ? '' : 's') +
+          ' worth tidying up before exam day or client work. Focus on the top drills below first.';
+      } else {
+        profileBadge.classList.add('is-focus');
+        profileBadge.textContent = data.track.shortLabel + ' · Priority Cleanup';
+        profileTitle.textContent =
+          totalFlags + ' repeatable habits surfaced across your check';
+        profileNote.textContent =
+          'Good news: these are mechanical, fixable habits rather than vocabulary gaps. Tidying up the specific red-pen flags below will lift your writing accuracy far faster than memorising word lists.';
+      }
+    }
+    if (profileStrip) {
+      profileStrip.innerHTML = Object.keys(data.axes)
+        .map((key) => {
+          const ax = data.axes[key];
+          let pct = 0;
+          let tone = 'axis-pending';
+          if (ax.checks > 0) {
+            pct = Math.max(15, Math.round((ax.hits / ax.checks) * 100));
+            tone = ax.flags === 0 ? 'axis-strong' : pct >= 50 ? 'axis-mixed' : 'axis-focus';
+          }
+          const shortName = ax.label.split('&')[0].trim();
+          return (
+            '<div class="profile-seg ' +
+            tone +
+            '">' +
+            '<span class="profile-seg-name">' +
+            escapeHtml(shortName) +
+            '</span>' +
+            '<div class="profile-seg-bar"><div class="profile-seg-fill" style="width:' +
+            pct +
+            '%"></div></div>' +
+            '</div>'
+          );
+        })
+        .join('');
+    }
+    if (reviewMissedBtn) {
+      reviewMissedBtn.hidden = data.missedItems.length === 0;
+      if (data.missedItems.length > 0) {
+        reviewMissedBtn.textContent =
+          'Review ' +
+          data.missedItems.length +
+          ' Missed Clinic Item' +
+          (data.missedItems.length === 1 ? '' : 's') +
+          ' ↑';
+      }
+    }
+
     // Update Step 4 headline, track desk note, axis meters, drills, and mailto link
     const headlineEl = document.getElementById('summary-headline');
     if (headlineEl) headlineEl.textContent = data.headline;
@@ -1583,7 +1699,40 @@
     const existingList = document.getElementById('clinic-list');
     if (existingList && !existingList.querySelector('.clinic-card')) {
       renderClinic();
+    } else if (existingList) {
+      // Ensure subtle keycap badges (1-3) are present on pre-rendered HTML cards too
+      existingList.querySelectorAll('.clinic-card').forEach((card) => {
+        card.querySelectorAll('.clinic-opt-btn').forEach((btn, idx) => {
+          if (!btn.querySelector('.clinic-opt-kbd')) {
+            const kbd = document.createElement('kbd');
+            kbd.className = 'kbd-cap clinic-opt-kbd';
+            kbd.setAttribute('aria-hidden', 'true');
+            kbd.textContent = String(idx + 1);
+            btn.appendChild(kbd);
+          }
+        });
+      });
     }
+
+    let activeClinicIdx = 0;
+    function setActiveClinicCard(index, scrollIntoView) {
+      const cards = Array.from(document.querySelectorAll('#clinic-list .clinic-card'));
+      if (!cards.length) return;
+      activeClinicIdx = Math.max(0, Math.min(cards.length - 1, index));
+      cards.forEach((c, i) => {
+        const isActive = i === activeClinicIdx;
+        c.classList.toggle('is-kb-active', isActive);
+        if (isActive && !c.hasAttribute('tabindex')) c.setAttribute('tabindex', '-1');
+      });
+      if (scrollIntoView) {
+        try {
+          cards[activeClinicIdx].focus({ preventScroll: true });
+        } catch (_) {}
+        cards[activeClinicIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+    setActiveClinicCard(0, false);
+
     updateProgressAndSummary();
 
     // Sound mute toggle
@@ -1593,7 +1742,7 @@
       const isMuted = SoundEngine.isMuted();
       soundBtn.setAttribute('aria-pressed', String(!isMuted));
       const labelEl = soundBtn.querySelector('.sound-label');
-      if (labelEl) labelEl.textContent = isMuted ? 'Sound: Muted' : 'Sound: On';
+      if (labelEl) labelEl.textContent = isMuted ? 'Sound: Muted (M)' : 'Sound: On (M)';
       soundBtn.classList.toggle('is-muted', isMuted);
     };
     syncSoundBtn();
@@ -1606,24 +1755,35 @@
     }
 
     // Step 1: Track selector
-    document.querySelectorAll('input[name="candidate_track"]').forEach((radio) => {
-      radio.addEventListener('change', (e) => {
-        const val = e.target.value;
-        if (!TRACKS[val]) return;
-        state.track = val;
-        SoundEngine.tick();
-        document.querySelectorAll('.track-card').forEach((card) => {
-          card.classList.toggle('is-active', card.getAttribute('data-track-card') === val);
-        });
-        updateProgressAndSummary();
-        announce('Candidate track set to ' + TRACKS[val].label + '.');
+    const trackOrder = ['ielts', 'cae', 'cpe', 'exec'];
+    function selectTrackById(val) {
+      if (!TRACKS[val]) return;
+      state.track = val;
+      SoundEngine.tick();
+      document.querySelectorAll('input[name="candidate_track"]').forEach((r) => {
+        r.checked = r.value === val;
       });
+      document.querySelectorAll('.track-card').forEach((card) => {
+        card.classList.toggle('is-active', card.getAttribute('data-track-card') === val);
+      });
+      updateProgressAndSummary();
+      announce('Candidate track set to ' + TRACKS[val].label + '.');
+    }
+
+    document.querySelectorAll('input[name="candidate_track"]').forEach((radio) => {
+      radio.addEventListener('change', (e) => selectTrackById(e.target.value));
     });
 
     // Step 2: Clinic delegation
     const clinicList = document.getElementById('clinic-list');
     if (clinicList) {
       clinicList.addEventListener('click', (e) => {
+        const card = e.target.closest('.clinic-card');
+        if (card) {
+          const cards = Array.from(clinicList.querySelectorAll('.clinic-card'));
+          const idx = cards.indexOf(card);
+          if (idx >= 0) setActiveClinicCard(idx, false);
+        }
         const btn = e.target.closest('.clinic-opt-btn');
         if (!btn) return;
         handleClinicChoice(btn.getAttribute('data-item-id'), btn.getAttribute('data-opt-id'));
@@ -1636,10 +1796,108 @@
         state.answers = {};
         SoundEngine.tick();
         renderClinic();
+        setActiveClinicCard(0, false);
         updateProgressAndSummary();
         announce('6-item triage clinic reset.');
       });
     }
+
+    const reviewMissedBtn = document.getElementById('review-missed-clinic-btn');
+    if (reviewMissedBtn) {
+      reviewMissedBtn.addEventListener('click', () => {
+        const firstMissedIdx = CLINIC_ITEMS.findIndex(
+          (item) => state.answers[item.id] && !state.answers[item.id].correct
+        );
+        if (firstMissedIdx >= 0) {
+          setActiveClinicCard(firstMissedIdx, true);
+        }
+      });
+    }
+
+    // Global Keyboard Navigation: 1-4 (Track in Step 1, Verdict 1-3 in Step 2), Enter next, M mute
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      const activeEl = document.activeElement;
+      const tag = ((activeEl && activeEl.tagName) || '').toLowerCase();
+      const inputType = ((activeEl && activeEl.type) || '').toLowerCase();
+      if (
+        tag === 'textarea' ||
+        tag === 'select' ||
+        (tag === 'input' && inputType !== 'radio' && inputType !== 'checkbox') ||
+        (activeEl && activeEl.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        SoundEngine.toggleMute();
+        syncSoundBtn();
+        announce(SoundEngine.isMuted() ? 'Click sounds muted.' : 'Click sounds enabled.');
+        return;
+      }
+
+      if (/^[1-4]$/.test(e.key)) {
+        const keyNum = Number(e.key);
+        const step1 = document.getElementById('step-1');
+        const inStep1Focus = Boolean(activeEl && step1 && step1.contains(activeEl));
+        if (inStep1Focus) {
+          e.preventDefault();
+          selectTrackById(trackOrder[keyNum - 1]);
+          return;
+        }
+        const cards = Array.from(document.querySelectorAll('#clinic-list .clinic-card'));
+        const activeCard = cards[activeClinicIdx];
+        if (activeCard && keyNum <= 3) {
+          const opts = activeCard.querySelectorAll('.clinic-opt-btn');
+          if (opts[keyNum - 1]) {
+            e.preventDefault();
+            opts[keyNum - 1].click();
+          }
+        }
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        const isAnsweredOptBtn =
+          activeEl &&
+          activeEl.classList &&
+          activeEl.classList.contains('clinic-opt-btn') &&
+          activeEl.getAttribute('aria-pressed') === 'true';
+        if ((tag === 'button' && !isAnsweredOptBtn) || tag === 'a' || tag === 'summary') {
+          return;
+        }
+        const cards = Array.from(document.querySelectorAll('#clinic-list .clinic-card'));
+        if (!cards.length) return;
+        const step1 = document.getElementById('step-1');
+        if (activeEl && step1 && step1.contains(activeEl)) {
+          e.preventDefault();
+          setActiveClinicCard(0, true);
+          return;
+        }
+        const answeredCount = Object.keys(state.answers).length;
+        if (answeredCount < CLINIC_ITEMS.length) {
+          let nextIdx = -1;
+          for (let offset = 1; offset <= CLINIC_ITEMS.length; offset++) {
+            const candidate = (activeClinicIdx + offset) % CLINIC_ITEMS.length;
+            if (!state.answers[CLINIC_ITEMS[candidate].id]) {
+              nextIdx = candidate;
+              break;
+            }
+          }
+          if (nextIdx >= 0) {
+            e.preventDefault();
+            setActiveClinicCard(nextIdx, true);
+          }
+        } else {
+          const step3 = document.getElementById('step-3');
+          if (step3) {
+            e.preventDefault();
+            step3.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      }
+    });
 
     // Step 3: Live 2-Sentence Self-Check Form (validate-input-after-interaction)
     const form = document.getElementById('self-check-form');

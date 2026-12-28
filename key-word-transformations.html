@@ -103,11 +103,357 @@
     .echo-word.struck { text-decoration: line-through; color: #94a3b8; opacity: 0.6; }
     .deficit-word.highlighted { background-color: #fef3c7; color: #92400e; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
     .reveal-panel { display: none; }
-    .reveal-panel.open { display: block; }
+    .reveal-panel.open { display: block; animation: kwtFadeIn 0.22s ease-out; }
+    @keyframes kwtFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .gm-read-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; pointer-events: none; background: transparent; }
+    .gm-read-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4f46e5, #0284c7); transition: width 0.12s linear; }
+    .gm-mastery-track { width: 100%; height: 8px; border-radius: 9999px; background: #1e293b; overflow: hidden; }
+    .gm-mastery-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #34d399, #818cf8); transition: width 0.28s ease; }
+    .gm-sfx-btn[aria-pressed="true"] { color: #94a3b8; border-color: #475569; }
+    .gm-filter-active { background: #f59e0b !important; color: #0f172a !important; border-color: #f59e0b !important; }
+    .gm-share-bar-btn { background: #047857; color: #ffffff; border: 1px solid #34d399; }
+    .gm-share-bar-btn:hover { background: #065f46; }
+    .gm-retry-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .gm-locked-input { background-color: #ecfdf5 !important; border-color: #10b981 !important; color: #065f46 !important; font-weight: 700; }
+    .gm-dc-retry {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
+      min-height: 44px; padding: 0.4rem 0.85rem; border-radius: 999px;
+      border: 1.5px solid #fda4af; background: #fff1f2; color: #9f1239;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .gm-dc-retry:hover { background: #9f1239; border-color: #9f1239; color: #ffffff; }
+    .kwt-audit-box {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 16px;
+      padding: 1.25rem 1.35rem; margin: 1.25rem 0 1.75rem;
+    }
+    .kwt-audit-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.7rem;
+    }
+    .kwt-audit-pill {
+      font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      font-size: 0.74rem; font-weight: 700; padding: 0.25rem 0.72rem;
+      border-radius: 999px; background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;
+    }
+    .kwt-audit-pill.is-done { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
+    .kwt-audit-track {
+      width: 100%; height: 7px; border-radius: 999px; background: #e2e8f0;
+      overflow: hidden; margin-bottom: 0.9rem;
+    }
+    .kwt-audit-fill { height: 100%; width: 0%; background: #4f46e5; transition: width 0.25s ease; }
+    .kwt-audit-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.85rem; }
+    .kwt-audit-item {
+      display: flex; align-items: flex-start; gap: 0.65rem; min-height: 44px;
+      padding: 0.6rem 0.8rem; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: #0f172a; font-size: 0.88rem; cursor: pointer;
+    }
+    .kwt-audit-item.is-checked { border-color: #6ee7b7; background: #ecfdf5; }
+    .kwt-audit-item input[type="checkbox"] {
+      width: 18px; height: 18px; margin-top: 0.18rem; flex-shrink: 0; accent-color: #4f46e5; cursor: pointer;
+    }
+    .kwt-audit-reset {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+      min-height: 44px; padding: 0.45rem 0.95rem; border-radius: 10px;
+      border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .kwt-audit-reset:hover { border-color: #4f46e5; color: #3730a3; background: #eef2ff; }
+    .gm-share-toast {
+      position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%);
+      z-index: 950; background: #0f172a; color: #ffffff; border: 1.5px solid #34d399;
+      border-radius: 999px; padding: 0.65rem 1.25rem; font-size: 0.85rem; font-weight: 700;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28); max-width: calc(100vw - 2rem);
+      text-align: center; pointer-events: none;
+    }
+    @media (max-width: 768px) {
+      .strike-btn, .trainer-check-btn, .reveal-btn, #kwt-strike-all-btn, #kwt-reset-all-btn, #kwt-filter-incomplete, #kwt-retry-missed, #kwt-share-btn, #gm-sfx-toggle, .gm-dc-retry, .kwt-audit-reset { min-height: 44px; }
+      aside a { min-height: 44px; display: inline-flex; align-items: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
   </style>
+
+
+<style id="gm-module-companion-style">
+  [hidden] { display: none !important; }
+  .gm-mod-wrap { width: 100%; margin: 2.25rem 0 1.5rem; }
+  .gm-mod-bar, .gm-desks-panel {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 1.35rem;
+    box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.14);
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  }
+  .gm-mod-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #cbd5e1;
+  }
+  .gm-mod-kicker {
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0284c7;
+    margin-bottom: 0.2rem;
+  }
+  .gm-mod-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    line-height: 1.3;
+  }
+  .gm-mod-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+  }
+  .gm-mod-pill {
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid #bae6fd;
+    background: #f0f9ff;
+    color: #0284c7;
+    white-space: nowrap;
+  }
+  .gm-mod-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+    margin-bottom: 0.95rem;
+  }
+  .gm-mod-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: #0284c7;
+    transition: width 0.28s ease;
+  }
+  .gm-mod-checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .gm-mod-check {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .gm-mod-check:hover { border-color: #0284c7; }
+  .gm-mod-check.is-checked {
+    border-color: #bae6fd;
+    background: #f0f9ff;
+  }
+  .gm-mod-check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #0284c7;
+    cursor: pointer;
+  }
+  .gm-mod-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .gm-mod-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+  .gm-mod-btn:hover { border-color: #0284c7; color: #0284c7; }
+  .gm-mod-btn.primary {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+  }
+  .gm-mod-btn.primary:hover { filter: brightness(1.08); color: #ffffff; }
+  .gm-mod-btn.done-active {
+    background: #f0f9ff;
+    border-color: #0284c7;
+    color: #0284c7;
+  }
+  .gm-mod-status {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+    margin-left: auto;
+  }
+  .gm-desks-lead {
+    font-size: 0.88rem;
+    color: #475569;
+    margin: 0.25rem 0 1rem;
+  }
+  .gm-desks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+    gap: 0.75rem;
+  }
+  .gm-desk-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s, background-color 0.15s;
+  }
+  .gm-desk-card:hover {
+    border-color: #0284c7;
+    background: #f0f9ff;
+    transform: translateY(-1px);
+  }
+  .gm-desk-card.is-featured {
+    border-color: #0284c7;
+    background: #f0f9ff;
+  }
+  .gm-desk-tag {
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #0284c7;
+  }
+  .gm-desk-name {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.3;
+  }
+  .gm-desk-desc {
+    font-size: 0.78rem;
+    color: #475569;
+    line-height: 1.45;
+  }
+  @media (max-width: 768px) {
+    html, body { overflow-x: clip; }
+    .gm-mod-bar, .gm-desks-panel { padding: 1.05rem 1rem; }
+    .gm-mod-wrap { padding-left: 0; padding-right: 0; }
+    header a, header button, nav a, .top-hud a, .top-hud button, .topbar a, .topbar button,
+    .gm-mod-btn, .gm-mod-check, .gm-desk-card {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .gm-mod-check { display: flex; }
+    .gm-desk-card { display: flex; }
+  }
+  /* 60-Second Desk Check */
+  #gm-desk-check {
+    --dc-accent: #4338ca;
+    --dc-accent-dark: #3730a3;
+    --dc-tint: #eef2ff;
+    --dc-border: #c7d2fe;
+    --dc-card-bg: #faf8f4;
+    --dc-item-bg: #ffffff;
+    background: var(--dc-card-bg);
+    border: 1px solid #d6cfc3;
+    border-top: 4px solid var(--dc-accent);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin: 2.5rem 0;
+    box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  #gm-desk-check *, #gm-desk-check *::before, #gm-desk-check *::after { box-sizing: border-box; }
+  #gm-desk-check .gm-dc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.9rem; margin-bottom: 1.15rem; }
+  #gm-desk-check .gm-dc-kicker { display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dc-accent-dark); background: var(--dc-tint); border: 1px solid var(--dc-border); padding: 0.2rem 0.65rem; border-radius: 999px; margin: 0 0 0.45rem; }
+  #gm-desk-check .gm-dc-title { font-size: 1.35rem; font-weight: 800; line-height: 1.25; color: #0f172a; margin: 0 0 0.3rem; letter-spacing: -0.015em; }
+  #gm-desk-check .gm-dc-sub { font-size: 0.88rem; line-height: 1.5; color: #475569; margin: 0; max-width: 60ch; }
+  #gm-desk-check .gm-dc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; flex-shrink: 0; }
+  #gm-desk-check .gm-dc-score { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 0.85rem; border-radius: 10px; background: #0f172a; color: #f8fafc; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+  #gm-desk-check .gm-dc-reset { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.45rem 0.9rem; border-radius: 10px; background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+  #gm-desk-check .gm-dc-reset:hover { border-color: var(--dc-accent); background: var(--dc-tint); color: var(--dc-accent-dark); }
+  #gm-desk-check .gm-dc-list { display: flex; flex-direction: column; gap: 0.9rem; }
+  #gm-desk-check .gm-dc-item { background: var(--dc-item-bg); border: 1px solid #e2ddd4; border-radius: 12px; padding: 1.05rem; }
+  #gm-desk-check .gm-dc-tag { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dc-accent-dark); margin: 0 0 0.35rem; }
+  #gm-desk-check .gm-dc-q { font-size: 0.93rem; font-weight: 700; line-height: 1.45; color: #0f172a; margin: 0 0 0.75rem; }
+  #gm-desk-check .gm-dc-options { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+  #gm-desk-check .gm-dc-opt { display: flex; width: 100%; min-height: 44px; align-items: flex-start; justify-content: flex-start; gap: 0.65rem; padding: 0.68rem 0.85rem; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; font-size: 0.86rem; font-weight: 500; line-height: 1.42; text-align: left; cursor: pointer; overflow-wrap: anywhere; transition: border-color 0.15s ease, background-color 0.15s ease; }
+  #gm-desk-check .gm-dc-opt:hover:not(:disabled) { border-color: var(--dc-accent); background: var(--dc-tint); }
+  #gm-desk-check .gm-dc-opt:disabled { cursor: default; }
+  #gm-desk-check .gm-dc-opt.is-correct { border-color: #047857; background: #ecfdf5; color: #064e3b; }
+  #gm-desk-check .gm-dc-opt.is-wrong { border-color: #be123c; background: #fff1f2; color: #881337; }
+  #gm-desk-check .gm-dc-opt.is-muted { opacity: 0.62; }
+  #gm-desk-check .gm-dc-key { flex-shrink: 0; width: 1.45rem; height: 1.45rem; border-radius: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.72rem; font-weight: 800; color: #334155; display: inline-flex; align-items: center; justify-content: center; margin-top: 0.05rem; }
+  #gm-desk-check .gm-dc-opt.is-correct .gm-dc-key { background: #047857; border-color: #047857; color: #ffffff; }
+  #gm-desk-check .gm-dc-opt.is-wrong .gm-dc-key { background: #be123c; border-color: #be123c; color: #ffffff; }
+  #gm-desk-check .gm-dc-fb { margin: 0.7rem 0 0; padding: 0.65rem 0.85rem; border-radius: 9px; font-size: 0.83rem; line-height: 1.48; border: 1px solid #cbd5e1; }
+  #gm-desk-check .gm-dc-fb.is-correct { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
+  #gm-desk-check .gm-dc-fb.is-wrong { background: #fff1f2; border-color: #fda4af; color: #881337; }
+  #gm-desk-check .gm-dc-live-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  #gm-desk-check .gm-dc-summary { margin: 1rem 0 0; padding: 0.85rem 1rem; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #064e3b; font-size: 0.87rem; font-weight: 600; line-height: 1.48; }
+  #gm-desk-check .gm-dc-routes { margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid #e2ddd4; }
+  #gm-desk-check .gm-dc-routes-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #475569; margin: 0 0 0.6rem; }
+  #gm-desk-check .gm-dc-routes-grid { display: grid; grid-template-columns: 1fr; gap: 0.65rem; }
+  @media (min-width: 600px) {
+    #gm-desk-check .gm-dc-routes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  #gm-desk-check .gm-dc-route-link { display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; min-height: 44px; padding: 0.75rem 0.95rem; border-radius: 10px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; text-decoration: none; transition: border-color 0.15s ease, background-color 0.15s ease; }
+  #gm-desk-check .gm-dc-route-link:hover { border-color: var(--dc-accent); background: var(--dc-tint); }
+  #gm-desk-check .gm-dc-routes.is-ready .gm-dc-route-link { border-color: var(--dc-accent); }
+  #gm-desk-check .gm-dc-route-title { font-size: 0.88rem; font-weight: 800; color: var(--dc-accent-dark); line-height: 1.3; }
+  #gm-desk-check .gm-dc-route-desc { font-size: 0.78rem; color: #475569; line-height: 1.4; }
+  @media (max-width: 639px) {
+    #gm-desk-check { padding: 1.05rem; }
+    #gm-desk-check .gm-dc-item { padding: 0.85rem; }
+  }
+</style>
 </head>
 <body class="ed-page font-sans text-slate-800 bg-white antialiased">
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="gm-read-progress" aria-hidden="true"><div id="gm-read-progress-fill" class="gm-read-progress-fill"></div></div>
   <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
       <a href="/" class="font-bold tracking-tight text-slate-900 flex items-center gap-2">
@@ -301,19 +647,37 @@
       <p>Put the 4-Step Strategy into practice across all six grammatical patterns. For each question, click <strong>✂️ Strike Out the Echoes</strong> to cross out repeated language in Sentence 1, write your <strong>3 to 6 word</strong> transformation (including the unchanged keyword), and click <strong>👁️ Reveal Cambridge Model</strong> to study the <code>1 mark // 1 mark</code> split breakdown:</p>
 
       <!-- Live Score & Action Toolbar -->
-      <div class="not-prose my-6 p-4 rounded-2xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4 border border-slate-800 shadow-md">
-        <div class="flex items-center gap-3">
-          <span class="px-3 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-mono text-xs font-bold">4-STEP TRAINER SCORE</span>
-          <span id="kwt-trainer-score" class="text-sm font-extrabold text-white">0 / 24 Marks (0 / 12 Answered)</span>
+      <div class="not-prose my-6 p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-md space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-mono text-xs font-bold">4-STEP TRAINER SCORE</span>
+            <span id="kwt-trainer-score" class="text-sm font-extrabold text-white">0 / 24 Marks (0 / 12 Mastered)</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="kwt-strike-all-btn" aria-pressed="false" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 text-xs font-bold transition cursor-pointer">
+              ✂️ Strike All Echoes
+            </button>
+            <button type="button" id="kwt-filter-incomplete" aria-pressed="false" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition cursor-pointer">
+              Filter Incomplete
+            </button>
+            <button type="button" id="kwt-retry-missed" disabled class="gm-retry-btn px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 text-xs font-bold transition cursor-pointer">
+              ↺ Retry Missed Only (0)
+            </button>
+            <button type="button" id="kwt-share-btn" class="gm-share-bar-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+              📤 Share Result
+            </button>
+            <button type="button" id="gm-sfx-toggle" aria-pressed="false" title="Toggle subtle sound effects (M)" class="gm-sfx-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-slate-700 transition cursor-pointer">
+              🔊 Sound (M)
+            </button>
+            <button type="button" id="kwt-reset-all-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
+              Reset All 12 Items
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" id="kwt-strike-all-btn" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 text-xs font-bold transition cursor-pointer">
-            ✂️ Strike All Echoes
-          </button>
-          <button type="button" id="kwt-reset-all-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
-            Reset All 12 Items
-          </button>
+        <div class="gm-mastery-track" role="progressbar" aria-label="12-Item Part 4 Trainer progress" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="kwt-trainer-bar-wrap">
+          <div id="kwt-trainer-bar" class="gm-mastery-fill"></div>
         </div>
+        <p id="kwt-filter-status" class="hidden text-xs font-semibold text-emerald-300 m-0" role="status" aria-live="polite"></p>
       </div>
 
       <div id="kwt-12-trainer" class="not-prose space-y-5 my-6" aria-label="12-Item 4-Step Key Word Transformation Trainer"></div>
@@ -380,13 +744,38 @@
       </section>
 
       <h2>The 5-Point Proofreading Checklist</h2>
-      <ol>
-        <li><strong>Count the words:</strong> Did you stay strictly within the word limit (2 to 5 words for B2 First, 3 to 6 for C1 Advanced, 3 to 8 for C2 Proficiency)? Remember that contractions count as 2.</li>
-        <li><strong>Keyword unchanged:</strong> Did you accidentally tweak the keyword (e.g. wrote <em>preventing</em> instead of <em>PREVENTED</em>)?</li>
-        <li><strong>Grammatical concord:</strong> Does the subject agree with the verb? Is the tense aligned with the original sentence?</li>
-        <li><strong>Identical semantic meaning:</strong> Does the second sentence communicate the exact same nuance without adding extra unsupported ideas?</li>
-        <li><strong>Spelling precision:</strong> Check every letter. Cambridge mark schemes do not forgive spelling mistakes on Part 4.</li>
-      </ol>
+      <div id="kwt-proofread-audit" class="not-prose kwt-audit-box" role="region" aria-label="Interactive 5-Point Proofreading Self-Audit">
+        <div class="kwt-audit-head">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">Interactive Exam-Day Self-Audit</span>
+          <span id="kwt-audit-pill" class="kwt-audit-pill">0 / 5 audited</span>
+        </div>
+        <div class="kwt-audit-track" role="progressbar" aria-label="5-point proofreading self-audit" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="kwt-audit-bar">
+          <div class="kwt-audit-fill" id="kwt-audit-fill"></div>
+        </div>
+        <div class="kwt-audit-list">
+          <label class="kwt-audit-item" data-audit-wrap="0">
+            <input type="checkbox" data-kwt-audit="0" />
+            <span><strong>1. Count the words:</strong> Stay strictly within the word limit (2 to 5 words for B2 First, 3 to 6 for C1 Advanced, 3 to 8 for C2 Proficiency). Contractions count as 2.</span>
+          </label>
+          <label class="kwt-audit-item" data-audit-wrap="1">
+            <input type="checkbox" data-kwt-audit="1" />
+            <span><strong>2. Keyword unchanged:</strong> Never tweak the keyword (never write <em>preventing</em> instead of <em>PREVENTED</em>).</span>
+          </label>
+          <label class="kwt-audit-item" data-audit-wrap="2">
+            <input type="checkbox" data-kwt-audit="2" />
+            <span><strong>3. Grammatical concord:</strong> Subject agrees with verb, and tense aligns with the original sentence.</span>
+          </label>
+          <label class="kwt-audit-item" data-audit-wrap="3">
+            <input type="checkbox" data-kwt-audit="3" />
+            <span><strong>4. Identical semantic meaning:</strong> Second sentence communicates the exact same nuance without adding extra unsupported ideas.</span>
+          </label>
+          <label class="kwt-audit-item" data-audit-wrap="4">
+            <input type="checkbox" data-kwt-audit="4" />
+            <span><strong>5. Spelling precision:</strong> Check every letter. Cambridge mark schemes do not forgive spelling mistakes on Part 4.</span>
+          </label>
+        </div>
+        <button type="button" id="kwt-proofread-reset" class="kwt-audit-reset">&#8634; Reset Proofreading Audit</button>
+      </div>
 
       <div class="not-prose my-8 p-6 rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div>
@@ -396,6 +785,244 @@
         </div>
         <a href="cpe-part4-top-10-patterns.html" class="px-5 py-2.5 rounded-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm whitespace-nowrap transition shrink-0">Open Top 10 Patterns &amp; Trainer &rarr;</a>
       </div>
+
+      <section id="gm-desk-check" class="not-prose" aria-labelledby="gm-desk-check-heading">
+        <div class="gm-dc-head">
+          <div>
+            <p class="gm-dc-kicker">60-Second Desk Check &middot; 3 Core C1 Part 4 Patterns</p>
+            <h2 id="gm-desk-check-heading" class="gm-dc-title">60-Second Desk Check: Key Word Transformations</h2>
+            <p class="gm-dc-sub">Check three patterns Cambridge recycles across Paper 1 Part 4: <em>had no intention of</em>, <em>not until ... did</em>, and <em>is thought to have</em> (3 to 6 words, key word unchanged).</p>
+          </div>
+          <div class="gm-dc-controls">
+            <span id="gm-dc-score" class="gm-dc-score">Score: 0 / 3</span>
+            <button type="button" id="gm-dc-retry-missed" class="gm-dc-retry" hidden>&#8634; Retry Missed Only (0)</button>
+            <button type="button" id="gm-dc-reset" class="gm-dc-reset">Reset Check</button>
+          </div>
+        </div>
+
+        <div class="gm-dc-list">
+          <div class="gm-dc-item" data-dc-q="0" data-correct="1">
+            <p class="gm-dc-tag">1 &middot; Fixed Noun Collocation: HAD NO INTENTION OF</p>
+            <p class="gm-dc-q">Sentence 1: &ldquo;Clara never meant to offend the visiting speaker.&rdquo; Key word: <strong>INTENTION</strong>. Complete: &ldquo;Clara _____ the visiting speaker.&rdquo;</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 1 choices">
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>had no intention to offend</span></button>
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>had no intention of offending</span></button>
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>was no intention of offending</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-0" hidden></p>
+          </div>
+
+          <div class="gm-dc-item" data-dc-q="1" data-correct="1">
+            <p class="gm-dc-tag">2 &middot; Negative Inversion: NOT UNTIL ... DID</p>
+            <p class="gm-dc-q">Sentence 1: &ldquo;Marco only realised he had taken the wrong coat when he stepped outside.&rdquo; Key word: <strong>DID</strong>. Complete: &ldquo;Not until he stepped outside _____ taken the wrong coat.&rdquo;</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 2 choices">
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>Marco did realise he had</span></button>
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>did Marco realise he had</span></button>
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>did Marco realised he had</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-1" hidden></p>
+          </div>
+
+          <div class="gm-dc-item" data-dc-q="2" data-correct="2">
+            <p class="gm-dc-tag">3 &middot; Passive Reporting: IS THOUGHT TO HAVE</p>
+            <p class="gm-dc-q">Sentence 1: &ldquo;Historians believe that a merchant ship sank near this headland in 1740.&rdquo; Key word: <strong>THOUGHT</strong>. Complete: &ldquo;A merchant ship _____ near this headland in 1740.&rdquo;</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 3 choices">
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>is thought that it sank</span></button>
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>is thought to sink</span></button>
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>is thought to have sunk</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-2" hidden></p>
+          </div>
+        </div>
+
+        <p id="gm-dc-live" class="gm-dc-live-sr" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="gm-dc-summary" class="gm-dc-summary" hidden></div>
+
+        <div id="gm-dc-routes" class="gm-dc-routes">
+          <p class="gm-dc-routes-label">Next Step &middot; Matching Interactive Lab Desks</p>
+          <div class="gm-dc-routes-grid">
+            <a href="part4-elimination-workbench.html?daily=1" class="gm-dc-route-link">
+              <span class="gm-dc-route-title">Today&rsquo;s Part 4 Elimination Workbench &rarr;</span>
+              <span class="gm-dc-route-desc">Practise today&rsquo;s seeded Part 4 items with live echo strike-out and word-limit checks.</span>
+            </a>
+            <a href="grammar-crypt.html?daily=1" class="gm-dc-route-link">
+              <span class="gm-dc-route-title">Grammar Crypt Daily Seed &rarr;</span>
+              <span class="gm-dc-route-desc">Assemble C1 inversions, passives, and fixed frames in today&rsquo;s 5-question syntax run.</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <script>
+        (function () {
+          var root = document.getElementById('gm-desk-check');
+          if (!root) return;
+          var FEEDBACK = [
+            'The fixed C1 frame is "have no intention of + -ing" (never "intention to"). Carrying past tense from "never meant" gives "had no intention of offending" in 5 words with INTENTION unchanged.',
+            'With "Not until...", inversion happens in the main clause, not the time clause: auxiliary "did" + subject "Marco" + base verb "realise" (never "realised"). Five words, DID unchanged.',
+            'Present belief ("Historians believe") plus a completed past event (1740) pairs present passive reporting with a perfect infinitive: "is thought to have sunk". Five words, THOUGHT unchanged.'
+          ];
+          var items = Array.prototype.slice.call(root.querySelectorAll('.gm-dc-item'));
+          var scoreEl = document.getElementById('gm-dc-score');
+          var resetBtn = document.getElementById('gm-dc-reset');
+          var liveEl = document.getElementById('gm-dc-live');
+          var summaryEl = document.getElementById('gm-dc-summary');
+          var routesEl = document.getElementById('gm-dc-routes');
+          var answered = [false, false, false];
+          var correctFlags = [false, false, false];
+          var score = 0;
+          var dcRetryBtn = document.getElementById('gm-dc-retry-missed');
+
+          function syncDcState() {
+            window._gmKwtDeskCheckState = {
+              answered: answered.slice(),
+              correctFlags: correctFlags.slice(),
+              score: score
+            };
+            if (dcRetryBtn) {
+              var wrongCnt = 0;
+              for (var i = 0; i < 3; i++) {
+                if (answered[i] && !correctFlags[i]) wrongCnt++;
+              }
+              dcRetryBtn.hidden = wrongCnt === 0;
+              dcRetryBtn.textContent = '\u21BA Retry Missed Only (' + wrongCnt + ')';
+            }
+          }
+
+          function recordStudyDay() {
+            try {
+              var d = new Date();
+              var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+              var raw = window.localStorage.getItem('gm_study_days_v1');
+              var arr = raw ? JSON.parse(raw) : [];
+              if (!Array.isArray(arr)) arr = [];
+              arr = arr.filter(function (x) { return typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x); });
+              if (arr.indexOf(today) === -1) {
+                arr.push(today);
+                arr.sort();
+                if (arr.length > 60) arr = arr.slice(-60);
+                window.localStorage.setItem('gm_study_days_v1', JSON.stringify(arr));
+              }
+            } catch (_) {}
+          }
+
+          function handlePick(qIdx, optIdx) {
+            if (answered[qIdx]) return;
+            var card = items[qIdx];
+            if (!card) return;
+            var correctIdx = parseInt(card.getAttribute('data-correct'), 10);
+            var isCorrect = optIdx === correctIdx;
+            answered[qIdx] = true;
+            correctFlags[qIdx] = isCorrect;
+            if (isCorrect) score += 1;
+            recordStudyDay();
+            syncDcState();
+
+            var btns = card.querySelectorAll('.gm-dc-opt');
+            btns.forEach(function (btn, idx) {
+              btn.disabled = true;
+              btn.setAttribute('aria-pressed', idx === optIdx ? 'true' : 'false');
+              if (idx === correctIdx) btn.classList.add('is-correct');
+              else if (idx === optIdx) btn.classList.add('is-wrong');
+              else btn.classList.add('is-muted');
+            });
+
+            var fb = document.getElementById('gm-dc-fb-' + qIdx);
+            if (fb) {
+              fb.hidden = false;
+              fb.className = 'gm-dc-fb ' + (isCorrect ? 'is-correct' : 'is-wrong');
+              fb.textContent = (isCorrect ? 'Spot on. ' : 'Not quite. ') + FEEDBACK[qIdx];
+            }
+
+            if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / 3';
+            var doneCount = answered.filter(Boolean).length;
+
+            if (doneCount === 3) {
+              recordStudyDay();
+              var verdict = score === 3
+                ? 'Spot on (3 / 3). Today\'s study check is logged. Keep those Part 4 instincts sharp in the two Lab desks below.'
+                : score === 2
+                  ? 'Solid read (2 / 3). Today\'s study check is logged. Review the missed transformation pattern above, then drill live in the Lab desks below.'
+                  : 'Good warm-up (' + score + ' / 3). Today\'s study check is logged. Study the three Belfast-desk notes above, hit Reset Check for a clean 3 / 3, or jump into the Lab desks below.';
+              if (summaryEl) {
+                summaryEl.hidden = false;
+                summaryEl.textContent = verdict;
+              }
+              if (routesEl) routesEl.classList.add('is-ready');
+              if (liveEl) liveEl.textContent = verdict;
+            } else if (liveEl) {
+              liveEl.textContent = 'Question ' + (qIdx + 1) + ': ' + (isCorrect ? 'Correct. ' : 'Not quite. ') + FEEDBACK[qIdx];
+            }
+          }
+
+          root.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              handlePick(parseInt(btn.getAttribute('data-q'), 10), parseInt(btn.getAttribute('data-opt'), 10));
+            });
+          });
+
+          if (dcRetryBtn) {
+            dcRetryBtn.addEventListener('click', function () {
+              var firstBtn = null;
+              for (var idx = 0; idx < items.length; idx++) {
+                if (answered[idx] && !correctFlags[idx]) {
+                  answered[idx] = false;
+                  var card = items[idx];
+                  card.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+                    btn.disabled = false;
+                    btn.setAttribute('aria-pressed', 'false');
+                    btn.classList.remove('is-correct', 'is-wrong', 'is-muted');
+                    if (!firstBtn) firstBtn = btn;
+                  });
+                  var fb = document.getElementById('gm-dc-fb-' + idx);
+                  if (fb) {
+                    fb.hidden = true;
+                    fb.textContent = '';
+                    fb.className = 'gm-dc-fb';
+                  }
+                }
+              }
+              if (summaryEl) {
+                summaryEl.hidden = true;
+                summaryEl.textContent = '';
+              }
+              syncDcState();
+              if (firstBtn) firstBtn.focus();
+              if (liveEl) liveEl.textContent = 'Cleared missed Desk Check questions while keeping correct answers locked.';
+            });
+          }
+
+          if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+              answered = [false, false, false];
+              correctFlags = [false, false, false];
+              score = 0;
+              items.forEach(function (card, idx) {
+                card.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+                  btn.disabled = false;
+                  btn.setAttribute('aria-pressed', 'false');
+                  btn.classList.remove('is-correct', 'is-wrong', 'is-muted');
+                });
+                var fb = document.getElementById('gm-dc-fb-' + idx);
+                if (fb) {
+                  fb.hidden = true;
+                  fb.textContent = '';
+                  fb.className = 'gm-dc-fb';
+                }
+              });
+              if (scoreEl) scoreEl.textContent = 'Score: 0 / 3';
+              if (summaryEl) {
+                summaryEl.hidden = true;
+                summaryEl.textContent = '';
+              }
+              if (routesEl) routesEl.classList.remove('is-ready');
+              syncDcState();
+              if (liveEl) liveEl.textContent = 'Desk check reset. Ready for Question 1.';
+            });
+          }
+          syncDcState();
+        })();
+      </script>
 
       <!-- Visible FAQ Matching FAQPage JSON-LD -->
       <section class="not-prose my-10" aria-labelledby="kwt-faq-heading">
@@ -477,7 +1104,87 @@
         </div>
       </div>
     </aside>
-  </main>
+  
+
+<!-- gm-module-companion:start -->
+<div class="gm-mod-wrap" id="gm-module-companion" data-gm-module="key-word-transformations">
+  <section class="gm-mod-bar" aria-labelledby="gm-mod-progress-heading">
+    <div class="gm-mod-head">
+      <div>
+        <div class="gm-mod-kicker">INTERACTIVE PRACTICE PROGRESS &amp; STUDY EXPORT</div>
+        <h2 class="gm-mod-title" id="gm-mod-progress-heading">Module Mastery Checklist &amp; Key Formulas</h2>
+      </div>
+      <div class="gm-mod-pills">
+        <span class="gm-mod-pill" id="gm-mod-check-pill">0 / 4 checked</span>
+        <span class="gm-mod-pill" id="gm-mod-desk-pill">Cambridge Desk: 0 / 11 completed</span>
+      </div>
+    </div>
+    <div class="gm-mod-track" role="progressbar" aria-label="Module checklist completion" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="gm-mod-bar-wrap">
+      <span class="gm-mod-fill" id="gm-mod-bar-fill"></span>
+    </div>
+    <div class="gm-mod-checks">
+      <label class="gm-mod-check" data-gm-check-wrap="rules">
+        <input type="checkbox" data-gm-check="rules" />
+        <span>Reviewed the 3-6 word limit, contraction rule, and keyword law</span>
+      </label>
+      <label class="gm-mod-check" data-gm-check-wrap="patterns">
+        <input type="checkbox" data-gm-check="patterns" />
+        <span>Studied all 6 core Cambridge Part 4 patterns</span>
+      </label>
+      <label class="gm-mod-check" data-gm-check-wrap="steps">
+        <input type="checkbox" data-gm-check="steps" />
+        <span>Applied the 4-Step Echo Strike method</span>
+      </label>
+      <label class="gm-mod-check" data-gm-check-wrap="trainer">
+        <input type="checkbox" data-gm-check="trainer" />
+        <span>Completed the 12-item live Part 4 trainer</span>
+      </label>
+    </div>
+    <div class="gm-mod-actions">
+      <button type="button" class="gm-mod-btn primary" id="gm-mod-copy-btn">&#128203; Copy Missed Items &amp; Key Formulas</button>
+      <button type="button" class="gm-mod-btn" id="gm-mod-share-btn">&#128228; Share Result</button>
+      <button type="button" class="gm-mod-btn" id="gm-mod-complete-btn" aria-pressed="false">&#10004; Mark Module Complete</button>
+      <button type="button" class="gm-mod-btn" id="gm-mod-reset-btn">&#8634; Reset Checkmarks</button>
+      <span class="gm-mod-status" id="gm-mod-status" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+  <div id="gm-share-toast" class="gm-share-toast" role="status" aria-live="polite" hidden></div>
+
+  <section class="gm-desks-panel" aria-labelledby="gm-desks-heading">
+    <div class="gm-mod-kicker">THEORY TO LIVE PRACTICE</div>
+    <h2 class="gm-mod-title" id="gm-desks-heading">Related Practice Desks</h2>
+    <p class="gm-desks-lead">Move straight from these notes into interactive drills built at Gareth Montgomery's Belfast desk.</p>
+    <div class="gm-desks-grid">
+      <a class="gm-desk-card is-featured" href="part4-elimination-workbench.html">
+        <span class="gm-desk-tag">RECOMMENDED NEXT · USE OF ENGLISH PART 4</span>
+        <span class="gm-desk-name">Part 4 Elimination Workbench &rarr;</span>
+        <span class="gm-desk-desc">4-step echo strike, 3-6 word guard, and live 1+1 Cambridge split-mark checks.</span>
+      </a>
+      <a class="gm-desk-card" href="factory.html">
+        <span class="gm-desk-tag">USE OF ENGLISH PART 3</span>
+        <span class="gm-desk-name">Word Formation Factory &rarr;</span>
+        <span class="gm-desk-desc">57-root morphology bench drilling prefixes, suffixes, and double-shift traps.</span>
+      </a>
+      <a class="gm-desk-card" href="reactor.html">
+        <span class="gm-desk-tag">LEXICAL PRECISION</span>
+        <span class="gm-desk-name">Phrasal Verb Reactor &rarr;</span>
+        <span class="gm-desk-desc">50-verb particle and collocation lab for natural C1/C2 expression.</span>
+      </a>
+      <a class="gm-desk-card" href="belfast-sub-editor.html">
+        <span class="gm-desk-tag">RED-PEN WRITING CLINIC</span>
+        <span class="gm-desk-name">Belfast Sub-Editor Desk &rarr;</span>
+        <span class="gm-desk-desc">25-paragraph C1/C2 structural editing clinic for concise, Band 8+ prose.</span>
+      </a>
+      <a class="gm-desk-card" href="boardroom.html">
+        <span class="gm-desk-tag">EXECUTIVE REGISTER</span>
+        <span class="gm-desk-name">Boardroom Diplomacy Desk &rarr;</span>
+        <span class="gm-desk-desc">25 workplace scenarios for diplomatic disagreement, steering, and sign-off.</span>
+      </a>
+    </div>
+  </section>
+</div>
+<!-- gm-module-companion:end -->
+</main>
 
   <footer class="mb-14 sm:mb-12 border-t border-slate-200 text-slate-500 text-sm">
     <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -704,38 +1411,188 @@
         return count;
       }
 
-      function hasExactKeyword(str, kw) {
-        var re = new RegExp('\\b' + kw.toLowerCase() + '\\b', 'i');
-        return re.test(str || '');
+      function cleanKwToken(rawTok) {
+        var t = String(rawTok || '').replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+        if (!t) return '';
+        t = t.replace(/'+$/, '');
+        if (!/^'(?:d|m|re|ve|ll|s)$/.test(t)) t = t.replace(/^'+/, '');
+        return t;
+      }
+
+      function inspectKeyword(str, kw) {
+        var tokens = (str || '').replace(/[\u2018\u2019\u02BC`]/g, "'").toLowerCase().split(/\s+/).map(cleanKwToken).filter(Boolean);
+        var target = kw.toLowerCase();
+        if (tokens.indexOf(target) !== -1) return { status: 'intact', mutated: null };
+        var stem = target.replace(/(er|est|ed|ing|e|s)$/, '');
+        var last = target.slice(-1);
+        var yStem = target.slice(-1) === 'y' ? target.slice(0, -1) : null;
+        var inflections = ['s', 'es', 'ed', 'd', 'ing', 'er', 'est', "'s"];
+        var mutated = tokens.find(function(t) {
+          if (t === target || t.length < 3) return false;
+          if (inflections.some(function(sx) { return t === target + sx; })) return true;
+          if (t === target + last + 'ed' || t === target + last + 'ing') return true;
+          if (yStem !== null && (t === yStem + 'ied' || t === yStem + 'ies')) return true;
+          if (stem.length >= 4 && (t === stem || t === stem + 'e' || inflections.some(function(sx) { return t === stem + sx; }))) return true;
+          return false;
+        });
+        return mutated ? { status: 'mutated', mutated: mutated } : { status: 'missing', mutated: null };
       }
 
       function normalise(str) {
-        return (str || '').trim().toLowerCase().replace(/[.,!?;:]+$/g, '').replace(/\s+/g, ' ');
+        return (str || '').replace(/[\u2018\u2019\u02BC`]/g, "'").trim().toLowerCase().replace(/[.,!?;:]+$/g, '').replace(/\s+/g, ' ');
+      }
+
+      // Subtle muteable Web Audio micro-clicks (M shortcut, input-guarded)
+      var SFX_KEY = 'gm_guides_sfx_muted_v1';
+      var sfxMuted = false;
+      var audioCtx = null;
+      try { sfxMuted = localStorage.getItem(SFX_KEY) === '1'; } catch (_) {}
+
+      function playTone(freq, dur, vol, type, delay) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var now = audioCtx.currentTime + (delay || 0);
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.04, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (_) {}
+      }
+
+      function playSfx(kind) {
+        if (sfxMuted) return;
+        if (kind === 'ok') {
+          playTone(587.33, 0.09, 0.045, 'triangle', 0);
+          playTone(880, 0.13, 0.045, 'triangle', 0.07);
+        } else if (kind === 'partial') {
+          playTone(440, 0.09, 0.04, 'triangle', 0);
+          playTone(523.25, 0.1, 0.035, 'triangle', 0.07);
+        } else if (kind === 'err') {
+          playTone(210, 0.12, 0.04, 'sine', 0);
+        } else {
+          playTone(520, 0.045, 0.03, 'sine', 0);
+        }
+      }
+
+      var sfxBtn = document.getElementById('gm-sfx-toggle');
+      function syncSfxBtn() {
+        if (!sfxBtn) return;
+        sfxBtn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
+        sfxBtn.textContent = sfxMuted ? '🔇 Muted (M)' : '🔊 Sound (M)';
+      }
+      function toggleSfxMute() {
+        sfxMuted = !sfxMuted;
+        try { localStorage.setItem(SFX_KEY, sfxMuted ? '1' : '0'); } catch (_) {}
+        syncSfxBtn();
+        if (!sfxMuted) playSfx('tick');
+      }
+      if (sfxBtn) {
+        syncSfxBtn();
+        sfxBtn.addEventListener('click', toggleSfxMute);
+      }
+      document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleSfxMute();
+        }
+      });
+
+      var readFill = document.getElementById('gm-read-progress-fill');
+      if (readFill) {
+        var rafPending = false;
+        function updateReadProgress() {
+          rafPending = false;
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+          readFill.style.width = pct.toFixed(1) + '%';
+        }
+        window.addEventListener('scroll', function() {
+          if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(updateReadProgress);
+          }
+        }, { passive: true });
+        updateReadProgress();
       }
 
       var container = document.getElementById('kwt-12-trainer');
       var scoreEl = document.getElementById('kwt-trainer-score');
+      var barEl = document.getElementById('kwt-trainer-bar');
+      var barWrapEl = document.getElementById('kwt-trainer-bar-wrap');
       var strikeAllBtn = document.getElementById('kwt-strike-all-btn');
       var resetAllBtn = document.getElementById('kwt-reset-all-btn');
+      var filterIncBtn = document.getElementById('kwt-filter-incomplete');
+      var retryMissedBtn = document.getElementById('kwt-retry-missed');
+      var filterStatusEl = document.getElementById('kwt-filter-status');
       var marksMap = {};
+      var attemptedMap = {};
+      var filterIncomplete = false;
+
+      function applyTrainerFilter() {
+        if (!container) return;
+        var shown = 0;
+        container.querySelectorAll('[data-trainer-id]').forEach(function(card) {
+          var id = card.getAttribute('data-trainer-id');
+          var mastered = marksMap[id] === 2;
+          var hide = filterIncomplete && mastered;
+          card.classList.toggle('hidden', hide);
+          if (!hide) shown += 1;
+        });
+        if (filterStatusEl) {
+          if (filterIncomplete && shown === 0) {
+            filterStatusEl.textContent = 'All 12 transformations are mastered (24 / 24 marks). Click Filter Incomplete to view all items.';
+            filterStatusEl.classList.remove('hidden');
+          } else if (filterIncomplete) {
+            filterStatusEl.textContent = 'Showing ' + shown + ' incomplete transformation' + (shown === 1 ? '' : 's') + '.';
+            filterStatusEl.classList.remove('hidden');
+          } else {
+            filterStatusEl.classList.add('hidden');
+            filterStatusEl.textContent = '';
+          }
+        }
+      }
 
       function updateTrainerScore() {
         var marks = 0;
-        var count = 0;
+        var masteredCount = 0;
         Object.keys(marksMap).forEach(function(k) {
           var m = marksMap[k] || 0;
           marks += m;
-          if (m > 0) count += 1;
+          if (m === 2) masteredCount += 1;
         });
         if (scoreEl) {
-          scoreEl.textContent = marks + ' / 24 Marks (' + count + ' / 12 Scored)';
+          scoreEl.textContent = marks + ' / 24 Marks (' + masteredCount + ' / 12 Mastered)';
         }
+        if (barEl) barEl.style.width = Math.round((marks / 24) * 100) + '%';
+        if (barWrapEl) barWrapEl.setAttribute('aria-valuenow', String(marks));
+        if (retryMissedBtn) {
+          var missedCount = TRAINER_ITEMS.filter(function(it) {
+            return attemptedMap[it.id] && (marksMap[it.id] || 0) < 2;
+          }).length;
+          retryMissedBtn.disabled = missedCount === 0;
+          retryMissedBtn.textContent = '\u21BA Retry Missed Only (' + missedCount + ')';
+        }
+        applyTrainerFilter();
       }
 
       if (container) {
         TRAINER_ITEMS.forEach(function(item) {
           var card = document.createElement('div');
           card.className = 'rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6 shadow-sm';
+          card.setAttribute('data-trainer-id', String(item.id));
           card.innerHTML =
             '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
               '<div class="flex items-center gap-2">' +
@@ -743,7 +1600,7 @@
                 '<span class="text-xs font-bold text-slate-600 font-mono">' + item.patternTag + '</span>' +
               '</div>' +
               '<div class="flex items-center gap-2">' +
-                '<button type="button" class="strike-btn px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer">' +
+                '<button type="button" aria-pressed="false" class="strike-btn px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer">' +
                   '✂️ Strike Out the Echoes' +
                 '</button>' +
                 '<span class="px-2.5 py-1 rounded bg-slate-900 text-amber-300 font-mono text-xs font-extrabold tracking-wider">KEYWORD: ' + item.kw + '</span>' +
@@ -761,7 +1618,7 @@
                 item.post +
               '</p>' +
               '<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">' +
-                '<input type="text" class="trainer-input flex-1 px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-mono focus:border-indigo-600 focus:outline-none" placeholder="Type 3–6 words including ' + item.kw + '..." aria-label="Question ' + item.id + ' transformation" />' +
+                '<input type="text" class="trainer-input flex-1 min-w-0 px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-mono focus:border-indigo-600 focus:outline-none" placeholder="Type 3–6 words including ' + item.kw + '..." aria-label="Question ' + item.id + ' transformation" />' +
                 '<div class="flex flex-wrap items-center gap-2">' +
                   '<span class="wc-pill px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200 font-mono text-xs font-bold whitespace-nowrap">0 / 3–6 words</span>' +
                   '<span class="kw-pill px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 font-mono text-xs font-bold whitespace-nowrap">' + item.kw + ': waiting</span>' +
@@ -770,10 +1627,10 @@
               '</div>' +
               '<p class="trainer-feedback text-xs font-bold mt-2.5 hidden"></p>' +
             '</div>' +
-            '<button type="button" class="reveal-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">' +
+            '<button type="button" aria-expanded="false" aria-controls="kwt-model-' + item.id + '" class="reveal-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">' +
               '👁️ Reveal Cambridge Model' +
             '</button>' +
-            '<div class="reveal-panel mt-3 pt-3 border-t border-slate-200 bg-white p-4 rounded-xl">' +
+            '<div id="kwt-model-' + item.id + '" class="reveal-panel mt-3 pt-3 border-t border-slate-200 bg-white p-4 rounded-xl">' +
               '<p class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-1">Official 1 mark // 1 mark Split:</p>' +
               '<p class="text-sm font-mono font-bold text-slate-900 mb-1">' + item.modelSplit + '</p>' +
               '<p class="text-xs text-slate-600 leading-relaxed">' + item.stepNote + '</p>' +
@@ -797,7 +1654,9 @@
             echoes.forEach(function(el) { el.classList.toggle('struck', !isStruck); });
             deficits.forEach(function(el) { el.classList.toggle('highlighted', !isStruck); });
             stepHint.classList.toggle('hidden', isStruck);
+            strikeBtn.setAttribute('aria-pressed', !isStruck ? 'true' : 'false');
             strikeBtn.textContent = isStruck ? '✂️ Strike Out the Echoes' : '↺ Restore Sentence';
+            playSfx('tick');
           });
 
           input.addEventListener('input', function() {
@@ -813,36 +1672,46 @@
               wcPill.className += 'bg-rose-50 text-rose-800 border-rose-300';
             }
 
-            var kwOk = hasExactKeyword(val, item.kw);
+            var kwInfo = inspectKeyword(val, item.kw);
             kwPill.className = 'kw-pill px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold whitespace-nowrap border ';
             if (!val.trim()) {
               kwPill.textContent = item.kw + ': waiting';
               kwPill.className += 'bg-slate-100 text-slate-500 border-slate-200';
-            } else if (kwOk) {
+            } else if (kwInfo.status === 'intact') {
               kwPill.textContent = '✓ ' + item.kw + ' intact';
               kwPill.className += 'bg-emerald-50 text-emerald-800 border-emerald-300';
+            } else if (kwInfo.status === 'mutated') {
+              kwPill.textContent = '✗ ' + kwInfo.mutated + ' ≠ ' + item.kw;
+              kwPill.className += 'bg-rose-50 text-rose-800 border-rose-300';
             } else {
-              kwPill.textContent = '✗ ' + item.kw + ' missing/altered';
+              kwPill.textContent = '✗ ' + item.kw + ' missing';
               kwPill.className += 'bg-rose-50 text-rose-800 border-rose-300';
             }
           });
 
           function evaluateTrainerItem() {
-            var val = normalise(input.value);
-            var wc = countExamWords(val);
-            var kwOk = hasExactKeyword(val, item.kw);
+            var rawVal = input.value;
+            var val = normalise(rawVal);
+            var wc = countExamWords(rawVal);
+            var kwInfo = inspectKeyword(rawVal, item.kw);
             fb.classList.remove('hidden', 'text-emerald-700', 'text-amber-700', 'text-rose-700');
 
             if (!val) {
               fb.classList.add('text-rose-700');
               fb.textContent = 'Please type between 3 and 6 words including ' + item.kw + '.';
+              playSfx('err');
               return;
             }
-            if (!kwOk) {
+            attemptedMap[item.id] = true;
+            if (typeof window.gmRecordStudyDay === 'function') window.gmRecordStudyDay();
+            if (kwInfo.status !== 'intact') {
               marksMap[item.id] = 0;
               updateTrainerScore();
               fb.classList.add('text-rose-700');
-              fb.textContent = '0 / 2 Marks (Keyword Guard): You must keep "' + item.kw + '" completely unchanged.';
+              fb.textContent = kwInfo.status === 'mutated'
+                ? '0 / 2 Marks (Keyword Guard): You altered "' + kwInfo.mutated + '" instead of "' + item.kw + '". Keep the keyword unchanged.'
+                : '0 / 2 Marks (Keyword Guard): You must keep "' + item.kw + '" completely unchanged.';
+              playSfx('err');
               return;
             }
             if (wc < 3 || wc > 6) {
@@ -850,6 +1719,7 @@
               updateTrainerScore();
               fb.classList.add('text-rose-700');
               fb.textContent = '0 / 2 Marks (Word Count Violation): Your answer has ' + wc + ' words (strictly 3 to 6 words required).';
+              playSfx('err');
               return;
             }
 
@@ -859,6 +1729,7 @@
               updateTrainerScore();
               fb.classList.add('text-emerald-700');
               fb.textContent = '✓ Full 2 / 2 Marks (1 mark // 1 mark)! "' + item.modelSplit + '"';
+              playSfx('ok');
               return;
             }
 
@@ -869,11 +1740,13 @@
               updateTrainerScore();
               fb.classList.add('text-amber-700');
               fb.textContent = '½ 1 / 2 Marks (Partial Split Credit)! You secured 1 mark for one half of the structure. Click "Reveal Cambridge Model" below to see the exact 1+1 split.';
+              playSfx('partial');
             } else {
               marksMap[item.id] = 0;
               updateTrainerScore();
               fb.classList.add('text-rose-700');
               fb.textContent = '✗ 0 / 2 Marks. Click "Strike Out the Echoes" or "Reveal Cambridge Model" to review the pattern.';
+              playSfx('err');
             }
           }
 
@@ -888,7 +1761,9 @@
           revealBtn.addEventListener('click', function() {
             var isOpen = revealPanel.classList.contains('open');
             revealPanel.classList.toggle('open', !isOpen);
+            revealBtn.setAttribute('aria-expanded', !isOpen ? 'true' : 'false');
             revealBtn.textContent = isOpen ? '👁️ Reveal Cambridge Model' : '🙈 Hide Cambridge Model';
+            playSfx('tick');
           });
 
           container.appendChild(card);
@@ -903,17 +1778,157 @@
           document.querySelectorAll('.deficit-word').forEach(function(el) { el.classList.toggle('highlighted', allStruck); });
           document.querySelectorAll('.step-hint').forEach(function(el) { el.classList.toggle('hidden', !allStruck); });
           document.querySelectorAll('.strike-btn').forEach(function(b) {
+            b.setAttribute('aria-pressed', allStruck ? 'true' : 'false');
             b.textContent = allStruck ? '↺ Restore Sentence' : '✂️ Strike Out the Echoes';
           });
+          strikeAllBtn.setAttribute('aria-pressed', allStruck ? 'true' : 'false');
           strikeAllBtn.textContent = allStruck ? '↺ Restore All Sentences' : '✂️ Strike All Echoes';
+          playSfx('tick');
+        });
+      }
+
+      if (filterIncBtn) {
+        filterIncBtn.addEventListener('click', function() {
+          filterIncomplete = !filterIncomplete;
+          filterIncBtn.setAttribute('aria-pressed', filterIncomplete ? 'true' : 'false');
+          filterIncBtn.classList.toggle('gm-filter-active', filterIncomplete);
+          filterIncBtn.textContent = filterIncomplete ? 'Showing Incomplete Only' : 'Filter Incomplete';
+          applyTrainerFilter();
+          playSfx('tick');
+        });
+      }
+
+      if (retryMissedBtn) {
+        retryMissedBtn.addEventListener('click', function() {
+          var firstTarget = null;
+          TRAINER_ITEMS.forEach(function(item) {
+            var card = container ? container.querySelector('[data-trainer-id="' + item.id + '"]') : null;
+            if (!card) return;
+            var inp = card.querySelector('.trainer-input');
+            var fb = card.querySelector('.trainer-feedback');
+            var m = marksMap[item.id];
+            if (m === 2) {
+              if (inp) { inp.readOnly = true; inp.classList.add('gm-locked-input'); }
+            } else if (attemptedMap[item.id]) {
+              delete marksMap[item.id];
+              delete attemptedMap[item.id];
+              if (inp) { inp.readOnly = false; inp.classList.remove('gm-locked-input'); inp.value = ''; inp.dispatchEvent(new Event('input')); }
+              if (fb) { fb.classList.add('hidden'); fb.textContent = ''; }
+              if (!firstTarget) firstTarget = card;
+            }
+          });
+          if (firstTarget) {
+            filterIncomplete = true;
+            if (filterIncBtn) {
+              filterIncBtn.setAttribute('aria-pressed', 'true');
+              filterIncBtn.classList.add('gm-filter-active');
+              filterIncBtn.textContent = 'Showing Incomplete Only';
+            }
+            updateTrainerScore();
+            var targetInp = firstTarget.querySelector('.trainer-input');
+            firstTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (targetInp) targetInp.focus();
+          } else {
+            updateTrainerScore();
+          }
+          playSfx('tick');
+        });
+      }
+
+      /* Interactive 5-Point Proofreading Self-Audit */
+      var AUDIT_STORE_KEY = 'gm_kwt_proofread_audit_v1';
+      var auditBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-kwt-audit]'));
+      function renderProofreadAudit() {
+        var checkedCnt = 0;
+        auditBoxes.forEach(function(cb) {
+          if (cb.checked) checkedCnt++;
+          var wrap = cb.closest('.kwt-audit-item');
+          if (wrap) wrap.classList.toggle('is-checked', cb.checked);
+        });
+        var pill = document.getElementById('kwt-audit-pill');
+        var fill = document.getElementById('kwt-audit-fill');
+        var bar = document.getElementById('kwt-audit-bar');
+        if (pill) {
+          pill.textContent = checkedCnt + ' / 5 audited';
+          pill.classList.toggle('is-done', checkedCnt === 5);
+        }
+        if (fill) fill.style.width = Math.round((checkedCnt / 5) * 100) + '%';
+        if (bar) bar.setAttribute('aria-valuenow', String(checkedCnt));
+      }
+      try {
+        var savedAudit = JSON.parse(localStorage.getItem(AUDIT_STORE_KEY) || 'null');
+        if (Array.isArray(savedAudit)) {
+          auditBoxes.forEach(function(cb, idx) { cb.checked = Boolean(savedAudit[idx]); });
+        }
+      } catch (_) {}
+      auditBoxes.forEach(function(cb) {
+        cb.addEventListener('change', function() {
+          try {
+            localStorage.setItem(AUDIT_STORE_KEY, JSON.stringify(auditBoxes.map(function(b) { return b.checked; })));
+          } catch (_) {}
+          if (cb.checked && typeof window.gmRecordStudyDay === 'function') window.gmRecordStudyDay();
+          renderProofreadAudit();
+          playSfx('tick');
+        });
+      });
+      var auditResetBtn = document.getElementById('kwt-proofread-reset');
+      if (auditResetBtn) {
+        auditResetBtn.addEventListener('click', function() {
+          auditBoxes.forEach(function(cb) { cb.checked = false; });
+          try { localStorage.removeItem(AUDIT_STORE_KEY); } catch (_) {}
+          renderProofreadAudit();
+          playSfx('tick');
+        });
+      }
+      renderProofreadAudit();
+
+      window.gmBuildShareResult = function() {
+        var marks = 0;
+        var mastered = 0;
+        var tPips = TRAINER_ITEMS.map(function(item) {
+          var m = marksMap[item.id];
+          if (m === 2) { marks += 2; mastered++; return '\uD83D\uDFE9'; }
+          if (attemptedMap[item.id]) { marks += (m || 0); return '\uD83D\uDFE8'; }
+          return '\u2B1C';
+        }).join('');
+        var dc = window._gmKwtDeskCheckState || { answered: [false, false, false], correctFlags: [false, false, false], score: 0 };
+        var dcPips = [0, 1, 2].map(function(i) {
+          if (!dc.answered[i]) return '\u2B1C';
+          return dc.correctFlags[i] ? '\uD83D\uDFE9' : '\uD83D\uDFE8';
+        }).join('');
+        var auditDone = auditBoxes.filter(function(b) { return b.checked; }).length;
+        var auditPips = auditBoxes.map(function(b) { return b.checked ? '\uD83D\uDFE9' : '\u2B1C'; }).join('');
+        return [
+          'GarethEnglish.com | Cambridge C1 Key Word Transformations',
+          'Trainer: ' + marks + ' / 24 Marks (' + mastered + '/12 Mastered) | Desk Check: ' + dc.score + '/3 | Proofread Audit: ' + auditDone + '/5',
+          'Trainer: ' + tPips,
+          'Audit: ' + dcPips + ' ' + auditPips,
+          'https://garethenglish.com/key-word-transformations.html'
+        ].join('\n').replace(/\u2014/g, ': ');
+      };
+
+      var kwtShareBtn = document.getElementById('kwt-share-btn');
+      if (kwtShareBtn) {
+        kwtShareBtn.addEventListener('click', function() {
+          if (typeof window.gmShareModuleResult === 'function') window.gmShareModuleResult(kwtShareBtn);
+          playSfx('tick');
         });
       }
 
       if (resetAllBtn) {
         resetAllBtn.addEventListener('click', function() {
           marksMap = {};
+          attemptedMap = {};
+          filterIncomplete = false;
+          if (filterIncBtn) {
+            filterIncBtn.setAttribute('aria-pressed', 'false');
+            filterIncBtn.classList.remove('gm-filter-active');
+            filterIncBtn.textContent = 'Filter Incomplete';
+          }
           updateTrainerScore();
           document.querySelectorAll('.trainer-input').forEach(function(inp) {
+            inp.readOnly = false;
+            inp.classList.remove('gm-locked-input');
             inp.value = '';
             inp.dispatchEvent(new Event('input'));
           });
@@ -921,6 +1936,12 @@
             fb.classList.add('hidden');
             fb.textContent = '';
           });
+          document.querySelectorAll('.reveal-panel.open').forEach(function(p) { p.classList.remove('open'); });
+          document.querySelectorAll('.reveal-btn').forEach(function(b) {
+            b.setAttribute('aria-expanded', 'false');
+            b.textContent = '👁️ Reveal Cambridge Model';
+          });
+          playSfx('tick');
         });
       }
 
@@ -1039,5 +2060,337 @@
       </div>
     </div>
   </aside>
+
+
+<script id="gm-module-companion-script">
+(function () {
+  var CFG = {"slug":"key-word-transformations","title":"Key Word Transformations: Rules, 6 Patterns & 12-Item Trainer","url":"https://garethenglish.com/key-word-transformations.html","checkIds":["rules","patterns","steps","trainer"],"formulas":["Unchanged Keyword Law: Never add -s, -ed, -ing, or change spelling/part of speech of the given key word.","Word Count Rule: Strictly 3 to 6 words for C1 Advanced (contractions like \"didn't\" count as 2 words; \"cannot\" counts as 1).","Passive Reporting: Subject + BE + thought/alleged/said + to + infinitive / to have (+ been) + V3.","Unreal Past & Preferences: would rather + [different subject] + Past Simple | It is high time + S + Past Simple.","Fixed Nominal Collocations: take no notice of | have no intention of + -ing | nowhere near as [adj] as | Such was the [noun] of ..."]};
+  var STORE_KEY = 'gm_cambridge_modules_v1';
+  var STUDY_DAYS_KEY = 'gm_study_days_v1';
+  var TOTAL_MODULES = 11;
+
+  function recordStudyDay() {
+    try {
+      var d = new Date();
+      var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      var raw = window.localStorage.getItem(STUDY_DAYS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) arr = [];
+      arr = arr.filter(function (x) { return typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x); });
+      if (arr.indexOf(today) === -1) {
+        arr.push(today);
+        arr.sort();
+        if (arr.length > 60) arr = arr.slice(-60);
+        window.localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(arr));
+      }
+    } catch (_) {}
+  }
+  window.gmRecordStudyDay = recordStudyDay;
+
+  var toastTimer = null;
+  function showShareToast(msg) {
+    var toast = document.getElementById('gm-share-toast');
+    if (!toast) return;
+    toast.textContent = msg || 'Result copied!';
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 2400);
+  }
+
+  function shareModuleResult(btn) {
+    var text = typeof window.gmBuildShareResult === 'function'
+      ? window.gmBuildShareResult()
+      : (CFG.title + '\n' + CFG.url);
+    text = String(text || '').replace(/\u2014/g, ': ');
+    copyWithFallback(text, function (ok) {
+      var st = document.getElementById('gm-mod-status');
+      if (ok) {
+        if (btn) {
+          var prev = btn.dataset.origLabel || btn.textContent;
+          btn.dataset.origLabel = prev;
+          btn.textContent = '\u2713 Result copied!';
+          setTimeout(function () { btn.textContent = prev; }, 2000);
+        }
+        if (st) st.textContent = 'Result copied!';
+        showShareToast('Result copied!');
+      } else if (st) {
+        st.textContent = 'Copy blocked by browser permissions.';
+      }
+    });
+  }
+  window.gmShareModuleResult = shareModuleResult;
+
+  function readStore() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return { modules: {} };
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.modules && typeof parsed.modules === 'object') {
+        return parsed;
+      }
+    } catch (_) {}
+    return { modules: {} };
+  }
+
+  function writeStore(data) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    } catch (_) {}
+  }
+
+  function getModEntry(store) {
+    if (!store.modules[CFG.slug] || typeof store.modules[CFG.slug] !== 'object') {
+      store.modules[CFG.slug] = { completed: false, checks: {}, updatedAt: '' };
+    }
+    if (!store.modules[CFG.slug].checks || typeof store.modules[CFG.slug].checks !== 'object') {
+      store.modules[CFG.slug].checks = {};
+    }
+    return store.modules[CFG.slug];
+  }
+
+  function renderProgress() {
+    var store = readStore();
+    var entry = getModEntry(store);
+    var doneChecks = 0;
+    CFG.checkIds.forEach(function (id) {
+      var checked = Boolean(entry.checks[id]);
+      if (checked) doneChecks++;
+      var cb = document.querySelector('[data-gm-check="' + id + '"]');
+      var wrap = document.querySelector('[data-gm-check-wrap="' + id + '"]');
+      if (cb) cb.checked = checked;
+      if (wrap) wrap.classList.toggle('is-checked', checked);
+    });
+
+    var completedModules = Object.keys(store.modules).filter(function (k) {
+      return Boolean(store.modules[k] && store.modules[k].completed);
+    }).length;
+
+    var checkPill = document.getElementById('gm-mod-check-pill');
+    var deskPill = document.getElementById('gm-mod-desk-pill');
+    var barWrap = document.getElementById('gm-mod-bar-wrap');
+    var barFill = document.getElementById('gm-mod-bar-fill');
+    var completeBtn = document.getElementById('gm-mod-complete-btn');
+
+    if (checkPill) checkPill.textContent = doneChecks + ' / ' + CFG.checkIds.length + ' checked';
+    if (deskPill) deskPill.textContent = 'Cambridge Desk: ' + completedModules + ' / ' + TOTAL_MODULES + ' completed';
+    if (barWrap) barWrap.setAttribute('aria-valuenow', String(doneChecks));
+    if (barFill) barFill.style.width = Math.round((doneChecks / CFG.checkIds.length) * 100) + '%';
+    if (completeBtn) {
+      var isDone = Boolean(entry.completed);
+      completeBtn.setAttribute('aria-pressed', isDone ? 'true' : 'false');
+      completeBtn.classList.toggle('done-active', isDone);
+      completeBtn.textContent = isDone ? '\u2714 Module Completed' : '\u2714 Mark Module Complete';
+    }
+  }
+
+  function collectMissedItems() {
+    var lines = [];
+    var seen = {};
+    var EM_RE = new RegExp(String.fromCharCode(8212), 'g');
+    function pushUnique(str) {
+      var clean = String(str || '').replace(EM_RE, ':').replace(/\s+/g, ' ').trim();
+      if (!clean || clean.length < 4 || seen[clean]) return;
+      seen[clean] = true;
+      lines.push('- ' + clean.slice(0, 220));
+    }
+
+    // 1. Explicit data-status="missed" cards (business-english-meetings, etc.)
+    document.querySelectorAll('[data-status="missed"]').forEach(function (el) {
+      var kw = el.querySelector('.kwt-key');
+      var txt = (el.querySelector('.kwt-s1, .vocab-sentence, .mc-q') || el).textContent || '';
+      var inp = el.querySelector('input[type="text"], select');
+      var typed = inp && inp.value ? ' | Attempt: "' + inp.value.trim() + '"' : '';
+      pushUnique((kw ? '[' + kw.textContent.trim() + '] ' : '') + txt.trim() + typed);
+    });
+
+    // 2. Part 4 slides & mastery gauntlet (m0 / m1 grade-feedback)
+    document.querySelectorAll('.grade-feedback.m0, .grade-feedback.m1').forEach(function (fb) {
+      var card = fb.closest('.kwt, .mg-card, [data-inv-id], [data-trainer-id]');
+      if (!card) return;
+      var kw = card.getAttribute('data-key') || (card.querySelector('.kwt-key') ? card.querySelector('.kwt-key').textContent.trim() : '');
+      var inp = card.querySelector('input[type="text"]');
+      var typed = inp && inp.value ? ' | Attempt: "' + inp.value.trim() + '"' : '';
+      pushUnique((kw ? '[' + kw + '] ' : '') + fb.textContent.trim() + typed);
+    });
+
+    // 3. Tailwind inversion / trainer / word-formation rose/amber feedback
+    document.querySelectorAll('.inv-feedback:not(.hidden), .trainer-feedback:not(.hidden), [id^="wf-feedback-"]:not(.hidden)').forEach(function (fb) {
+      var cls = fb.className || '';
+      if (cls.indexOf('rose') === -1 && cls.indexOf('amber') === -1) return;
+      var card = fb.closest('[data-inv-id], [data-trainer-id], .wf-card');
+      if (!card) return;
+      var inp = card.querySelector('input[type="text"]');
+      var typed = inp && inp.value ? ' | Attempt: "' + inp.value.trim() + '"' : '';
+      pushUnique(fb.textContent.trim() + typed);
+    });
+
+    // 4. Open cloze / lexical precision / gapped text / writing clinics
+    document.querySelectorAll('.gap-card.is-missed, .cloze-card.is-solved-wrong, .surgery-card.is-solved-wrong, .clinic-card.answered-wrong, .gap-slot.is-wrong').forEach(function (card) {
+      var heading = card.querySelector('h3, .card-num, .gap-num, .card-meta, .case-id');
+      var body = card.querySelector('.gap-sentence, .sentence-text, .case-quote, .clinic-excerpt, p');
+      pushUnique((heading ? heading.textContent.trim() + ': ' : '') + (body ? body.textContent.trim() : card.textContent.trim()));
+    });
+
+    // 5. Psychometrics passives wrong/partial items
+    document.querySelectorAll('.kwt-card .feedback, .mc-block .feedback').forEach(function (fb) {
+      if (fb.style.display === 'none' || !fb.textContent.trim()) return;
+      if (fb.textContent.indexOf('Full 2 / 2') !== -1 || fb.style.color === 'rgb(134, 239, 172)') return;
+      var card = fb.closest('.kwt-card, .mc-block');
+      var kw = card && card.querySelector('.kwt-key') ? '[' + card.querySelector('.kwt-key').textContent.trim() + '] ' : '';
+      pushUnique(kw + fb.textContent.trim());
+    });
+
+    // 6. Gapped text boundary-bridge wrong drills
+    document.querySelectorAll('.drill-feedback.no').forEach(function (fb) {
+      if (!fb.textContent.trim()) return;
+      var card = fb.closest('.drill-card');
+      var hdr = card && card.querySelector('h3, .drill-head') ? card.querySelector('h3, .drill-head').textContent.trim() + ': ' : '';
+      pushUnique(hdr + fb.textContent.trim());
+    });
+
+    return lines.slice(0, 12);
+  }
+
+  function buildNotesText() {
+    var store = readStore();
+    var entry = getModEntry(store);
+    var doneChecks = CFG.checkIds.filter(function (id) { return Boolean(entry.checks[id]); }).length;
+    var missed = collectMissedItems();
+    var out = [
+      CFG.title.toUpperCase() + ': STUDY NOTES',
+      'Checklist Progress: ' + doneChecks + '/' + CFG.checkIds.length + (entry.completed ? ' (Module Completed)' : ''),
+      '',
+      'KEY FORMULAS & CORE RULES:'
+    ];
+    CFG.formulas.forEach(function (f) {
+      out.push('- ' + f);
+    });
+    if (missed.length) {
+      out.push('', 'MISSED OR PARTIAL ITEMS TO REVIEW:');
+      missed.forEach(function (m) { out.push(m); });
+    } else {
+      out.push('', 'MISSED ITEMS: None logged in this session yet.');
+    }
+    out.push('', 'Source: ' + CFG.url);
+    return out.join('\n').replace(new RegExp(String.fromCharCode(8212), 'g'), ':');
+  }
+
+  function copyWithFallback(text, onDone) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { onDone(true); }).catch(function () {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+        onDone(ok);
+      });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+      onDone(ok);
+    }
+  }
+
+  document.querySelectorAll('[data-gm-check]').forEach(function (cb) {
+    cb.addEventListener('change', function () {
+      var store = readStore();
+      var entry = getModEntry(store);
+      entry.checks[cb.getAttribute('data-gm-check')] = cb.checked;
+      var allChecked = CFG.checkIds.every(function (id) { return Boolean(entry.checks[id]); });
+      if (allChecked) entry.completed = true;
+      entry.updatedAt = new Date().toISOString();
+      writeStore(store);
+      if (cb.checked) recordStudyDay();
+      renderProgress();
+    });
+  });
+
+  var completeBtn = document.getElementById('gm-mod-complete-btn');
+  if (completeBtn) {
+    completeBtn.addEventListener('click', function () {
+      var store = readStore();
+      var entry = getModEntry(store);
+      entry.completed = !entry.completed;
+      if (entry.completed) {
+        CFG.checkIds.forEach(function (id) { entry.checks[id] = true; });
+      }
+      entry.updatedAt = new Date().toISOString();
+      writeStore(store);
+      if (entry.completed) recordStudyDay();
+      renderProgress();
+      var st = document.getElementById('gm-mod-status');
+      if (st) st.textContent = entry.completed ? 'Saved to your Cambridge Desk progress.' : 'Marked in progress.';
+    });
+  }
+
+  var resetBtn = document.getElementById('gm-mod-reset-btn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      var store = readStore();
+      store.modules[CFG.slug] = { completed: false, checks: {}, updatedAt: new Date().toISOString() };
+      writeStore(store);
+      renderProgress();
+      var st = document.getElementById('gm-mod-status');
+      if (st) st.textContent = 'Module checkmarks cleared.';
+    });
+  }
+
+  var modShareBtn = document.getElementById('gm-mod-share-btn');
+  if (modShareBtn) {
+    modShareBtn.addEventListener('click', function () {
+      shareModuleResult(modShareBtn);
+    });
+  }
+
+  var copyBtn = document.getElementById('gm-mod-copy-btn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var notes = buildNotesText();
+      copyWithFallback(notes, function (ok) {
+        var st = document.getElementById('gm-mod-status');
+        if (ok) {
+          var prev = copyBtn.textContent;
+          copyBtn.textContent = '\u2714 Copied!';
+          if (st) st.textContent = 'Study notes copied to clipboard (plain text).';
+          setTimeout(function () { copyBtn.textContent = prev; }, 1800);
+        } else if (st) {
+          st.textContent = 'Copy blocked by browser permissions.';
+        }
+      });
+    });
+  }
+
+  // Fallback Enter-to-check on any practice text input outside forms that does not already handle Enter
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.defaultPrevented) return;
+    var el = e.target;
+    if (!el || el.tagName !== 'INPUT') return;
+    var type = (el.type || 'text').toLowerCase();
+    if (type !== 'text' && type !== 'search') return;
+    if (el.closest('form') || el.getAttribute('onkeydown')) return;
+    var card = el.closest('.kwt, .kwt-card, .mg-card, .gap-card, .wf-card, [data-inv-id], [data-trainer-id]');
+    if (!card) return;
+    var btn = card.querySelector('.check-btn:not(:disabled), [data-role="check"]:not(:disabled), button[onclick*="check"]:not(:disabled)');
+    if (btn) {
+      e.preventDefault();
+      btn.click();
+    }
+  });
+
+  renderProgress();
+})();
+</script>
 </body>
 </html>

@@ -278,6 +278,7 @@ const DarkAcademiaGate = {
   },
 
   openModal(targetUnit) {
+    this._lastTriggerEl = document.activeElement;
     let modal = document.getElementById('da-paywall-modal');
     if (!modal) {
       modal = this.createModalElement();
@@ -313,6 +314,10 @@ const DarkAcademiaGate = {
     if (modal) {
       modal.classList.remove('active');
       document.body.style.overflow = '';
+    }
+    if (this._lastTriggerEl && typeof this._lastTriggerEl.focus === 'function') {
+      try { this._lastTriggerEl.focus(); } catch (e) {}
+      this._lastTriggerEl = null;
     }
   },
 
@@ -664,6 +669,315 @@ const DarkAcademiaGate = {
 
 window.DarkAcademiaGate = DarkAcademiaGate;
 
+/**
+ * Cross-Unit Gothic Canon Completion Tracker
+ * Persists completed unit slugs in localStorage['gm_gothic_units_v1'] (safe try/catch)
+ * and mirrors a summary into localStorage['gm_gothic_canon_progress_v1'] so dossier.js
+ * Trophy Shelf discovers Gothic Canon mastery automatically.
+ */
+const GothicUnitTracker = {
+  STORAGE_KEY: 'gm_gothic_units_v1',
+  DOSSIER_MIRROR_KEY: 'gm_gothic_canon_progress_v1',
+  STUDY_DAYS_KEY: 'gm_study_days_v1',
+  TOTAL_UNITS: 16,
+  CANON_UNITS: [
+    { unitId: 'dracula_unit1', slug: 'dracula-unit1-carpathian-threshold', href: 'dracula-unit1-carpathian-threshold.html', shortTitle: 'Dracula I: Carpathian Journey' },
+    { unitId: 'dracula_unit2', slug: 'dracula-unit2-counts-hospitality', href: 'dracula-unit2-counts-hospitality.html', shortTitle: "Dracula II: Count's Hospitality" },
+    { unitId: 'dracula_unit3', slug: 'dracula-unit3-log-of-the-demeter', href: 'dracula-unit3-log-of-the-demeter.html', shortTitle: 'Dracula III: Log of the Demeter' },
+    { unitId: 'frankenstein_unit1', slug: 'frankenstein-unit1-spark-of-being', href: 'frankenstein-unit1-spark-of-being.html', shortTitle: 'Frankenstein I: Spark of Being' },
+    { unitId: 'frankenstein_unit2', slug: 'frankenstein-unit2-sea-of-ice', href: 'frankenstein-unit2-sea-of-ice.html', shortTitle: 'Frankenstein II: Sea of Ice' },
+    { unitId: 'frankenstein_unit3', slug: 'frankenstein-unit3-creatures-apologia', href: 'frankenstein-unit3-creatures-apologia.html', shortTitle: "Frankenstein III: Creature's Case" },
+    { unitId: 'jekyll_unit1', slug: 'jekyll-unit1-soho-threshold', href: 'jekyll-unit1-soho-threshold.html', shortTitle: 'Jekyll & Hyde I: Door in Soho' },
+    { unitId: 'jekyll_unit2', slug: 'jekyll-unit2-lanyons-narrative', href: 'jekyll-unit2-lanyons-narrative.html', shortTitle: "Jekyll & Hyde II: Lanyon's Narrative" },
+    { unitId: 'jekyll_unit3', slug: 'jekyll-unit3-full-statement', href: 'jekyll-unit3-full-statement.html', shortTitle: "Jekyll & Hyde III: Jekyll's Confession" },
+    { unitId: 'baskerville_unit1', slug: 'baskerville-unit1-curse-of-the-moors', href: 'baskerville-unit1-curse-of-the-moors.html', shortTitle: 'Baskervilles I: Curse of the Moors' },
+    { unitId: 'baskerville_unit2', slug: 'baskerville-unit2-grimpen-mire', href: 'baskerville-unit2-grimpen-mire.html', shortTitle: 'Baskervilles II: Grimpen Mire' },
+    { unitId: 'baskerville_unit3', slug: 'baskerville-unit3-moorland-vigil', href: 'baskerville-unit3-moorland-vigil.html', shortTitle: 'Baskervilles III: Hound Revealed' },
+    { unitId: 'alice_unit1', slug: 'alice-unit13-down-the-rabbit-hole', href: 'alice-unit13-down-the-rabbit-hole.html', shortTitle: 'Wonderland I: Down the Rabbit-Hole' },
+    { unitId: 'alice_unit2', slug: 'alice-unit14-mad-tea-party', href: 'alice-unit14-mad-tea-party.html', shortTitle: 'Wonderland II: Mad Tea-Party' },
+    { unitId: 'alice_unit3', slug: 'alice-unit15-queens-trial', href: 'alice-unit15-queens-trial.html', shortTitle: "Wonderland III: Queen's Trial" },
+    { unitId: 'poe_unit13', slug: 'poe-unit13-tell-tale-heart', href: 'poe-unit13-tell-tale-heart.html', shortTitle: 'Poe: The Tell-Tale Heart' }
+  ],
+
+  _normalizeKey(raw) {
+    return String(raw || '')
+      .trim()
+      .split(/[?#]/)[0]
+      .split('/')
+      .pop()
+      .replace(/\.html$/i, '')
+      .toLowerCase();
+  },
+
+  findCanonUnit(idOrSlug) {
+    const clean = this._normalizeKey(idOrSlug);
+    if (clean) {
+      const found = this.CANON_UNITS.find(
+        (u) => u.unitId.toLowerCase() === clean || u.slug.toLowerCase() === clean
+      );
+      if (found) return found;
+      return null;
+    }
+    try {
+      const pathSlug = this._normalizeKey(window.location.pathname || '');
+      if (pathSlug) {
+        return this.CANON_UNITS.find((u) => u.slug.toLowerCase() === pathSlug) || null;
+      }
+    } catch (e) {}
+    return null;
+  },
+
+  getCanonIndex(idOrSlug) {
+    const meta = this.findCanonUnit(idOrSlug);
+    if (!meta) return -1;
+    return this.CANON_UNITS.findIndex((u) => u.slug === meta.slug);
+  },
+
+  isCanonUnit(idOrSlug) {
+    return this.getCanonIndex(idOrSlug) !== -1;
+  },
+
+  getLocalDateKey(dateObj = new Date()) {
+    const d = dateObj instanceof Date ? dateObj : new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  },
+
+  recordStudyDay(dateObj = new Date()) {
+    try {
+      const today = this.getLocalDateKey(dateObj);
+      let days = [];
+      const raw = localStorage.getItem(this.STUDY_DAYS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          days = parsed.filter((v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
+        }
+      }
+      if (!days.includes(today)) {
+        days.push(today);
+        days.sort();
+        if (days.length > 90) {
+          days = days.slice(days.length - 90);
+        }
+        localStorage.setItem(this.STUDY_DAYS_KEY, JSON.stringify(days));
+      }
+      return today;
+    } catch (e) {
+      return null;
+    }
+  },
+
+  resolveUnitMeta(idOrSlug) {
+    const clean = this._normalizeKey(idOrSlug);
+    if (clean) {
+      const found = this.CANON_UNITS.find(
+        (u) => u.unitId.toLowerCase() === clean || u.slug.toLowerCase() === clean
+      );
+      if (found) return found;
+    }
+    try {
+      const pathSlug = this._normalizeKey(window.location.pathname || '');
+      if (pathSlug) {
+        const byPath = this.CANON_UNITS.find((u) => u.slug.toLowerCase() === pathSlug);
+        if (byPath) return byPath;
+      }
+    } catch (e) {}
+    const fallbackSlug = clean || 'gothic_unit';
+    return { unitId: fallbackSlug, slug: fallbackSlug, href: `${fallbackSlug}.html` };
+  },
+
+  readStore() {
+    const normalizedUnits = {};
+    let updatedAt = null;
+    try {
+      const raw = localStorage.getItem(this.STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const addEntry = (key, val) => {
+          const meta = this.resolveUnitMeta(key);
+          if (!meta || !meta.slug) return;
+          if (val === true) {
+            normalizedUnits[meta.slug] = {
+              slug: meta.slug,
+              unitId: meta.unitId,
+              completed: true
+            };
+          } else if (val && typeof val === 'object' && val.completed !== false) {
+            normalizedUnits[meta.slug] = {
+              slug: meta.slug,
+              unitId: meta.unitId,
+              completed: true,
+              part4Score: typeof val.part4Score === 'number' ? val.part4Score : undefined,
+              part4Max: typeof val.part4Max === 'number' ? val.part4Max : undefined,
+              part4Pct: typeof val.part4Pct === 'number' ? val.part4Pct : undefined,
+              coreScore: typeof val.coreScore === 'number' ? val.coreScore : undefined,
+              coreMax: typeof val.coreMax === 'number' ? val.coreMax : undefined,
+              manual: Boolean(val.manual),
+              completedAt: typeof val.completedAt === 'string' ? val.completedAt : undefined,
+              updatedAt: typeof val.updatedAt === 'string' ? val.updatedAt : undefined
+            };
+          }
+        };
+
+        if (Array.isArray(parsed)) {
+          parsed.forEach((item) => {
+            if (typeof item === 'string' && item.trim()) addEntry(item, true);
+          });
+        } else if (parsed && typeof parsed === 'object') {
+          updatedAt = typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null;
+          if (parsed.units && typeof parsed.units === 'object' && !Array.isArray(parsed.units)) {
+            Object.keys(parsed.units).forEach((k) => addEntry(k, parsed.units[k]));
+          } else {
+            const skipKeys = new Set(['version', 'totalUnits', 'completedSlugs', 'completedCount', 'updatedAt']);
+            Object.keys(parsed).forEach((k) => {
+              if (!skipKeys.has(k)) addEntry(k, parsed[k]);
+            });
+          }
+          if (Array.isArray(parsed.completedSlugs)) {
+            parsed.completedSlugs.forEach((s) => {
+              const meta = this.resolveUnitMeta(s);
+              if (meta && meta.slug && !normalizedUnits[meta.slug]) {
+                addEntry(meta.slug, true);
+              }
+            });
+          }
+        }
+      }
+    } catch (e) {}
+
+    const completedSlugs = Object.keys(normalizedUnits).filter(
+      (slug) => normalizedUnits[slug] && normalizedUnits[slug].completed === true
+    );
+    return {
+      version: 1,
+      totalUnits: this.TOTAL_UNITS,
+      units: normalizedUnits,
+      completedSlugs,
+      completedCount: completedSlugs.length,
+      updatedAt
+    };
+  },
+
+  writeStore(store) {
+    const nowIso = new Date().toISOString();
+    const units = store && store.units && typeof store.units === 'object' ? store.units : {};
+    const completedSlugs = Object.keys(units).filter(
+      (slug) => units[slug] && units[slug].completed === true
+    );
+    const payload = {
+      version: 1,
+      totalUnits: this.TOTAL_UNITS,
+      units,
+      completedSlugs,
+      completedCount: completedSlugs.length,
+      updatedAt: nowIso
+    };
+    try {
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(payload));
+      if (completedSlugs.length > 0) {
+        localStorage.setItem(
+          this.DOSSIER_MIRROR_KEY,
+          JSON.stringify({
+            bestSolved: completedSlugs.length,
+            completed: completedSlugs.length >= this.TOTAL_UNITS,
+            completedSlugs,
+            updatedAt: nowIso
+          })
+        );
+      } else {
+        localStorage.removeItem(this.DOSSIER_MIRROR_KEY);
+      }
+    } catch (e) {}
+
+    try {
+      window.dispatchEvent(new CustomEvent('gm:gothic-units-updated', { detail: payload }));
+    } catch (e) {}
+
+    try {
+      if (window.CandidateDossier && typeof window.CandidateDossier.refresh === 'function') {
+        window.CandidateDossier.refresh();
+      }
+    } catch (e) {}
+
+    return payload;
+  },
+
+  isCompleted(idOrSlug) {
+    const meta = this.resolveUnitMeta(idOrSlug);
+    const store = this.readStore();
+    return Boolean(store.units[meta.slug] && store.units[meta.slug].completed === true);
+  },
+
+  markCompleted(idOrSlug, details = {}) {
+    const meta = this.resolveUnitMeta(idOrSlug);
+    const store = this.readStore();
+    const prev = store.units[meta.slug] || {};
+    const nowIso = new Date().toISOString();
+    store.units[meta.slug] = {
+      slug: meta.slug,
+      unitId: meta.unitId,
+      completed: true,
+      part4Score: typeof details.part4Score === 'number' ? details.part4Score : prev.part4Score,
+      part4Max: typeof details.part4Max === 'number' ? details.part4Max : prev.part4Max,
+      part4Pct: typeof details.part4Pct === 'number' ? details.part4Pct : prev.part4Pct,
+      coreScore: typeof details.coreScore === 'number' ? details.coreScore : prev.coreScore,
+      coreMax: typeof details.coreMax === 'number' ? details.coreMax : prev.coreMax,
+      manual: typeof details.manual === 'boolean' ? details.manual : Boolean(prev.manual),
+      completedAt: prev.completedAt || nowIso,
+      updatedAt: nowIso
+    };
+    this.recordStudyDay();
+    return this.writeStore(store);
+  },
+
+  unmarkCompleted(idOrSlug) {
+    const meta = this.resolveUnitMeta(idOrSlug);
+    const store = this.readStore();
+    if (store.units[meta.slug]) {
+      delete store.units[meta.slug];
+    }
+    return this.writeStore(store);
+  },
+
+  toggleCompleted(idOrSlug, details = {}) {
+    if (this.isCompleted(idOrSlug)) {
+      const store = this.unmarkCompleted(idOrSlug);
+      return { completed: false, store };
+    }
+    const store = this.markCompleted(idOrSlug, details);
+    return { completed: true, store };
+  },
+
+  getCount() {
+    const store = this.readStore();
+    return { completed: store.completedCount, total: this.TOTAL_UNITS };
+  },
+
+  clearAll() {
+    try {
+      localStorage.removeItem(this.STORAGE_KEY);
+      localStorage.removeItem(this.DOSSIER_MIRROR_KEY);
+    } catch (e) {}
+    try {
+      window.dispatchEvent(
+        new CustomEvent('gm:gothic-units-updated', {
+          detail: { version: 1, totalUnits: this.TOTAL_UNITS, units: {}, completedSlugs: [], completedCount: 0 }
+        })
+      );
+    } catch (e) {}
+    try {
+      if (window.CandidateDossier && typeof window.CandidateDossier.refresh === 'function') {
+        window.CandidateDossier.refresh();
+      }
+    } catch (e) {}
+  }
+};
+
+window.GothicUnitTracker = GothicUnitTracker;
+
 class DarkAcademiaEngine {
   constructor(config) {
     this.unitId = config.unitId || 'gothic_unit';
@@ -676,6 +990,11 @@ class DarkAcademiaEngine {
       museum: '🏛 Old-Fashioned Word'
     };
     this.score = 0;
+    this.kwtResults = new Map();
+    this._manualUnmarked = false;
+    this._jumpObserver = null;
+    this._jumpSignature = '';
+    this._jumpClickLockUntil = 0;
 
     this.init();
   }
@@ -685,19 +1004,474 @@ class DarkAcademiaEngine {
     DarkAcademiaGate.checkUrlUnlock();
     DarkAcademiaGate.enforceGate(this.unitId);
     this.mountLessonEnhancements();
+    this.mountSectionJumpRibbon();
     this.renderSortTask();
     this.renderStyleShiftDrills();
     this.initKWTScaffolds();
+    this.mountPart4SummaryBar();
     this.bindKeyboardEvents();
     this.initCapstoneAudit();
     this.renderCompletionBanner();
-    this.updateScoreDisplay();
     DarkAcademiaGate.syncUI();
     if (window.DarkAcademiaAtmosphere) {
       window.DarkAcademiaAtmosphere.initLesson(this.unitId);
     }
+    this.mountExtractHighlightToggle();
+    this.mountCanonSequenceFooter();
+    this.ensureProgressIndicators();
+    this.updateScoreDisplay();
+    this.syncCanonCompletionUI();
+
+    setTimeout(() => this.mountSectionJumpRibbon(), 0);
+    setTimeout(() => this.mountSectionJumpRibbon(), 180);
+
+    if (!this._canonListenersBound) {
+      this._canonListenersBound = true;
+      window.addEventListener('gm:gothic-units-updated', () => this.syncCanonCompletionUI());
+      window.addEventListener('storage', (e) => {
+        if (!e || !e.key || e.key === GothicUnitTracker.STORAGE_KEY) {
+          this.syncCanonCompletionUI();
+        }
+      });
+    }
 
     window.resetAll = () => this.resetAll();
+  }
+
+  deriveJumpLabel(headingText, index) {
+    const clean = String(headingText || '').replace(/\s+/g, ' ').trim();
+    const low = clean.toLowerCase();
+    if (/speaking|warm-up/.test(low)) return '0. Speaking';
+    if (/read\s+the\s+scene|read\s*&\s*listen/.test(low)) return '1. Extract';
+    if (/filter\s+the\s+register/.test(low)) return '2. Register';
+    if (/grammar\s+blueprint.*part\s*4/.test(low)) return '3. Grammar & Part 4';
+    if (/part\s*4|key\s+word\s+transformation/.test(low)) return '3. Part 4';
+    if (/grammar\s+pattern|grammar\s+blueprint/.test(low)) return '2. Grammar Blueprint';
+    if (/classic\s+fiction\s+to\s+modern|modern\s+c1\/c2\s+writing\s+transfer/.test(low)) return '4. Transfer';
+    if (/writing\s+sandbox|writing\s+practice|writing\s+transfer|capstone/.test(low)) return '5. Writing';
+    const shortPart = clean.split(':')[0].trim();
+    if (shortPart.length > 24) return `${shortPart.slice(0, 22).trim()}...`;
+    return shortPart || `Section ${index + 1}`;
+  }
+
+  mountSectionJumpRibbon() {
+    if (document.querySelector('.portal-hero')) return;
+    const header = document.querySelector('header.unit-header');
+    const root = document.querySelector('main.container') || document.querySelector('.container');
+    if (!header || !root) return;
+
+    const rawSections = Array.from(root.querySelectorAll('section.card')).filter(
+      (sec) =>
+        !sec.classList.contains('da-coaching-cta') &&
+        !sec.classList.contains('da-cross-unit-nav') &&
+        !sec.classList.contains('da-completion-card') &&
+        !sec.classList.contains('da-cinema-stage')
+    );
+
+    const landmarks = [];
+    const seenLabels = new Set();
+    rawSections.forEach((sec, idx) => {
+      const h2 = sec.querySelector('.card-header h2') || sec.querySelector('h2');
+      if (!h2) return;
+      const headingText = (h2.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!headingText) return;
+      const label = this.deriveJumpLabel(headingText, idx);
+      if (seenLabels.has(label)) return;
+      seenLabels.add(label);
+      if (!sec.id) {
+        const base = (h2.id || `sec-${idx}`)
+          .replace(/-heading$/i, '')
+          .replace(/[^a-z0-9_-]/gi, '-')
+          .toLowerCase();
+        let candidate = `da-sec-${base || idx}`;
+        let suffix = 1;
+        while (document.getElementById(candidate)) {
+          candidate = `da-sec-${base || idx}-${suffix}`;
+          suffix += 1;
+        }
+        sec.id = candidate;
+      }
+      landmarks.push({
+        id: sec.id,
+        el: sec,
+        label,
+        fullTitle: headingText
+      });
+    });
+
+    if (landmarks.length < 2) return;
+
+    const signature = landmarks.map((l) => `${l.id}:${l.label}`).join('|');
+    let ribbon = document.getElementById('da-jump-ribbon');
+    if (ribbon && this._jumpSignature === signature) {
+      this.syncCanonCompletionUI();
+      return;
+    }
+    this._jumpSignature = signature;
+
+    if (!ribbon) {
+      ribbon = document.createElement('nav');
+      ribbon.id = 'da-jump-ribbon';
+      ribbon.className = 'da-jump-ribbon';
+      ribbon.setAttribute('aria-label', 'Lesson sections');
+      header.insertAdjacentElement('afterend', ribbon);
+    }
+
+    ribbon.textContent = '';
+
+    const pillsWrap = document.createElement('div');
+    pillsWrap.className = 'da-jump-pills';
+
+    const setActivePill = (targetId) => {
+      pillsWrap.querySelectorAll('.da-jump-pill').forEach((pill) => {
+        const active = pill.dataset.jumpTarget === targetId;
+        pill.classList.toggle('is-active', active);
+        if (active) {
+          pill.setAttribute('aria-current', 'location');
+        } else {
+          pill.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    landmarks.forEach((lm, idx) => {
+      const link = document.createElement('a');
+      link.className = 'da-jump-pill' + (idx === 0 ? ' is-active' : '');
+      link.href = `#${lm.id}`;
+      link.dataset.jumpTarget = lm.id;
+      link.textContent = lm.label;
+      link.title = lm.fullTitle;
+      if (idx === 0) link.setAttribute('aria-current', 'location');
+
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetEl = document.getElementById(lm.id);
+        if (!targetEl) return;
+        this._jumpClickLockUntil = Date.now() + 650;
+        setActivePill(lm.id);
+        targetEl.scrollIntoView({
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          block: 'start'
+        });
+        try {
+          if (window.history && typeof window.history.replaceState === 'function') {
+            window.history.replaceState(null, '', `#${lm.id}`);
+          }
+        } catch (err) {}
+        if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+          window.DarkAcademiaAtmosphere.playSFX('tap');
+        }
+      });
+
+      pillsWrap.appendChild(link);
+    });
+
+    const canonBadge = document.createElement('span');
+    canonBadge.id = 'da-jump-canon-badge';
+    canonBadge.className = 'da-canon-progress-badge';
+    canonBadge.setAttribute('aria-live', 'polite');
+
+    ribbon.appendChild(pillsWrap);
+    ribbon.appendChild(canonBadge);
+
+    if (this._jumpObserver) {
+      try { this._jumpObserver.disconnect(); } catch (e) {}
+      this._jumpObserver = null;
+    }
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      const visibleMap = new Map();
+      this._jumpObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            visibleMap.set(entry.target.id, entry.isIntersecting ? entry.boundingClientRect.top : null);
+          });
+          if (Date.now() < this._jumpClickLockUntil) return;
+          let bestId = null;
+          let bestTop = Infinity;
+          landmarks.forEach((lm) => {
+            const topVal = visibleMap.get(lm.id);
+            if (typeof topVal === 'number' && Math.abs(topVal) < bestTop) {
+              bestTop = Math.abs(topVal);
+              bestId = lm.id;
+            }
+          });
+          if (bestId) setActivePill(bestId);
+        },
+        { rootMargin: '-14% 0px -60% 0px', threshold: [0, 0.1, 0.25] }
+      );
+      landmarks.forEach((lm) => this._jumpObserver.observe(lm.el));
+    }
+
+    this.syncCanonCompletionUI();
+  }
+
+  getPart4Stats() {
+    const cards = Array.from(document.querySelectorAll('.kwt-card'));
+    const total = cards.length;
+    const maxMarks = total * 2;
+    let marks = 0;
+    let cracked = 0;
+    let missed = 0;
+    this.kwtResults.forEach((entry) => {
+      marks += typeof entry.marks === 'number' ? entry.marks : 0;
+      if (entry.status === 'correct') cracked += 1;
+      else missed += 1;
+    });
+    const pct = maxMarks > 0 ? Math.round((marks / maxMarks) * 100) : 0;
+    return { total, maxMarks, marks, cracked, missed, pct };
+  }
+
+  isGothicCanonUnit() {
+    if (document.querySelector('.portal-hero')) return false;
+    const pathLow = String((window.location && window.location.pathname) || '').toLowerCase();
+    if (
+      this.unitId === 'ielts_essay_masterclass' ||
+      pathLow.includes('ielts-essay-masterclass') ||
+      pathLow.includes('compendium') ||
+      pathLow.includes('dark-academia-index') ||
+      pathLow.includes('dark-academia-world') ||
+      pathLow.includes('sample')
+    ) {
+      return false;
+    }
+    return GothicUnitTracker.isCanonUnit(this.unitId);
+  }
+
+  mountExtractHighlightToggle() {
+    if (!this.isGothicCanonUnit()) return;
+    const extractEl = document.querySelector('.reading-frame, .extract-box, .literary-extract, main blockquote');
+    if (!extractEl || extractEl.querySelector('.da-extract-c1-bar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'da-extract-c1-bar';
+    bar.className = 'da-extract-c1-bar';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'da-c1-highlight-toggle';
+    btn.className = 'da-c1-toggle-btn';
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-controls', 'da-c1-highlight-legend');
+    btn.textContent = '✦ Highlight C1 Patterns';
+
+    const legend = document.createElement('p');
+    legend.id = 'da-c1-highlight-legend';
+    legend.className = 'da-c1-legend';
+    legend.hidden = true;
+    legend.textContent = 'Highlighted clauses mark the target C1/C2 syntactic devices examined below.';
+
+    btn.addEventListener('click', () => {
+      const isOn = extractEl.classList.toggle('da-c1-highlight-on');
+      btn.classList.toggle('is-active', isOn);
+      btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      btn.textContent = isOn ? '✦ C1 Patterns Highlighted' : '✦ Highlight C1 Patterns';
+      legend.hidden = !isOn;
+      if (isOn) {
+        extractEl.querySelectorAll('.highlight-clause').forEach((clause) => {
+          clause.style.opacity = '';
+          clause.style.outline = '';
+          clause.style.outlineOffset = '';
+        });
+      }
+      if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+        window.DarkAcademiaAtmosphere.playSFX(isOn ? 'reveal' : 'tap');
+      }
+    });
+
+    bar.appendChild(btn);
+    bar.appendChild(legend);
+
+    const firstEl = extractEl.firstElementChild;
+    if (firstEl && firstEl.classList.contains('da-audio-reader-bar')) {
+      firstEl.insertAdjacentElement('afterend', bar);
+    } else {
+      extractEl.insertBefore(bar, extractEl.firstChild);
+    }
+  }
+
+  mountCanonSequenceFooter() {
+    if (!this.isGothicCanonUnit()) return;
+    if (document.getElementById('da-canon-seq-footer')) return;
+
+    const idx = GothicUnitTracker.getCanonIndex(this.unitId);
+    if (idx < 0) return;
+
+    const root =
+      document.querySelector('main.container') ||
+      document.querySelector('main') ||
+      document.querySelector('.container');
+    if (!root) return;
+
+    const units = GothicUnitTracker.CANON_UNITS;
+    const prevUnit = idx > 0 ? units[idx - 1] : null;
+    const nextUnit = idx < units.length - 1 ? units[idx + 1] : null;
+    const counts = GothicUnitTracker.getCount();
+
+    const nav = document.createElement('nav');
+    nav.id = 'da-canon-seq-footer';
+    nav.className = 'da-canon-seq-footer';
+    nav.setAttribute('aria-label', 'Gothic Canon reading sequence');
+
+    const makeSlot = (tag, className, href, kickerText, nameText, kickerId) => {
+      const el = document.createElement(tag);
+      el.className = className;
+      if (tag === 'a' && href) {
+        el.href = href;
+      } else if (tag !== 'a') {
+        el.setAttribute('aria-disabled', 'true');
+      }
+      const kicker = document.createElement('span');
+      kicker.className = 'da-seq-kicker';
+      if (kickerId) kicker.id = kickerId;
+      kicker.textContent = kickerText;
+      const name = document.createElement('span');
+      name.className = 'da-seq-name';
+      name.textContent = nameText;
+      el.appendChild(kicker);
+      el.appendChild(name);
+      return el;
+    };
+
+    const prevSlot = prevUnit
+      ? makeSlot('a', 'da-seq-link da-seq-prev', prevUnit.href, '← Previous Unit', prevUnit.shortTitle)
+      : makeSlot('span', 'da-seq-link da-seq-edge', '', 'Canon Opening', `Unit 1 of ${units.length}`);
+
+    const hubSlot = makeSlot(
+      'a',
+      'da-seq-link da-seq-hub' + (counts.completed > 0 ? ' has-progress' : ''),
+      'dark-academia-index.html',
+      `Gothic Canon Hub (${counts.completed} / ${counts.total} Completed)`,
+      `Unit ${idx + 1} of ${units.length} · All Lessons`,
+      'da-seq-hub-label'
+    );
+
+    const nextSlot = nextUnit
+      ? makeSlot('a', 'da-seq-link da-seq-next', nextUnit.href, 'Next Unit →', nextUnit.shortTitle)
+      : makeSlot('a', 'da-seq-link da-seq-next', 'the-gothic-canon-c1-c2-compendium.html', 'Final Reference →', 'Study Guide & Answer Key');
+
+    nav.appendChild(prevSlot);
+    nav.appendChild(hubSlot);
+    nav.appendChild(nextSlot);
+
+    root.appendChild(nav);
+  }
+
+  checkAutoUnitCompletion() {
+    if (this._manualUnmarked) return;
+    const p4 = this.getPart4Stats();
+    const part4Qualified = p4.maxMarks > 0 && p4.marks / p4.maxMarks >= 0.7;
+    const coreQualified = this.totalMarks > 0 && this.score / this.totalMarks >= 0.7;
+    if (part4Qualified || coreQualified) {
+      if (GothicUnitTracker.isCanonUnit(this.unitId)) {
+        GothicUnitTracker.markCompleted(this.unitId, {
+          manual: false,
+          part4Score: p4.marks,
+          part4Max: p4.maxMarks,
+          part4Pct: p4.pct,
+          coreScore: this.score,
+          coreMax: this.totalMarks
+        });
+        this.syncCanonCompletionUI();
+      } else {
+        GothicUnitTracker.recordStudyDay();
+      }
+    }
+  }
+
+  toggleUnitCompleted(btnEl) {
+    const p4 = this.getPart4Stats();
+    const res = GothicUnitTracker.toggleCompleted(this.unitId, {
+      manual: true,
+      part4Score: p4.marks,
+      part4Max: p4.maxMarks,
+      part4Pct: p4.pct,
+      coreScore: this.score,
+      coreMax: this.totalMarks
+    });
+    this._manualUnmarked = !res.completed;
+    if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+      window.DarkAcademiaAtmosphere.playSFX(res.completed ? 'seal' : 'tap');
+    }
+    const statusEl = document.getElementById('da-part4-copy-status');
+    if (statusEl) {
+      statusEl.textContent = res.completed
+        ? `Unit marked completed (${res.store.completedCount} / ${GothicUnitTracker.TOTAL_UNITS} Gothic Canon units).`
+        : `Unit unmarked (${res.store.completedCount} / ${GothicUnitTracker.TOTAL_UNITS} Gothic Canon units).`;
+      clearTimeout(this._part4CopyTimer);
+      this._part4CopyTimer = setTimeout(() => {
+        if (statusEl) statusEl.textContent = '';
+      }, 3200);
+    }
+    this.syncCanonCompletionUI();
+    this.saveProgress();
+    if (btnEl && typeof btnEl.focus === 'function') {
+      btnEl.focus({ preventScroll: true });
+    }
+  }
+
+  syncCanonCompletionUI() {
+    const isDone = GothicUnitTracker.isCompleted(this.unitId);
+    const counts = GothicUnitTracker.getCount();
+    const badgeLabel = `Gothic Canon: ${counts.completed} / ${counts.total} units`;
+
+    ['da-jump-canon-badge', 'da-part4-canon-badge'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = badgeLabel;
+      el.classList.toggle('has-progress', counts.completed > 0);
+      el.classList.toggle('all-complete', counts.completed >= counts.total);
+    });
+
+    const completeBtn = document.getElementById('da-part4-complete-btn');
+    if (completeBtn) {
+      completeBtn.classList.toggle('is-completed', isDone);
+      completeBtn.setAttribute('aria-pressed', isDone ? 'true' : 'false');
+      completeBtn.textContent = isDone ? '✓ Unit Completed' : 'Mark Unit Completed';
+    }
+
+    const seqHubLabel = document.getElementById('da-seq-hub-label');
+    if (seqHubLabel) {
+      seqHubLabel.textContent = `Gothic Canon Hub (${counts.completed} / ${counts.total} Completed)`;
+      const hubLink = seqHubLabel.closest('.da-seq-hub');
+      if (hubLink) {
+        hubLink.classList.toggle('has-progress', counts.completed > 0);
+        hubLink.classList.toggle('all-complete', counts.completed >= counts.total);
+      }
+    }
+  }
+
+  ensureProgressIndicators() {
+    const scoreBox = document.querySelector('.score-box');
+    if (scoreBox && !scoreBox.querySelector('.da-score-meter')) {
+      const meter = document.createElement('div');
+      meter.className = 'da-score-meter';
+      meter.setAttribute('role', 'progressbar');
+      meter.setAttribute('aria-label', 'Lesson score progress');
+      meter.setAttribute('aria-valuemin', '0');
+      meter.setAttribute('aria-valuemax', String(this.totalMarks));
+      meter.setAttribute('aria-valuenow', String(this.score));
+      meter.innerHTML = '<div class="da-score-meter-fill" id="da-score-meter-fill"></div>';
+      const pctEl = document.createElement('span');
+      pctEl.className = 'da-score-pct';
+      pctEl.id = 'da-score-pct';
+      pctEl.textContent = '0% complete';
+      scoreBox.appendChild(meter);
+      scoreBox.appendChild(pctEl);
+    }
+
+    const hud = document.getElementById('da-scholar-hud');
+    if (hud && !document.querySelector('.portal-hero') && !hud.querySelector('.da-hud-progress-track')) {
+      const track = document.createElement('div');
+      track.className = 'da-hud-progress-track';
+      track.setAttribute('aria-hidden', 'true');
+      track.innerHTML = '<div class="da-hud-progress-bar" id="da-hud-progress-bar"></div>';
+      hud.appendChild(track);
+    }
   }
 
   mountLessonEnhancements() {
@@ -970,6 +1744,9 @@ class DarkAcademiaEngine {
         btn.dataset.showLabel = btn.textContent.trim();
       }
       btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (!btn.getAttribute('aria-controls')) {
+        btn.setAttribute('aria-controls', panelId);
+      }
       if (willOpen) {
         const orig = btn.dataset.showLabel;
         if (orig.includes('Spoken Model')) btn.textContent = '▲ Hide Spoken Model';
@@ -979,6 +1756,9 @@ class DarkAcademiaEngine {
       } else {
         btn.textContent = btn.dataset.showLabel;
       }
+    }
+    if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+      window.DarkAcademiaAtmosphere.playSFX(willOpen ? 'reveal' : 'tap');
     }
   }
 
@@ -1116,6 +1896,13 @@ class DarkAcademiaEngine {
       .da-workout-item + .da-workout-item {
         margin-top: 0.75rem;
       }
+      @media (max-width: 768px) {
+        .kwt-mini-btn,
+        .kwt-word-tile {
+          min-height: 44px;
+          padding: 0.5rem 0.85rem;
+        }
+      }
       @media print {
         .kwt-helper-wrap { display: none !important; }
       }
@@ -1147,14 +1934,63 @@ class DarkAcademiaEngine {
       }
 
       const onclickAttr = checkBtn.getAttribute('onclick') || '';
-      const match = onclickAttr.match(/handleKWT\(\s*this\s*,\s*'((?:\\'|[^'])*)'\s*,\s*'((?:\\'|[^'])*)'/);
-      if (!match) return;
+      let modelAnswer = '';
+      let explanation = '';
+      const fullMatch = onclickAttr.match(/handleKWT\(\s*this\s*,\s*'((?:\\'|[^'])*)'\s*,\s*'((?:\\'|[^'])*)'\s*\)/);
 
-      const modelAnswer = match[1].replace(/\\'/g, "'").trim();
-      const explanation = match[2].replace(/\\'/g, "'").trim();
+      if (fullMatch) {
+        modelAnswer = fullMatch[1].replace(/\\'/g, "'").trim();
+        explanation = fullMatch[2].replace(/\\'/g, "'").replace(/\\"/g, '"').trim();
+      } else if (/handleKWT\(/i.test(onclickAttr)) {
+        // Self-heal unit buttons whose inline onclick="..." was truncated by unencoded \" quotes
+        const partialMatch = onclickAttr.match(/handleKWT\(\s*this\s*,\s*'((?:\\'|[^'])*)'(?:\s*,\s*'([\s\S]*))?/);
+        if (partialMatch) {
+          modelAnswer = partialMatch[1].replace(/\\'/g, "'").trim();
+          const expPrefix = (partialMatch[2] || '').replace(/\\$/, '"');
+          const attrs = Array.from(checkBtn.attributes);
+          const onclickIdx = attrs.findIndex((a) => a.name.toLowerCase() === 'onclick');
+          const standardAttrRx = /^(?:id|class|type|style|disabled|title|name|value|tabindex|role|aria-[\w-]+|data-[\w-]+)$/i;
+          const tailParts = [];
+          const strayNames = [];
+          if (onclickIdx !== -1) {
+            for (let ai = onclickIdx + 1; ai < attrs.length; ai++) {
+              const a = attrs[ai];
+              if (standardAttrRx.test(a.name)) continue;
+              strayNames.push(a.name);
+              tailParts.push(a.value ? `${a.name}="${a.value}"` : a.name);
+            }
+          }
+          const rawTail = tailParts
+            .join(' ')
+            .replace(/\\"/g, '"')
+            .replace(/\\'/g, "'")
+            .replace(/'\s*\)\s*"?\s*$/, '')
+            .replace(/\s*"?\s*$/, '');
+          explanation = `${expPrefix}${rawTail}`.replace(/\s+/g, ' ').trim();
+          checkBtn.removeAttribute('onclick');
+          strayNames.forEach((n) => {
+            try { checkBtn.removeAttribute(n); } catch (e) {}
+          });
+          const healedModel = modelAnswer;
+          const healedExp = explanation || 'Check the target C1/C2 structure and unchanged key word.';
+          checkBtn.addEventListener('click', () => {
+            const engineRef = window.darkEngine || this;
+            engineRef.handleKWT(checkBtn, healedModel, healedExp);
+          });
+        }
+      }
+
+      if (!modelAnswer) {
+        const firstValid = (card.getAttribute('data-valid') || '').split('|')[0].trim();
+        if (!firstValid) return;
+        modelAnswer = firstValid;
+        explanation = explanation || 'Match the target C1/C2 structure using the unchanged key word.';
+      }
+
       card.dataset.modelAnswer = modelAnswer;
       card.dataset.explanation = explanation;
       card.dataset.attempts = '0';
+      card.dataset.kwtIndex = String(cIdx);
 
       const modelWords = modelAnswer.split(/\s+/);
       const distractorPool = ['being', 'has', 'did', 'for', 'having', 'were', 'which', 'by'];
@@ -1177,16 +2013,17 @@ class DarkAcademiaEngine {
       helperWrap.className = 'kwt-helper-wrap';
 
       const firstTwo = modelWords.slice(0, 2).join(' ');
+      const hintBoxId = `kwt-hint-box-${this.unitId}-${cIdx}`;
       helperWrap.innerHTML = `
         <div class="kwt-helper-top">
           <span class="kwt-helper-label">Tap words to build your answer (or type directly): <strong style="color:#cbd5e1;">${modelWords.length} words in model</strong> (+1 decoy tile)</span>
           <div class="kwt-helper-actions">
-            <button type="button" class="kwt-mini-btn kwt-hint-btn" aria-expanded="false">💡 Hint</button>
+            <button type="button" class="kwt-mini-btn kwt-hint-btn" aria-expanded="false" aria-controls="${hintBoxId}">💡 Hint</button>
             <button type="button" class="kwt-mini-btn kwt-clear-btn">↺ Clear</button>
           </div>
         </div>
         <div class="kwt-tiles-row"></div>
-        <div class="kwt-hint-box">
+        <div class="kwt-hint-box" id="${hintBoxId}">
           <strong>💡 Hint (${modelWords.length} words):</strong> Start with <em>"${firstTwo}..."</em>: ${explanation}
         </div>
       `;
@@ -1198,11 +2035,13 @@ class DarkAcademiaEngine {
         tileBtn.className = 'kwt-word-tile';
         tileBtn.textContent = item.word;
         tileBtn.dataset.word = item.word;
+        tileBtn.setAttribute('aria-pressed', 'false');
 
         tileBtn.addEventListener('click', () => {
           if (card.dataset.answered === 'true') return;
           if (tileBtn.classList.contains('used')) {
             tileBtn.classList.remove('used');
+            tileBtn.setAttribute('aria-pressed', 'false');
             const currentWords = input.value.trim() ? input.value.trim().split(/\s+/) : [];
             const removeIdx = currentWords.lastIndexOf(item.word);
             if (removeIdx !== -1) {
@@ -1211,8 +2050,12 @@ class DarkAcademiaEngine {
             }
           } else {
             tileBtn.classList.add('used');
+            tileBtn.setAttribute('aria-pressed', 'true');
             const curr = input.value.trim();
             input.value = curr ? `${curr} ${item.word}` : item.word;
+          }
+          if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+            window.DarkAcademiaAtmosphere.playSFX('tap');
           }
         });
 
@@ -1227,9 +2070,11 @@ class DarkAcademiaEngine {
           const idx = remaining.indexOf(wLow);
           if (idx !== -1) {
             tile.classList.add('used');
+            tile.setAttribute('aria-pressed', 'true');
             remaining.splice(idx, 1);
           } else {
             tile.classList.remove('used');
+            tile.setAttribute('aria-pressed', 'false');
           }
         });
       });
@@ -1241,12 +2086,21 @@ class DarkAcademiaEngine {
       hintBtn.addEventListener('click', () => {
         const isVis = hintBox.classList.toggle('visible');
         hintBtn.setAttribute('aria-expanded', isVis ? 'true' : 'false');
+        if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+          window.DarkAcademiaAtmosphere.playSFX(isVis ? 'reveal' : 'tap');
+        }
       });
 
       clearBtn.addEventListener('click', () => {
         if (card.dataset.answered === 'true') return;
         input.value = '';
-        tilesRow.querySelectorAll('.kwt-word-tile').forEach((t) => t.classList.remove('used'));
+        tilesRow.querySelectorAll('.kwt-word-tile').forEach((t) => {
+          t.classList.remove('used');
+          t.setAttribute('aria-pressed', 'false');
+        });
+        if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+          window.DarkAcademiaAtmosphere.playSFX('tap');
+        }
         input.focus();
       });
 
@@ -1261,7 +2115,15 @@ class DarkAcademiaEngine {
     const el = document.getElementById('score-display');
     if (!el) return;
 
-    el.textContent = `${this.score} / ${this.totalMarks}`;
+    const prevText = el.textContent;
+    const nextText = `${this.score} / ${this.totalMarks}`;
+    el.textContent = nextText;
+
+    if (prevText && prevText !== nextText && this.score > 0) {
+      el.classList.remove('score-bumped');
+      void el.offsetWidth;
+      el.classList.add('score-bumped');
+    }
 
     if (this.score >= Math.ceil(this.totalMarks * 0.8)) {
       el.style.color = '#4ade80';
@@ -1271,6 +2133,20 @@ class DarkAcademiaEngine {
       el.style.color = '';
     }
 
+    const pct = this.totalMarks > 0 ? Math.min(100, Math.round((this.score / this.totalMarks) * 100)) : 0;
+    const meter = document.querySelector('.score-box .da-score-meter');
+    const meterFill = document.getElementById('da-score-meter-fill');
+    const pctEl = document.getElementById('da-score-pct');
+    const hudBar = document.getElementById('da-hud-progress-bar');
+
+    if (meter) meter.setAttribute('aria-valuenow', String(this.score));
+    if (meterFill) meterFill.style.width = `${pct}%`;
+    if (hudBar) hudBar.style.width = `${pct}%`;
+    if (pctEl) {
+      pctEl.textContent = pct >= 100 ? '100% mastered' : `${pct}% complete`;
+    }
+
+    this.checkAutoUnitCompletion();
     this.saveProgress();
     this.updateCompletionBanner();
   }
@@ -1953,6 +2829,14 @@ class DarkAcademiaEngine {
       }
       this.score += 2;
       this.updateScoreDisplay();
+      this.recordKWTOutcome(card, {
+        status: 'correct',
+        marks: 2,
+        userAnswer: rawUser.trim(),
+        modelAnswer,
+        explanation,
+        keyWord
+      });
       if (window.DarkAcademiaAtmosphere) window.DarkAcademiaAtmosphere.playSFX('seal');
       if (fb) {
         fb.className = 'feedback-box correct';
@@ -1978,6 +2862,14 @@ class DarkAcademiaEngine {
       if (input) {
         input.style.borderColor = 'var(--amber)';
       }
+      this.recordKWTOutcome(card, {
+        status: 'review',
+        marks: isPartialMatch ? 1 : 0,
+        userAnswer: rawUser.trim(),
+        modelAnswer,
+        explanation,
+        keyWord
+      });
       if (window.DarkAcademiaAtmosphere) window.DarkAcademiaAtmosphere.playSFX('quill');
       let hintDiagnostic = `Start with <strong>"${firstTwo}..."</strong> (${minWords}–${maxWords} words allowed).`;
       if (!hasExactKeyword && keyWord) {
@@ -2003,6 +2895,14 @@ class DarkAcademiaEngine {
       }
       this.score += 1;
       this.updateScoreDisplay();
+      this.recordKWTOutcome(card, {
+        status: 'partial',
+        marks: 1,
+        userAnswer: rawUser.trim(),
+        modelAnswer,
+        explanation,
+        keyWord
+      });
       if (window.DarkAcademiaAtmosphere) window.DarkAcademiaAtmosphere.playSFX('quill');
       if (fb) {
         fb.className = 'feedback-box partial';
@@ -2025,6 +2925,14 @@ class DarkAcademiaEngine {
         input.style.borderColor = 'var(--red)';
         input.style.color = 'var(--red-text)';
       }
+      this.recordKWTOutcome(card, {
+        status: 'wrong',
+        marks: 0,
+        userAnswer: rawUser.trim(),
+        modelAnswer,
+        explanation,
+        keyWord
+      });
       if (window.DarkAcademiaAtmosphere) window.DarkAcademiaAtmosphere.playSFX('miss');
       if (fb) {
         fb.className = 'feedback-box wrong';
@@ -2046,21 +2954,218 @@ class DarkAcademiaEngine {
   }
 
   /**
-   * Keyboard support: Enter submits KWT input
+   * Part 4 Unit Progress & Copy Missed Answers Summary Bar (client-side revision helper)
+   */
+  mountPart4SummaryBar() {
+    const cards = Array.from(document.querySelectorAll('.kwt-card'));
+    if (!cards.length) return;
+    if (document.getElementById('da-part4-summary-bar')) {
+      this.updatePart4SummaryBar();
+      return;
+    }
+
+    cards.forEach((card, idx) => {
+      if (!card.dataset.kwtIndex) card.dataset.kwtIndex = String(idx);
+    });
+
+    const firstCard = cards[0];
+    const bar = document.createElement('div');
+    bar.id = 'da-part4-summary-bar';
+    bar.className = 'da-part4-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Part 4 Key Word Transformation Progress and Revision Notes');
+    bar.innerHTML = `
+      <div class="da-part4-meta">
+        <span id="da-part4-cracked-pill" class="da-part4-pill">Part 4 Progress: 0 / ${cards.length} cracked</span>
+        <span id="da-part4-review-pill" class="da-part4-review-pill" hidden>0 to review</span>
+        <span id="da-part4-canon-badge" class="da-canon-progress-badge">Gothic Canon: 0 / 16 units</span>
+      </div>
+      <div class="da-part4-actions">
+        <button type="button" id="da-part4-complete-btn" class="da-part4-complete-btn" aria-pressed="false">
+          Mark Unit Completed
+        </button>
+        <button type="button" id="da-part4-copy-btn" class="da-part4-copy-btn" disabled>
+          Copy Missed Answers (0)
+        </button>
+        <span id="da-part4-copy-status" class="da-part4-copy-status" role="status" aria-live="polite"></span>
+      </div>
+    `;
+
+    const completeBtn = bar.querySelector('#da-part4-complete-btn');
+    if (completeBtn) {
+      completeBtn.addEventListener('click', () => this.toggleUnitCompleted(completeBtn));
+    }
+
+    const copyBtn = bar.querySelector('#da-part4-copy-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => this.copyMissedKWT(copyBtn));
+    }
+
+    firstCard.insertAdjacentElement('beforebegin', bar);
+    this.updatePart4SummaryBar();
+    this.syncCanonCompletionUI();
+  }
+
+  recordKWTOutcome(card, data) {
+    if (!card) return;
+    const cards = Array.from(document.querySelectorAll('.kwt-card'));
+    const idx = card.dataset.kwtIndex ? parseInt(card.dataset.kwtIndex, 10) : cards.indexOf(card);
+    if (idx < 0) return;
+
+    const origEl = card.querySelector('.kwt-original') || card.querySelector('.kwt-lead');
+    const original = origEl ? origEl.textContent.replace(/\s+/g, ' ').trim() : `Item ${idx + 1}`;
+    const keyPill = card.querySelector('.kwt-key');
+    const keyLabel = (keyPill ? keyPill.textContent.trim() : (data.keyWord || '')).toUpperCase();
+
+    this.kwtResults.set(idx, {
+      idx,
+      original,
+      keyWord: keyLabel,
+      userAnswer: String(data.userAnswer || '').trim(),
+      modelAnswer: String(data.modelAnswer || card.dataset.modelAnswer || '').trim(),
+      explanation: String(data.explanation || card.dataset.explanation || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),
+      status: data.status,
+      marks: typeof data.marks === 'number' ? data.marks : 0
+    });
+    this.updatePart4SummaryBar();
+    this.checkAutoUnitCompletion();
+  }
+
+  updatePart4SummaryBar() {
+    const cards = Array.from(document.querySelectorAll('.kwt-card'));
+    const total = cards.length;
+    if (!total) return;
+
+    const crackedPill = document.getElementById('da-part4-cracked-pill');
+    const reviewPill = document.getElementById('da-part4-review-pill');
+    const copyBtn = document.getElementById('da-part4-copy-btn');
+
+    let cracked = 0;
+    let missed = 0;
+    this.kwtResults.forEach((entry) => {
+      if (entry.status === 'correct') cracked += 1;
+      else missed += 1;
+    });
+
+    if (crackedPill) {
+      crackedPill.textContent = cracked === total
+        ? `Part 4 Progress: ${cracked} / ${total} cracked (All Clear)`
+        : `Part 4 Progress: ${cracked} / ${total} cracked`;
+      crackedPill.classList.toggle('is-complete', cracked === total);
+    }
+
+    if (reviewPill) {
+      if (missed > 0) {
+        reviewPill.hidden = false;
+        reviewPill.textContent = `${missed} to review`;
+      } else {
+        reviewPill.hidden = true;
+        reviewPill.textContent = '0 to review';
+      }
+    }
+
+    if (copyBtn) {
+      if (missed > 0) {
+        copyBtn.disabled = false;
+        copyBtn.dataset.mode = 'missed';
+        copyBtn.textContent = `Copy Missed Answers (${missed})`;
+      } else if (cracked === total) {
+        copyBtn.disabled = false;
+        copyBtn.dataset.mode = 'all';
+        copyBtn.textContent = `Copy All ${total} Part 4 Models`;
+      } else {
+        copyBtn.disabled = true;
+        copyBtn.dataset.mode = 'missed';
+        copyBtn.textContent = 'Copy Missed Answers (0)';
+      }
+    }
+  }
+
+  buildPart4RevisionNotes(includeAll = false) {
+    const clean = (s) => String(s || '').replace(/\u2014/g, ': ').replace(/\s+/g, ' ').trim();
+    const cards = Array.from(document.querySelectorAll('.kwt-card'));
+    const total = cards.length;
+    const h1 = document.querySelector('header.unit-header h1');
+    const lessonTitle = clean(h1 ? h1.textContent : document.title);
+    const today = new Date().toISOString().slice(0, 10);
+
+    const entries = Array.from(this.kwtResults.values()).sort((a, b) => a.idx - b.idx);
+    const cracked = entries.filter((e) => e.status === 'correct').length;
+    const missedEntries = entries.filter((e) => e.status !== 'correct');
+    const exportList = includeAll ? entries : missedEntries;
+
+    const lines = [
+      'GarethEnglish.com: Gothic Canon Part 4 Revision Notes',
+      `Lesson: ${lessonTitle}`,
+      `Date: ${today}`,
+      `Part 4 Progress: ${cracked}/${total} cracked (${missedEntries.length} to review)`,
+      ''
+    ];
+
+    exportList.forEach((item, n) => {
+      lines.push(`${n + 1}. Original: ${clean(item.original)}`);
+      if (item.keyWord) lines.push(`   Key Word: ${clean(item.keyWord)}`);
+      if (item.userAnswer) lines.push(`   Your Answer: ${clean(item.userAnswer)} (${item.marks}/2 marks)`);
+      lines.push(`   Target Model: ${clean(item.modelAnswer)}`);
+      if (item.explanation) lines.push(`   Grammar Note: ${clean(item.explanation)}`);
+      lines.push('');
+    });
+
+    return lines.join('\n').trim();
+  }
+
+  copyMissedKWT(btnEl) {
+    const includeAll = btnEl && btnEl.dataset.mode === 'all';
+    const notes = this.buildPart4RevisionNotes(includeAll);
+    const statusEl = document.getElementById('da-part4-copy-status');
+    const missedCount = Array.from(this.kwtResults.values()).filter((e) => e.status !== 'correct').length;
+    const totalCount = document.querySelectorAll('.kwt-card').length;
+
+    const showCopied = () => {
+      if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+        window.DarkAcademiaAtmosphere.playSFX('quill');
+      }
+      if (btnEl) btnEl.classList.add('is-copied');
+      if (statusEl) {
+        statusEl.textContent = includeAll
+          ? `Copied all ${totalCount} Part 4 models to clipboard.`
+          : `Copied ${missedCount} missed item${missedCount === 1 ? '' : 's'} to clipboard.`;
+      }
+      clearTimeout(this._part4CopyTimer);
+      this._part4CopyTimer = setTimeout(() => {
+        if (btnEl) btnEl.classList.remove('is-copied');
+        if (statusEl) statusEl.textContent = '';
+      }, 3200);
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(notes).then(showCopied).catch(() => {
+        DarkAcademiaGate._fallbackCopyText(notes);
+        showCopied();
+      });
+    } else {
+      DarkAcademiaGate._fallbackCopyText(notes);
+      showCopied();
+    }
+    return notes;
+  }
+
+  /**
+   * Keyboard support: Enter submits any KWT or Workbench text input cleanly (delegated for dynamic cards)
    */
   bindKeyboardEvents() {
-    const inputs = document.querySelectorAll('.kwt-input');
-    inputs.forEach((input) => {
-      input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          const card = input.closest('.kwt-card');
-          const btn = card ? card.querySelector('.btn-main') : null;
-          if (btn && !btn.disabled) {
-            btn.click();
-          }
-        }
-      });
+    if (window.__daKwtEnterBound) return;
+    window.__daKwtEnterBound = true;
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.defaultPrevented || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      if (!target || !target.matches || !target.matches('.kwt-input, .da-wb-input')) return;
+      const row = target.closest('.kwt-card, .da-wb-card, .da-wb-item');
+      const btn = row ? row.querySelector('.btn-main, .dare-kwt-check, [data-check-btn]') : null;
+      if (btn && !btn.disabled) {
+        e.preventDefault();
+        btn.click();
+      }
     });
   }
 
@@ -2160,10 +3265,22 @@ class DarkAcademiaEngine {
     }
   }
 
-  toggleModelAnswer() {
+  toggleModelAnswer(triggerBtn) {
     const panel = document.getElementById('capstone-model-panel');
     if (!panel) return;
-    panel.classList.toggle('active');
+    const isOpen = panel.classList.toggle('active');
+    const btns = triggerBtn
+      ? [triggerBtn]
+      : Array.from(document.querySelectorAll('button[onclick*="toggleModelAnswer"]'));
+    btns.forEach((b) => {
+      if (b && b.setAttribute) {
+        b.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (!b.getAttribute('aria-controls')) b.setAttribute('aria-controls', 'capstone-model-panel');
+      }
+    });
+    if (window.DarkAcademiaAtmosphere && typeof window.DarkAcademiaAtmosphere.playSFX === 'function') {
+      window.DarkAcademiaAtmosphere.playSFX(isOpen ? 'reveal' : 'tap');
+    }
   }
 
   showCriterion(critIdx) {
@@ -2184,11 +3301,14 @@ class DarkAcademiaEngine {
 
   saveProgress() {
     try {
+      const completed = GothicUnitTracker.isCompleted(this.unitId);
+      if (this.score <= 0 && !completed) return;
       localStorage.setItem(
         `da_progress_${this.unitId}`,
         JSON.stringify({
           score: this.score,
           total: this.totalMarks,
+          completed,
           updatedAt: new Date().toISOString()
         })
       );
@@ -2202,8 +3322,10 @@ class DarkAcademiaEngine {
       }
     }
     this.score = 0;
+    this.kwtResults.clear();
     this.resetSpeakingTimer();
     this.updateScoreDisplay();
+    this.updatePart4SummaryBar();
 
     this.renderSortTask();
     this.renderStyleShiftDrills();
@@ -2270,6 +3392,11 @@ const DarkAcademiaAtmosphere = (() => {
   } catch (e) {}
   let autoplayUnlockArmed = false;
   let sfxEnabled = true;
+  try {
+    if (localStorage.getItem('da_sfx_muted') === '1') {
+      sfxEnabled = false;
+    }
+  } catch (e) {}
   let currentTrackIdx = 0;
   let synthStep = 0;
   let clauseTimer = null;
@@ -2603,7 +3730,7 @@ const DarkAcademiaAtmosphere = (() => {
         if (!musicAudioEl) {
           musicAudioEl = new Audio();
           musicAudioEl.loop = true;
-          musicAudioEl.preload = 'auto';
+          musicAudioEl.preload = 'none';
         }
         if (!musicAudioEl.src || !musicAudioEl.src.endsWith(track.src)) {
           musicAudioEl.src = track.src;
@@ -2666,8 +3793,15 @@ const DarkAcademiaAtmosphere = (() => {
 
   function toggleSFX() {
     sfxEnabled = !sfxEnabled;
+    try {
+      localStorage.setItem('da_sfx_muted', sfxEnabled ? '0' : '1');
+    } catch (e) {}
     if (sfxEnabled) playSFX('quill');
     syncHUD();
+  }
+
+  function isSfxEnabled() {
+    return sfxEnabled;
   }
 
   function toggleParchmentMode() {
@@ -2693,13 +3827,38 @@ const DarkAcademiaAtmosphere = (() => {
           const gain = audioCtx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(freq, now + idx * 0.06);
-          gain.gain.setValueAtTime(0.075, now + idx * 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.34);
+          gain.gain.setValueAtTime(0.06, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.3);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now + idx * 0.06);
-          osc.stop(now + idx * 0.06 + 0.35);
+          osc.stop(now + idx * 0.06 + 0.32);
         });
+      } else if (type === 'reveal') {
+        [440.0, 587.33].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+          gain.gain.setValueAtTime(0.04, now + idx * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.055);
+          osc.stop(now + idx * 0.055 + 0.17);
+        });
+      } else if (type === 'tap') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.035);
+        gain.gain.setValueAtTime(0.032, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
       } else if (type === 'quill') {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -2718,7 +3877,7 @@ const DarkAcademiaAtmosphere = (() => {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(340, now);
         osc.frequency.exponentialRampToValueAtTime(520, now + 0.11);
-        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.setValueAtTime(0.045, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -2730,7 +3889,7 @@ const DarkAcademiaAtmosphere = (() => {
           const gain = audioCtx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-          gain.gain.setValueAtTime(0.065, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.055, now + idx * 0.09);
           gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.22);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
@@ -2792,11 +3951,28 @@ const DarkAcademiaAtmosphere = (() => {
     syncVoiceHUD(false);
   }
 
-  // Keyboard shortcut: Press Escape at any time to immediately stop voice / audio
+  function isTypingInField(el) {
+    if (!el) return false;
+    const tag = (el.tagName || '').toUpperCase();
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
+  }
+
+  // Keyboard shortcuts: Escape stops voice / audio; M toggles micro-SFX when not typing in a field
   if (typeof window !== 'undefined') {
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         stopNarration();
+        return;
+      }
+      if (
+        (e.key === 'm' || e.key === 'M') &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !isTypingInField(e.target) &&
+        !isTypingInField(document.activeElement)
+      ) {
+        toggleSFX();
       }
     });
   }
@@ -2868,7 +4044,7 @@ const DarkAcademiaAtmosphere = (() => {
       try {
         if (!voiceAudioEl) {
           voiceAudioEl = new Audio();
-          voiceAudioEl.preload = 'auto';
+          voiceAudioEl.preload = 'none';
         }
         voiceAudioEl.src = mp3Src;
         voiceAudioEl.volume = 1.0;
@@ -3089,7 +4265,7 @@ const DarkAcademiaAtmosphere = (() => {
     try {
       if (!voiceAudioEl) {
         voiceAudioEl = new Audio();
-        voiceAudioEl.preload = 'auto';
+        voiceAudioEl.preload = 'none';
       }
       voiceAudioEl.src = mp3Src;
       voiceAudioEl.volume = 1.0;
@@ -3139,7 +4315,7 @@ const DarkAcademiaAtmosphere = (() => {
       try {
         if (!voiceAudioEl) {
           voiceAudioEl = new Audio();
-          voiceAudioEl.preload = 'auto';
+          voiceAudioEl.preload = 'none';
         }
         voiceAudioEl.src = standaloneMp3;
         voiceAudioEl.volume = 1.0;
@@ -3160,7 +4336,7 @@ const DarkAcademiaAtmosphere = (() => {
       try {
         if (!voiceAudioEl) {
           voiceAudioEl = new Audio();
-          voiceAudioEl.preload = 'auto';
+          voiceAudioEl.preload = 'none';
         }
         const [startSec, endSec] = range;
         const startPlayback = () => {
@@ -3255,11 +4431,11 @@ const DarkAcademiaAtmosphere = (() => {
           </button>
         </div>
 
-        <button type="button" id="da-hud-sfx-btn" class="da-hud-pill active-sound" onclick="DarkAcademiaAtmosphere.toggleSFX()">
-          <span id="da-hud-sfx-label">SFX: ON</span>
+        <button type="button" id="da-hud-sfx-btn" class="da-hud-pill active-sound" aria-pressed="true" title="Toggle Sound Effects (Press M)" onclick="DarkAcademiaAtmosphere.toggleSFX()">
+          <span id="da-hud-sfx-label">SFX: ON (M)</span>
         </button>
 
-        <button type="button" id="da-hud-theme-btn" class="da-hud-pill" onclick="DarkAcademiaAtmosphere.toggleParchmentMode()">
+        <button type="button" id="da-hud-theme-btn" class="da-hud-pill" aria-pressed="false" onclick="DarkAcademiaAtmosphere.toggleParchmentMode()">
           <span id="da-hud-theme-icon">✦</span>
           <span id="da-hud-theme-label">Candlelight</span>
         </button>
@@ -3276,17 +4452,25 @@ const DarkAcademiaAtmosphere = (() => {
     const trackEl = document.getElementById('da-hud-track-name');
     const sfxBtn = document.getElementById('da-hud-sfx-btn');
     const sfxLbl = document.getElementById('da-hud-sfx-label');
+    const themeBtn = document.getElementById('da-hud-theme-btn');
     const themeLbl = document.getElementById('da-hud-theme-label');
     const themeIcon = document.getElementById('da-hud-theme-icon');
 
     const track = SOUNDSCAPE_TRACKS[currentTrackIdx % SOUNDSCAPE_TRACKS.length];
-    if (toggleBtn) toggleBtn.classList.toggle('playing', musicPlaying);
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('playing', musicPlaying);
+      toggleBtn.setAttribute('aria-pressed', musicPlaying ? 'true' : 'false');
+    }
     if (statusEl) statusEl.textContent = musicPlaying ? 'Playing' : 'Study Audio: Off';
     if (trackEl && track) trackEl.textContent = track.name;
-    if (sfxBtn) sfxBtn.classList.toggle('active-sound', sfxEnabled);
-    if (sfxLbl) sfxLbl.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+    if (sfxBtn) {
+      sfxBtn.classList.toggle('active-sound', sfxEnabled);
+      sfxBtn.setAttribute('aria-pressed', sfxEnabled ? 'true' : 'false');
+    }
+    if (sfxLbl) sfxLbl.textContent = sfxEnabled ? 'SFX: ON (M)' : 'SFX: OFF (M)';
 
     const isParchment = document.body.classList.contains('da-parchment-mode');
+    if (themeBtn) themeBtn.setAttribute('aria-pressed', isParchment ? 'true' : 'false');
     if (themeLbl) themeLbl.textContent = isParchment ? 'Parchment' : 'Candlelight';
     if (themeIcon) themeIcon.textContent = isParchment ? '§' : '✦';
   }
@@ -3376,19 +4560,19 @@ const DarkAcademiaAtmosphere = (() => {
       </div>
 
       <div class="da-cinema-tabs" role="tablist" aria-label="Select a Classic Gothic Novel">
-        <button type="button" class="da-cinema-tab active" data-act-idx="0" onclick="DarkAcademiaAtmosphere.setCinemaAct(0, true)">
+        <button type="button" class="da-cinema-tab active" role="tab" aria-selected="true" data-act-idx="0" onclick="DarkAcademiaAtmosphere.setCinemaAct(0, true)">
           <strong>I. Dracula (1897)</strong>
           <span>Caspar David Friedrich (1810)</span>
         </button>
-        <button type="button" class="da-cinema-tab" data-act-idx="1" onclick="DarkAcademiaAtmosphere.setCinemaAct(1, true)">
+        <button type="button" class="da-cinema-tab" role="tab" aria-selected="false" data-act-idx="1" onclick="DarkAcademiaAtmosphere.setCinemaAct(1, true)">
           <strong>II. Frankenstein (1818)</strong>
           <span>Joseph Wright of Derby (1768)</span>
         </button>
-        <button type="button" class="da-cinema-tab" data-act-idx="2" onclick="DarkAcademiaAtmosphere.setCinemaAct(2, true)">
+        <button type="button" class="da-cinema-tab" role="tab" aria-selected="false" data-act-idx="2" onclick="DarkAcademiaAtmosphere.setCinemaAct(2, true)">
           <strong>III. Jekyll &amp; Hyde (1886)</strong>
           <span>John Atkinson Grimshaw (1880)</span>
         </button>
-        <button type="button" class="da-cinema-tab" data-act-idx="3" onclick="DarkAcademiaAtmosphere.setCinemaAct(3, true)">
+        <button type="button" class="da-cinema-tab" role="tab" aria-selected="false" data-act-idx="3" onclick="DarkAcademiaAtmosphere.setCinemaAct(3, true)">
           <strong>IV. Baskervilles (1901)</strong>
           <span>Caspar David Friedrich (1819)</span>
         </button>
@@ -3441,15 +4625,45 @@ const DarkAcademiaAtmosphere = (() => {
       }
     });
 
+    const cinemaTablist = stage.querySelector('.da-cinema-tabs');
+    if (cinemaTablist) {
+      cinemaTablist.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const tabs = Array.from(cinemaTablist.querySelectorAll('.da-cinema-tab'));
+        const curr = tabs.indexOf(document.activeElement);
+        if (curr === -1) return;
+        e.preventDefault();
+        const nextIdx = (curr + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[nextIdx].focus();
+        setCinemaAct(nextIdx, false);
+      });
+    }
+
     const canvas = document.getElementById('da-cinema-canvas');
     if (canvas && canvas.getContext) {
       const ctx = canvas.getContext('2d');
-      const loop = (ts) => {
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const drawHubStatic = () => {
         const act = BOOK_CINEMA_ACTS[hubCinemaIdx % BOOK_CINEMA_ACTS.length];
-        drawAtmosphericCanvas(ctx, canvas.width, canvas.height, act.bookKey, ts, hubParallax.x, hubParallax.y);
-        requestAnimationFrame(loop);
+        drawAtmosphericCanvas(ctx, canvas.width, canvas.height, act.bookKey, 0, 0, 0);
       };
-      requestAnimationFrame(loop);
+      if (prefersReducedMotion) {
+        drawHubStatic();
+        ['dracula', 'frankenstein', 'jekyll', 'baskerville'].forEach((k) => {
+          const im = getBookImage(k);
+          if (im && !im.complete) im.addEventListener('load', drawHubStatic, { once: true });
+        });
+        window.__daRedrawHubCanvas = drawHubStatic;
+      } else {
+        const loop = (ts) => {
+          if (!document.hidden) {
+            const act = BOOK_CINEMA_ACTS[hubCinemaIdx % BOOK_CINEMA_ACTS.length];
+            drawAtmosphericCanvas(ctx, canvas.width, canvas.height, act.bookKey, ts, hubParallax.x, hubParallax.y);
+          }
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }
     }
   }
 
@@ -3459,8 +4673,13 @@ const DarkAcademiaAtmosphere = (() => {
     playSFX('page');
 
     document.querySelectorAll('.da-cinema-tab').forEach((tab, i) => {
-      tab.classList.toggle('active', i === hubCinemaIdx);
+      const active = i === hubCinemaIdx;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
     });
+    if (typeof window.__daRedrawHubCanvas === 'function') {
+      window.__daRedrawHubCanvas();
+    }
 
     const tagEl = document.getElementById('da-cinema-book-tag');
     const quoteEl = document.getElementById('da-cinema-quote');
@@ -3500,9 +4719,7 @@ const DarkAcademiaAtmosphere = (() => {
     if (typeof bookTrackMap[bookKey] === 'number' && !musicPlaying) {
       currentTrackIdx = bookTrackMap[bookKey];
     }
-    if (!musicPlaying && !userMutedMusic) {
-      startMusic();
-    }
+    syncHUD();
     const paintKey = UNIT_PAINTINGS[unitId] ? unitId : bookKey;
     const plateInfo = UNIT_PAINTINGS[unitId] || UNIT_PAINTINGS[`${bookKey}_unit1`];
     getBookImage(paintKey);
@@ -3548,11 +4765,21 @@ const DarkAcademiaAtmosphere = (() => {
 
       if (canvas.getContext) {
         const ctx = canvas.getContext('2d');
-        const renderLessonCanvas = (ts) => {
-          drawAtmosphericCanvas(ctx, canvas.width, canvas.height, paintKey, ts, 0, 0);
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion) {
+          const drawOnce = () => drawAtmosphericCanvas(ctx, canvas.width, canvas.height, paintKey, 0, 0, 0);
+          drawOnce();
+          const im = getBookImage(paintKey);
+          if (im && !im.complete) im.addEventListener('load', drawOnce, { once: true });
+        } else {
+          const renderLessonCanvas = (ts) => {
+            if (!document.hidden) {
+              drawAtmosphericCanvas(ctx, canvas.width, canvas.height, paintKey, ts, 0, 0);
+            }
+            requestAnimationFrame(renderLessonCanvas);
+          };
           requestAnimationFrame(renderLessonCanvas);
-        };
-        requestAnimationFrame(renderLessonCanvas);
+        }
       }
     }
 
@@ -3665,9 +4892,7 @@ const DarkAcademiaAtmosphere = (() => {
     if (typeof bookTrackMap[bookKey] === 'number') {
       currentTrackIdx = bookTrackMap[bookKey];
     }
-    if (!musicPlaying && !userMutedMusic) {
-      startMusic();
-    }
+    syncHUD();
   }
 
   return {
@@ -3676,6 +4901,7 @@ const DarkAcademiaAtmosphere = (() => {
     toggleMusic,
     nextTrack,
     toggleSFX,
+    isSfxEnabled,
     toggleParchmentMode,
     playSFX,
     setCinemaAct,

@@ -102,6 +102,7 @@
     --banner-line: rgba(153, 90, 0, 0.32);
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
@@ -109,6 +110,18 @@
     color: var(--ink);
     font-family: var(--font-sans);
     line-height: 1.55;
+    overflow-x: clip;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 
   .skip-link {
@@ -118,7 +131,10 @@
     z-index: 9999;
     background: #0c1220;
     color: #ffffff;
-    padding: 8px 14px;
+    padding: 10px 14px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
     border-radius: 6px;
     font-weight: 700;
     text-decoration: none;
@@ -156,38 +172,254 @@
     position: sticky;
     top: 0;
     z-index: 50;
+    background: rgba(5, 7, 13, 0.93);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+  body.light .hud {
+    background: rgba(255, 255, 255, 0.95);
+  }
+  .hud-inner {
+    max-width: 1280px;
+    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
     flex-wrap: wrap;
-    padding: 10px 18px;
-    background: rgba(5, 7, 13, 0.9);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--line);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
+    padding: 8px 16px;
   }
-  body.light .hud {
-    background: rgba(255, 255, 255, 0.94);
+  @media (min-width: 1100px) {
+    .hud-inner, .hud-left, .hud-right { flex-wrap: nowrap; }
   }
   .hud-left, .hud-right {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
   }
   .portal-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--neon);
     text-decoration: none;
     border: 1px solid var(--line);
     background: var(--panel);
-    padding: 5px 10px;
-    border-radius: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
     font-weight: 700;
+    white-space: nowrap;
   }
   .portal-link:hover {
     border-color: var(--neon);
+  }
+  .best-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--neon);
+    background: rgba(0, 255, 200, 0.08);
+    color: var(--neon);
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .hud-btn.accent {
+    border-color: var(--neon);
+    color: var(--neon);
+    background: rgba(0, 255, 200, 0.08);
+  }
+  .badge-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    align-items: center;
+  }
+  .badge-actions .cta { margin-top: 0; }
+  .share-result-btn {
+    background: #0369a1;
+    border-color: #38bdf8;
+    color: #ffffff;
+    min-height: 44px;
+    font-weight: 800;
+  }
+  .share-result-btn:hover {
+    background: #075985;
+    border-color: #7dd3fc;
+    color: #ffffff;
+  }
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: rgba(3, 6, 14, 0.72);
+    backdrop-filter: blur(4px);
+  }
+  .mission-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 120;
+    width: min(420px, 100vw);
+    background: var(--panel);
+    border-left: 1px solid var(--neon);
+    box-shadow: -16px 0 42px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel2);
+  }
+  .drawer-head h2 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--neon);
+    letter-spacing: 0.06em;
+  }
+  .drawer-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    font-family: var(--font-mono);
+    text-align: center;
+  }
+  .drawer-stat strong { display: block; color: var(--amber); font-size: 0.94rem; }
+  .drawer-stat span { font-size: 0.67rem; color: var(--dim); letter-spacing: 0.06em; }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .drawer-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+  }
+  .drawer-item.done {
+    border-color: var(--neon);
+    background: rgba(0, 255, 200, 0.08);
+  }
+  .drawer-item-info { min-width: 0; flex: 1; }
+  .drawer-item-code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+  .drawer-badge {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--dim);
+  }
+  .drawer-badge.done {
+    border-color: var(--neon);
+    color: var(--neon);
+    background: rgba(0, 255, 200, 0.14);
+  }
+  .drawer-item-title { font-weight: 700; font-size: 0.88rem; color: var(--ink); }
+  .drawer-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .drawer-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .drawer-btn:hover { border-color: var(--neon); color: var(--neon); }
+  .drawer-btn.replay { border-color: var(--amber); color: var(--amber); }
+  .drawer-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--panel2);
+  }
+  .dossier-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--amber);
+    background: rgba(255, 201, 60, 0.1);
+    color: var(--amber);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .dossier-chip.complete {
+    border-color: var(--neon);
+    background: rgba(0, 255, 200, 0.14);
+    color: var(--neon);
+  }
+  .dossier-track {
+    height: 4px;
+    width: 100%;
+    background: rgba(128, 150, 185, 0.18);
+    overflow: hidden;
+  }
+  .dossier-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--neon), var(--amber), var(--neon2));
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .keycap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--amber);
+    line-height: 1;
   }
   .dot {
     width: 9px;
@@ -204,10 +436,10 @@
   .xp-wrap {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
   .bar {
-    width: 150px;
+    width: 112px;
     height: 11px;
     background: var(--panel2);
     border: 1px solid var(--line);
@@ -222,13 +454,20 @@
     transition: width 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3);
   }
   .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    min-width: 44px;
     background: var(--panel);
     color: var(--ink);
     border: 1px solid var(--line);
-    padding: 5px 10px;
-    border-radius: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
     cursor: pointer;
     font: inherit;
+    font-weight: 700;
   }
   .hud-btn:hover {
     border-color: var(--neon);
@@ -320,7 +559,8 @@
   }
   .codename-box input {
     width: 165px;
-    padding: 5px 10px;
+    min-height: 44px;
+    padding: 6px 10px;
     border-radius: 7px;
     border: 1px solid var(--neon);
     background: var(--bg);
@@ -386,12 +626,15 @@
   }
   .cta {
     margin-top: 18px;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
     background: var(--neon);
     color: #031510;
     font-weight: 800;
     padding: 12px 22px;
-    border-radius: 8px;
+    border-radius: 9px;
     border: 0;
     cursor: pointer;
     text-decoration: none;
@@ -405,6 +648,67 @@
     box-shadow: 0 6px 18px rgba(0, 122, 96, 0.22);
   }
   .cta:hover { transform: translateY(-2px); }
+  .hero-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .hero-controls .cta { margin-top: 0; }
+  .shortcut-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--dim);
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+  }
+
+  /* Mission Dossier Nav Strip */
+  .dossier-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    margin: 0 0 22px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .dossier-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+    color: var(--dim);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  }
+  .dossier-pill:hover {
+    border-color: var(--neon);
+    color: var(--ink);
+  }
+  .dossier-pill.done {
+    border-color: var(--neon);
+    color: var(--neon);
+    background: rgba(0, 255, 200, 0.1);
+  }
+  body.light .dossier-pill.done {
+    background: rgba(0, 122, 96, 0.1);
+  }
 
   .mission {
     background: var(--panel);
@@ -412,14 +716,103 @@
     border-radius: 14px;
     padding: 24px;
     margin: 22px 0;
+    scroll-margin-top: 84px;
     opacity: 0;
     transform: translateY(18px);
-    transition: opacity 0.45s, transform 0.45s;
+    transition: opacity 0.45s, transform 0.45s, border-color 0.25s;
   }
   .mission.on {
     opacity: 1;
     transform: none;
   }
+  .mission.cleared {
+    border-color: var(--neon);
+  }
+  .m-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .m-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .counter-pill {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+    color: var(--neon);
+  }
+  .verdict-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .verdict-stamp.show {
+    opacity: 1;
+    transform: rotate(-2deg);
+    animation: stampSlam 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  }
+  .verdict-stamp.ok {
+    color: var(--neon);
+    border-color: var(--neon);
+    background: rgba(0, 255, 200, 0.12);
+  }
+  .verdict-stamp.bad {
+    color: var(--red);
+    border-color: var(--red);
+    background: rgba(255, 77, 109, 0.14);
+  }
+  .verdict-stamp.info {
+    color: var(--amber);
+    border-color: var(--amber);
+    background: rgba(255, 201, 60, 0.12);
+  }
+  body.light .verdict-stamp.ok { background: rgba(0, 122, 96, 0.1); }
+  body.light .verdict-stamp.bad { background: rgba(201, 29, 66, 0.1); }
+  body.light .verdict-stamp.info { background: rgba(153, 90, 0, 0.1); }
+  @keyframes stampSlam {
+    0% { opacity: 0; transform: scale(1.6) rotate(-10deg); }
+    65% { opacity: 1; transform: scale(0.95) rotate(-1deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-2deg); }
+  }
+  .card-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .card-head-row .prompt,
+  .card-head-row .bug { margin: 0; flex: 1; min-width: 200px; }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .is-hidden { display: none !important; }
   .mtag {
     font-family: var(--font-mono);
     font-size: 0.76rem;
@@ -502,8 +895,9 @@
     background: transparent;
     color: var(--neon);
     border: 1px solid var(--neon);
-    padding: 7px 14px;
-    border-radius: 7px;
+    min-height: 44px;
+    padding: 8px 15px;
+    border-radius: 8px;
     cursor: pointer;
     font-weight: 700;
     font: inherit;
@@ -511,6 +905,7 @@
     text-decoration: none;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     transition: background 0.15s, color 0.15s;
   }
@@ -536,16 +931,18 @@
   .clue-input {
     width: 100%;
     max-width: 440px;
+    min-height: 44px;
     background: var(--bg);
     color: var(--ink);
     border: 1px solid var(--line);
-    border-radius: 7px;
-    padding: 8px 11px;
+    border-radius: 8px;
+    padding: 9px 12px;
     font-size: 0.95rem;
     margin: 8px 8px 8px 0;
   }
-  .clue-input:focus {
-    outline: none;
+  .clue-input:focus-visible {
+    outline: 3px solid var(--neon);
+    outline-offset: 1px;
     border-color: var(--neon);
   }
   .ans {
@@ -622,15 +1019,16 @@
   }
   .cert-btns {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
   }
   .cert-btn {
+    min-height: 44px;
     background: var(--panel);
     color: var(--ink);
     border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 6px 10px;
+    border-radius: 8px;
+    padding: 8px 12px;
     cursor: pointer;
     font-family: var(--font-mono);
     font-size: 0.82rem;
@@ -651,10 +1049,16 @@
     border-color: var(--red);
     animation: shake 0.3s;
   }
+  .row-status-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
   .row-status {
     font-size: 0.85rem;
     color: var(--dim);
-    margin-top: 5px;
     min-height: 1.2em;
   }
 
@@ -674,6 +1078,11 @@
     gap: 10px;
   }
   .opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
     text-align: left;
     background: var(--bg);
     color: var(--ink);
@@ -685,7 +1094,7 @@
     font-size: 1rem;
     transition: transform 0.1s, border-color 0.15s;
   }
-  .opt:hover {
+  .opt:hover:not(:disabled) {
     border-color: var(--neon);
     transform: translateX(3px);
   }
@@ -707,9 +1116,19 @@
   .qhead {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
     font-family: var(--font-mono);
     color: var(--dim);
     font-size: 0.9rem;
+  }
+  .quiz-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 12px;
   }
 
   .audio-panel {
@@ -817,14 +1236,18 @@
     font-size: 1rem;
   }
   .chip {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 4px 9px;
+    border-radius: 8px;
+    padding: 8px 13px;
     margin: 4px;
     cursor: pointer;
     font-family: var(--font-mono);
     font-size: 0.85rem;
+    font-weight: 700;
     background: var(--panel2);
     color: var(--ink);
   }
@@ -841,13 +1264,84 @@
 
   .badge-panel {
     text-align: center;
-    padding: 12px;
+    padding: 18px 16px;
+  }
+  .badge-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    font-size: 2.6rem;
+    border: 3px solid var(--neon);
+    background: rgba(0, 255, 200, 0.1);
+    margin-bottom: 10px;
+  }
+  .rank-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--amber);
+    background: rgba(255, 201, 60, 0.1);
+    color: var(--amber);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .debrief-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+    max-width: 540px;
+    margin: 12px auto 16px;
+  }
+  .debrief-stat {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    background: var(--bg);
+    font-family: var(--font-mono);
+  }
+  .debrief-stat strong {
+    display: block;
+    font-size: 1.15rem;
+    color: var(--neon);
+  }
+  .debrief-stat span {
+    font-size: 0.7rem;
+    color: var(--dim);
+    letter-spacing: 0.08em;
   }
   .badge-score {
     font-family: var(--font-mono);
-    font-size: 1.2rem;
+    font-size: 1.05rem;
     color: var(--amber);
-    margin: 10px 0 16px;
+    margin: 8px 0 14px;
+  }
+  .suspect-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .suspect-top strong { margin-bottom: 0; }
+  .suspect { min-height: 48px; }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 14px 12px 84px; }
+    .hero { padding: 22px 16px; }
+    .mission { padding: 18px 14px; }
+    .hud-inner { padding: 8px 12px; }
+    .bar { width: 82px; }
+    table, thead, tbody, tr, td { display: block; width: 100%; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #certBody tr { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: var(--panel2); }
+    #certBody td { border: 0; padding: 6px 2px; }
   }
 
   /* Quiet Coaching Footer CTA */
@@ -926,11 +1420,12 @@
     z-index: 100;
   }
   :focus-visible {
-    outline: 2px solid var(--neon);
+    outline: 3px solid var(--neon);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    .mission { opacity: 1 !important; transform: none !important; }
     *, *::before, *::after { transition: none !important; animation: none !important; }
   }
 </style>
@@ -941,19 +1436,47 @@
 <div class="scan"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div class="toast" id="toast" role="status" aria-live="polite">+15 XP</div>
+<div class="sr-only" id="srStatus" role="status" aria-live="polite"></div>
 
 <header class="hud">
-  <div class="hud-left">
-    <a class="portal-link" href="lab.html?track=games">&larr; Back to Interactive Lab</a>
-    <span><i class="dot"></i> AGENT: <b id="hudAgentName">CIPHER</b> &middot; CLEARANCE B2</span>
+  <div class="hud-inner">
+    <div class="hud-left">
+      <a class="portal-link" href="lab.html?track=games" aria-label="Back to Interactive Lab">&larr; Lab</a>
+      <span style="white-space:nowrap;"><i class="dot"></i> AGENT: <b id="hudAgentName">CIPHER</b> &middot; B2</span>
+      <span class="dossier-chip" id="hudDossier" style="white-space:nowrap;">DOSSIER 0 / 8</span>
+      <span class="best-chip" id="hudBest">BEST: 0 XP</span>
+    </div>
+    <div class="hud-right xp-wrap">
+      <span style="white-space:nowrap;">XP <b id="xp">0</b>/400</span>
+      <div class="bar"><i id="xpbar"></i></div>
+      <button type="button" class="hud-btn accent" id="drawerOpenBtn" aria-expanded="false" aria-controls="missionDrawer">&#128203; Missions <span class="keycap">M</span></button>
+      <button type="button" class="hud-btn" id="mute" aria-pressed="false">&#128266; Sound ON <span class="keycap">S</span></button>
+      <button type="button" class="hud-btn" id="themeBtn">&#9728;&#65039; Light</button>
+    </div>
   </div>
-  <div class="hud-right xp-wrap">
-    <span>XP <b id="xp">0</b> / 400</span>
-    <div class="bar"><i id="xpbar"></i></div>
-    <button type="button" class="hud-btn" id="mute">&#128266; Sound ON</button>
-    <button type="button" class="hud-btn" id="themeBtn">&#9728;&#65039; Light</button>
+  <div class="dossier-track" role="progressbar" aria-label="Mission dossier progress" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="dossierBarWrap">
+    <span class="dossier-fill" id="dossierFill"></span>
   </div>
 </header>
+
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<aside class="mission-drawer" id="missionDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading" hidden>
+  <div class="drawer-head">
+    <h2 id="drawerHeading">&#128203; MISSION JUMP DRAWER</h2>
+    <button type="button" class="hud-btn" id="drawerCloseBtn" aria-label="Close mission drawer">Close <span class="keycap">Esc</span></button>
+  </div>
+  <div class="drawer-summary">
+    <div class="drawer-stat"><strong id="drawerBestXp">0 XP</strong><span>PERSONAL BEST</span></div>
+    <div class="drawer-stat"><strong id="drawerBestTrial">0 / 10</strong><span>BEST TRIAL</span></div>
+    <div class="drawer-stat"><strong id="drawerBestCleared">0 / 8</strong><span>BEST DOSSIER</span></div>
+  </div>
+  <div class="drawer-body" id="drawerList"></div>
+  <div class="drawer-foot">
+    <button type="button" class="drawer-btn share-result-btn" id="drawerShareResultBtn">&#128228; Share Result</button>
+    <button type="button" class="drawer-btn" id="drawerCopyNotesBtn">&#128203; Copy Study Notes</button>
+    <button type="button" class="drawer-btn replay" id="drawerResetProgressBtn">&#8634; Reset Saved Best</button>
+  </div>
+</aside>
 
 <main class="wrap" id="main">
   <div class="desk-banner">
@@ -961,7 +1484,7 @@
   </div>
 
   <section class="hero">
-    <div class="radar"></div>
+    <div class="radar" aria-hidden="true"></div>
     <span class="classified">TOP SECRET &middot; CASE FILE #02</span>
 
     <div>
@@ -977,14 +1500,45 @@
     <h1>OPERATION:<br>PROTOTYPE ZERO</h1>
     <p class="hero-sub">The prototype spy watch vanished from Lab 4 last night. Use past modals (<code>must have</code>, <code>might have</code>, <code>can't have</code>) to crack what happened.</p>
     <div class="typed" id="typed"></div>
-    <button type="button" class="cta" id="startBtn">&#9654; ACCEPT MISSION</button>
+    <div class="hero-controls">
+      <button type="button" class="cta" id="startBtn">&#9654; ACCEPT MISSION</button>
+      <div class="shortcut-hint" aria-label="Keyboard shortcuts">
+        <span>KEYS:</span>
+        <span class="keycap">M</span> <span>Missions Drawer</span>
+        <span>&middot;</span>
+        <span class="keycap">1</span>-<span class="keycap">3</span> <span>Speed Trial</span>
+        <span>&middot;</span>
+        <span class="keycap">Enter</span> <span>Check / Next</span>
+        <span>&middot;</span>
+        <span class="keycap">S</span> <span>Mute SFX</span>
+      </div>
+    </div>
   </section>
+
+  <nav class="dossier-nav" id="dossierNav" aria-label="Mission dossier index">
+    <a class="dossier-pill" href="#m0" data-nav="m0">00 Field Report</a>
+    <a class="dossier-pill" href="#m1" data-nav="m1">01 Strange Clues</a>
+    <a class="dossier-pill" href="#m2" data-nav="m2">02 Certainty Code</a>
+    <a class="dossier-pill" href="#m3" data-nav="m3">03 Bug Hunt</a>
+    <a class="dossier-pill" href="#m4" data-nav="m4">04 Speed Trial</a>
+    <a class="dossier-pill" href="#m5" data-nav="m5">05 Crack Case</a>
+    <a class="dossier-pill" href="#m6" data-nav="m6">06 Interrogation</a>
+    <a class="dossier-pill" href="#m7" data-nav="m7">07 Role-Play</a>
+    <a class="dossier-pill" href="#m8" data-nav="m8">08 Badge</a>
+  </nav>
 
   <!-- MISSION 00 -->
   <section class="mission" id="m0">
-    <div class="mtag">MISSION 00 &middot; VOICE ACTIVATION</div>
-    <h2>&#127897;&#65039; 60-Second Field Report</h2>
-    <p class="lead">Speak for 60 seconds using 4 short trigger words only (never write full sentences).</p>
+    <div class="m-head">
+      <div>
+        <div class="mtag">MISSION 00 &middot; VOICE ACTIVATION</div>
+        <h2>&#127897;&#65039; 60-Second Field Report</h2>
+      </div>
+      <div class="m-stat">
+        <span class="verdict-stamp" id="m0Stamp" aria-live="polite"></span>
+      </div>
+    </div>
+    <p class="lead">Speak naturally using the 4 prompt angles below (start the optional pace clock if you want a 60-second challenge, or log your spoken report when done).</p>
     <div class="card">
       <p class="prompt">"Describe a gadget or app you use every day, and what your day would look like if it disappeared tomorrow."</p>
       <div class="cue-grid">
@@ -993,58 +1547,67 @@
         <div class="cue-tile"><b>03 &middot; WHY?</b>What makes it useful</div>
         <div class="cue-tile"><b>04 &middot; WITHOUT IT?</b>What breaks if it vanishes</div>
       </div>
-      <p class="tip-line">Story shape: Past Context (15s) &rarr; Real Scene (25s) &rarr; Why It Matters (20s). Prompts are springboards, so keep talking until the clock hits zero.</p>
+      <p class="tip-line">Speaking flow: Context &rarr; Everyday Scene &rarr; Why It Matters. Prompts are springboards, not a rigid checklist.</p>
       <div class="timer-box">
         <span class="clock" id="tdisp">01:00</span>
         <button type="button" class="btn" id="tbtn">&#9201; START TIMER</button>
         <button type="button" class="btn amber" id="trst">&#8634; RESET</button>
+        <button type="button" class="btn" id="m0LogBtn">&#10004; LOG FIELD REPORT</button>
       </div>
     </div>
   </section>
 
   <!-- MISSION 01 -->
   <section class="mission" id="m1">
-    <div class="mtag">MISSION 01 &middot; CLUE BREAKER</div>
-    <h2>&#129513; Six Strange Clues</h2>
-    <p class="lead">Look at each clue and guess what happened using <code>must have</code>, <code>might have</code>, or <code>can't have</code> + V3, then reveal the model.</p>
+    <div class="m-head">
+      <div>
+        <div class="mtag">MISSION 01 &middot; CLUE BREAKER</div>
+        <h2>&#129513; Six Strange Clues</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m1Count">0 / 6 deduced</span>
+        <span class="verdict-stamp" id="m1Stamp" aria-live="polite"></span>
+      </div>
+    </div>
+    <p class="lead">Look at each clue and guess what happened using <code>must have</code>, <code>might have</code>, or <code>can't have</code> + V3. Press Enter or click to reveal the model.</p>
 
     <div class="card clue-card">
-      <div class="prompt">1. The street outside is bright white and freezing cold this morning.</div>
+      <div class="card-head-row"><div class="prompt">1. The street outside is bright white and freezing cold this morning.</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Your guess (e.g. It must have...)" aria-label="Clue 1 guess" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">It <strong>must have snowed</strong> last night. (99% sure from strong evidence outside.)</div>
     </div>
 
     <div class="card clue-card">
-      <div class="prompt">2. Tom just arrived at school wearing one black shoe and one brown shoe.</div>
+      <div class="card-head-row"><div class="prompt">2. Tom just arrived at school wearing one black shoe and one brown shoe.</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Your guess..." aria-label="Clue 2 guess" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">He <strong>must have got</strong> dressed in the dark. (Clearly hurried without turning the light on.)</div>
     </div>
 
     <div class="card clue-card">
-      <div class="prompt">3. Maya isn't answering her phone, and her bike is still parked outside her house.</div>
+      <div class="card-head-row"><div class="prompt">3. Maya isn't answering her phone, and her bike is still parked outside her house.</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Your guess..." aria-label="Clue 3 guess" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">She <strong>might have fallen</strong> asleep. (Or <code>could have fallen</code>: one possible explanation.)</div>
     </div>
 
     <div class="card clue-card">
-      <div class="prompt">4. Leo claims he was in Tokyo yesterday, but we bumped into him at the cinema!</div>
+      <div class="card-head-row"><div class="prompt">4. Leo claims he was in Tokyo yesterday, but we bumped into him at the cinema!</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Your guess..." aria-label="Clue 4 guess" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">He <strong>can't have been</strong> in Tokyo. (Or <code>couldn't have been</code>: impossible.)</div>
     </div>
 
     <div class="card clue-card">
-      <div class="prompt">5. The dog is sitting next to an empty plate with chocolate all over its nose.</div>
+      <div class="card-head-row"><div class="prompt">5. The dog is sitting next to an empty plate with chocolate all over its nose.</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Your guess..." aria-label="Clue 5 guess" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">The dog <strong>must have eaten</strong> the cake. (Caught red-handed with evidence!)</div>
     </div>
 
     <div class="card clue-card">
-      <div class="prompt">6. All the upstairs windows were locked from the inside.</div>
+      <div class="card-head-row"><div class="prompt">6. All the upstairs windows were locked from the inside.</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Your guess..." aria-label="Clue 6 guess" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">The thief <strong>can't have climbed</strong> in through a window. (Physically impossible.)</div>
@@ -1053,8 +1616,16 @@
 
   <!-- MISSION 02 -->
   <section class="mission" id="m2">
-    <div class="mtag">MISSION 02 &middot; THE CERTAINTY CODE</div>
-    <h2>&#128208; Three Rules. Zero Confusion.</h2>
+    <div class="m-head">
+      <div>
+        <div class="mtag">MISSION 02 &middot; THE CERTAINTY CODE</div>
+        <h2>&#128208; Three Rules. Zero Confusion.</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m2Count">0 / 5 verified</span>
+        <span class="verdict-stamp" id="m2Stamp" aria-live="polite"></span>
+      </div>
+    </div>
     <p class="lead">Click the matching certainty badge on each row below (+5 XP per correct row).</p>
 
     <div class="formula">
@@ -1072,7 +1643,7 @@
         </tr>
       </thead>
       <tbody id="certBody">
-        <tr data-ans="must">
+        <tr data-ans="must" data-row="0">
           <td>Every pavement is wet and people are carrying umbrellas.</td>
           <td>
             <div class="cert-btns">
@@ -1080,10 +1651,10 @@
               <button type="button" class="cert-btn" data-val="might">MIGHT HAVE</button>
               <button type="button" class="cert-btn" data-val="cant">CAN'T HAVE</button>
             </div>
-            <div class="row-status"></div>
+            <div class="row-status-wrap"><span class="verdict-stamp row-stamp"></span><div class="row-status" aria-live="polite"></div></div>
           </td>
         </tr>
-        <tr data-ans="might">
+        <tr data-ans="might" data-row="1">
           <td>The watch isn't on the table. Maybe Sam borrowed it, or maybe it fell.</td>
           <td>
             <div class="cert-btns">
@@ -1091,10 +1662,10 @@
               <button type="button" class="cert-btn" data-val="might">MIGHT HAVE</button>
               <button type="button" class="cert-btn" data-val="cant">CAN'T HAVE</button>
             </div>
-            <div class="row-status"></div>
+            <div class="row-status-wrap"><span class="verdict-stamp row-stamp"></span><div class="row-status" aria-live="polite"></div></div>
           </td>
         </tr>
-        <tr data-ans="cant">
+        <tr data-ans="cant" data-row="2">
           <td>Sara broke her leg yesterday, so she definitely didn't run the marathon today.</td>
           <td>
             <div class="cert-btns">
@@ -1102,10 +1673,10 @@
               <button type="button" class="cert-btn" data-val="might">MIGHT HAVE</button>
               <button type="button" class="cert-btn" data-val="cant">CAN'T HAVE</button>
             </div>
-            <div class="row-status"></div>
+            <div class="row-status-wrap"><span class="verdict-stamp row-stamp"></span><div class="row-status" aria-live="polite"></div></div>
           </td>
         </tr>
-        <tr data-ans="must">
+        <tr data-ans="must" data-row="3">
           <td>Look at these fresh muddy boot prints leading straight to the safe.</td>
           <td>
             <div class="cert-btns">
@@ -1113,10 +1684,10 @@
               <button type="button" class="cert-btn" data-val="might">MIGHT HAVE</button>
               <button type="button" class="cert-btn" data-val="cant">CAN'T HAVE</button>
             </div>
-            <div class="row-status"></div>
+            <div class="row-status-wrap"><span class="verdict-stamp row-stamp"></span><div class="row-status" aria-live="polite"></div></div>
           </td>
         </tr>
-        <tr data-ans="might">
+        <tr data-ans="might" data-row="4">
           <td>The kitchen light is on. Wait, perhaps I just forgot to switch it off.</td>
           <td>
             <div class="cert-btns">
@@ -1124,70 +1695,82 @@
               <button type="button" class="cert-btn" data-val="might">MIGHT HAVE</button>
               <button type="button" class="cert-btn" data-val="cant">CAN'T HAVE</button>
             </div>
-            <div class="row-status"></div>
+            <div class="row-status-wrap"><span class="verdict-stamp row-stamp"></span><div class="row-status" aria-live="polite"></div></div>
           </td>
         </tr>
       </tbody>
     </table></div>
+    <div class="filter-bar" id="certFilterBar" style="display:none;">
+      <button type="button" class="btn amber" id="certRetryMissed">&#8634; Retry Missed Checks (0)</button>
+      <button type="button" class="btn" id="certShowAll">Show All 5</button>
+    </div>
   </section>
 
   <!-- MISSION 03 -->
   <section class="mission" id="m3">
-    <div class="mtag">MISSION 03 &middot; BUG HUNT</div>
-    <h2>&#128030; Eight Corrupted Spy Messages</h2>
-    <p class="lead">Each message has one grammar bug. Type your fix, then reveal the clean version.</p>
+    <div class="m-head">
+      <div>
+        <div class="mtag">MISSION 03 &middot; BUG HUNT</div>
+        <h2>&#128030; Eight Corrupted Spy Messages</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m3Count">0 / 8 patched</span>
+        <span class="verdict-stamp" id="m3Stamp" aria-live="polite"></span>
+      </div>
+    </div>
+    <p class="lead">Each message has one grammar bug. Type your fix and press Enter (or click to reveal the clean version).</p>
 
     <div class="card bug-card">
-      <div class="bug">1. &#10060; He must went home early.</div>
+      <div class="card-head-row"><div class="bug">1. &#10060; He must went home early.</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Fix the mistake..." aria-label="Bug 1 fix" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">He <strong>must have gone</strong> home early. (Always use <code>have + V3</code>, never past simple <code>went</code>.)</div>
     </div>
 
     <div class="card bug-card">
-      <div class="bug">2. &#10060; She mustn't have seen my text; she always replies!</div>
+      <div class="card-head-row"><div class="bug">2. &#10060; She mustn't have seen my text; she always replies!</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Fix the mistake..." aria-label="Bug 2 fix" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">She <strong>can't have seen</strong> my text; she always replies! (Use <code>can't have</code> for impossibility, never <code>mustn't have</code>.)</div>
     </div>
 
     <div class="card bug-card">
-      <div class="bug">3. &#10060; You might of left your headphones on the bus.</div>
+      <div class="card-head-row"><div class="bug">3. &#10060; You might of left your headphones on the bus.</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Fix the mistake..." aria-label="Bug 3 fix" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">You <strong>might have left</strong> your headphones on the bus. (Write <code>have</code>, never <code>of</code>.)</div>
     </div>
 
     <div class="card bug-card">
-      <div class="bug">4. &#10060; They can't has opened the safe without the code.</div>
+      <div class="card-head-row"><div class="bug">4. &#10060; They can't has opened the safe without the code.</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Fix the mistake..." aria-label="Bug 4 fix" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">They <strong>can't have opened</strong> the safe without the code. (Modal verbs always take base <code>have</code>, never <code>has</code>.)</div>
     </div>
 
     <div class="card bug-card">
-      <div class="bug">5. &#10060; Someone must have took my charger.</div>
+      <div class="card-head-row"><div class="bug">5. &#10060; Someone must have took my charger.</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Fix the mistake..." aria-label="Bug 5 fix" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">Someone <strong>must have taken</strong> my charger. (The past participle (V3) of <code>take</code> is <code>taken</code>.)</div>
     </div>
 
     <div class="card bug-card">
-      <div class="bug">6. &#10060; He can't have stole the watch; he was with me!</div>
+      <div class="card-head-row"><div class="bug">6. &#10060; He can't have stole the watch; he was with me!</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Fix the mistake..." aria-label="Bug 6 fix" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">He <strong>can't have stolen</strong> the watch; he was with me! (The V3 form of <code>steal</code> is <code>stolen</code>.)</div>
     </div>
 
     <div class="card bug-card">
-      <div class="bug">7. &#10060; Where is my pen? It might fell under the desk.</div>
+      <div class="card-head-row"><div class="bug">7. &#10060; Where is my pen? It might fell under the desk.</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Fix the mistake..." aria-label="Bug 7 fix" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans">Where is my pen? It <strong>might have fallen</strong> under the desk. (Past guesses need <code>have + V3</code>.)</div>
     </div>
 
     <div class="card bug-card">
-      <div class="bug">8. &#10060; Nobody can't have guessed that password!</div>
+      <div class="card-head-row"><div class="bug">8. &#10060; Nobody can't have guessed that password!</div><span class="verdict-stamp card-stamp"></span></div>
       <input type="text" class="clue-input" placeholder="Fix the mistake..." aria-label="Bug 8 fix" />
       <button type="button" class="btn reveal-btn">&#128065;&#65039; Reveal Cambridge Model</button>
       <div class="ans"><strong>Nobody could have guessed</strong> that password! (Avoid double negatives: <code>nobody</code> + <code>can't</code>.)</div>
@@ -1196,90 +1779,126 @@
 
   <!-- MISSION 04 -->
   <section class="mission" id="m4">
-    <div class="mtag">MISSION 04 &middot; SPEED TRIAL</div>
-    <h2>&#9889; Choose Fast, Agent</h2>
-    <p class="lead">Pick the only accurate sentence in each round (+15 XP per direct hit).</p>
+    <div class="m-head">
+      <div>
+        <div class="mtag">MISSION 04 &middot; SPEED TRIAL</div>
+        <h2>&#9889; Choose Fast, Agent</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m4Mode">FULL TRIAL</span>
+        <span class="verdict-stamp" id="qStamp" aria-live="polite"></span>
+      </div>
+    </div>
+    <p class="lead">Pick the only accurate sentence in each round (+15 XP per direct hit). Use keys <b>1-3</b> to answer and <b>Enter</b> for the next check.</p>
     <div class="card">
-      <div class="qhead"><span id="qnum">1 / 10</span><span id="qscore">Score: 0</span></div>
+      <div class="qhead"><span id="qnum">1 / 10</span><span id="qscore" aria-live="polite">Score: 0</span></div>
       <div class="quiz-q" id="qq"></div>
       <div class="opts" id="qo"></div>
-      <div class="ans" id="qwhy"></div>
-      <button type="button" class="btn" id="qnext" style="display:none; margin-top:12px;">NEXT &#9654;</button>
+      <div class="ans" id="qwhy" aria-live="polite"></div>
+      <div class="quiz-controls">
+        <button type="button" class="btn" id="qnext" style="display:none;">NEXT &#9654;</button>
+        <button type="button" class="btn amber" id="qRetryMissed" style="display:none;">&#8634; Retry Missed Checks (0)</button>
+        <button type="button" class="btn" id="qFullTrial" style="display:none;">All 10 Checks</button>
+      </div>
     </div>
   </section>
 
   <!-- MISSION 05 -->
   <section class="mission" id="m5">
-    <div class="mtag">MISSION 05 &middot; CRACK THE CASE</div>
-    <h2>&#128373;&#65039; Who Took the Spy Watch?</h2>
+    <div class="m-head">
+      <div>
+        <div class="mtag">MISSION 05 &middot; CRACK THE CASE</div>
+        <h2>&#128373;&#65039; Who Took the Spy Watch?</h2>
+      </div>
+      <div class="m-stat">
+        <span class="verdict-stamp" id="m5Stamp" aria-live="polite"></span>
+      </div>
+    </div>
     <p class="lead">Read the three agent files and click the only culprit who fits the evidence.</p>
 
     <div class="audio-panel">
       <div class="audio-bar">
         <span><strong>Optional HQ Audio Log:</strong> Press play to hear the Vault 4 automated night log first.</span>
-        <audio id="vault-audio" controls preload="metadata" src="assets/audio/prototype-zero-log.mp3"></audio>
+        <audio id="vault-audio" controls preload="none" src="assets/audio/prototype-zero-log.mp3"></audio>
       </div>
       <details class="audio-transcript">
-        <summary>Read verbatim audio log transcript</summary>
+        <summary style="min-height:44px;display:flex;align-items:center;">Read verbatim audio log transcript</summary>
         <p>Vault 4 automated security log. At 2100 hours, the main doors are locked and nobody is inside Hall B. At 2112, a ceiling vent is opened above the north display desk. A faint, high-pitched propeller hum is recorded for 40 seconds near the biometric case. At 2119, a single key card unlocks the east stairwell door. Three minutes later, the Mag-Lock case is found completely empty.</p>
       </details>
     </div>
 
     <div class="suspects" id="suspects">
       <button type="button" class="suspect" data-suspect="alex">
-        <strong>AGENT ALEX</strong>
+        <span class="suspect-top"><strong>AGENT ALEX</strong><span class="keycap">1</span></span>
         Alex was on a live group video call with 12 classmates all evening.
       </button>
       <button type="button" class="suspect" data-suspect="nina">
-        <strong>AGENT NINA</strong>
+        <span class="suspect-top"><strong>AGENT NINA</strong><span class="keycap">2</span></span>
         Nina bought crisps at the vending machine; CCTV shows both her hands empty and clean.
       </button>
       <button type="button" class="suspect" data-suspect="sam">
-        <strong>AGENT SAM</strong>
+        <span class="suspect-top"><strong>AGENT SAM</strong><span class="keycap">3</span></span>
         Sam has bright neon glow-ink from the prototype watch case on his right thumb.
       </button>
     </div>
-    <div class="ans" id="caseVerdict"></div>
+    <div class="ans" id="caseVerdict" aria-live="polite"></div>
   </section>
 
   <!-- MISSION 06 -->
   <section class="mission" id="m6">
-    <div class="mtag">MISSION 06 &middot; INTERROGATION ROOM</div>
-    <h2>&#128294; Answer Under Pressure</h2>
-    <p class="lead">Spin a weird mystery, start the 45-second clock, and explain what must or might have happened.</p>
+    <div class="m-head">
+      <div>
+        <div class="mtag">MISSION 06 &middot; INTERROGATION ROOM</div>
+        <h2>&#128294; Answer Under Pressure</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m6Count">0 / 8 pulled</span>
+        <span class="verdict-stamp" id="m6Stamp" aria-live="polite"></span>
+      </div>
+    </div>
+    <p class="lead">Spin a weird mystery and explain what must or might have happened (optional 45s pace clock below).</p>
     <div class="card">
-      <div class="spinner-q" id="iq">Hit SPIN to pull a weird mystery...</div>
+      <div class="spinner-q" id="iq" aria-live="polite">Hit SPIN to pull a weird mystery...</div>
       <div class="timer-box">
         <span class="clock" id="it">00:45</span>
         <button type="button" class="btn" id="spin">&#127922; SPIN</button>
         <button type="button" class="btn amber" id="itGo">&#9201; 45s</button>
+        <button type="button" class="btn" id="m6LogBtn">&#10004; LOG DEBRIEF</button>
       </div>
     </div>
   </section>
 
   <!-- MISSION 07 -->
   <section class="mission" id="m7">
-    <div class="mtag">MISSION 07 &middot; UNDERCOVER ROLE-PLAY</div>
-    <h2>&#127917; The Ridiculous Excuse</h2>
+    <div class="m-head">
+      <div>
+        <div class="mtag">MISSION 07 &middot; UNDERCOVER ROLE-PLAY</div>
+        <h2>&#127917; The Ridiculous Excuse</h2>
+      </div>
+      <div class="m-stat">
+        <span class="counter-pill" id="m7Count">0 / 9 deployed</span>
+        <span class="verdict-stamp" id="m7Stamp" aria-live="polite"></span>
+      </div>
+    </div>
     <p class="lead">You walk in 30 minutes late, soaking wet, with twigs in your hair and no backpack. Gareth doesn't believe a word of it!</p>
     <div class="roles">
       <div class="role">
         <h3 id="roleAgentTitle">Agent CIPHER (You): Invent the story</h3>
         <div>
-          <span class="chip">I might have...</span>
-          <span class="chip">someone must have...</span>
-          <span class="chip">I couldn't have...</span>
-          <span class="chip">somewhere</span>
-          <span class="chip">nobody</span>
+          <button type="button" class="chip" aria-pressed="false">I might have...</button>
+          <button type="button" class="chip" aria-pressed="false">someone must have...</button>
+          <button type="button" class="chip" aria-pressed="false">I couldn't have...</button>
+          <button type="button" class="chip" aria-pressed="false">somewhere</button>
+          <button type="button" class="chip" aria-pressed="false">nobody</button>
         </div>
       </div>
       <div class="role">
         <h3>Chief Gareth: Doubt everything</h3>
         <div>
-          <span class="chip">You can't have...</span>
-          <span class="chip">You must have...</span>
-          <span class="chip">Could you have...?</span>
-          <span class="chip">anything</span>
+          <button type="button" class="chip" aria-pressed="false">You can't have...</button>
+          <button type="button" class="chip" aria-pressed="false">You must have...</button>
+          <button type="button" class="chip" aria-pressed="false">Could you have...?</button>
+          <button type="button" class="chip" aria-pressed="false">anything</button>
         </div>
       </div>
     </div>
@@ -1295,12 +1914,31 @@
 
   <!-- MISSION 08 -->
   <section class="mission" id="m8">
-    <div class="mtag">MISSION 08 &middot; MISSION DEBRIEF</div>
-    <h2>&#127942; Claim Your Badge</h2>
-    <p class="lead">You practised <code>must have</code>, <code>might have</code>, and <code>can't have + V3</code>. Finish the run and grab your badge.</p>
+    <div class="m-head">
+      <div>
+        <div class="mtag">MISSION 08 &middot; MISSION DEBRIEF</div>
+        <h2>&#127942; Claim Your Badge</h2>
+      </div>
+      <div class="m-stat">
+        <span class="verdict-stamp" id="finalStamp" aria-live="polite"></span>
+      </div>
+    </div>
+    <p class="lead">You practised <code>must have</code>, <code>might have</code>, and <code>can't have + V3</code>. Finish the run and grab your completion seal.</p>
     <div class="card badge-panel">
+      <div class="badge-seal" aria-hidden="true">&#128373;&#65039;</div>
+      <div><span class="rank-pill" id="rankBadge">RANK: JUNIOR ANALYST</span></div>
+      <div class="debrief-stats">
+        <div class="debrief-stat"><strong id="statMissions">0 / 8</strong><span>MISSIONS CLEARED</span></div>
+        <div class="debrief-stat"><strong id="statXp">0 / 400</strong><span>EXPERIENCE XP</span></div>
+        <div class="debrief-stat"><strong id="statTrial">0 / 10</strong><span>SPEED TRIAL BEST</span></div>
+        <div class="debrief-stat"><strong id="statBest">0 XP</strong><span>PERSONAL BEST</span></div>
+      </div>
       <div class="badge-score">Current Score: <span id="finalXp">0</span> XP</div>
-      <button type="button" class="cta" id="claimBtn">&#127881; CLAIM YOUR BADGE</button>
+      <div class="badge-actions">
+        <button type="button" class="cta" id="claimBtn">&#127881; CLAIM YOUR BADGE</button>
+        <button type="button" class="btn share-result-btn" id="shareResultBtn">&#128228; Share Result</button>
+        <button type="button" class="btn" id="copyNotesBtn">&#128203; Copy Study Notes</button>
+      </div>
     </div>
   </section>
 
@@ -1321,10 +1959,96 @@
 <script>
 "use strict";
 
+var MUTE_KEY = "ge_pz_muted_v1";
+var BEST_KEY = "gm_prototype_zero_best_v1";
+var STUDY_DAYS_KEY = "gm_study_days_v1";
+
+function getLocalDateKey() {
+  var d = new Date();
+  var m = String(d.getMonth() + 1);
+  var day = String(d.getDate());
+  if (m.length < 2) m = "0" + m;
+  if (day.length < 2) day = "0" + day;
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+
+function recordStudyDay(dateStr) {
+  if (/[?&]selftest=1\b/.test(location.search)) return;
+  var day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || "")) ? String(dateStr) : getLocalDateKey();
+  try {
+    var raw = localStorage.getItem(STUDY_DAYS_KEY);
+    var parsed = raw ? JSON.parse(raw) : [];
+    var list = Array.isArray(parsed)
+      ? parsed.filter(function (item) { return typeof item === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item); })
+      : [];
+    if (list.indexOf(day) === -1) list.push(day);
+    list.sort();
+    localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-60)));
+  } catch (e) {}
+}
+var MISSION_META = [
+  { id: "m0", code: "00", title: "60-Second Field Report" },
+  { id: "m1", code: "01", title: "Six Strange Clues" },
+  { id: "m2", code: "02", title: "The Certainty Code" },
+  { id: "m3", code: "03", title: "Bug Hunt (8 Messages)" },
+  { id: "m4", code: "04", title: "Speed Trial (10 Checks)" },
+  { id: "m5", code: "05", title: "Crack the Case (Vault 4)" },
+  { id: "m6", code: "06", title: "Interrogation Room" },
+  { id: "m7", code: "07", title: "Undercover Role-Play" },
+  { id: "m8", code: "08", title: "Mission Debrief & Badge" }
+];
 var muted = false;
+try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch (e) {}
 var xp = 0;
 var MAX_XP = 400;
+var bestXp = 0;
+var bestTrialScore = 0;
+var bestClearedCount = 0;
+var badgeClaimed = false;
+var clearedMissions = {};
 var ac = null;
+
+function loadBestProgress() {
+  if (window.location.search.indexOf("selftest=1") !== -1) return;
+  try {
+    var raw = localStorage.getItem(BEST_KEY);
+    if (!raw) return;
+    var saved = JSON.parse(raw);
+    if (saved && typeof saved === "object") {
+      if (Array.isArray(saved.cleared)) {
+        saved.cleared.forEach(function (id) {
+          if (/^m[0-7]$/.test(id)) clearedMissions[id] = true;
+        });
+      }
+      xp = Math.max(0, Number(saved.xp) || 0);
+      bestXp = Math.max(xp, Number(saved.bestXp) || 0);
+      bestTrialScore = Math.min(10, Math.max(0, Number(saved.bestTrialScore) || 0));
+      bestClearedCount = Math.min(8, Math.max(Object.keys(clearedMissions).length, Number(saved.bestClearedCount) || 0));
+      badgeClaimed = Boolean(saved.badgeClaimed);
+    }
+  } catch (e) {}
+}
+
+function saveBestProgress() {
+  bestXp = Math.max(bestXp, xp);
+  bestClearedCount = Math.max(bestClearedCount, Object.keys(clearedMissions).length);
+  if (window.location.search.indexOf("selftest=1") !== -1) return;
+  try {
+    localStorage.setItem(BEST_KEY, JSON.stringify({
+      cleared: Object.keys(clearedMissions),
+      xp: xp,
+      bestXp: bestXp,
+      bestTrialScore: bestTrialScore,
+      bestClearedCount: bestClearedCount,
+      badgeClaimed: badgeClaimed,
+      updatedAt: new Date().toISOString()
+    }));
+  } catch (e) {}
+}
+
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
 
 function ctx() {
   if (!ac) {
@@ -1344,7 +2068,7 @@ function tone(freq, dur, type, gain) {
     var g = c.createGain();
     o.type = type || "sine";
     o.frequency.value = freq;
-    g.gain.value = gain || 0.08;
+    g.gain.value = gain || 0.07;
     o.connect(g);
     g.connect(c.destination);
     o.start();
@@ -1354,32 +2078,70 @@ function tone(freq, dur, type, gain) {
 }
 
 var sfx = {
-  click: function () { tone(700, 0.05, "triangle", 0.06); },
-  type: function () { tone(1250 + Math.random() * 350, 0.02, "square", 0.025); },
+  click: function () { tone(760, 0.045, "triangle", 0.05); },
+  type: function () { tone(1220 + Math.random() * 280, 0.018, "triangle", 0.02); },
+  stamp: function () {
+    if (muted) return;
+    try {
+      var c = ctx();
+      if (!c) return;
+      if (c.state === "suspended") c.resume();
+      var o = c.createOscillator();
+      var g = c.createGain();
+      var t = c.currentTime;
+      o.type = "triangle";
+      o.frequency.setValueAtTime(175, t);
+      o.frequency.exponentialRampToValueAtTime(58, t + 0.1);
+      g.gain.setValueAtTime(0.14, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(t);
+      o.stop(t + 0.13);
+      setTimeout(function () { tone(920, 0.035, "sine", 0.04); }, 25);
+    } catch (e) {}
+  },
+  reveal: function () {
+    tone(420, 0.08, "sine", 0.06);
+    setTimeout(function () { tone(840, 0.12, "sine", 0.06); }, 55);
+  },
   ok: function () {
-    tone(523, 0.09, "triangle", 0.09);
-    setTimeout(function () { tone(659, 0.09, "triangle", 0.09); }, 70);
-    setTimeout(function () { tone(784, 0.16, "triangle", 0.09); }, 140);
+    tone(523, 0.09, "triangle", 0.085);
+    setTimeout(function () { tone(659, 0.09, "triangle", 0.085); }, 65);
+    setTimeout(function () { tone(784, 0.15, "triangle", 0.085); }, 130);
   },
   bad: function () {
-    tone(180, 0.14, "sawtooth", 0.07);
-    setTimeout(function () { tone(140, 0.18, "sawtooth", 0.07); }, 120);
+    tone(180, 0.14, "sawtooth", 0.065);
+    setTimeout(function () { tone(140, 0.18, "sawtooth", 0.06); }, 110);
   },
   spin: function () {
     for (var i = 0; i < 6; i++) {
       (function (idx) {
-        setTimeout(function () { tone(320 + idx * 80, 0.04, "square", 0.04); }, idx * 55);
+        setTimeout(function () { tone(320 + idx * 80, 0.038, "triangle", 0.04); }, idx * 50);
       })(i);
     }
   },
   win: function () {
     [523, 659, 784, 1046].forEach(function (f, i) {
-      setTimeout(function () { tone(f, 0.18, "triangle", 0.1); }, i * 95);
+      setTimeout(function () { tone(f, 0.18, "triangle", 0.095); }, i * 90);
     });
   }
 };
 
-/* ========== LIVE AGENT CODENAME PERSONALISATION ========== */
+function announce(msg) {
+  var sr = document.getElementById("srStatus");
+  if (sr) sr.textContent = msg;
+}
+
+function showStamp(el, text, variant) {
+  if (!el) return;
+  el.className = "verdict-stamp" + (el.classList.contains("card-stamp") ? " card-stamp" : el.classList.contains("row-stamp") ? " row-stamp" : "");
+  void el.offsetWidth;
+  el.textContent = text;
+  el.classList.add("show", variant || "ok");
+}
+
+/* ========== LIVE AGENT CODENAME PERSONALISATION (XSS-SAFE .textContent ONLY) ========== */
 var AGENT_KEY = "ge_sample_prototype_zero_agent_v1";
 var currentAgent = "CIPHER";
 var agentInput = document.getElementById("agentInput");
@@ -1425,7 +2187,99 @@ if (agentInput) {
   });
 }
 
+/* ========== DOSSIER PROGRESS & XP ========== */
+function getRank(doneCount, points) {
+  if (doneCount >= 8) return "MASTER DEDUCTIONIST \u00B7 CASE CLOSED";
+  if (doneCount >= 6 || points >= 280) return "SENIOR DETECTIVE";
+  if (doneCount >= 3 || points >= 140) return "CASE OFFICER";
+  return "JUNIOR ANALYST";
+}
+
+function renderMissionDrawer() {
+  var list = document.getElementById("drawerList");
+  if (!list) return;
+  var bx = document.getElementById("drawerBestXp");
+  var bt = document.getElementById("drawerBestTrial");
+  var bc = document.getElementById("drawerBestCleared");
+  if (bx) bx.textContent = bestXp + " XP";
+  if (bt) bt.textContent = bestTrialScore + " / 10";
+  if (bc) bc.textContent = bestClearedCount + " / 8";
+  list.innerHTML = MISSION_META.map(function (m) {
+    var isDone = m.id === "m8" ? badgeClaimed : Boolean(clearedMissions[m.id]);
+    var replayHtml = m.id !== "m8"
+      ? '<button type="button" class="drawer-btn replay" data-drawer-replay="' + m.id + '" aria-label="Replay ' + m.title + '">Replay</button>'
+      : "";
+    return '<div class="drawer-item' + (isDone ? " done" : "") + '">' +
+      '<div class="drawer-item-info">' +
+        '<div class="drawer-item-code"><span>MISSION ' + m.code + '</span><span class="drawer-badge' + (isDone ? " done" : "") + '">' + (isDone ? "\u2714 CLEARED" : "OPEN") + "</span></div>" +
+        '<div class="drawer-item-title">' + m.title + "</div>" +
+      "</div>" +
+      '<div class="drawer-item-actions">' +
+        '<button type="button" class="drawer-btn" data-drawer-jump="' + m.id + '" aria-label="Jump to ' + m.title + '">Jump</button>' +
+        replayHtml +
+      "</div>" +
+    "</div>";
+  }).join("");
+}
+
+function updateDossierProgress() {
+  saveBestProgress();
+  var keys = Object.keys(clearedMissions);
+  var count = keys.length;
+  var pct = Math.round((count / 8) * 100);
+  var chip = document.getElementById("hudDossier");
+  if (chip) {
+    chip.textContent = "DOSSIER " + count + " / 8";
+    chip.classList.toggle("complete", count === 8);
+  }
+  var bestChip = document.getElementById("hudBest");
+  if (bestChip) bestChip.textContent = "BEST: " + bestXp + " XP";
+  var barWrap = document.getElementById("dossierBarWrap");
+  if (barWrap) barWrap.setAttribute("aria-valuenow", String(count));
+  var fill = document.getElementById("dossierFill");
+  if (fill) fill.style.width = pct + "%";
+  var xpEl = document.getElementById("xp");
+  var barEl = document.getElementById("xpbar");
+  var finalEl = document.getElementById("finalXp");
+  if (xpEl) xpEl.textContent = String(xp);
+  if (finalEl) finalEl.textContent = String(xp);
+  if (barEl) barEl.style.width = Math.min(100, (xp / MAX_XP) * 100) + "%";
+  var sm = document.getElementById("statMissions");
+  if (sm) sm.textContent = count + " / 8";
+  var sx = document.getElementById("statXp");
+  if (sx) sx.textContent = xp + " / " + MAX_XP;
+  var st = document.getElementById("statTrial");
+  if (st) st.textContent = bestTrialScore + " / 10";
+  var sb = document.getElementById("statBest");
+  if (sb) sb.textContent = bestXp + " XP";
+  var rb = document.getElementById("rankBadge");
+  if (rb) rb.textContent = "RANK: " + getRank(count, xp);
+
+  MISSION_META.forEach(function (m) {
+    var isDone = m.id === "m8" ? badgeClaimed : Boolean(clearedMissions[m.id]);
+    var sec = document.getElementById(m.id);
+    if (sec && m.id !== "m8") sec.classList.toggle("cleared", isDone);
+    var pill = document.querySelector('.dossier-pill[data-nav="' + m.id + '"]');
+    if (pill) {
+      var baseText = pill.dataset.baseLabel || pill.textContent.replace(/^\u2714\s*/, "");
+      pill.dataset.baseLabel = baseText;
+      pill.classList.toggle("done", isDone);
+      pill.textContent = isDone ? "\u2714 " + baseText : baseText;
+    }
+  });
+  renderMissionDrawer();
+}
+
+function markMissionDone(id, label) {
+  recordStudyDay();
+  if (clearedMissions[id]) return;
+  clearedMissions[id] = true;
+  updateDossierProgress();
+  announce(label + " cleared. Dossier " + Object.keys(clearedMissions).length + " of 8 complete.");
+}
+
 function addXP(n, msg) {
+  recordStudyDay();
   xp += n;
   var xpEl = document.getElementById("xp");
   var barEl = document.getElementById("xpbar");
@@ -1433,23 +2287,36 @@ function addXP(n, msg) {
   if (xpEl) xpEl.textContent = String(xp);
   if (finalEl) finalEl.textContent = String(xp);
   if (barEl) barEl.style.width = Math.min(100, (xp / MAX_XP) * 100) + "%";
+  updateDossierProgress();
   var t = document.getElementById("toast");
   if (t) {
     t.textContent = msg || ("+" + n + " XP");
     t.classList.add("show");
     clearTimeout(t._id);
-    t._id = setTimeout(function () { t.classList.remove("show"); }, 1700);
+    t._id = setTimeout(function () { t.classList.remove("show"); }, 1800);
   }
 }
 
-document.getElementById("mute").addEventListener("click", function () {
+var muteBtn = document.getElementById("mute");
+function paintMuteBtn() {
+  if (!muteBtn) return;
+  muteBtn.setAttribute("aria-pressed", muted ? "true" : "false");
+  muteBtn.innerHTML = (muted ? "&#128263; Muted" : "&#128266; Sound ON") + ' <span class="keycap">S</span>';
+}
+function toggleMute() {
   muted = !muted;
-  this.innerHTML = muted ? "&#128263; Muted" : "&#128266; Sound ON";
-});
+  try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) {}
+  paintMuteBtn();
+  if (!muted) sfx.click();
+  announce(muted ? "Sound effects muted" : "Sound effects enabled");
+}
+muteBtn.addEventListener("click", toggleMute);
+paintMuteBtn();
 
 document.getElementById("themeBtn").addEventListener("click", function () {
   var isLight = document.body.classList.toggle("light");
   this.innerHTML = isLight ? "&#127769; Night" : "&#9728;&#65039; Light";
+  sfx.click();
 });
 
 var msg = "INCOMING TRANSMISSION: Vault 4 is open and the spy watch is gone. Crack the past modals to catch the thief...";
@@ -1457,6 +2324,10 @@ var ti = 0;
 function typeTick() {
   var typedEl = document.getElementById("typed");
   if (!typedEl) return;
+  if (prefersReducedMotion()) {
+    typedEl.textContent = msg;
+    return;
+  }
   if (ti <= msg.length) {
     typedEl.textContent = msg.slice(0, ti++);
     setTimeout(typeTick, 24);
@@ -1467,16 +2338,21 @@ typeTick();
 document.getElementById("startBtn").addEventListener("click", function () {
   sfx.win();
   addXP(10, "MISSION ACCEPTED +10 XP");
-  document.getElementById("m0").scrollIntoView({ behavior: "smooth" });
+  document.getElementById("m0").scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
 });
 
-var io = new IntersectionObserver(function (entries) {
-  entries.forEach(function (e) {
-    if (e.isIntersecting) e.target.classList.add("on");
-  });
-}, { threshold: 0.08 });
-document.querySelectorAll(".mission").forEach(function (m) { io.observe(m); });
+if ("IntersectionObserver" in window && !prefersReducedMotion()) {
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) e.target.classList.add("on");
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll(".mission").forEach(function (m) { io.observe(m); });
+} else {
+  document.querySelectorAll(".mission").forEach(function (m) { m.classList.add("on"); });
+}
 
+/* ========== MISSION 00 ========== */
 var tSec = 60;
 var tRun = null;
 function drawT() {
@@ -1502,6 +2378,8 @@ document.getElementById("tbtn").addEventListener("click", function () {
       tRun = null;
       b.innerHTML = "&#10004; DONE";
       sfx.win();
+      showStamp(document.getElementById("m0Stamp"), "REPORT LOGGED", "ok");
+      markMissionDone("m0", "Mission 00 Field Report");
       addXP(25, "WARM-UP COMPLETE +25 XP");
     }
   }, 1000);
@@ -1512,25 +2390,99 @@ document.getElementById("trst").addEventListener("click", function () {
   tSec = 60;
   drawT();
   document.getElementById("tbtn").innerHTML = "&#9201; START TIMER";
+  sfx.click();
 });
+document.getElementById("m0LogBtn").addEventListener("click", function () {
+  sfx.stamp();
+  showStamp(document.getElementById("m0Stamp"), "REPORT LOGGED", "ok");
+  var first = !clearedMissions["m0"];
+  markMissionDone("m0", "Mission 00 Field Report");
+  if (first) addXP(20, "FIELD REPORT LOGGED +20 XP");
+});
+
+/* ========== MISSION 01 & 03 REVEALS + ENTER SHORTCUT ========== */
+function updateRevealCounters() {
+  var m1Done = document.querySelectorAll("#m1 .clue-card .reveal-btn[data-scored='1']").length;
+  var m1El = document.getElementById("m1Count");
+  if (m1El) m1El.textContent = m1Done + " / 6 deduced";
+  if (m1Done === 6) {
+    showStamp(document.getElementById("m1Stamp"), "ALL 6 DEDUCED", "ok");
+    markMissionDone("m1", "Mission 01 Strange Clues");
+  }
+  var m3Done = document.querySelectorAll("#m3 .bug-card .reveal-btn[data-scored='1']").length;
+  var m3El = document.getElementById("m3Count");
+  if (m3El) m3El.textContent = m3Done + " / 8 patched";
+  if (m3Done === 8) {
+    showStamp(document.getElementById("m3Stamp"), "ALL 8 PATCHED", "ok");
+    markMissionDone("m3", "Mission 03 Bug Hunt");
+  }
+}
 
 document.querySelectorAll(".reveal-btn").forEach(function (btn) {
   btn.addEventListener("click", function () {
-    sfx.click();
     var box = btn.nextElementSibling;
     if (!box) return;
     var opened = box.classList.toggle("show");
     btn.innerHTML = opened ? "&#128065;&#65039; Hide Cambridge Model" : "&#128065;&#65039; Reveal Cambridge Model";
-    if (opened && !btn.dataset.scored) {
-      btn.dataset.scored = "1";
-      addXP(5);
+    if (opened) {
+      sfx.reveal();
+      var card = btn.closest(".card");
+      if (card) {
+        var stamp = card.querySelector(".card-stamp");
+        if (stamp) {
+          showStamp(stamp, card.classList.contains("bug-card") ? "PATCHED" : "DEDUCED", "ok");
+        }
+      }
+      if (!btn.dataset.scored) {
+        btn.dataset.scored = "1";
+        addXP(5);
+        updateRevealCounters();
+      }
+    } else {
+      sfx.click();
     }
   });
 });
 
+document.querySelectorAll(".clue-input").forEach(function (inp) {
+  inp.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      var card = inp.closest(".card");
+      var btn = card && card.querySelector(".reveal-btn");
+      if (btn) btn.click();
+    }
+  });
+});
+
+/* ========== MISSION 02 · CERTAINTY CODE + RETRY MISSED ========== */
+var certMissed = {};
+var certFilterMissed = false;
+
+function syncCertUI() {
+  var solved = document.querySelectorAll('#certBody tr[data-solved="1"]').length;
+  var m2El = document.getElementById("m2Count");
+  if (m2El) m2El.textContent = solved + " / 5 verified";
+  if (solved === 5) {
+    showStamp(document.getElementById("m2Stamp"), "CODE VERIFIED", "ok");
+    markMissionDone("m2", "Mission 02 Certainty Code");
+  }
+  var missedKeys = Object.keys(certMissed);
+  var bar = document.getElementById("certFilterBar");
+  var retryBtn = document.getElementById("certRetryMissed");
+  if (bar) bar.style.display = (missedKeys.length > 0 || certFilterMissed) ? "flex" : "none";
+  if (retryBtn) retryBtn.textContent = "\u21BA Retry Missed Checks (" + missedKeys.length + ")";
+  document.querySelectorAll("#certBody tr").forEach(function (row) {
+    var rk = row.dataset.row;
+    row.classList.toggle("is-hidden", certFilterMissed && !certMissed[rk]);
+  });
+}
+
 document.querySelectorAll("#certBody tr").forEach(function (row) {
   var answer = row.dataset.ans;
+  var rk = row.dataset.row;
   var status = row.querySelector(".row-status");
+  var stamp = row.querySelector(".row-stamp");
   row.querySelectorAll(".cert-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var val = btn.dataset.val;
@@ -1539,14 +2491,20 @@ document.querySelectorAll("#certBody tr").forEach(function (row) {
         btn.classList.add("ok");
         status.textContent = "Spot on!";
         status.style.color = "var(--neon)";
+        showStamp(stamp, "CONFIRMED", "ok");
+        if (certFilterMissed) delete certMissed[rk];
         if (!row.dataset.solved) {
           row.dataset.solved = "1";
           sfx.ok();
           addXP(5, "CODE MATCH +5 XP");
+        } else {
+          sfx.stamp();
         }
       } else {
         btn.classList.add("bad");
+        certMissed[rk] = true;
         sfx.bad();
+        showStamp(stamp, "RECHECK", "bad");
         status.textContent = answer === "must"
           ? "Check again: there is strong direct proof!"
           : answer === "might"
@@ -1554,10 +2512,40 @@ document.querySelectorAll("#certBody tr").forEach(function (row) {
           : "Check again: the clue makes it impossible!";
         status.style.color = "var(--red)";
       }
+      syncCertUI();
     });
   });
 });
 
+document.getElementById("certRetryMissed").addEventListener("click", function () {
+  var keys = Object.keys(certMissed);
+  if (!keys.length) {
+    certFilterMissed = false;
+    syncCertUI();
+    return;
+  }
+  certFilterMissed = true;
+  keys.forEach(function (rk) {
+    var row = document.querySelector('#certBody tr[data-row="' + rk + '"]');
+    if (!row) return;
+    delete row.dataset.solved;
+    row.querySelectorAll(".cert-btn").forEach(function (b) { b.classList.remove("ok", "bad"); });
+    var st = row.querySelector(".row-status");
+    if (st) st.textContent = "";
+    var sp = row.querySelector(".row-stamp");
+    if (sp) { sp.className = "verdict-stamp row-stamp"; sp.textContent = ""; }
+  });
+  sfx.stamp();
+  syncCertUI();
+});
+
+document.getElementById("certShowAll").addEventListener("click", function () {
+  certFilterMissed = false;
+  sfx.click();
+  syncCertUI();
+});
+
+/* ========== MISSION 04 · SPEED TRIAL + RETRY MISSED CHECKS ========== */
 var QUIZ = [
   {
     q: "The fridge is completely empty, and I bought milk this morning! My brother ___ it all.",
@@ -1621,19 +2609,38 @@ var QUIZ = [
   }
 ];
 
+var quizQueue = QUIZ.map(function (_, i) { return i; });
+var missedQuiz = {};
+var retryMode = false;
 var qi = 0;
 var qs = 0;
 var locked = false;
 
+function syncQuizFilterUI() {
+  var missedIds = Object.keys(missedQuiz).map(Number);
+  var retryBtn = document.getElementById("qRetryMissed");
+  var fullBtn = document.getElementById("qFullTrial");
+  var modeEl = document.getElementById("m4Mode");
+  if (retryBtn) {
+    retryBtn.style.display = missedIds.length > 0 ? "inline-flex" : "none";
+    retryBtn.textContent = "\u21BA Retry Missed Checks (" + missedIds.length + ")";
+  }
+  if (fullBtn) fullBtn.style.display = retryMode ? "inline-flex" : "none";
+  if (modeEl) modeEl.textContent = retryMode ? "RETRY MISSED (" + quizQueue.length + ")" : "FULL TRIAL";
+}
+
 function drawQ() {
   locked = false;
-  var x = QUIZ[qi];
-  document.getElementById("qnum").textContent = (qi + 1) + " / " + QUIZ.length;
+  var realIdx = quizQueue[qi];
+  var x = QUIZ[realIdx];
+  document.getElementById("qnum").textContent = (qi + 1) + " / " + quizQueue.length;
   document.getElementById("qscore").textContent = "Score: " + qs;
   document.getElementById("qq").textContent = x.q;
   var whyEl = document.getElementById("qwhy");
   whyEl.classList.remove("show");
   whyEl.textContent = "";
+  var stampEl = document.getElementById("qStamp");
+  if (stampEl) { stampEl.className = "verdict-stamp"; stampEl.textContent = ""; }
   document.getElementById("qnext").style.display = "none";
   var qo = document.getElementById("qo");
   qo.innerHTML = "";
@@ -1641,48 +2648,110 @@ function drawQ() {
     var b = document.createElement("button");
     b.type = "button";
     b.className = "opt";
-    b.textContent = opt;
+    var labelSpan = document.createElement("span");
+    labelSpan.textContent = opt;
+    var keySpan = document.createElement("span");
+    keySpan.className = "keycap";
+    keySpan.textContent = String(idx + 1);
+    b.appendChild(labelSpan);
+    b.appendChild(keySpan);
     b.addEventListener("click", function () { pick(idx, b); });
     qo.appendChild(b);
   });
+  syncQuizFilterUI();
 }
 
 function pick(idx, b) {
   if (locked) return;
   locked = true;
-  var x = QUIZ[qi];
+  recordStudyDay();
+  var realIdx = quizQueue[qi];
+  var x = QUIZ[realIdx];
   var all = document.querySelectorAll("#qo .opt");
+  all.forEach(function (btn) { btn.disabled = true; });
   if (idx === x.a) {
     b.classList.add("ok");
     qs++;
+    delete missedQuiz[realIdx];
+    if (!retryMode && qs > bestTrialScore) bestTrialScore = qs;
     sfx.ok();
+    showStamp(document.getElementById("qStamp"), "DIRECT HIT", "ok");
     addXP(15, "DIRECT HIT +15 XP");
   } else {
     b.classList.add("bad");
     all[x.a].classList.add("ok");
+    missedQuiz[realIdx] = true;
     sfx.bad();
+    showStamp(document.getElementById("qStamp"), "MISFIRED", "bad");
   }
   document.getElementById("qscore").textContent = "Score: " + qs;
   var w = document.getElementById("qwhy");
   w.textContent = x.w;
   w.classList.add("show");
   var nx = document.getElementById("qnext");
-  nx.style.display = "inline-block";
-  nx.textContent = qi < QUIZ.length - 1 ? "NEXT \u25B6" : "PLAY AGAIN \u21BA";
+  nx.style.display = "inline-flex";
+  if (qi < quizQueue.length - 1) {
+    nx.textContent = "NEXT \u25B6 [Enter]";
+  } else {
+    markMissionDone("m4", "Mission 04 Speed Trial");
+    if (retryMode && Object.keys(missedQuiz).length === 0) {
+      showStamp(document.getElementById("qStamp"), "ALL MISSED CLEARED", "ok");
+      sfx.win();
+      nx.textContent = "FULL TRIAL \u21BA";
+    } else {
+      nx.textContent = "PLAY AGAIN \u21BA";
+    }
+  }
+  updateDossierProgress();
+  syncQuizFilterUI();
 }
 
-document.getElementById("qnext").addEventListener("click", function () {
+function advanceQuiz() {
   sfx.click();
-  if (qi < QUIZ.length - 1) {
+  if (qi < quizQueue.length - 1) {
     qi++;
+    drawQ();
+    return;
+  }
+  var missedIds = Object.keys(missedQuiz).map(Number);
+  if (retryMode && missedIds.length > 0) {
+    quizQueue = missedIds;
+    qi = 0;
+    qs = 0;
   } else {
+    retryMode = false;
+    quizQueue = QUIZ.map(function (_, i) { return i; });
     qi = 0;
     qs = 0;
   }
   drawQ();
+}
+
+document.getElementById("qnext").addEventListener("click", advanceQuiz);
+
+document.getElementById("qRetryMissed").addEventListener("click", function () {
+  var missedIds = Object.keys(missedQuiz).map(Number);
+  if (!missedIds.length) return;
+  sfx.stamp();
+  retryMode = true;
+  quizQueue = missedIds;
+  qi = 0;
+  qs = 0;
+  drawQ();
 });
+
+document.getElementById("qFullTrial").addEventListener("click", function () {
+  sfx.click();
+  retryMode = false;
+  quizQueue = QUIZ.map(function (_, i) { return i; });
+  qi = 0;
+  qs = 0;
+  drawQ();
+});
+
 drawQ();
 
+/* ========== MISSION 05 · CRACK THE CASE ========== */
 document.querySelectorAll("#suspects .suspect").forEach(function (card) {
   card.addEventListener("click", function () {
     var who = card.dataset.suspect;
@@ -1694,25 +2763,32 @@ document.querySelectorAll("#suspects .suspect").forEach(function (card) {
       card.classList.add("chosen-ok");
       verdict.innerHTML = "&#128275; <strong>CASE CLOSED!</strong> Sam <strong>must have opened</strong> the watch case because neon glow-ink only comes off the prototype seal. Alex <strong>can't have been</strong> in the lab because 12 classmates saw him on video.";
       verdict.classList.add("show");
+      showStamp(document.getElementById("m5Stamp"), "CASE CLOSED", "ok");
       if (!verdict.dataset.solved) {
         verdict.dataset.solved = "1";
         sfx.win();
+        markMissionDone("m5", "Mission 05 Crack the Case");
         addXP(40, "CASE CRACKED +40 XP");
+      } else {
+        sfx.stamp();
       }
     } else if (who === "alex") {
       card.classList.add("chosen-bad");
       verdict.innerHTML = "Not Alex! He <strong>can't have been</strong> in Lab 4: 12 people watched him live on video call all evening.";
       verdict.classList.add("show");
+      showStamp(document.getElementById("m5Stamp"), "ALIBI CONFIRMED", "bad");
       sfx.bad();
     } else {
       card.classList.add("chosen-bad");
       verdict.innerHTML = "Not Nina! She <strong>might have walked</strong> past Lab 4, but her hands were empty and clean on CCTV.";
       verdict.classList.add("show");
+      showStamp(document.getElementById("m5Stamp"), "ALIBI CONFIRMED", "bad");
       sfx.bad();
     }
   });
 });
 
+/* ========== MISSION 06 · INTERROGATION ROOM ========== */
 var INTER = [
   "You wake up with an empty pizza box on your desk, yet nobody else is home. What must have happened?",
   "Your phone shows 47 missed calls from your best friend in five minutes. What might have happened?",
@@ -1724,6 +2800,7 @@ var INTER = [
   "Your school backpack is completely empty except for twelve pinecones. What might have happened?"
 ];
 var curInter = -1;
+var pulledInter = {};
 document.getElementById("spin").addEventListener("click", function () {
   sfx.spin();
   var n;
@@ -1731,7 +2808,10 @@ document.getElementById("spin").addEventListener("click", function () {
     n = Math.floor(Math.random() * INTER.length);
   } while (n === curInter);
   curInter = n;
+  pulledInter[n] = true;
   document.getElementById("iq").textContent = INTER[n];
+  var cEl = document.getElementById("m6Count");
+  if (cEl) cEl.textContent = Object.keys(pulledInter).length + " / " + INTER.length + " pulled";
 });
 
 var itS = 45;
@@ -1747,24 +2827,378 @@ document.getElementById("itGo").addEventListener("click", function () {
     if (itS <= 0) {
       clearInterval(itR);
       sfx.win();
+      showStamp(document.getElementById("m6Stamp"), "DEBRIEF LOGGED", "ok");
+      markMissionDone("m6", "Mission 06 Interrogation Room");
       addXP(20, "INTERROGATION SURVIVED +20 XP");
     }
   }, 1000);
 });
 
+document.getElementById("m6LogBtn").addEventListener("click", function () {
+  sfx.stamp();
+  showStamp(document.getElementById("m6Stamp"), "DEBRIEF LOGGED", "ok");
+  var first = !clearedMissions["m6"];
+  markMissionDone("m6", "Mission 06 Interrogation Room");
+  if (first) addXP(20, "DEBRIEF LOGGED +20 XP");
+});
+
+/* ========== MISSION 07 · ROLE-PLAY CHIPS ========== */
 document.querySelectorAll(".chip").forEach(function (ch) {
   ch.addEventListener("click", function () {
-    sfx.click();
     var added = ch.classList.toggle("used");
-    if (added && !ch.dataset.scored) {
-      ch.dataset.scored = "1";
-      addXP(5);
+    ch.setAttribute("aria-pressed", added ? "true" : "false");
+    var usedTotal = document.querySelectorAll("#m7 .chip.used").length;
+    var cEl = document.getElementById("m7Count");
+    if (cEl) cEl.textContent = usedTotal + " / 9 deployed";
+    if (added) {
+      sfx.stamp();
+      if (!ch.dataset.scored) {
+        ch.dataset.scored = "1";
+        addXP(5);
+      }
+      if (usedTotal >= 4) {
+        showStamp(document.getElementById("m7Stamp"), "COVER HELD", "ok");
+        markMissionDone("m7", "Mission 07 Role-Play");
+      }
+    } else {
+      sfx.click();
     }
   });
 });
 
+/* ========== MISSION JUMP DRAWER + REPLAY + STUDY NOTES ========== */
+var drawerEl = document.getElementById("missionDrawer");
+var drawerBackdrop = document.getElementById("drawerBackdrop");
+var drawerOpenBtn = document.getElementById("drawerOpenBtn");
+var drawerCloseBtn = document.getElementById("drawerCloseBtn");
+
+function openMissionDrawer() {
+  if (!drawerEl || !drawerEl.hidden) return;
+  renderMissionDrawer();
+  drawerEl.hidden = false;
+  if (drawerBackdrop) drawerBackdrop.hidden = false;
+  if (drawerOpenBtn) drawerOpenBtn.setAttribute("aria-expanded", "true");
+  sfx.click();
+  if (drawerCloseBtn) drawerCloseBtn.focus();
+}
+
+function closeMissionDrawer(restoreFocus) {
+  if (!drawerEl || drawerEl.hidden) return;
+  drawerEl.hidden = true;
+  if (drawerBackdrop) drawerBackdrop.hidden = true;
+  if (drawerOpenBtn) {
+    drawerOpenBtn.setAttribute("aria-expanded", "false");
+    if (restoreFocus) drawerOpenBtn.focus();
+  }
+}
+
+function replayMission(id) {
+  delete clearedMissions[id];
+  if (id === "m0") {
+    document.getElementById("trst").click();
+    var s0 = document.getElementById("m0Stamp");
+    if (s0) { s0.className = "verdict-stamp"; s0.textContent = ""; }
+  } else if (id === "m1" || id === "m3") {
+    document.querySelectorAll("#" + id + " .card").forEach(function (card) {
+      var inp = card.querySelector(".clue-input");
+      if (inp) inp.value = "";
+      var btn = card.querySelector(".reveal-btn");
+      if (btn) {
+        delete btn.dataset.scored;
+        btn.innerHTML = "&#128065;&#65039; Reveal Cambridge Model";
+      }
+      var box = card.querySelector(".ans");
+      if (box) box.classList.remove("show");
+      var st = card.querySelector(".card-stamp");
+      if (st) { st.className = "verdict-stamp card-stamp"; st.textContent = ""; }
+    });
+    var ms = document.getElementById(id + "Stamp");
+    if (ms) { ms.className = "verdict-stamp"; ms.textContent = ""; }
+    updateRevealCounters();
+  } else if (id === "m2") {
+    certMissed = {};
+    certFilterMissed = false;
+    document.querySelectorAll("#certBody tr").forEach(function (row) {
+      delete row.dataset.solved;
+      row.classList.remove("is-hidden");
+      row.querySelectorAll(".cert-btn").forEach(function (b) { b.classList.remove("ok", "bad"); });
+      var st = row.querySelector(".row-status");
+      if (st) st.textContent = "";
+      var sp = row.querySelector(".row-stamp");
+      if (sp) { sp.className = "verdict-stamp row-stamp"; sp.textContent = ""; }
+    });
+    var s2 = document.getElementById("m2Stamp");
+    if (s2) { s2.className = "verdict-stamp"; s2.textContent = ""; }
+    syncCertUI();
+  } else if (id === "m4") {
+    missedQuiz = {};
+    retryMode = false;
+    quizQueue = QUIZ.map(function (_, i) { return i; });
+    qi = 0;
+    qs = 0;
+    drawQ();
+  } else if (id === "m5") {
+    document.querySelectorAll("#suspects .suspect").forEach(function (c) { c.classList.remove("chosen-ok", "chosen-bad"); });
+    var v = document.getElementById("caseVerdict");
+    if (v) { v.classList.remove("show"); v.textContent = ""; delete v.dataset.solved; }
+    var s5 = document.getElementById("m5Stamp");
+    if (s5) { s5.className = "verdict-stamp"; s5.textContent = ""; }
+  } else if (id === "m6") {
+    pulledInter = {};
+    curInter = -1;
+    clearInterval(itR);
+    itS = 45;
+    document.getElementById("it").textContent = "00:45";
+    document.getElementById("iq").textContent = "Hit SPIN to pull a weird mystery...";
+    var c6 = document.getElementById("m6Count");
+    if (c6) c6.textContent = "0 / " + INTER.length + " pulled";
+    var s6 = document.getElementById("m6Stamp");
+    if (s6) { s6.className = "verdict-stamp"; s6.textContent = ""; }
+  } else if (id === "m7") {
+    document.querySelectorAll("#m7 .chip").forEach(function (ch) {
+      ch.classList.remove("used");
+      ch.setAttribute("aria-pressed", "false");
+      delete ch.dataset.scored;
+    });
+    var c7 = document.getElementById("m7Count");
+    if (c7) c7.textContent = "0 / 9 deployed";
+    var s7 = document.getElementById("m7Stamp");
+    if (s7) { s7.className = "verdict-stamp"; s7.textContent = ""; }
+  }
+  updateDossierProgress();
+}
+
+function buildStudyNotes() {
+  var lines = [
+    "OPERATION PROTOTYPE ZERO: PAST MODALS OF DEDUCTION STUDY NOTES",
+    "Agent: " + currentAgent + " | Rank: " + getRank(Object.keys(clearedMissions).length, xp),
+    "Progress: " + Object.keys(clearedMissions).length + "/8 missions cleared | XP: " + xp + "/" + MAX_XP + " (Personal Best: " + bestXp + " XP) | Speed Trial Best: " + bestTrialScore + "/10",
+    "",
+    "CORE FORMULAS (PAST MODALS OF DEDUCTION):",
+    "- MUST HAVE + V3: 99% sure it happened (strong direct evidence).",
+    "- MIGHT / COULD HAVE + V3: 50% possible explanation (one guess).",
+    "- CAN'T / COULDN'T HAVE + V3: 99% impossible (evidence proves it did not happen).",
+    "- Classic Trap 1: Never use 'mustn't have' for past deduction; use 'can't have' or 'couldn't have'.",
+    "- Classic Trap 2: Always write 'have' (never 'of') + past participle (V3: gone, taken, stolen, fallen, drunk)."
+  ];
+  var missedCertKeys = Object.keys(certMissed);
+  if (missedCertKeys.length) {
+    lines.push("", "CERTAINTY CODE ROWS TO REVIEW:");
+    missedCertKeys.forEach(function (rk) {
+      var row = document.querySelector('#certBody tr[data-row="' + rk + '"]');
+      if (row) {
+        var clueText = (row.cells[0] ? row.cells[0].textContent : "").trim();
+        var ans = row.dataset.ans === "must" ? "MUST HAVE" : row.dataset.ans === "might" ? "MIGHT HAVE" : "CAN'T HAVE";
+        lines.push("- " + clueText + " -> " + ans + " + V3");
+      }
+    });
+  }
+  var missedQuizKeys = Object.keys(missedQuiz);
+  if (missedQuizKeys.length) {
+    lines.push("", "SPEED TRIAL CHECKS TO REVIEW:");
+    missedQuizKeys.forEach(function (k) {
+      var item = QUIZ[Number(k)];
+      if (item) lines.push("- " + item.q + " -> " + item.o[item.a] + " (" + item.w + ")");
+    });
+  }
+  lines.push("", "Source: https://garethenglish.com/prototype-zero.html");
+  return lines.join("\n").replace(new RegExp(String.fromCharCode(8212), "g"), ":");
+}
+
+function buildShareResultText() {
+  var today = getLocalDateKey();
+  var missionIds = ["m0", "m1", "m2", "m3", "m4", "m5", "m6", "m7"];
+  var pips = missionIds.map(function (id) { return clearedMissions[id] ? "\uD83D\uDFE9" : "\u2B1C"; }).join("");
+  var clearedCount = Object.keys(clearedMissions).length;
+  var lines = [
+    "Operation: Prototype Zero | B2 Past Modals Spy Mystery (" + today + ")",
+    pips,
+    "Missions: " + clearedCount + "/8 | XP: " + xp + "/" + MAX_XP + " (Best: " + bestXp + " XP) | Speed Trial Best: " + bestTrialScore + "/10",
+    "https://garethenglish.com/prototype-zero.html"
+  ];
+  return lines.join("\n").replace(/\u2014/g, " - ");
+}
+
+function copyTextSafe(text, btn, toastMsg) {
+  var successMsg = toastMsg || "Study notes copied to clipboard!";
+  function done(ok) {
+    var t = document.getElementById("toast");
+    if (ok) {
+      sfx.ok();
+      if (t) {
+        t.textContent = successMsg;
+        t.classList.add("show");
+        clearTimeout(t._id);
+        t._id = setTimeout(function () { t.classList.remove("show"); }, 1800);
+      }
+      announce(successMsg);
+      if (btn) {
+        var orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = "\u2714 Copied!";
+        setTimeout(function () { btn.textContent = orig; }, 1800);
+      }
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:-9999px;opacity:0;";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      done(ok);
+    });
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:-9999px;opacity:0;";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+    done(ok);
+  }
+}
+
+if (drawerOpenBtn) drawerOpenBtn.addEventListener("click", function () {
+  if (drawerEl.hidden) openMissionDrawer();
+  else closeMissionDrawer(true);
+});
+if (drawerCloseBtn) drawerCloseBtn.addEventListener("click", function () { closeMissionDrawer(true); });
+if (drawerBackdrop) drawerBackdrop.addEventListener("click", function () { closeMissionDrawer(true); });
+
+document.getElementById("drawerList").addEventListener("click", function (e) {
+  var jumpBtn = e.target.closest("[data-drawer-jump]");
+  if (jumpBtn) {
+    var id = jumpBtn.dataset.drawerJump;
+    closeMissionDrawer(false);
+    sfx.click();
+    var sec = document.getElementById(id);
+    if (sec) {
+      sec.classList.add("on");
+      sec.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      var target = sec.querySelector("button, input, h2");
+      if (target) {
+        if (target.tagName === "H2" && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      }
+    }
+    return;
+  }
+  var repBtn = e.target.closest("[data-drawer-replay]");
+  if (repBtn) {
+    var rid = repBtn.dataset.drawerReplay;
+    replayMission(rid);
+    closeMissionDrawer(false);
+    sfx.stamp();
+    var sec2 = document.getElementById(rid);
+    if (sec2) {
+      sec2.classList.add("on");
+      sec2.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    }
+  }
+});
+
+document.getElementById("shareResultBtn").addEventListener("click", function () {
+  copyTextSafe(buildShareResultText(), this, "Result copied!");
+});
+document.getElementById("drawerShareResultBtn").addEventListener("click", function () {
+  copyTextSafe(buildShareResultText(), this, "Result copied!");
+});
+document.getElementById("copyNotesBtn").addEventListener("click", function () {
+  copyTextSafe(buildStudyNotes(), this);
+});
+document.getElementById("drawerCopyNotesBtn").addEventListener("click", function () {
+  copyTextSafe(buildStudyNotes(), this);
+});
+document.getElementById("drawerResetProgressBtn").addEventListener("click", function () {
+  try { localStorage.removeItem(BEST_KEY); } catch (e) {}
+  xp = 0;
+  bestXp = 0;
+  bestTrialScore = 0;
+  bestClearedCount = 0;
+  badgeClaimed = false;
+  MISSION_META.forEach(function (m) { if (m.id !== "m8") replayMission(m.id); });
+  updateDossierProgress();
+  sfx.click();
+});
+
+/* ========== GLOBAL KEYBOARD SHORTCUTS (M Drawer, Esc, 1-4, Enter, S Mute) ========== */
+function isTypingTarget(el) {
+  return Boolean(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable));
+}
+
+function isInViewport(el) {
+  if (!el) return false;
+  var r = el.getBoundingClientRect();
+  return r.top < window.innerHeight && r.bottom > 0;
+}
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && drawerEl && !drawerEl.hidden) {
+    e.preventDefault();
+    closeMissionDrawer(true);
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (isTypingTarget(document.activeElement)) return;
+
+  if (e.key === "m" || e.key === "M") {
+    e.preventDefault();
+    if (drawerEl && drawerEl.hidden) openMissionDrawer();
+    else closeMissionDrawer(true);
+    return;
+  }
+
+  if (e.key === "s" || e.key === "S") {
+    e.preventDefault();
+    toggleMute();
+    return;
+  }
+
+  if (drawerEl && !drawerEl.hidden) return;
+
+  var m4El = document.getElementById("m4");
+  var m5El = document.getElementById("m5");
+  if (e.key >= "1" && e.key <= "4") {
+    var idx = Number(e.key) - 1;
+    if (m4El.contains(document.activeElement) || isInViewport(m4El)) {
+      var opts = document.querySelectorAll("#qo .opt");
+      if (opts[idx] && !opts[idx].disabled) {
+        e.preventDefault();
+        pick(idx, opts[idx]);
+        return;
+      }
+    }
+    if (e.key <= "3" && (m5El.contains(document.activeElement) || isInViewport(m5El))) {
+      var susp = document.querySelectorAll("#suspects .suspect");
+      if (susp[idx]) {
+        e.preventDefault();
+        susp[idx].click();
+      }
+    }
+    return;
+  }
+
+  if (e.key === "Enter" && locked && document.getElementById("qnext").style.display !== "none") {
+    if (document.activeElement && (document.activeElement.tagName === "BUTTON" || document.activeElement.tagName === "A")) return;
+    if (isInViewport(m4El)) {
+      e.preventDefault();
+      advanceQuiz();
+    }
+  }
+});
+
+/* ========== FINAL · CONFETTI & COMPLETION SEAL ========== */
 function launchConfetti() {
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (prefersReducedMotion()) return;
   var c = document.getElementById("confetti");
   if (!c) return;
   var x = c.getContext("2d");
@@ -1802,10 +3236,15 @@ function launchConfetti() {
 }
 
 document.getElementById("claimBtn").addEventListener("click", function () {
+  badgeClaimed = true;
   sfx.win();
   launchConfetti();
+  showStamp(document.getElementById("finalStamp"), "CASE CLOSED \u00B7 PROTOTYPE ZERO", "ok");
   addXP(30, "BADGE UNLOCKED, AGENT " + currentAgent + "! +30 XP");
 });
+
+loadBestProgress();
+updateDossierProgress();
 
 if (window.location.search.indexOf("selftest=1") !== -1) {
   (function runSelfTest() {

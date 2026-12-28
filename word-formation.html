@@ -136,10 +136,304 @@
     .desk-link-title { font-size: 0.9rem; font-weight: 800; line-height: 1.3; }
     .desk-link-desc { font-size: 0.76rem; color: #475569; line-height: 1.45; }
     .desk-link-card.is-primary .desk-link-desc { color: #cbd5e1; }
+    .gm-read-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; pointer-events: none; background: transparent; }
+    .gm-read-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #b45309, #f59e0b); transition: width 0.12s linear; }
+    .gm-mastery-track { width: 100%; height: 8px; border-radius: 9999px; background: #e2e8f0; overflow: hidden; }
+    .gm-mastery-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #059669, #f59e0b); transition: width 0.28s ease; }
+    .gm-sprint-track { width: 100%; height: 6px; border-radius: 9999px; background: #e2e8f0; overflow: hidden; margin-bottom: 1rem; }
+    .gm-sprint-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #b45309, #f59e0b); transition: width 0.25s ease; }
+    .wf-model-drawer { display: none; }
+    .wf-model-drawer.open { display: block; animation: wfFadeIn 0.22s ease-out; }
+    @keyframes wfFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .gm-filter-active { background: #f59e0b !important; color: #0f172a !important; border-color: #d97706 !important; }
+    @media (max-width: 640px) {
+      .sprint-btn, .sprint-opt, .wf-tab-btn, .wf-action-btn, #wf-filter-incomplete, #wf-retry-missed, #gm-sfx-toggle { min-height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
   </style>
+
+
+<style id="gm-module-companion-style">
+  [hidden] { display: none !important; }
+  .gm-mod-wrap { width: 100%; margin: 2.25rem 0 1.5rem; }
+  .gm-mod-bar, .gm-desks-panel {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 1.35rem;
+    box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.14);
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  }
+  .gm-mod-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #cbd5e1;
+  }
+  .gm-mod-kicker {
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #b45309;
+    margin-bottom: 0.2rem;
+  }
+  .gm-mod-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    line-height: 1.3;
+  }
+  .gm-mod-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+  }
+  .gm-mod-pill {
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid #fde68a;
+    background: #fffbeb;
+    color: #b45309;
+    white-space: nowrap;
+  }
+  .gm-mod-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+    margin-bottom: 0.95rem;
+  }
+  .gm-mod-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: #b45309;
+    transition: width 0.28s ease;
+  }
+  .gm-mod-checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .gm-mod-check {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .gm-mod-check:hover { border-color: #b45309; }
+  .gm-mod-check.is-checked {
+    border-color: #fde68a;
+    background: #fffbeb;
+  }
+  .gm-mod-check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #b45309;
+    cursor: pointer;
+  }
+  .gm-mod-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .gm-mod-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+  .gm-mod-btn:hover { border-color: #b45309; color: #b45309; }
+  .gm-mod-btn.primary {
+    background: #b45309;
+    border-color: #b45309;
+    color: #ffffff;
+  }
+  .gm-mod-btn.primary:hover { filter: brightness(1.08); color: #ffffff; }
+  .gm-mod-btn.done-active {
+    background: #fffbeb;
+    border-color: #b45309;
+    color: #b45309;
+  }
+  .gm-mod-status {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+    margin-left: auto;
+  }
+  .gm-desks-lead {
+    font-size: 0.88rem;
+    color: #475569;
+    margin: 0.25rem 0 1rem;
+  }
+  .gm-desks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+    gap: 0.75rem;
+  }
+  .gm-desk-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s, background-color 0.15s;
+  }
+  .gm-desk-card:hover {
+    border-color: #b45309;
+    background: #fffbeb;
+    transform: translateY(-1px);
+  }
+  .gm-desk-card.is-featured {
+    border-color: #b45309;
+    background: #fffbeb;
+  }
+  .gm-desk-tag {
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #b45309;
+  }
+  .gm-desk-name {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.3;
+  }
+  .gm-desk-desc {
+    font-size: 0.78rem;
+    color: #475569;
+    line-height: 1.45;
+  }
+  @media (max-width: 768px) {
+    html, body { overflow-x: clip; }
+    .gm-mod-bar, .gm-desks-panel { padding: 1.05rem 1rem; }
+    .gm-mod-wrap { padding-left: 0; padding-right: 0; }
+    header a, header button, nav a, .top-hud a, .top-hud button, .topbar a, .topbar button,
+    .gm-mod-btn, .gm-mod-check, .gm-desk-card {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .gm-mod-check { display: flex; }
+    .gm-desk-card { display: flex; }
+  }
+  /* 60-Second Desk Check */
+  #gm-desk-check {
+    --dc-accent: #b45309;
+    --dc-accent-dark: #92400e;
+    --dc-tint: #fffbeb;
+    --dc-border: #fde68a;
+    --dc-card-bg: #faf8f4;
+    --dc-item-bg: #ffffff;
+    background: var(--dc-card-bg);
+    border: 1px solid #d6cfc3;
+    border-top: 4px solid var(--dc-accent);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin: 2.5rem 0;
+    box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  #gm-desk-check *, #gm-desk-check *::before, #gm-desk-check *::after { box-sizing: border-box; }
+  #gm-desk-check .gm-dc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.9rem; margin-bottom: 1.15rem; }
+  #gm-desk-check .gm-dc-kicker { display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dc-accent-dark); background: var(--dc-tint); border: 1px solid var(--dc-border); padding: 0.2rem 0.65rem; border-radius: 999px; margin: 0 0 0.45rem; }
+  #gm-desk-check .gm-dc-title { font-size: 1.35rem; font-weight: 800; line-height: 1.25; color: #0f172a; margin: 0 0 0.3rem; letter-spacing: -0.015em; }
+  #gm-desk-check .gm-dc-sub { font-size: 0.88rem; line-height: 1.5; color: #475569; margin: 0; max-width: 60ch; }
+  #gm-desk-check .gm-dc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; flex-shrink: 0; }
+  #gm-desk-check .gm-dc-score { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 0.85rem; border-radius: 10px; background: #0f172a; color: #f8fafc; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+  #gm-desk-check .gm-dc-reset { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.45rem 0.9rem; border-radius: 10px; background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+  #gm-desk-check .gm-dc-reset:hover { border-color: var(--dc-accent); background: var(--dc-tint); color: var(--dc-accent-dark); }
+  #gm-desk-check .gm-dc-list { display: flex; flex-direction: column; gap: 0.9rem; }
+  #gm-desk-check .gm-dc-item { background: var(--dc-item-bg); border: 1px solid #e2ddd4; border-radius: 12px; padding: 1.05rem; }
+  #gm-desk-check .gm-dc-tag { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dc-accent-dark); margin: 0 0 0.35rem; }
+  #gm-desk-check .gm-dc-q { font-size: 0.93rem; font-weight: 700; line-height: 1.45; color: #0f172a; margin: 0 0 0.75rem; }
+  #gm-desk-check .gm-dc-options { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+  #gm-desk-check .gm-dc-opt { display: flex; width: 100%; min-height: 44px; align-items: flex-start; justify-content: flex-start; gap: 0.65rem; padding: 0.68rem 0.85rem; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; font-size: 0.86rem; font-weight: 500; line-height: 1.42; text-align: left; cursor: pointer; overflow-wrap: anywhere; transition: border-color 0.15s ease, background-color 0.15s ease; }
+  #gm-desk-check .gm-dc-opt:hover:not(:disabled) { border-color: var(--dc-accent); background: var(--dc-tint); }
+  #gm-desk-check .gm-dc-opt:disabled { cursor: default; }
+  #gm-desk-check .gm-dc-opt.is-correct { border-color: #047857; background: #ecfdf5; color: #064e3b; }
+  #gm-desk-check .gm-dc-opt.is-wrong { border-color: #be123c; background: #fff1f2; color: #881337; }
+  #gm-desk-check .gm-dc-opt.is-muted { opacity: 0.62; }
+  #gm-desk-check .gm-dc-key { flex-shrink: 0; width: 1.45rem; height: 1.45rem; border-radius: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.72rem; font-weight: 800; color: #334155; display: inline-flex; align-items: center; justify-content: center; margin-top: 0.05rem; }
+  #gm-desk-check .gm-dc-opt.is-correct .gm-dc-key { background: #047857; border-color: #047857; color: #ffffff; }
+  #gm-desk-check .gm-dc-opt.is-wrong .gm-dc-key { background: #be123c; border-color: #be123c; color: #ffffff; }
+  #gm-desk-check .gm-dc-fb { margin: 0.7rem 0 0; padding: 0.65rem 0.85rem; border-radius: 9px; font-size: 0.83rem; line-height: 1.48; border: 1px solid #cbd5e1; }
+  #gm-desk-check .gm-dc-fb.is-correct { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
+  #gm-desk-check .gm-dc-fb.is-wrong { background: #fff1f2; border-color: #fda4af; color: #881337; }
+  #gm-desk-check .gm-dc-live-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  #gm-desk-check .gm-dc-summary { margin: 1rem 0 0; padding: 0.85rem 1rem; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #064e3b; font-size: 0.87rem; font-weight: 600; line-height: 1.48; }
+  #gm-desk-check .gm-dc-routes { margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid #e2ddd4; }
+  #gm-desk-check .gm-dc-routes-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #475569; margin: 0 0 0.6rem; }
+  #gm-desk-check .gm-dc-routes-grid { display: grid; grid-template-columns: 1fr; gap: 0.65rem; }
+  @media (min-width: 600px) {
+    #gm-desk-check .gm-dc-routes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  #gm-desk-check .gm-dc-route-link { display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; min-height: 44px; padding: 0.75rem 0.95rem; border-radius: 10px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; text-decoration: none; transition: border-color 0.15s ease, background-color 0.15s ease; }
+  #gm-desk-check .gm-dc-route-link:hover { border-color: var(--dc-accent); background: var(--dc-tint); }
+  #gm-desk-check .gm-dc-routes.is-ready .gm-dc-route-link { border-color: var(--dc-accent); }
+  #gm-desk-check .gm-dc-route-title { font-size: 0.88rem; font-weight: 800; color: var(--dc-accent-dark); line-height: 1.3; }
+  #gm-desk-check .gm-dc-route-desc { font-size: 0.78rem; color: #475569; line-height: 1.4; }
+  @media (max-width: 639px) {
+    #gm-desk-check { padding: 1.05rem; }
+    #gm-desk-check .gm-dc-item { padding: 0.85rem; }
+  }
+</style>
 </head>
 <body class="ed-page font-sans text-slate-800 bg-white antialiased">
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="gm-read-progress" aria-hidden="true"><div id="gm-read-progress-fill" class="gm-read-progress-fill"></div></div>
   <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
       <a href="/" class="font-bold tracking-tight text-slate-900 flex items-center gap-2">
@@ -279,7 +573,7 @@
       <h2>The "Double-Shift" Trap</h2>
       <p>At C1 and C2 levels, Cambridge frequently introduces root words that demand <strong>two simultaneous transformations</strong>: both an affix change AND a prefix shift. For example:</p>
 
-      <div class="not-prose overflow-x-auto my-6">
+      <div tabindex="0" role="region" aria-label="Double-shift word formation trap examples" class="not-prose overflow-x-auto my-6">
         <table class="w-full text-xs text-left border-collapse border border-slate-200">
           <thead>
             <tr class="bg-slate-100 text-slate-700">
@@ -384,6 +678,7 @@
           </div>
         </div>
 
+        <div class="gm-sprint-track" aria-hidden="true"><div id="wf-sprint-bar-fill" class="gm-sprint-fill"></div></div>
         <div id="wf-sprint-stage" class="sprint-stage"></div>
         <div id="wf-sprint-live" class="sprint-feedback is-info hidden" role="status" aria-live="polite" aria-atomic="true"></div>
       </section>
@@ -438,6 +733,7 @@
           var progressEl = document.getElementById('wf-sprint-progress');
           var scoreEl = document.getElementById('wf-sprint-score');
           var clockEl = document.getElementById('wf-sprint-clock');
+          var barFillEl = document.getElementById('wf-sprint-bar-fill');
           var timerBtn = document.getElementById('wf-sprint-timer-btn');
           var replayBtn = document.getElementById('wf-sprint-replay-btn');
           if (!stageEl || !liveEl) return;
@@ -454,6 +750,10 @@
           function updateHeader() {
             if (progressEl) progressEl.textContent = finished ? 'Sprint Complete' : 'Item ' + (idx + 1) + ' of ' + SPRINT_ITEMS.length;
             if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / ' + SPRINT_ITEMS.length;
+            if (barFillEl) {
+              var doneCount = finished ? SPRINT_ITEMS.length : (idx + (answered ? 1 : 0));
+              barFillEl.style.width = Math.round((doneCount / SPRINT_ITEMS.length) * 100) + '%';
+            }
             if (clockEl) {
               clockEl.textContent = secondsLeft + 's';
               clockEl.classList.toggle('is-low', secondsLeft <= 15);
@@ -527,6 +827,7 @@
             var item = SPRINT_ITEMS[idx];
             var isRight = choiceIdx === item.correct;
             if (isRight) score += 1;
+            if (typeof window.gmPlaySfx === 'function') window.gmPlaySfx(isRight ? 'ok' : 'err');
             updateHeader();
 
             var btns = stageEl.querySelectorAll('.sprint-opt');
@@ -622,18 +923,27 @@
       <!-- 20-ITEM CAMBRIDGE C1/C2 PART 3 WORD FORMATION WORKBENCH             -->
       <!-- =================================================================== -->
       <section id="wf-workbench" class="not-prose my-10 rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8 shadow-sm" aria-label="20-Item Cambridge C1/C2 Part 3 Word Formation Workbench">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 mb-5">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 block">Interactive Exam Lab &bull; 20 C1/C2 Items</span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">20-Item Cambridge C1/C2 Part 3 Word Formation Workbench</h2>
-          </div>
-          <div class="flex items-center gap-2">
-            <div class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1.5">
-              <span>Workbench Score:</span>
-              <span id="wf-score-pill" class="text-amber-400">0 / 20</span>
+        <div class="border-b border-slate-200 pb-4 mb-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 block">Interactive Exam Lab &bull; 20 C1/C2 Items</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">20-Item Cambridge C1/C2 Part 3 Word Formation Workbench</h2>
             </div>
-            <button type="button" onclick="resetWfWorkbench()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer">Reset All</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1.5">
+                <span>Workbench Score:</span>
+                <span id="wf-score-pill" class="text-amber-400">0 / 20</span>
+              </div>
+              <button type="button" id="wf-filter-incomplete" aria-pressed="false" onclick="toggleWfIncomplete()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition cursor-pointer">Filter Incomplete</button>
+              <button type="button" id="wf-retry-missed" onclick="retryMissedWf()" class="px-3 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-bold transition cursor-pointer">Retry Missed</button>
+              <button type="button" id="gm-sfx-toggle" aria-pressed="false" title="Toggle subtle sound effects (M)" class="px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 text-xs font-bold transition cursor-pointer">🔊 Sound (M)</button>
+              <button type="button" onclick="resetWfWorkbench()" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer">Reset All</button>
+            </div>
           </div>
+          <div class="gm-mastery-track" role="progressbar" aria-label="20-Item Word Formation Workbench progress" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="wf-progress-wrap">
+            <div id="wf-progress-bar" class="gm-mastery-fill"></div>
+          </div>
+          <p id="wf-filter-status" class="hidden text-xs font-bold text-emerald-800 m-0" role="status" aria-live="polite"></p>
         </div>
 
         <p class="text-sm text-slate-600 mb-5 leading-relaxed">
@@ -672,6 +982,187 @@
         <!-- Dynamic 20-Item Container -->
         <div id="wf-items-container" class="space-y-4"></div>
       </section>
+
+      <section id="gm-desk-check" class="not-prose" aria-labelledby="gm-desk-check-heading">
+        <div class="gm-dc-head">
+          <div>
+            <p class="gm-dc-kicker">60-Second Desk Check &middot; 3 Cambridge Part 3 Traps</p>
+            <h2 id="gm-desk-check-heading" class="gm-dc-title">60-Second Desk Check: Word Formation Double Moves</h2>
+            <p class="gm-dc-sub">Check three notorious Cambridge Part 3 morphological traps where stem shifts, negative prefixes, and exact spelling decide the mark: <em>REPAIR</em>, <em>MAINTAIN</em>, and <em>SIGNIFY</em>.</p>
+          </div>
+          <div class="gm-dc-controls">
+            <span id="gm-dc-score" class="gm-dc-score">Score: 0 / 3</span>
+            <button type="button" id="gm-dc-reset" class="gm-dc-reset">Reset Check</button>
+          </div>
+        </div>
+
+        <div class="gm-dc-list">
+          <div class="gm-dc-item" data-dc-q="0" data-correct="1">
+            <p class="gm-dc-tag">1 &middot; Stem Shift + Negative Prefix: REPAIR</p>
+            <p class="gm-dc-q">Stem: <strong>REPAIR</strong>. Complete: &ldquo;Conservation experts warned that another winter storm could cause _____ damage to the medieval roof.&rdquo;</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 1 choices">
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>unrepairable</span></button>
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>irreparable</span></button>
+              <button type="button" class="gm-dc-opt" data-q="0" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>irrepairable</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-0" hidden></p>
+          </div>
+
+          <div class="gm-dc-item" data-dc-q="1" data-correct="2">
+            <p class="gm-dc-tag">2 &middot; Internal Vowel Shift Noun: MAINTAIN</p>
+            <p class="gm-dc-q">Stem: <strong>MAINTAIN</strong>. Complete: &ldquo;Routine bridge _____ will require overnight lane closures throughout November.&rdquo;</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 2 choices">
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>maintainance</span></button>
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>maintainence</span></button>
+              <button type="button" class="gm-dc-opt" data-q="1" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>maintenance</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-1" hidden></p>
+          </div>
+
+          <div class="gm-dc-item" data-dc-q="2" data-correct="2">
+            <p class="gm-dc-tag">3 &middot; Polarity + Suffix Double Move: SIGNIFY</p>
+            <p class="gm-dc-q">Stem: <strong>SIGNIFY</strong>. Complete: &ldquo;Compared with the savings from insulation, the cost of replacing the door seals was almost _____.&rdquo;</p>
+            <div class="gm-dc-options" role="group" aria-label="Question 3 choices">
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>significant</span></button>
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>unsignificant</span></button>
+              <button type="button" class="gm-dc-opt" data-q="2" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>insignificant</span></button>
+            </div>
+            <p class="gm-dc-fb" id="gm-dc-fb-2" hidden></p>
+          </div>
+        </div>
+
+        <p id="gm-dc-live" class="gm-dc-live-sr" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="gm-dc-summary" class="gm-dc-summary" hidden></div>
+
+        <div id="gm-dc-routes" class="gm-dc-routes">
+          <p class="gm-dc-routes-label">Next Step &middot; Matching Interactive Lab Desks</p>
+          <div class="gm-dc-routes-grid">
+            <a href="factory.html?daily=1" class="gm-dc-route-link">
+              <span class="gm-dc-route-title">Formation Factory (Daily Run) &rarr;</span>
+              <span class="gm-dc-route-desc">Drill today&rsquo;s seeded Part 3 roots, negative prefixes, and spelling shifts on the conveyor belt.</span>
+            </a>
+            <a href="c1-open-cloze-part2.html" class="gm-dc-route-link">
+              <span class="gm-dc-route-title">C1 Open Cloze Guide &amp; Lab &rarr;</span>
+              <span class="gm-dc-route-desc">Pair your Part 3 morphology check with Paper 1 Part 2 closed-class grammar words.</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <script>
+        (function () {
+          var root = document.getElementById('gm-desk-check');
+          if (!root) return;
+          var FEEDBACK = [
+            '"Irreparable" is a favourite Cambridge double move: it takes the Latinate prefix "ir-" before "r" and drops the "i" from the verb stem ("repar-", never "repair-").',
+            'Part 3 awards zero marks for a single wrong letter. "Maintain" shifts its middle vowel to "e" in the noun "maintenance" (the same vowel drop you see in "sustain" -> "sustenance").',
+            'Always read the whole sentence for polarity before writing. "Compared with..." signals a minor contrast, requiring both the adjective suffix ("-ant") and the Latinate negative prefix ("in-").'
+          ];
+          var items = Array.prototype.slice.call(root.querySelectorAll('.gm-dc-item'));
+          var scoreEl = document.getElementById('gm-dc-score');
+          var resetBtn = document.getElementById('gm-dc-reset');
+          var liveEl = document.getElementById('gm-dc-live');
+          var summaryEl = document.getElementById('gm-dc-summary');
+          var routesEl = document.getElementById('gm-dc-routes');
+          var answered = [false, false, false];
+          var score = 0;
+
+          function recordStudyDay() {
+            try {
+              var d = new Date();
+              var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+              var raw = window.localStorage.getItem('gm_study_days_v1');
+              var arr = raw ? JSON.parse(raw) : [];
+              if (!Array.isArray(arr)) arr = [];
+              if (arr.indexOf(today) === -1) {
+                arr.push(today);
+                arr.sort();
+                if (arr.length > 90) arr = arr.slice(-90);
+                window.localStorage.setItem('gm_study_days_v1', JSON.stringify(arr));
+              }
+            } catch (_) {}
+          }
+
+          function handlePick(qIdx, optIdx) {
+            if (answered[qIdx]) return;
+            var card = items[qIdx];
+            if (!card) return;
+            var correctIdx = parseInt(card.getAttribute('data-correct'), 10);
+            var isCorrect = optIdx === correctIdx;
+            answered[qIdx] = true;
+            if (isCorrect) score += 1;
+
+            var btns = card.querySelectorAll('.gm-dc-opt');
+            btns.forEach(function (btn, idx) {
+              btn.disabled = true;
+              btn.setAttribute('aria-pressed', idx === optIdx ? 'true' : 'false');
+              if (idx === correctIdx) btn.classList.add('is-correct');
+              else if (idx === optIdx) btn.classList.add('is-wrong');
+              else btn.classList.add('is-muted');
+            });
+
+            var fb = document.getElementById('gm-dc-fb-' + qIdx);
+            if (fb) {
+              fb.hidden = false;
+              fb.className = 'gm-dc-fb ' + (isCorrect ? 'is-correct' : 'is-wrong');
+              fb.textContent = (isCorrect ? 'Spot on. ' : 'Not quite. ') + FEEDBACK[qIdx];
+            }
+
+            if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / 3';
+            var doneCount = answered.filter(Boolean).length;
+
+            if (doneCount === 3) {
+              recordStudyDay();
+              var verdict = score === 3
+                ? 'Spot on (3 / 3). Today\'s study check is logged. Keep that spelling and polarity precision sharp in the two Lab desks below.'
+                : score === 2
+                  ? 'Solid read (2 / 3). Today\'s study check is logged. Review the missed Part 3 spelling shift above, then practise in the Lab desks below.'
+                  : 'Good warm-up (' + score + ' / 3). Today\'s study check is logged. Study the three Belfast-desk notes above, hit Reset Check for a clean 3 / 3, or jump into the Lab desks below.';
+              if (summaryEl) {
+                summaryEl.hidden = false;
+                summaryEl.textContent = verdict;
+              }
+              if (routesEl) routesEl.classList.add('is-ready');
+              if (liveEl) liveEl.textContent = verdict;
+            } else if (liveEl) {
+              liveEl.textContent = 'Question ' + (qIdx + 1) + ': ' + (isCorrect ? 'Correct. ' : 'Not quite. ') + FEEDBACK[qIdx];
+            }
+          }
+
+          root.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              handlePick(parseInt(btn.getAttribute('data-q'), 10), parseInt(btn.getAttribute('data-opt'), 10));
+            });
+          });
+
+          if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+              answered = [false, false, false];
+              score = 0;
+              items.forEach(function (card, idx) {
+                card.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+                  btn.disabled = false;
+                  btn.setAttribute('aria-pressed', 'false');
+                  btn.classList.remove('is-correct', 'is-wrong', 'is-muted');
+                });
+                var fb = document.getElementById('gm-dc-fb-' + idx);
+                if (fb) {
+                  fb.hidden = true;
+                  fb.textContent = '';
+                  fb.className = 'gm-dc-fb';
+                }
+              });
+              if (scoreEl) scoreEl.textContent = 'Score: 0 / 3';
+              if (summaryEl) {
+                summaryEl.hidden = true;
+                summaryEl.textContent = '';
+              }
+              if (routesEl) routesEl.classList.remove('is-ready');
+              if (liveEl) liveEl.textContent = 'Desk check reset. Ready for Question 1.';
+            });
+          }
+        })();
+      </script>
 
       <!-- Visible FAQ Matching FAQPage JSON-LD -->
       <section class="not-prose my-10" aria-labelledby="wf-faq-heading">
@@ -783,7 +1274,85 @@
         </a>
       </div>
     </aside>
-  </main>
+  
+
+<!-- gm-module-companion:start -->
+<div class="gm-mod-wrap" id="gm-module-companion" data-gm-module="word-formation">
+  <section class="gm-mod-bar" aria-labelledby="gm-mod-progress-heading">
+    <div class="gm-mod-head">
+      <div>
+        <div class="gm-mod-kicker">INTERACTIVE PRACTICE PROGRESS &amp; STUDY EXPORT</div>
+        <h2 class="gm-mod-title" id="gm-mod-progress-heading">Module Mastery Checklist &amp; Key Formulas</h2>
+      </div>
+      <div class="gm-mod-pills">
+        <span class="gm-mod-pill" id="gm-mod-check-pill">0 / 4 checked</span>
+        <span class="gm-mod-pill" id="gm-mod-desk-pill">Cambridge Desk: 0 / 11 completed</span>
+      </div>
+    </div>
+    <div class="gm-mod-track" role="progressbar" aria-label="Module checklist completion" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="gm-mod-bar-wrap">
+      <span class="gm-mod-fill" id="gm-mod-bar-fill"></span>
+    </div>
+    <div class="gm-mod-checks">
+      <label class="gm-mod-check" data-gm-check-wrap="pos">
+        <input type="checkbox" data-gm-check="pos" />
+        <span>Reviewed the 4-step Part-of-Speech & Context method</span>
+      </label>
+      <label class="gm-mod-check" data-gm-check-wrap="neg">
+        <input type="checkbox" data-gm-check="neg" />
+        <span>Checked negative prefixes (un-, in-, im-, il-, ir-, dis-, mis-)</span>
+      </label>
+      <label class="gm-mod-check" data-gm-check-wrap="double">
+        <input type="checkbox" data-gm-check="double" />
+        <span>Practised double-shift morphology traps</span>
+      </label>
+      <label class="gm-mod-check" data-gm-check-wrap="workbench">
+        <input type="checkbox" data-gm-check="workbench" />
+        <span>Completed the 20-item Word Formation workbench</span>
+      </label>
+    </div>
+    <div class="gm-mod-actions">
+      <button type="button" class="gm-mod-btn primary" id="gm-mod-copy-btn">&#128203; Copy Missed Items &amp; Key Formulas</button>
+      <button type="button" class="gm-mod-btn" id="gm-mod-complete-btn" aria-pressed="false">&#10004; Mark Module Complete</button>
+      <button type="button" class="gm-mod-btn" id="gm-mod-reset-btn">&#8634; Reset Checkmarks</button>
+      <span class="gm-mod-status" id="gm-mod-status" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="gm-desks-panel" aria-labelledby="gm-desks-heading">
+    <div class="gm-mod-kicker">THEORY TO LIVE PRACTICE</div>
+    <h2 class="gm-mod-title" id="gm-desks-heading">Related Practice Desks</h2>
+    <p class="gm-desks-lead">Move straight from these notes into interactive drills built at Gareth Montgomery's Belfast desk.</p>
+    <div class="gm-desks-grid">
+      <a class="gm-desk-card is-featured" href="factory.html">
+        <span class="gm-desk-tag">RECOMMENDED NEXT · USE OF ENGLISH PART 3</span>
+        <span class="gm-desk-name">Word Formation Factory &rarr;</span>
+        <span class="gm-desk-desc">57-root morphology bench drilling prefixes, suffixes, and double-shift traps.</span>
+      </a>
+      <a class="gm-desk-card" href="part4-elimination-workbench.html">
+        <span class="gm-desk-tag">USE OF ENGLISH PART 4</span>
+        <span class="gm-desk-name">Part 4 Elimination Workbench &rarr;</span>
+        <span class="gm-desk-desc">4-step echo strike, 3-6 word guard, and live 1+1 Cambridge split-mark checks.</span>
+      </a>
+      <a class="gm-desk-card" href="reactor.html">
+        <span class="gm-desk-tag">LEXICAL PRECISION</span>
+        <span class="gm-desk-name">Phrasal Verb Reactor &rarr;</span>
+        <span class="gm-desk-desc">50-verb particle and collocation lab for natural C1/C2 expression.</span>
+      </a>
+      <a class="gm-desk-card" href="belfast-sub-editor.html">
+        <span class="gm-desk-tag">RED-PEN WRITING CLINIC</span>
+        <span class="gm-desk-name">Belfast Sub-Editor Desk &rarr;</span>
+        <span class="gm-desk-desc">25-paragraph C1/C2 structural editing clinic for concise, Band 8+ prose.</span>
+      </a>
+      <a class="gm-desk-card" href="boardroom.html">
+        <span class="gm-desk-tag">EXECUTIVE REGISTER</span>
+        <span class="gm-desk-name">Boardroom Diplomacy Desk &rarr;</span>
+        <span class="gm-desk-desc">25 workplace scenarios for diplomatic disagreement, steering, and sign-off.</span>
+      </a>
+    </div>
+  </section>
+</div>
+<!-- gm-module-companion:end -->
+</main>
 
   <footer class="mb-14 sm:mb-12 border-t border-slate-200 text-slate-500 text-sm">
     <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -1028,38 +1597,156 @@
       ];
 
       var solvedMap = {};
+      var missedMap = {};
       var activeFilter = 'all';
+      var incompleteOnly = false;
+
+      // Subtle muteable Web Audio micro-clicks (M shortcut, input-guarded)
+      var SFX_KEY = 'gm_guides_sfx_muted_v1';
+      var sfxMuted = false;
+      var audioCtx = null;
+      try { sfxMuted = localStorage.getItem(SFX_KEY) === '1'; } catch (_) {}
+
+      function playTone(freq, dur, vol, type, delay) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var now = audioCtx.currentTime + (delay || 0);
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.04, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (_) {}
+      }
+
+      window.gmPlaySfx = function (kind) {
+        if (sfxMuted) return;
+        if (kind === 'ok') {
+          playTone(587.33, 0.09, 0.045, 'triangle', 0);
+          playTone(880, 0.13, 0.045, 'triangle', 0.07);
+        } else if (kind === 'err') {
+          playTone(210, 0.12, 0.04, 'sine', 0);
+        } else {
+          playTone(520, 0.045, 0.03, 'sine', 0);
+        }
+      };
+
+      var sfxBtn = document.getElementById('gm-sfx-toggle');
+      function syncSfxBtn() {
+        if (!sfxBtn) return;
+        sfxBtn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
+        sfxBtn.textContent = sfxMuted ? '🔇 Muted (M)' : '🔊 Sound (M)';
+      }
+      function toggleSfxMute() {
+        sfxMuted = !sfxMuted;
+        try { localStorage.setItem(SFX_KEY, sfxMuted ? '1' : '0'); } catch (_) {}
+        syncSfxBtn();
+        if (!sfxMuted) window.gmPlaySfx('tick');
+      }
+      if (sfxBtn) {
+        syncSfxBtn();
+        sfxBtn.addEventListener('click', toggleSfxMute);
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleSfxMute();
+        }
+      });
+
+      var readFill = document.getElementById('gm-read-progress-fill');
+      if (readFill) {
+        var rafPending = false;
+        function updateReadProgress() {
+          rafPending = false;
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+          readFill.style.width = pct.toFixed(1) + '%';
+        }
+        window.addEventListener('scroll', function () {
+          if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(updateReadProgress);
+          }
+        }, { passive: true });
+        updateReadProgress();
+      }
+
+      function applyWfVisibility() {
+        var cards = document.querySelectorAll('.wf-card');
+        var shown = 0;
+        cards.forEach(function (card) {
+          var p = card.getAttribute('data-wf-pattern');
+          var idx = parseInt(card.getAttribute('data-wf-idx'), 10);
+          var hide = (activeFilter !== 'all' && p !== activeFilter) || (incompleteOnly && Boolean(solvedMap[idx]));
+          card.classList.toggle('hidden', hide);
+          if (!hide) shown += 1;
+        });
+        var statusEl = document.getElementById('wf-filter-status');
+        if (statusEl) {
+          if (incompleteOnly && shown === 0) {
+            statusEl.textContent = 'All items in this view are mastered. Click Filter Incomplete to see all cards.';
+            statusEl.classList.remove('hidden');
+          } else if (incompleteOnly) {
+            statusEl.textContent = 'Showing ' + shown + ' incomplete item' + (shown === 1 ? '' : 's') + '.';
+            statusEl.classList.remove('hidden');
+          } else {
+            statusEl.classList.add('hidden');
+            statusEl.textContent = '';
+          }
+        }
+      }
 
       function updateWfScore() {
-        var count = Object.keys(solvedMap).length;
+        var count = Object.keys(solvedMap).filter(function (k) { return solvedMap[k]; }).length;
         var pill = document.getElementById('wf-score-pill');
-        if (pill) pill.textContent = count + ' / ' + WF_ITEMS.length;
+        if (pill) pill.textContent = count + ' / ' + WF_ITEMS.length + ' (' + Math.round((count / WF_ITEMS.length) * 100) + '%)';
+        var bar = document.getElementById('wf-progress-bar');
+        var wrap = document.getElementById('wf-progress-wrap');
+        if (bar) bar.style.width = Math.round((count / WF_ITEMS.length) * 100) + '%';
+        if (wrap) wrap.setAttribute('aria-valuenow', String(count));
+        applyWfVisibility();
       }
 
       function renderWfWorkbench() {
         var container = document.getElementById('wf-items-container');
         if (!container) return;
         container.innerHTML = WF_ITEMS.map(function (item, idx) {
-          var isHidden = activeFilter !== 'all' && item.pattern !== activeFilter;
+          var isHidden = (activeFilter !== 'all' && item.pattern !== activeFilter) || (incompleteOnly && Boolean(solvedMap[idx]));
           return (
-            '<div class="wf-card rounded-2xl border border-slate-200 bg-white p-5 shadow-xs ' + (isHidden ? 'hidden' : '') + '" data-wf-pattern="' + item.pattern + '" id="wf-card-' + idx + '">' +
+            '<div class="wf-card rounded-2xl border border-slate-200 bg-white p-5 shadow-xs ' + (isHidden ? 'hidden' : '') + '" data-wf-pattern="' + item.pattern + '" data-wf-idx="' + idx + '" id="wf-card-' + idx + '">' +
               '<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">' +
                 '<span class="text-xs font-extrabold text-slate-500">Item ' + item.id + ' &bull; ' + item.patternLabel + '</span>' +
                 '<span class="px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-mono text-xs font-extrabold tracking-wider">' + item.root + '</span>' +
               '</div>' +
               '<p class="text-sm sm:text-base text-slate-900 font-medium leading-relaxed mb-3">' +
                 item.before +
-                '<input type="text" id="wf-input-' + idx + '" aria-label="Word formation item ' + item.id + ' for root ' + item.root + '" placeholder="Derive from ' + item.root + '..." oninput="liveAuditWf(' + idx + ')" class="mx-1 px-3 py-1 rounded-lg border-2 border-slate-300 bg-slate-50 font-mono text-sm font-bold text-slate-900 focus:border-amber-600 focus:bg-white focus:outline-none w-48 sm:w-56">' +
+                '<input type="text" id="wf-input-' + idx + '" aria-label="Word formation item ' + item.id + ' for root ' + item.root + '" placeholder="Derive from ' + item.root + '..." oninput="liveAuditWf(' + idx + ')" onkeydown="if(event.key===\'Enter\'){event.preventDefault();checkWfItem(' + idx + ');}" class="mx-1 px-3 py-1 rounded-lg border-2 border-slate-300 bg-slate-50 font-mono text-sm font-bold text-slate-900 focus:border-amber-600 focus:bg-white focus:outline-none w-48 sm:w-56 max-w-full">' +
                 item.after +
               '</p>' +
               '<div class="flex flex-wrap items-center justify-between gap-2">' +
                 '<div class="flex flex-wrap items-center gap-2">' +
-                  '<button type="button" onclick="checkWfItem(' + idx + ')" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">Check Spelling</button>' +
-                  '<button type="button" onclick="revealWfItem(' + idx + ')" class="px-3.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer">👁️ Reveal Cambridge Model</button>' +
+                  '<button type="button" onclick="checkWfItem(' + idx + ')" class="wf-action-btn px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">Check Spelling</button>' +
+                  '<button type="button" id="wf-reveal-btn-' + idx + '" aria-expanded="false" aria-controls="wf-model-' + idx + '" onclick="revealWfItem(' + idx + ')" class="wf-action-btn px-3.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer">👁️ Reveal Cambridge Model</button>' +
                 '</div>' +
                 '<span id="wf-live-hint-' + idx + '" class="text-xs font-bold text-slate-500"></span>' +
               '</div>' +
               '<div id="wf-feedback-' + idx + '" class="hidden mt-3 p-3.5 rounded-xl text-xs sm:text-sm border"></div>' +
+              '<div id="wf-model-' + idx + '" class="wf-model-drawer mt-3 p-3.5 rounded-xl text-xs sm:text-sm border bg-amber-50 border-amber-300 text-slate-900">' +
+                '<strong class="text-amber-900">Cambridge C1/C2 Model:</strong> <code class="font-bold text-emerald-800">' + item.model + '</code><br><span class="text-slate-700">' + item.breakdown + '</span>' +
+              '</div>' +
             '</div>'
           );
         }).join('');
@@ -1070,15 +1757,62 @@
         var tabs = document.querySelectorAll('.wf-tab-btn');
         tabs.forEach(function (btn) {
           var isSelected = btn.getAttribute('data-wf-tab') === pattern;
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
           btn.className = isSelected
             ? 'wf-tab-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white border border-slate-900 transition cursor-pointer'
             : 'wf-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:border-amber-500 transition cursor-pointer';
         });
-        var cards = document.querySelectorAll('.wf-card');
-        cards.forEach(function (card) {
-          var p = card.getAttribute('data-wf-pattern');
-          card.classList.toggle('hidden', pattern !== 'all' && p !== pattern);
+        applyWfVisibility();
+        window.gmPlaySfx('tick');
+      };
+
+      window.toggleWfIncomplete = function () {
+        incompleteOnly = !incompleteOnly;
+        var btn = document.getElementById('wf-filter-incomplete');
+        if (btn) {
+          btn.setAttribute('aria-pressed', incompleteOnly ? 'true' : 'false');
+          btn.classList.toggle('gm-filter-active', incompleteOnly);
+          btn.textContent = incompleteOnly ? 'Showing Incomplete Only' : 'Filter Incomplete';
+        }
+        applyWfVisibility();
+        window.gmPlaySfx('tick');
+      };
+
+      window.retryMissedWf = function () {
+        var firstIdx = -1;
+        WF_ITEMS.forEach(function (item, idx) {
+          if (!solvedMap[idx]) {
+            if (missedMap[idx]) {
+              delete missedMap[idx];
+              var inp = document.getElementById('wf-input-' + idx);
+              var fb = document.getElementById('wf-feedback-' + idx);
+              var hint = document.getElementById('wf-live-hint-' + idx);
+              if (inp) { inp.value = ''; inp.style.borderColor = '#cbd5e1'; }
+              if (fb) { fb.classList.add('hidden'); fb.innerHTML = ''; }
+              if (hint) hint.textContent = '';
+            }
+            if (firstIdx === -1 && (activeFilter === 'all' || item.pattern === activeFilter)) {
+              firstIdx = idx;
+            }
+          }
         });
+        if (firstIdx !== -1) {
+          incompleteOnly = true;
+          var btn = document.getElementById('wf-filter-incomplete');
+          if (btn) {
+            btn.setAttribute('aria-pressed', 'true');
+            btn.classList.add('gm-filter-active');
+            btn.textContent = 'Showing Incomplete Only';
+          }
+          applyWfVisibility();
+          var targetInp = document.getElementById('wf-input-' + firstIdx);
+          var card = document.getElementById('wf-card-' + firstIdx);
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (targetInp) targetInp.focus();
+        } else {
+          applyWfVisibility();
+        }
+        window.gmPlaySfx('tick');
       };
 
       window.liveAuditWf = function (idx) {
@@ -1104,6 +1838,8 @@
           input.style.borderColor = '#10b981';
           if (!solvedMap[idx]) {
             solvedMap[idx] = true;
+            delete missedMap[idx];
+            window.gmPlaySfx('ok');
             updateWfScore();
           }
         } else {
@@ -1130,41 +1866,54 @@
         if (item.accepted.indexOf(val) !== -1) {
           if (!solvedMap[idx]) {
             solvedMap[idx] = true;
+            delete missedMap[idx];
             updateWfScore();
           }
           input.style.borderColor = '#10b981';
           fb.className = 'mt-3 p-3.5 rounded-xl text-xs sm:text-sm border bg-emerald-50 border-emerald-200 text-emerald-950';
           fb.innerHTML = '<strong>✓ 1/1 Mark! Spot on:</strong> <code class="font-bold">' + item.model + '</code><br><span class="text-slate-700">' + item.breakdown + '</span>';
+          window.gmPlaySfx('ok');
         } else if (!val) {
           fb.className = 'mt-3 p-3.5 rounded-xl text-xs sm:text-sm border bg-amber-50 border-amber-200 text-amber-950';
           fb.innerHTML = 'Type your derived form of <strong>' + item.root + '</strong> first, or click <em>👁️ Reveal Cambridge Model</em>.';
+          window.gmPlaySfx('err');
         } else {
+          missedMap[idx] = true;
           input.style.borderColor = '#ef4444';
           fb.className = 'mt-3 p-3.5 rounded-xl text-xs sm:text-sm border bg-rose-50 border-rose-200 text-rose-950';
           fb.innerHTML = '<strong>✗ Check orthography / affixation:</strong> Expected <code class="font-bold">' + item.model + '</code>.<br><span class="text-slate-700">' + item.breakdown + '</span>';
+          window.gmPlaySfx('err');
         }
       };
 
       window.revealWfItem = function (idx) {
-        var item = WF_ITEMS[idx];
-        var input = document.getElementById('wf-input-' + idx);
-        var fb = document.getElementById('wf-feedback-' + idx);
-        if (!item || !fb) return;
-        if (input && !String(input.value || '').trim()) {
-          input.value = item.accepted[0];
-        }
-        fb.classList.remove('hidden');
-        fb.className = 'mt-3 p-3.5 rounded-xl text-xs sm:text-sm border bg-amber-50 border-amber-300 text-slate-900';
-        fb.innerHTML = '<strong class="text-amber-900">Cambridge C1/C2 Model:</strong> <code class="font-bold text-emerald-800">' + item.model + '</code><br><span class="text-slate-700">' + item.breakdown + '</span>';
+        var drawer = document.getElementById('wf-model-' + idx);
+        var btn = document.getElementById('wf-reveal-btn-' + idx);
+        if (!drawer || !btn) return;
+        var isOpen = drawer.classList.contains('open');
+        drawer.classList.toggle('open', !isOpen);
+        btn.setAttribute('aria-expanded', !isOpen ? 'true' : 'false');
+        btn.textContent = isOpen ? '👁️ Reveal Cambridge Model' : '🙈 Hide Cambridge Model';
+        window.gmPlaySfx('tick');
       };
 
       window.resetWfWorkbench = function () {
         solvedMap = {};
-        updateWfScore();
+        missedMap = {};
+        incompleteOnly = false;
+        var btn = document.getElementById('wf-filter-incomplete');
+        if (btn) {
+          btn.setAttribute('aria-pressed', 'false');
+          btn.classList.remove('gm-filter-active');
+          btn.textContent = 'Filter Incomplete';
+        }
         renderWfWorkbench();
+        updateWfScore();
+        window.gmPlaySfx('tick');
       };
 
       renderWfWorkbench();
+      updateWfScore();
     })();
   </script>
   <script src="analytics.min.js?v=14" defer></script>
@@ -1186,4 +1935,275 @@
       </div>
     </div>
   </aside>
+
+
+<script id="gm-module-companion-script">
+(function () {
+  var CFG = {"slug":"word-formation","title":"Word Formation Rules & 29 Free Drills (Part 3)","url":"https://garethenglish.com/word-formation.html","checkIds":["pos","neg","double","workbench"],"formulas":["Always Shift the Stem: The unedited prompt word is never the answer in Cambridge Part 3.","Double-Shift Check: Inspect BOTH word class (noun/verb/adj/adv) AND meaning polarity (negative prefix or plural ending).","Prefix Assimilation: im- before p/b/m (\"impractical\"), il- before l (\"illegible\"), ir- before r (\"irrelevant\"), em- before p/b (\"empower\").","Orthography Traps: Drop silent -e before vowel suffixes (\"arguing\", \"desirable\"); shift -y to -i (\"reliably\"); watch \"height\", \"width\", \"strengthen\", \"maintenance\".","Context Clues: Determiner + ___ + Noun usually requires an adjective; Preposition + ___ + Preposition usually requires a noun or gerund."]};
+  var STORE_KEY = 'gm_cambridge_modules_v1';
+  var TOTAL_MODULES = 11;
+
+  function readStore() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return { modules: {} };
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.modules && typeof parsed.modules === 'object') {
+        return parsed;
+      }
+    } catch (_) {}
+    return { modules: {} };
+  }
+
+  function writeStore(data) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    } catch (_) {}
+  }
+
+  function getModEntry(store) {
+    if (!store.modules[CFG.slug] || typeof store.modules[CFG.slug] !== 'object') {
+      store.modules[CFG.slug] = { completed: false, checks: {}, updatedAt: '' };
+    }
+    if (!store.modules[CFG.slug].checks || typeof store.modules[CFG.slug].checks !== 'object') {
+      store.modules[CFG.slug].checks = {};
+    }
+    return store.modules[CFG.slug];
+  }
+
+  function renderProgress() {
+    var store = readStore();
+    var entry = getModEntry(store);
+    var doneChecks = 0;
+    CFG.checkIds.forEach(function (id) {
+      var checked = Boolean(entry.checks[id]);
+      if (checked) doneChecks++;
+      var cb = document.querySelector('[data-gm-check="' + id + '"]');
+      var wrap = document.querySelector('[data-gm-check-wrap="' + id + '"]');
+      if (cb) cb.checked = checked;
+      if (wrap) wrap.classList.toggle('is-checked', checked);
+    });
+
+    var completedModules = Object.keys(store.modules).filter(function (k) {
+      return Boolean(store.modules[k] && store.modules[k].completed);
+    }).length;
+
+    var checkPill = document.getElementById('gm-mod-check-pill');
+    var deskPill = document.getElementById('gm-mod-desk-pill');
+    var barWrap = document.getElementById('gm-mod-bar-wrap');
+    var barFill = document.getElementById('gm-mod-bar-fill');
+    var completeBtn = document.getElementById('gm-mod-complete-btn');
+
+    if (checkPill) checkPill.textContent = doneChecks + ' / ' + CFG.checkIds.length + ' checked';
+    if (deskPill) deskPill.textContent = 'Cambridge Desk: ' + completedModules + ' / ' + TOTAL_MODULES + ' completed';
+    if (barWrap) barWrap.setAttribute('aria-valuenow', String(doneChecks));
+    if (barFill) barFill.style.width = Math.round((doneChecks / CFG.checkIds.length) * 100) + '%';
+    if (completeBtn) {
+      var isDone = Boolean(entry.completed);
+      completeBtn.setAttribute('aria-pressed', isDone ? 'true' : 'false');
+      completeBtn.classList.toggle('done-active', isDone);
+      completeBtn.textContent = isDone ? '\u2714 Module Completed' : '\u2714 Mark Module Complete';
+    }
+  }
+
+  function collectMissedItems() {
+    var lines = [];
+    var seen = {};
+    var EM_RE = new RegExp(String.fromCharCode(8212), 'g');
+    function pushUnique(str) {
+      var clean = String(str || '').replace(EM_RE, ':').replace(/\s+/g, ' ').trim();
+      if (!clean || clean.length < 4 || seen[clean]) return;
+      seen[clean] = true;
+      lines.push('- ' + clean.slice(0, 220));
+    }
+
+    // 1. Explicit data-status="missed" cards (business-english-meetings, etc.)
+    document.querySelectorAll('[data-status="missed"]').forEach(function (el) {
+      var kw = el.querySelector('.kwt-key');
+      var txt = (el.querySelector('.kwt-s1, .vocab-sentence, .mc-q') || el).textContent || '';
+      var inp = el.querySelector('input[type="text"], select');
+      var typed = inp && inp.value ? ' | Attempt: "' + inp.value.trim() + '"' : '';
+      pushUnique((kw ? '[' + kw.textContent.trim() + '] ' : '') + txt.trim() + typed);
+    });
+
+    // 2. Part 4 slides & mastery gauntlet (m0 / m1 grade-feedback)
+    document.querySelectorAll('.grade-feedback.m0, .grade-feedback.m1').forEach(function (fb) {
+      var card = fb.closest('.kwt, .mg-card, [data-inv-id], [data-trainer-id]');
+      if (!card) return;
+      var kw = card.getAttribute('data-key') || (card.querySelector('.kwt-key') ? card.querySelector('.kwt-key').textContent.trim() : '');
+      var inp = card.querySelector('input[type="text"]');
+      var typed = inp && inp.value ? ' | Attempt: "' + inp.value.trim() + '"' : '';
+      pushUnique((kw ? '[' + kw + '] ' : '') + fb.textContent.trim() + typed);
+    });
+
+    // 3. Tailwind inversion / trainer / word-formation rose/amber feedback
+    document.querySelectorAll('.inv-feedback:not(.hidden), .trainer-feedback:not(.hidden), [id^="wf-feedback-"]:not(.hidden)').forEach(function (fb) {
+      var cls = fb.className || '';
+      if (cls.indexOf('rose') === -1 && cls.indexOf('amber') === -1) return;
+      var card = fb.closest('[data-inv-id], [data-trainer-id], .wf-card');
+      if (!card) return;
+      var inp = card.querySelector('input[type="text"]');
+      var typed = inp && inp.value ? ' | Attempt: "' + inp.value.trim() + '"' : '';
+      pushUnique(fb.textContent.trim() + typed);
+    });
+
+    // 4. Open cloze / lexical precision / gapped text / writing clinics
+    document.querySelectorAll('.gap-card.is-missed, .cloze-card.is-solved-wrong, .surgery-card.is-solved-wrong, .clinic-card.answered-wrong, .gap-slot.is-wrong').forEach(function (card) {
+      var heading = card.querySelector('h3, .card-num, .gap-num, .card-meta, .case-id');
+      var body = card.querySelector('.gap-sentence, .sentence-text, .case-quote, .clinic-excerpt, p');
+      pushUnique((heading ? heading.textContent.trim() + ': ' : '') + (body ? body.textContent.trim() : card.textContent.trim()));
+    });
+
+    // 5. Psychometrics passives wrong/partial items
+    document.querySelectorAll('.kwt-card .feedback, .mc-block .feedback').forEach(function (fb) {
+      if (fb.style.display === 'none' || !fb.textContent.trim()) return;
+      if (fb.textContent.indexOf('Full 2 / 2') !== -1 || fb.style.color === 'rgb(134, 239, 172)') return;
+      var card = fb.closest('.kwt-card, .mc-block');
+      var kw = card && card.querySelector('.kwt-key') ? '[' + card.querySelector('.kwt-key').textContent.trim() + '] ' : '';
+      pushUnique(kw + fb.textContent.trim());
+    });
+
+    // 6. Gapped text boundary-bridge wrong drills
+    document.querySelectorAll('.drill-feedback.no').forEach(function (fb) {
+      if (!fb.textContent.trim()) return;
+      var card = fb.closest('.drill-card');
+      var hdr = card && card.querySelector('h3, .drill-head') ? card.querySelector('h3, .drill-head').textContent.trim() + ': ' : '';
+      pushUnique(hdr + fb.textContent.trim());
+    });
+
+    return lines.slice(0, 12);
+  }
+
+  function buildNotesText() {
+    var store = readStore();
+    var entry = getModEntry(store);
+    var doneChecks = CFG.checkIds.filter(function (id) { return Boolean(entry.checks[id]); }).length;
+    var missed = collectMissedItems();
+    var out = [
+      CFG.title.toUpperCase() + ': STUDY NOTES',
+      'Checklist Progress: ' + doneChecks + '/' + CFG.checkIds.length + (entry.completed ? ' (Module Completed)' : ''),
+      '',
+      'KEY FORMULAS & CORE RULES:'
+    ];
+    CFG.formulas.forEach(function (f) {
+      out.push('- ' + f);
+    });
+    if (missed.length) {
+      out.push('', 'MISSED OR PARTIAL ITEMS TO REVIEW:');
+      missed.forEach(function (m) { out.push(m); });
+    } else {
+      out.push('', 'MISSED ITEMS: None logged in this session yet.');
+    }
+    out.push('', 'Source: ' + CFG.url);
+    return out.join('\n').replace(new RegExp(String.fromCharCode(8212), 'g'), ':');
+  }
+
+  function copyWithFallback(text, onDone) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { onDone(true); }).catch(function () {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+        onDone(ok);
+      });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+      onDone(ok);
+    }
+  }
+
+  document.querySelectorAll('[data-gm-check]').forEach(function (cb) {
+    cb.addEventListener('change', function () {
+      var store = readStore();
+      var entry = getModEntry(store);
+      entry.checks[cb.getAttribute('data-gm-check')] = cb.checked;
+      var allChecked = CFG.checkIds.every(function (id) { return Boolean(entry.checks[id]); });
+      if (allChecked) entry.completed = true;
+      entry.updatedAt = new Date().toISOString();
+      writeStore(store);
+      renderProgress();
+    });
+  });
+
+  var completeBtn = document.getElementById('gm-mod-complete-btn');
+  if (completeBtn) {
+    completeBtn.addEventListener('click', function () {
+      var store = readStore();
+      var entry = getModEntry(store);
+      entry.completed = !entry.completed;
+      if (entry.completed) {
+        CFG.checkIds.forEach(function (id) { entry.checks[id] = true; });
+      }
+      entry.updatedAt = new Date().toISOString();
+      writeStore(store);
+      renderProgress();
+      var st = document.getElementById('gm-mod-status');
+      if (st) st.textContent = entry.completed ? 'Saved to your Cambridge Desk progress.' : 'Marked in progress.';
+    });
+  }
+
+  var resetBtn = document.getElementById('gm-mod-reset-btn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      var store = readStore();
+      store.modules[CFG.slug] = { completed: false, checks: {}, updatedAt: new Date().toISOString() };
+      writeStore(store);
+      renderProgress();
+      var st = document.getElementById('gm-mod-status');
+      if (st) st.textContent = 'Module checkmarks cleared.';
+    });
+  }
+
+  var copyBtn = document.getElementById('gm-mod-copy-btn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var notes = buildNotesText();
+      copyWithFallback(notes, function (ok) {
+        var st = document.getElementById('gm-mod-status');
+        if (ok) {
+          var prev = copyBtn.textContent;
+          copyBtn.textContent = '\u2714 Copied!';
+          if (st) st.textContent = 'Study notes copied to clipboard (plain text).';
+          setTimeout(function () { copyBtn.textContent = prev; }, 1800);
+        } else if (st) {
+          st.textContent = 'Copy blocked by browser permissions.';
+        }
+      });
+    });
+  }
+
+  // Fallback Enter-to-check on any practice text input outside forms that does not already handle Enter
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.defaultPrevented) return;
+    var el = e.target;
+    if (!el || el.tagName !== 'INPUT') return;
+    var type = (el.type || 'text').toLowerCase();
+    if (type !== 'text' && type !== 'search') return;
+    if (el.closest('form') || el.getAttribute('onkeydown')) return;
+    var card = el.closest('.kwt, .kwt-card, .mg-card, .gap-card, .wf-card, [data-inv-id], [data-trainer-id]');
+    if (!card) return;
+    var btn = card.querySelector('.check-btn:not(:disabled), [data-role="check"]:not(:disabled), button[onclick*="check"]:not(:disabled)');
+    if (btn) {
+      e.preventDefault();
+      btn.click();
+    }
+  });
+
+  renderProgress();
+})();
+</script>
 </body>

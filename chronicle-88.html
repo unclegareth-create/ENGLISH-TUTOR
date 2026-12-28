@@ -38,154 +38,1316 @@
 
   <style>
     /* ==========================================================================
-       PC-8801 presentation: strict 8-colour digital palette only.
-       #000 #00F #F00 #F0F #0F0 #0FF #FF0 #FFF
+       Chronicle '88: 1988 Editorial Detective Desk + PC-8801 CRT Monitor Frame
+       (The #pixel-canvas itself remains strictly 8-colour PC-88 digital art.)
        ========================================================================== */
     :root {
-      --k: #000000; --b: #0000ff; --r: #ff0000; --m: #ff00ff;
-      --g: #00ff00; --c: #00ffff; --y: #ffff00; --w: #ffffff;
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182133;
+      --surface-inset: #080c14;
+      --border: #2b3a57;
+      --border-strong: #4a628f;
+      --ink: #f3eee3;
+      --ink-muted: #9aa9c2;
+      --gold: #f5c542;
+      --cyan: #5eead4;
+      --blue: #60a5fa;
+      --green: #4ade80;
+      --red: #fb7185;
+      --violet: #c4b5fd;
+      --k: #070a10;
+      --b: #2b3a57;
+      --r: #fb7185;
+      --m: #c4b5fd;
+      --g: #4ade80;
+      --c: #5eead4;
+      --y: #f5c542;
+      --w: #f3eee3;
       --font: 'JetBrains Mono', ui-monospace, 'Courier New', monospace;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { background: var(--k); }
-    body { color: var(--w); font-family: var(--font); font-size: 16px; line-height: 1.6; min-height: 100vh; padding-bottom: 2.5rem; }
+    html, body { background: var(--bg); overflow-x: clip; }
+    body {
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(96, 165, 250, 0.08), transparent 58%),
+        radial-gradient(ellipse at 85% 95%, rgba(245, 197, 66, 0.05), transparent 50%);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 15.5px;
+      line-height: 1.62;
+      min-height: 100vh;
+      padding-bottom: 3rem;
+      -webkit-font-smoothing: antialiased;
+    }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
     button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-    :focus-visible { outline: 2px solid var(--y); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-    /* 1. Top bar */
-    .top-bar { max-width: 840px; margin: 0 auto; padding: .9rem 1rem .6rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
-    .brand-group { display: flex; align-items: center; gap: .8rem; }
-    .back-link { color: var(--c); text-decoration: none; border: 2px solid var(--b); padding: .15rem .6rem; }
-    .back-link:hover, .back-link:focus-visible { color: var(--k); background: var(--c); border-color: var(--c); }
-    .brand-title { color: var(--y); letter-spacing: .12em; font-size: 1.1rem; }
-    .hud { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
-    .stat { border: 2px solid var(--b); padding: 0 .5rem; }
-    .stat b { color: var(--y); font-weight: normal; }
-    .stat.low b { color: var(--r); }
-    .toggle { border: 2px solid var(--w); padding: 0 .5rem; }
-    .toggle:hover { background: var(--w); color: var(--k); }
-    .toggle[aria-pressed="true"] { color: var(--g); border-color: var(--g); }
+    /* 1. Editorial Masthead Top Bar */
+    .top-bar {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1rem 1rem .75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: .8rem;
+    }
+    .brand-group { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      color: var(--cyan);
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: .25rem .72rem;
+      font-size: .82rem;
+      background: var(--surface);
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .back-link:hover, .back-link:focus-visible { color: var(--k); background: var(--cyan); border-color: var(--cyan); }
+    .brand-stack { display: flex; flex-direction: column; gap: .08rem; }
+    .brand-eyebrow { font-size: .68rem; letter-spacing: .16em; color: var(--ink-muted); }
+    .brand-title {
+      font-family: var(--font-serif);
+      color: var(--gold);
+      letter-spacing: .06em;
+      font-size: 1.38rem;
+      line-height: 1.15;
+    }
+    .hud { display: flex; flex-wrap: wrap; gap: .42rem; align-items: center; }
+    .stat {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 5px;
+      padding: .28rem .58rem;
+      font-size: .8rem;
+      min-height: 38px;
+      color: var(--ink-muted);
+    }
+    .stat b { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat.low { border-color: var(--red); background: rgba(251, 113, 133, 0.12); }
+    .stat.low b { color: var(--red); }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 5px;
+      padding: .3rem .68rem;
+      font-size: .78rem;
+      min-height: 38px;
+      color: var(--ink);
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .toggle:hover, .toggle:focus-visible { background: var(--surface-2); border-color: var(--gold); color: var(--gold); }
+    .toggle[aria-pressed="true"] { color: var(--green); border-color: rgba(74, 222, 128, 0.65); background: rgba(74, 222, 128, 0.08); }
+    .toggle.toggle-muted { color: var(--red); border-color: rgba(251, 113, 133, 0.6); background: rgba(251, 113, 133, 0.08); }
+    .pinboard-hud-btn {
+      gap: .4rem;
+      border-color: rgba(245, 197, 66, 0.6);
+      color: var(--gold);
+      background: rgba(245, 197, 66, 0.08);
+    }
+    .pinboard-hud-btn:hover, .pinboard-hud-btn:focus-visible {
+      background: rgba(245, 197, 66, 0.18);
+      border-color: var(--gold);
+      color: #ffffff;
+    }
+    .pin-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.35rem;
+      height: 1.25rem;
+      padding: 0 .32rem;
+      border-radius: 999px;
+      background: var(--surface-inset);
+      border: 1px solid rgba(245, 197, 66, 0.55);
+      color: var(--gold);
+      font-size: .7rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
 
-    /* 2. Tape tabs */
-    .episode-nav { max-width: 840px; margin: 0 auto .6rem; padding: 0 1rem; }
-    .episode-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; }
-    .episode-tab { border: 2px solid var(--b); padding: .3rem .5rem; text-align: left; color: var(--c); font-size: .78rem; line-height: 1.32; }
-    .episode-tab[aria-selected="true"] { background: var(--b); color: var(--w); border-color: var(--w); }
-    .badge { display: block; color: var(--g); font-size: .72rem; min-height: 1.1em; }
+    /* 2. Tape Switcher Cards */
+    .episode-nav { max-width: 900px; margin: 0 auto .85rem; padding: 0 1rem; }
+    .episode-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: .48rem; }
+    .episode-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      padding: .5rem .6rem;
+      text-align: left;
+      color: var(--ink-muted);
+      font-size: .76rem;
+      line-height: 1.38;
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color .15s ease, background-color .15s ease, transform .12s ease;
+    }
+    .episode-tab:hover { border-color: var(--border-strong); background: var(--surface-2); color: var(--ink); }
+    .episode-tab[aria-selected="true"] {
+      background: linear-gradient(180deg, rgba(96, 165, 250, 0.16), var(--surface-2));
+      color: var(--ink);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(245, 197, 66, 0.3);
+    }
+    .tape-title-line { display: block; font-weight: 700; color: var(--ink); font-size: .78rem; margin-bottom: .12rem; }
+    .tape-sub-line { display: block; color: var(--ink-muted); font-size: .7rem; }
+    .badge { display: block; color: var(--green); font-size: .7rem; font-weight: 700; min-height: 1.1em; margin-top: .25rem; }
 
-    /* 3. The monitor: CG window / text window / command menu */
-    .pc88 { max-width: 840px; margin: 0 auto; padding: 0 1rem; }
-    .monitor { border: 2px solid var(--w); box-shadow: inset 0 0 0 2px var(--k), inset 0 0 0 4px var(--b); padding: 4px; }
-    .statusline { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; background: var(--b); color: var(--w); padding: 0 .6rem; font-size: .85rem; }
-    .statusline #ui-grammar-tag { color: var(--y); }
-    .cg { position: relative; border-top: 2px solid var(--w); border-bottom: 2px solid var(--w); background: var(--k); }
-    .cg canvas { display: block; width: 100%; height: auto; aspect-ratio: 640 / 400; image-rendering: crisp-edges; image-rendering: pixelated; }
-    .cg::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-      background: repeating-linear-gradient(to bottom, transparent 0, transparent 50%, rgba(0,0,0,.42) 50%, rgba(0,0,0,.42) 100%);
-      background-size: 100% calc(100% / 200); }
-    .loc { position: absolute; left: 8px; top: 8px; z-index: 1; background: var(--k); color: var(--y); border: 2px solid var(--y); padding: 0 .45rem; font-size: .8rem; }
-    .lower { display: grid; grid-template-columns: 1fr 210px; min-height: 200px; }
+    /* 3. The Chronicle Monitor: Progress Ribbon / PC-88 CG / Story Window / Choice Cards */
+    .pc88 { max-width: 900px; margin: 0 auto; padding: 0 1rem; }
+    .monitor {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+
+    /* Live Chapter & Scene Progress Ribbon */
+    .progress-ribbon {
+      background: linear-gradient(90deg, #131c2e, #18253d);
+      border-bottom: 1px solid var(--border);
+      padding: .55rem .85rem .65rem;
+    }
+    .statusline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+      color: var(--ink);
+      font-size: .8rem;
+      margin-bottom: .45rem;
+    }
+    .status-left { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+    #ui-scene-label { font-weight: 700; letter-spacing: .06em; color: var(--ink); }
+    .leads-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: .1rem .48rem;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-inset);
+      color: var(--cyan);
+    }
+    .leads-pill.leads-ready {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(74, 222, 128, 0.12);
+    }
+    .statusline #ui-grammar-tag {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: .78rem;
+      background: rgba(245, 197, 66, 0.1);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      border-radius: 4px;
+      padding: .1rem .5rem;
+    }
+    .chapter-track {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .35rem;
+    }
+    .chapter-pip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .3rem;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-inset);
+      color: var(--ink-muted);
+      font-size: .7rem;
+      letter-spacing: .05em;
+      transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .chapter-pip.is-done {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: rgba(74, 222, 128, 0.65);
+      color: var(--green);
+      font-weight: 700;
+    }
+    .chapter-pip.is-active {
+      background: rgba(245, 197, 66, 0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 700;
+      box-shadow: 0 0 10px rgba(245, 197, 66, 0.22);
+    }
+
+    /* Recessed PC-88 CG Screen */
+    .cg {
+      position: relative;
+      border-bottom: 1px solid var(--border);
+      background: #000000;
+    }
+    .cg canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 640 / 400;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+    }
+    .cg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(to bottom, transparent 0, transparent 50%, rgba(0, 0, 0, .34) 50%, rgba(0, 0, 0, .34) 100%);
+      background-size: 100% calc(100% / 200);
+    }
+    .loc {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      z-index: 1;
+      background: rgba(8, 12, 20, 0.92);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      padding: .15rem .55rem;
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .05em;
+    }
+
+    .lower { display: grid; grid-template-columns: 1fr 240px; min-height: 220px; background: var(--surface-inset); }
     .lower.wide { grid-template-columns: 1fr; }
-    .textwin { position: relative; padding: .55rem .8rem 1.5rem; border-right: 2px solid var(--w); cursor: pointer; min-height: 180px; }
-    .lower.wide .textwin { border-right: 0; border-bottom: 2px solid var(--w); min-height: 0; }
-    .speaker { color: var(--c); }
+
+    .textwin {
+      position: relative;
+      padding: .9rem 1.05rem 1.85rem;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      min-height: 195px;
+    }
+    .lower.wide .textwin { border-right: 0; border-bottom: 1px solid var(--border); min-height: 0; }
+    .scene-fade { animation: sceneReveal .24s ease; }
+    @keyframes sceneReveal {
+      from { opacity: 0.35; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .speaker {
+      color: var(--cyan);
+      font-size: .84rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      margin-bottom: .3rem;
+    }
     .speaker:not(:empty)::before { content: '『'; }
     .speaker:not(:empty)::after { content: '』'; }
-    .txt { min-height: 3.2em; }
-    .hl { color: var(--y); }
-    em { color: var(--c); font-style: normal; }
-    code { color: var(--g); font-family: inherit; }
-    .cursor { position: absolute; right: .8rem; bottom: .25rem; color: var(--y); animation: blink 1s steps(1) infinite; }
+    .txt {
+      min-height: 3.4em;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1.02rem;
+      line-height: 1.68;
+    }
+    .hl { color: var(--gold); font-weight: 700; }
+    em { color: var(--cyan); font-style: italic; }
+    code { color: var(--green); font-family: var(--font); font-size: .92em; }
+    .cursor { position: absolute; right: .95rem; bottom: .45rem; color: var(--gold); animation: blink 1s steps(1) infinite; }
+    .textwin[data-typing="true"]::after {
+      content: 'SPACE / CLICK ▸';
+      position: absolute;
+      right: .9rem;
+      bottom: .42rem;
+      font-family: var(--font);
+      font-size: .68rem;
+      letter-spacing: .06em;
+      color: var(--ink-muted);
+      opacity: .78;
+      pointer-events: none;
+    }
     @keyframes blink { 50% { opacity: 0; } }
-    .result { margin-top: .6rem; border-top: 2px dashed var(--b); padding-top: .45rem; }
-    #ui-result-header { font-size: 1.05rem; }
-    #ui-result-header.ok { color: var(--g); }
-    #ui-result-header.bad { color: var(--r); }
-    #ui-result-explanation { color: var(--w); }
-    .dice { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; flex-wrap: wrap; }
-    .die { width: 2.2rem; height: 2.2rem; border: 2px solid var(--w); display: inline-flex; align-items: center; justify-content: center; color: var(--y); font-size: 1.25rem; }
-    .cmdwin { padding: .45rem .35rem; }
-    .cmd-title { color: var(--m); padding: 0 .4rem .3rem; font-size: .9rem; }
-    .menu { display: flex; flex-direction: column; gap: 2px; }
-    .cmd { display: flex; gap: .45rem; text-align: left; padding: .2rem .4rem .2rem 1.45rem; position: relative; color: var(--w); line-height: 1.45; }
-    .cmd::before { content: '▶'; position: absolute; left: .3rem; color: var(--y); visibility: hidden; }
-    .cmd:hover, .cmd:focus-visible { background: var(--b); outline: none; }
-    .cmd:hover::before, .cmd:focus-visible::before { visibility: visible; }
-    .cmd .k { color: var(--y); min-width: 1.2em; }
-    .cmd.accent { color: var(--y); }
-    .cmd:disabled { color: var(--m); cursor: not-allowed; text-decoration: line-through; }
 
-    /* Evidence notebook */
-    .notebook { margin-top: .8rem; border: 2px solid var(--b); padding: .55rem .8rem; }
-    .notebook h2 { font-size: .95rem; color: var(--m); font-weight: normal; }
-    #ui-notes li { list-style: none; padding-left: 1.2em; position: relative; }
-    #ui-notes li::before { content: '◆'; position: absolute; left: 0; color: var(--c); font-size: .7em; top: .4em; }
-    #ui-notes .empty { color: var(--c); }
+    .result {
+      margin-top: .85rem;
+      border-top: 1px dashed var(--border-strong);
+      padding-top: .7rem;
+      font-family: var(--font-sans);
+    }
+    #ui-result-header { font-family: var(--font); font-size: .98rem; font-weight: 700; margin-bottom: .35rem; }
+    #ui-result-header.ok { color: var(--green); }
+    #ui-result-header.bad { color: var(--red); }
+    #ui-result-explanation { color: var(--ink); font-size: .95rem; line-height: 1.62; }
+    .dice { display: flex; align-items: center; gap: .6rem; margin-top: .65rem; flex-wrap: wrap; }
+    .die {
+      width: 2.4rem;
+      height: 2.4rem;
+      border: 2px solid var(--gold);
+      border-radius: 5px;
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-family: var(--font);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    /* Tactile Command & Choice Cards */
+    .cmdwin { padding: .65rem .65rem; background: var(--surface); }
+    .cmd-title {
+      color: var(--violet);
+      padding: .1rem .4rem .45rem;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+    .menu { display: flex; flex-direction: column; gap: .42rem; }
+    .cmd {
+      display: flex;
+      align-items: flex-start;
+      gap: .6rem;
+      text-align: left;
+      padding: .62rem .75rem;
+      position: relative;
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border-strong);
+      border-radius: 6px;
+      line-height: 1.48;
+      min-height: 46px;
+      font-family: var(--font-sans);
+      font-size: .93rem;
+      transition: background-color .14s ease, border-color .14s ease, transform .09s ease, box-shadow .14s ease;
+    }
+    .lower:not(.wide) .cmd {
+      font-family: var(--font);
+      font-size: .82rem;
+      align-items: center;
+      padding: .55rem .7rem;
+    }
+    .cmd:hover:not(:disabled), .cmd:focus-visible:not(:disabled) {
+      background: rgba(96, 165, 250, 0.14);
+      border-color: var(--gold);
+      border-left-color: var(--gold);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      outline: none;
+    }
+    .cmd:active:not(:disabled) { transform: translateY(1px); }
+    .cmd .k {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      min-width: 2rem;
+      padding: .1rem .38rem;
+      border-radius: 4px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-strong);
+      color: var(--gold);
+      font-family: var(--font);
+      font-size: .78rem;
+      font-weight: 700;
+      margin-top: .08rem;
+    }
+    .cmd:hover:not(:disabled) .k,
+    .cmd:focus-visible:not(:disabled) .k {
+      background: var(--gold);
+      color: var(--k);
+      border-color: var(--gold);
+    }
+    .cmd.accent {
+      border-color: rgba(245, 197, 66, 0.7);
+      border-left-color: var(--gold);
+      background: rgba(245, 197, 66, 0.1);
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .cmd:disabled {
+      color: var(--ink-muted);
+      opacity: .55;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    /* C1 Phrasing & Register Notes Drawer */
+    .register-drawer {
+      margin-top: .85rem;
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      border-radius: 8px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .register-drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .6rem;
+      flex-wrap: wrap;
+      padding: .65rem .9rem;
+      background: rgba(94, 234, 212, 0.08);
+      border-bottom: 1px solid rgba(94, 234, 212, 0.22);
+    }
+    .register-drawer-title {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      flex-wrap: wrap;
+    }
+    .register-drawer-title h2 {
+      font-size: .88rem;
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: .06em;
+    }
+    .register-badge {
+      font-size: .7rem;
+      padding: .1rem .45rem;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 197, 66, 0.55);
+      color: var(--gold);
+      background: rgba(245, 197, 66, 0.1);
+    }
+    .register-drawer-body {
+      padding: .85rem .95rem;
+      font-family: var(--font-sans);
+      display: grid;
+      gap: .7rem;
+    }
+    .register-drawer-body[hidden] { display: none; }
+    .register-why {
+      color: var(--ink);
+      font-size: .92rem;
+      line-height: 1.6;
+    }
+    .register-contrast-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: .65rem;
+    }
+    .register-box {
+      border-radius: 6px;
+      padding: .62rem .75rem;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      font-size: .88rem;
+      line-height: 1.52;
+    }
+    .register-box.is-flat { border-left: 3px solid var(--red); }
+    .register-box.is-elevated { border-left: 3px solid var(--green); }
+    .register-box-label {
+      display: block;
+      font-family: var(--font);
+      font-size: .7rem;
+      letter-spacing: .07em;
+      margin-bottom: .25rem;
+      font-weight: 700;
+    }
+    .register-box.is-flat .register-box-label { color: var(--red); }
+    .register-box.is-elevated .register-box-label { color: var(--green); }
+    .register-post-note {
+      padding: .62rem .78rem;
+      border-radius: 6px;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      background: rgba(74, 222, 128, 0.08);
+      color: var(--ink);
+      font-size: .88rem;
+      line-height: 1.56;
+    }
+    .register-post-note strong { color: var(--green); font-family: var(--font); font-size: .74rem; display: block; margin-bottom: .2rem; letter-spacing: .06em; }
+
+    /* Evidence Notebook */
+    .notebook {
+      margin-top: .85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: .75rem .95rem;
+    }
+    .notebook-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin-bottom: .45rem;
+    }
+    .notebook h2 { font-size: .88rem; color: var(--violet); font-weight: 700; letter-spacing: .06em; }
+    .notebook-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+    #ui-notes { font-family: var(--font-sans); font-size: .92rem; display: grid; gap: .3rem; }
+    #ui-notes li { list-style: none; padding-left: 1.25em; position: relative; color: var(--ink); }
+    #ui-notes li::before { content: '◆'; position: absolute; left: 0; color: var(--cyan); font-size: .72em; top: .36em; }
+    #ui-notes .empty { color: var(--ink-muted); padding-left: 0; }
     #ui-notes .empty::before { content: none; }
-    .keys { color: var(--c); font-size: .8rem; margin-top: .5rem; }
+    .keys { color: var(--ink-muted); font-size: .76rem; margin-top: .6rem; padding-top: .5rem; border-top: 1px solid rgba(43, 58, 87, 0.65); }
 
     /* Case Dossier / Grammar Codex */
-    .codex { margin-top: .8rem; border: 2px solid var(--y); box-shadow: inset 0 0 0 2px var(--k), inset 0 0 0 4px var(--b); padding: .7rem .85rem; background: var(--k); }
+    .codex {
+      margin-top: .85rem;
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: .85rem .95rem;
+      background: var(--surface);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
     .codex[hidden] { display: none; }
-    .codex-top { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; border-bottom: 2px solid var(--b); padding-bottom: .45rem; margin-bottom: .6rem; }
-    .codex-top h2 { font-size: 1rem; color: var(--y); font-weight: normal; letter-spacing: .06em; }
-    .codex-filters { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .65rem; }
-    .codex-filter { border: 2px solid var(--b); padding: .1rem .55rem; color: var(--c); font-size: .8rem; }
-    .codex-filter:hover, .codex-filter:focus-visible { background: var(--b); color: var(--w); }
-    .codex-filter[aria-pressed="true"] { background: var(--b); color: var(--y); border-color: var(--y); }
-    .codex-grid { display: grid; grid-template-columns: 1fr; gap: .65rem; }
-    .codex-card { border: 2px solid var(--b); padding: .55rem .7rem; background: var(--k); }
-    .codex-card.unlocked { border-color: var(--g); }
-    .codex-card-head { display: flex; justify-content: space-between; align-items: center; gap: .4rem; flex-wrap: wrap; margin-bottom: .35rem; }
-    .codex-tag { color: var(--y); font-size: .92rem; }
-    .codex-status { font-size: .75rem; padding: 0 .4rem; border: 2px solid var(--c); color: var(--c); }
-    .codex-card.unlocked .codex-status { border-color: var(--g); color: var(--g); }
-    .codex-formula { border: 2px dashed var(--m); padding: .25rem .5rem; margin: .35rem 0; color: var(--g); font-size: .85rem; }
-    .codex-rule { color: var(--w); font-size: .88rem; margin-bottom: .45rem; }
-    .codex-workout { border-top: 2px dotted var(--b); padding-top: .4rem; margin-top: .35rem; font-size: .86rem; }
-    .codex-prompt { color: var(--c); margin-bottom: .35rem; }
-    .codex-reveal-btn { border: 2px solid var(--y); color: var(--y); padding: .1rem .55rem; font-size: .8rem; }
-    .codex-reveal-btn:hover, .codex-reveal-btn:focus-visible { background: var(--y); color: var(--k); }
-    .codex-model { margin-top: .4rem; border-left: 4px solid var(--g); padding: .25rem .55rem; color: var(--w); }
+    .codex-top { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: .55rem; margin-bottom: .7rem; }
+    .codex-top h2 { font-size: .95rem; color: var(--gold); font-weight: 700; letter-spacing: .06em; }
+    .codex-filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
+    .codex-filter {
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: .3rem .65rem;
+      color: var(--cyan);
+      background: var(--surface-inset);
+      font-size: .76rem;
+      min-height: 40px;
+    }
+    .codex-filter:hover, .codex-filter:focus-visible { background: var(--surface-2); color: var(--ink); border-color: var(--gold); }
+    .codex-filter[aria-pressed="true"] { background: rgba(245, 197, 66, 0.16); color: var(--gold); border-color: var(--gold); font-weight: 700; }
+    .codex-grid { display: grid; grid-template-columns: 1fr; gap: .7rem; }
+    .codex-card { border: 1px solid var(--border); border-radius: 6px; padding: .7rem .85rem; background: var(--surface-inset); }
+    .codex-card.unlocked { border-color: rgba(74, 222, 128, 0.65); }
+    .codex-card-head { display: flex; justify-content: space-between; align-items: center; gap: .4rem; flex-wrap: wrap; margin-bottom: .4rem; }
+    .codex-tag { color: var(--gold); font-size: .88rem; }
+    .codex-status { font-size: .72rem; padding: .1rem .45rem; border-radius: 4px; border: 1px solid var(--cyan); color: var(--cyan); }
+    .codex-card.unlocked .codex-status { border-color: var(--green); color: var(--green); }
+    .codex-formula { border: 1px dashed rgba(196, 181, 253, 0.6); border-radius: 4px; padding: .35rem .55rem; margin: .4rem 0; color: var(--green); font-size: .82rem; background: rgba(196, 181, 253, 0.05); }
+    .codex-rule { color: var(--ink); font-family: var(--font-sans); font-size: .9rem; margin-bottom: .5rem; }
+    .codex-workout { border-top: 1px dotted var(--border-strong); padding-top: .5rem; margin-top: .4rem; font-family: var(--font-sans); font-size: .88rem; }
+    .codex-prompt { color: var(--cyan); margin-bottom: .45rem; }
+    .codex-reveal-btn {
+      border: 1px solid var(--gold);
+      border-radius: 5px;
+      color: var(--gold);
+      background: rgba(245, 197, 66, 0.08);
+      padding: .3rem .72rem;
+      font-family: var(--font);
+      font-size: .78rem;
+      min-height: 40px;
+    }
+    .codex-reveal-btn:hover, .codex-reveal-btn:focus-visible { background: var(--gold); color: var(--k); }
+    .codex-model { margin-top: .5rem; border-left: 3px solid var(--green); padding: .35rem .65rem; color: var(--ink); background: rgba(74, 222, 128, 0.06); border-radius: 0 4px 4px 0; }
     .codex-model[hidden] { display: none; }
+
+    /* Belfast Desk Coaching Card */
+    .coaching-card {
+      margin-top: .85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .85rem 1rem;
+      background: var(--surface);
+      font-family: var(--font-sans);
+    }
+    .coaching-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .4rem; margin-bottom: .45rem; }
+    .coaching-head h2 { font-family: var(--font); font-size: .88rem; color: var(--gold); font-weight: 700; margin: 0; }
+    .coaching-sub { font-size: .78rem; color: var(--cyan); }
+    .coaching-copy { font-size: .88rem; color: var(--ink-muted); margin-bottom: .75rem; }
+    .coaching-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .65rem; }
+    .coaching-opt { border: 1px solid var(--border-strong); border-radius: 6px; padding: .7rem .8rem; background: var(--surface-inset); }
+    .coaching-opt.is-cyan { border-color: rgba(94, 234, 212, 0.55); }
+    .coaching-opt.is-gold { border-color: rgba(245, 197, 66, 0.65); }
+    .coaching-eyebrow { font-family: var(--font); font-size: .74rem; margin-bottom: .25rem; font-weight: 700; }
+    .coaching-opt.is-cyan .coaching-eyebrow { color: var(--cyan); }
+    .coaching-opt.is-gold .coaching-eyebrow { color: var(--gold); }
+    .coaching-desc { font-size: .88rem; color: var(--ink); margin-bottom: .55rem; }
+    .coaching-cta {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      border-radius: 5px;
+      text-decoration: none;
+      padding: .35rem .8rem;
+      font-family: var(--font);
+      font-size: .8rem;
+      font-weight: 700;
+    }
+    .coaching-cta.cta-cyan { border: 1px solid var(--cyan); color: var(--cyan); }
+    .coaching-cta.cta-cyan:hover { background: var(--cyan); color: var(--k); }
+    .coaching-cta.cta-gold { background: var(--gold); color: var(--k); border: 1px solid var(--gold); }
+    .coaching-cta.cta-gold:hover { filter: brightness(1.08); }
 
     .shake { animation: shake .3s steps(2); }
     @keyframes shake { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
     /* 4. Rewind (parry) modal */
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
+    .modal { position: fixed; inset: 0; background: rgba(5, 8, 14, 0.9); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
     .modal[hidden] { display: none; }
-    .parry { background: var(--k); border: 2px solid var(--w); box-shadow: inset 0 0 0 2px var(--k), inset 0 0 0 4px var(--b); padding: 1rem 1.1rem; max-width: 580px; width: 100%; }
-    .parry h2 { color: var(--y); font-weight: normal; font-size: 1.05rem; }
-    .parry p { color: var(--c); font-size: .9rem; }
-    .p-orig { color: var(--w); margin: .5rem 0 .2rem; }
-    .p-key { display: inline-block; border: 2px solid var(--m); color: var(--m); padding: 0 .5rem; }
-    .slot { min-height: 2.4rem; border: 2px dashed var(--y); padding: .15rem; margin: .4rem 0; display: flex; flex-wrap: wrap; align-items: center; }
-    .bank { display: flex; flex-wrap: wrap; margin: .3rem 0 .6rem; }
-    .tile { border: 2px solid var(--c); padding: 0 .55rem; margin: .15rem; color: var(--w); }
-    .tile:hover, .tile:focus-visible { background: var(--b); }
-    .tile:disabled { border-color: var(--b); color: var(--b); cursor: default; }
-    .p-status { min-height: 1.6em; margin-bottom: .5rem; }
-    .p-status.ok { color: var(--g); }
-    .p-status.bad { color: var(--r); }
-    .p-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .parry {
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      padding: 1.15rem 1.2rem;
+      max-width: 600px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .parry h2 { color: var(--gold); font-weight: 700; font-size: 1rem; margin-bottom: .25rem; }
+    .parry p { color: var(--ink-muted); font-family: var(--font-sans); font-size: .9rem; }
+    .p-orig { color: var(--ink); font-family: var(--font-sans); margin: .6rem 0 .35rem; font-size: .96rem; }
+    .p-key { display: inline-block; border: 1px solid var(--violet); background: rgba(196, 181, 253, 0.12); color: var(--violet); border-radius: 4px; padding: .12rem .6rem; font-weight: 700; }
+    .slot { min-height: 3rem; border: 1px dashed var(--gold); border-radius: 6px; background: var(--surface-inset); padding: .35rem; margin: .5rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+    .bank { display: flex; flex-wrap: wrap; gap: .38rem; margin: .45rem 0 .7rem; }
+    .tile {
+      border: 1px solid var(--cyan);
+      background: var(--surface-2);
+      border-radius: 5px;
+      padding: .38rem .72rem;
+      min-height: 44px;
+      color: var(--ink);
+      font-size: .88rem;
+    }
+    .tile:hover:not(:disabled), .tile:focus-visible:not(:disabled) { background: rgba(94, 234, 212, 0.18); border-color: var(--gold); }
+    .tile:disabled { border-color: var(--border); color: var(--ink-muted); opacity: .4; cursor: default; }
+    .p-status { min-height: 1.6em; margin-bottom: .55rem; font-family: var(--font-sans); font-size: .9rem; }
+    .p-status.ok { color: var(--green); }
+    .p-status.bad { color: var(--red); }
+    .p-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
 
-    #selftest { white-space: pre-wrap; max-width: 840px; margin: 1rem auto; padding: .8rem; border: 2px solid var(--g); color: var(--g); font-family: ui-monospace, monospace; font-size: .8rem; }
-    #selftest[data-pass="false"] { border-color: var(--r); color: var(--r); }
+    /* 5. Interactive Evidence Pinboard & Collected C1 Phrases Drawer */
+    .pinboard-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 8, 14, 0.86);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: flex-end;
+      align-items: stretch;
+      padding: 0;
+    }
+    .pinboard-modal[hidden] { display: none; }
+    .pinboard-drawer {
+      width: 100%;
+      max-width: 680px;
+      height: 100%;
+      max-height: 100vh;
+      background: var(--surface);
+      border-left: 2px solid var(--gold);
+      box-shadow: -18px 0 48px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pinboard-head {
+      padding: .9rem 1.05rem .8rem;
+      background: linear-gradient(90deg, #131c2e, #1a2640);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+      flex: 0 0 auto;
+    }
+    .pinboard-head-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: .6rem;
+      flex-wrap: wrap;
+    }
+    .pinboard-kicker {
+      display: block;
+      font-size: .68rem;
+      letter-spacing: .12em;
+      color: var(--cyan);
+      margin-bottom: .15rem;
+    }
+    .pinboard-head h2 {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      color: var(--gold);
+      line-height: 1.2;
+      margin: 0;
+    }
+    .pinboard-summary {
+      font-size: .76rem;
+      color: var(--ink-muted);
+      margin-top: .2rem;
+    }
+    .pinboard-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .45rem;
+    }
+    .pinboard-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .38rem;
+    }
+    .pinboard-tab {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-inset);
+      color: var(--ink-muted);
+      border-radius: 5px;
+      padding: .34rem .68rem;
+      font-size: .75rem;
+      min-height: 38px;
+    }
+    .pinboard-tab:hover, .pinboard-tab:focus-visible {
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+    .pinboard-tab[aria-selected="true"] {
+      background: rgba(245, 197, 66, 0.16);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .pinboard-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      align-items: center;
+    }
+    .pinboard-copy-cta {
+      border: 1px solid var(--gold);
+      background: rgba(245, 197, 66, 0.14);
+      color: var(--gold);
+      border-radius: 5px;
+      padding: .36rem .78rem;
+      font-size: .76rem;
+      font-weight: 700;
+      min-height: 38px;
+    }
+    .pinboard-copy-cta:hover, .pinboard-copy-cta:focus-visible {
+      background: var(--gold);
+      color: var(--k);
+    }
+    .pinboard-copy-cta.is-copied {
+      border-color: var(--green);
+      background: rgba(74, 222, 128, 0.18);
+      color: var(--green);
+    }
+    .pinboard-recall-cta {
+      border: 1px solid var(--cyan);
+      background: rgba(94, 234, 212, 0.14);
+      color: var(--cyan);
+      border-radius: 5px;
+      padding: .36rem .78rem;
+      font-size: .76rem;
+      font-weight: 700;
+      min-height: 38px;
+    }
+    .pinboard-recall-cta:hover, .pinboard-recall-cta:focus-visible {
+      background: var(--cyan);
+      color: var(--k);
+    }
+    .pinboard-speed-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .4rem .6rem;
+      padding-top: .35rem;
+      border-top: 1px dashed rgba(43, 58, 87, 0.75);
+    }
+    .pinboard-speed-label {
+      font-size: .7rem;
+      letter-spacing: .07em;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+    .pinboard-speed-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: .3rem;
+    }
+    .pin-speed-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-inset);
+      color: var(--ink-muted);
+      border-radius: 5px;
+      padding: .24rem .58rem;
+      font-size: .71rem;
+      font-weight: 700;
+      min-height: 32px;
+      transition: border-color .14s ease, color .14s ease, background-color .14s ease;
+    }
+    .pin-speed-btn:hover, .pin-speed-btn:focus-visible {
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+    .pin-speed-btn[aria-pressed="true"] {
+      border-color: var(--cyan);
+      background: rgba(94, 234, 212, 0.16);
+      color: var(--cyan);
+    }
+    .pinboard-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: .9rem 1.05rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+    }
+    .pinboard-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+    }
+    .pin-filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-inset);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: .22rem .6rem;
+      font-size: .72rem;
+      min-height: 32px;
+    }
+    .pin-filter-btn[aria-pressed="true"] {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(94, 234, 212, 0.12);
+      font-weight: 700;
+    }
+    .pinboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: .65rem;
+    }
+    .pin-card {
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--gold);
+      border-radius: 6px;
+      padding: .7rem .85rem;
+      background: var(--surface-inset);
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+    }
+    .pin-card.is-phrase {
+      border-left-color: var(--cyan);
+    }
+    .pin-card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .35rem;
+      font-size: .7rem;
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .pin-card-tag {
+      padding: .08rem .42rem;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      color: var(--gold);
+      background: rgba(245, 197, 66, 0.08);
+    }
+    .pin-card-text {
+      font-family: var(--font-sans);
+      font-size: .92rem;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .pin-phrase-pair {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: .45rem;
+      margin-top: .2rem;
+    }
+    .pin-phrase-row {
+      padding: .48rem .65rem;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-sans);
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+    .pin-phrase-row.is-flat { border-left: 3px solid var(--red); color: var(--ink-muted); }
+    .pin-phrase-row.is-up { border-left: 3px solid var(--green); color: var(--ink); }
+    .pin-phrase-label {
+      display: block;
+      font-family: var(--font);
+      font-size: .66rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      margin-bottom: .18rem;
+    }
+    .pin-phrase-row.is-flat .pin-phrase-label { color: var(--red); }
+    .pin-phrase-row.is-up .pin-phrase-label { color: var(--green); }
+    .pin-empty {
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px;
+      padding: 1rem;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: .9rem;
+      line-height: 1.55;
+      background: var(--surface-inset);
+    }
 
+    /* Chapter Select & Replay Strip inside Pinboard */
+    .chapter-replay-strip {
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(24, 33, 51, 0.92), var(--surface-inset));
+      padding: .72rem .82rem;
+      display: flex;
+      flex-direction: column;
+      gap: .55rem;
+    }
+    .chapter-replay-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .35rem .6rem;
+    }
+    .chapter-replay-title {
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      color: var(--gold);
+    }
+    .chapter-replay-meta {
+      font-size: .68rem;
+      color: var(--cyan);
+      padding: .1rem .48rem;
+      border-radius: 999px;
+      border: 1px solid rgba(94, 234, 212, 0.4);
+      background: rgba(94, 234, 212, 0.08);
+    }
+    .chapter-replay-sub {
+      font-family: var(--font-sans);
+      font-size: .8rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+    .chapter-tape-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .32rem;
+    }
+    .chapter-tape-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      border-radius: 5px;
+      padding: .24rem .55rem;
+      font-size: .71rem;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      transition: border-color .14s ease, color .14s ease, background-color .14s ease;
+    }
+    .chapter-tape-btn:hover, .chapter-tape-btn:focus-visible {
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+    .chapter-tape-btn[aria-pressed="true"] {
+      border-color: var(--gold);
+      background: rgba(245, 197, 66, 0.16);
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .chapter-tape-ratio {
+      font-size: .66rem;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+    .chapter-replay-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .45rem;
+    }
+    .chapter-jump-btn {
+      text-align: left;
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--cyan);
+      border-radius: 6px;
+      background: var(--surface);
+      padding: .5rem .62rem;
+      display: flex;
+      flex-direction: column;
+      gap: .2rem;
+      min-height: 64px;
+      transition: border-color .14s ease, background-color .14s ease, transform .1s ease;
+    }
+    .chapter-jump-btn:hover, .chapter-jump-btn:focus-visible {
+      border-color: var(--gold);
+      border-left-color: var(--gold);
+      background: var(--surface-2);
+    }
+    .chapter-jump-btn:active { transform: translateY(1px); }
+    .chapter-jump-btn.is-collected {
+      border-left-color: var(--green);
+      background: rgba(74, 222, 128, 0.06);
+    }
+    .chapter-jump-btn.is-current {
+      border-color: var(--gold);
+      border-left-color: var(--gold);
+      background: rgba(245, 197, 66, 0.11);
+      box-shadow: 0 0 0 1px rgba(245, 197, 66, 0.25);
+    }
+    .chapter-jump-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .3rem;
+      font-size: .68rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .chapter-jump-status {
+      font-size: .64rem;
+      padding: .06rem .38rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      color: var(--cyan);
+      background: var(--surface-inset);
+      white-space: nowrap;
+    }
+    .chapter-jump-btn.is-collected .chapter-jump-status {
+      border-color: rgba(74, 222, 128, 0.6);
+      color: var(--green);
+    }
+    .chapter-jump-btn.is-current .chapter-jump-status {
+      border-color: rgba(245, 197, 66, 0.7);
+      color: var(--gold);
+    }
+    .chapter-jump-loc {
+      font-family: var(--font-sans);
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .chapter-jump-tag {
+      font-family: var(--font-sans);
+      font-size: .73rem;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    /* Quick-Recall Mini-Check inside Pinboard */
+    .recall-card {
+      border: 1px solid rgba(94, 234, 212, 0.55);
+      border-radius: 8px;
+      background: var(--surface-inset);
+      padding: .9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+    }
+    .recall-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .4rem;
+      font-size: .74rem;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .recall-deck-note {
+      font-family: var(--font-sans);
+      font-size: .82rem;
+      color: var(--ink-muted);
+      background: rgba(245, 197, 66, 0.07);
+      border: 1px solid rgba(245, 197, 66, 0.28);
+      border-radius: 5px;
+      padding: .42rem .65rem;
+    }
+    .recall-context {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      align-items: center;
+    }
+    .recall-cue-pill {
+      font-size: .7rem;
+      padding: .15rem .5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 197, 66, 0.55);
+      color: var(--gold);
+      background: rgba(245, 197, 66, 0.1);
+      font-weight: 700;
+    }
+    .recall-tag-pill {
+      font-size: .7rem;
+      padding: .15rem .5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(196, 181, 253, 0.55);
+      color: var(--violet);
+      background: rgba(196, 181, 253, 0.1);
+      font-weight: 700;
+    }
+    .recall-flat-box {
+      border-radius: 6px;
+      padding: .7rem .82rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--red);
+      font-family: var(--font-sans);
+      font-size: .95rem;
+      line-height: 1.56;
+      color: var(--ink);
+    }
+    .recall-redacted {
+      border-radius: 6px;
+      padding: .75rem .85rem;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(43, 58, 87, 0.26),
+        rgba(43, 58, 87, 0.26) 8px,
+        rgba(18, 24, 38, 0.55) 8px,
+        rgba(18, 24, 38, 0.55) 16px
+      );
+      border: 1px dashed var(--gold);
+      color: var(--gold);
+      font-size: .82rem;
+      line-height: 1.5;
+    }
+    .recall-revealed {
+      border-radius: 6px;
+      padding: .75rem .85rem;
+      background: rgba(74, 222, 128, 0.08);
+      border: 1px solid rgba(74, 222, 128, 0.65);
+      border-left: 4px solid var(--green);
+      font-family: var(--font-sans);
+      display: flex;
+      flex-direction: column;
+      gap: .45rem;
+    }
+    .recall-revealed-phrase {
+      font-size: .98rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.55;
+    }
+    .recall-revealed-why {
+      font-size: .84rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+    .recall-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .45rem;
+      align-items: center;
+    }
+    .recall-btn-primary {
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: var(--k);
+      border-radius: 5px;
+      padding: .42rem .85rem;
+      font-size: .8rem;
+      font-weight: 700;
+      min-height: 42px;
+    }
+    .recall-btn-primary:hover, .recall-btn-primary:focus-visible { filter: brightness(1.08); }
+    .recall-btn-ok {
+      border: 1px solid var(--green);
+      background: rgba(74, 222, 128, 0.14);
+      color: var(--green);
+      border-radius: 5px;
+      padding: .42rem .8rem;
+      font-size: .8rem;
+      font-weight: 700;
+      min-height: 42px;
+    }
+    .recall-btn-ok:hover, .recall-btn-ok:focus-visible { background: var(--green); color: var(--k); }
+    .recall-btn-review {
+      border: 1px solid var(--violet);
+      background: rgba(196, 181, 253, 0.12);
+      color: var(--violet);
+      border-radius: 5px;
+      padding: .42rem .8rem;
+      font-size: .8rem;
+      font-weight: 700;
+      min-height: 42px;
+    }
+    .recall-btn-review:hover, .recall-btn-review:focus-visible { background: var(--violet); color: var(--k); }
+
+    #selftest { white-space: pre-wrap; max-width: 900px; margin: 1rem auto; padding: .8rem; border: 2px solid var(--green); color: var(--green); font-family: ui-monospace, monospace; font-size: .8rem; }
+    #selftest[data-pass="false"] { border-color: var(--red); color: var(--red); }
+
+    @media (min-width: 1100px) {
+      .top-bar {
+        padding: .75rem 1rem .65rem;
+        gap: .5rem;
+      }
+      .hud {
+        width: 100%;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: .3rem;
+      }
+      .stat {
+        padding: .24rem .42rem;
+        font-size: .73rem;
+        min-height: 34px;
+        white-space: nowrap;
+      }
+      .toggle {
+        padding: .24rem .48rem;
+        font-size: .72rem;
+        min-height: 34px;
+        white-space: nowrap;
+      }
+      .pinboard-hud-btn {
+        gap: .28rem;
+      }
+    }
     @media (max-width: 780px) {
       .episode-tabs { grid-template-columns: repeat(2, 1fr); }
+      .register-contrast-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .lower { grid-template-columns: 1fr; }
-      .textwin { border-right: 0; border-bottom: 2px solid var(--w); }
+      .top-bar { padding: .75rem .75rem .65rem; gap: .55rem; }
+      .brand-group { width: 100%; justify-content: space-between; }
+      .hud { width: 100%; gap: .38rem; }
+      .toggle, .back-link, .codex-filter, .codex-reveal-btn, .pinboard-tab, .pinboard-copy-cta, .pinboard-recall-cta, .pin-filter-btn, .chapter-tape-btn, .pin-speed-btn, .recall-btn-primary, .recall-btn-ok, .recall-btn-review { min-height: 44px; }
+      .stat { min-height: 40px; }
+      .episode-nav, .pc88 { padding: 0 .75rem; }
       .episode-tabs { grid-template-columns: 1fr; }
-      .menu { flex-direction: row; flex-wrap: wrap; }
-      .lower.wide .menu { flex-direction: column; }
+      .episode-tab { min-height: 48px; }
+      .lower { grid-template-columns: 1fr; }
+      .textwin { border-right: 0; border-bottom: 1px solid var(--border); padding: .75rem .85rem 1.6rem; }
+      .cmdwin { padding: .6rem; }
+      .menu { flex-direction: column; }
+      .cmd { width: 100%; min-height: 48px; }
+      .chapter-track { gap: .25rem; }
+      .chapter-pip { font-size: .64rem; }
+      .keys { display: none; }
+      .pinboard-drawer { max-width: 100%; border-left: 0; border-top: 2px solid var(--gold); }
+      .pinboard-head, .pinboard-body { padding-left: .8rem; padding-right: .8rem; }
+      .chapter-replay-grid { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .cursor, .shake { animation: none; }
+      .cursor, .shake, .scene-fade { animation: none; }
+      .cg::after { display: none; }
+      .episode-tab, .cmd, .toggle, .back-link, .chapter-pip, .pinboard-tab, .pinboard-recall-cta, .pinboard-copy-cta { transition: none; }
     }
   </style>
   <style>.skip-link{position:fixed;top:-100px;left:16px;z-index:9999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:6px;font-weight:700;text-decoration:none;}.skip-link:focus{top:12px;}</style>
@@ -198,38 +1360,53 @@
   <header class="top-bar">
     <div class="brand-group">
       <a href="lab.html" class="back-link">◀ Interactive Lab</a>
-      <span class="brand-title">CHRONICLE '88</span>
+      <div class="brand-stack">
+        <span class="brand-eyebrow">EDITION 1988 // INTERACTIVE CASE FILES</span>
+        <span class="brand-title">CHRONICLE '88</span>
+      </div>
     </div>
     <div class="hud" aria-label="Status">
       <span class="stat" id="stat-sta" title="Stamina: a wrong deduction costs 3. At 0 the case fails.">STA <b id="ui-stat-stamina">12</b>/12</span>
       <span class="stat" title="Composure: your target for 2d6 hazard rolls. +1 per right answer, −2 per wrong one.">CMP <b id="ui-stat-composure">7</b></span>
       <span class="stat" title="Rewind tokens: spend one on a word-tile rewind to recover stamina.">TOK <b id="ui-stat-tokens">3</b></span>
-      <button type="button" class="toggle" id="codex-btn" aria-pressed="false" aria-controls="codex-panel">CASE DOSSIER / CODEX</button>
+      <button type="button" class="toggle pinboard-hud-btn" id="pinboard-btn" aria-pressed="false" aria-controls="pinboard-modal" title="Open Evidence Pinboard and Collected C1 Phrases (Shortcut: E)">PINBOARD [E] <span class="pin-count" id="ui-pin-count">0</span></button>
+      <button type="button" class="toggle" id="register-btn" aria-pressed="false" aria-controls="register-body" title="Toggle C1 Phrasing and Register Notes (Shortcut: R)">NOTES [R]</button>
+      <button type="button" class="toggle" id="codex-btn" aria-pressed="false" aria-controls="codex-panel">CODEX [C]</button>
       <button type="button" class="toggle" id="bgm-btn" aria-pressed="true">MUSIC: ON</button>
-      <button type="button" class="toggle" id="sfx-btn" aria-pressed="true">SFX: ON</button>
-      <button type="button" class="toggle" id="speed-btn" title="Text speed">TEXT: NORMAL</button>
+      <button type="button" class="toggle" id="sfx-btn" aria-pressed="true" title="Toggle PC-88 chiptune beep-synth audio (Shortcut: M)">SFX: ON [M]</button>
+      <button type="button" class="toggle" id="speed-btn" title="Typewriter speed: NORMAL / FAST / INSTANT">TEXT: NORMAL</button>
     </div>
   </header>
 
-  <h1 class="sr-only">Chronicle '88: a B1–C1 English grammar detective adventure in 8-bit PC-88 style</h1>
+  <h1 class="sr-only">Chronicle '88: a B1–C2 English grammar detective adventure in 1988 editorial PC-88 style</h1>
 
   <!-- 2. TAPE SWITCHER -->
   <nav class="episode-nav" aria-label="Choose tape">
     <div class="episode-tabs" role="tablist" aria-label="Tapes">
       <button type="button" class="episode-tab" role="tab" id="tape-tab-1" data-tape="1" aria-controls="game" aria-selected="true">
-        1. Neon Alibi: Past Tenses, Reported Speech &amp; Tags<span class="badge"></span>
+        <span class="tape-title-line">1. Neon Alibi</span>
+        <span class="tape-sub-line">B1–B2: Past Tenses, Reporting &amp; Tags</span>
+        <span class="badge"></span>
       </button>
       <button type="button" class="episode-tab" role="tab" id="tape-tab-2" data-tape="2" aria-controls="game" aria-selected="false" tabindex="-1">
-        2. Citadel of Echoes: Deduction, Relative Clauses &amp; Conditionals<span class="badge"></span>
+        <span class="tape-title-line">2. Citadel of Echoes</span>
+        <span class="tape-sub-line">B2: Deduction, Clauses &amp; Conditionals</span>
+        <span class="badge"></span>
       </button>
       <button type="button" class="episode-tab" role="tab" id="tape-tab-3" data-tape="3" aria-controls="game" aria-selected="false" tabindex="-1">
-        3. Station Zero: Passive, Causative &amp; Future Forms<span class="badge"></span>
+        <span class="tape-title-line">3. Station Zero</span>
+        <span class="tape-sub-line">B2+: Passive, Causative &amp; Future</span>
+        <span class="badge"></span>
       </button>
       <button type="button" class="episode-tab" role="tab" id="tape-tab-4" data-tape="4" aria-controls="game" aria-selected="false" tabindex="-1">
-        4. TAPE 4: THE MIDNIGHT SLEEPER (C1): Inversions, Reporting &amp; Modals<span class="badge"></span>
+        <span class="tape-title-line">4. Midnight Sleeper</span>
+        <span class="tape-sub-line">C1: Inversions, Reporting &amp; Modals</span>
+        <span class="badge"></span>
       </button>
       <button type="button" class="episode-tab" role="tab" id="tape-tab-5" data-tape="5" aria-controls="game" aria-selected="false" tabindex="-1">
-        5. TAPE 5: THE SHIPYARD CIPHER (C1/C2): The Harland &amp; Wolff Blueprint<span class="badge"></span>
+        <span class="tape-title-line">5. Shipyard Cipher</span>
+        <span class="tape-sub-line">C1/C2: Harland &amp; Wolff Blueprint</span>
+        <span class="badge"></span>
       </button>
     </div>
   </nav>
@@ -237,9 +1414,15 @@
   <!-- 3. PC-88 MONITOR -->
   <main class="pc88" id="game" role="tabpanel" aria-labelledby="tape-tab-1">
     <div class="monitor" id="monitor">
-      <div class="statusline">
-        <span id="ui-scene-label">TAPE 1 · SCENE 1/4</span>
-        <span id="ui-grammar-tag"></span>
+      <div class="progress-ribbon" id="progress-ribbon">
+        <div class="statusline">
+          <div class="status-left">
+            <span id="ui-scene-label">TAPE 1 · CHAPTER 1/4</span>
+            <span class="leads-pill" id="ui-leads-pill">LEADS 0/3</span>
+          </div>
+          <span id="ui-grammar-tag"></span>
+        </div>
+        <div class="chapter-track" id="ui-chapter-track" role="progressbar" aria-label="Tape chapter progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"></div>
       </div>
       <div class="cg">
         <canvas id="pixel-canvas" width="640" height="200" role="img" aria-label="8-bit PC-88-style scene illustration"></canvas>
@@ -267,13 +1450,44 @@
       </div>
     </div>
 
+    <!-- C1 Phrasing & Register Notes Drawer -->
+    <section class="register-drawer" id="register-drawer" aria-labelledby="register-title">
+      <div class="register-drawer-head">
+        <div class="register-drawer-title">
+          <h2 id="register-title">PHRASING &amp; REGISTER NOTES</h2>
+          <span class="register-badge" id="register-context-badge">FORMAL TIMELINE</span>
+        </div>
+        <button type="button" class="toggle" id="register-toggle-btn" aria-expanded="false" aria-controls="register-body">OPEN REGISTER NOTES [R]</button>
+      </div>
+      <div class="register-drawer-body" id="register-body" hidden>
+        <p class="register-why" id="register-why-text"></p>
+        <div class="register-contrast-grid">
+          <div class="register-box is-flat">
+            <span class="register-box-label">FLAT / IMPRECISE PHRASING</span>
+            <span id="register-flat-text"></span>
+          </div>
+          <div class="register-box is-elevated">
+            <span class="register-box-label">ELEVATED CASE-MOVING PHRASING</span>
+            <span id="register-elevated-text"></span>
+          </div>
+        </div>
+        <div class="register-post-note" id="register-post-note" hidden>
+          <strong>WHY THE WINNING CHOICE WORKED IN THIS SCENE</strong>
+          <span id="register-post-text"></span>
+        </div>
+      </div>
+    </section>
+
     <section class="notebook" aria-labelledby="notes-title">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;">
+      <div class="notebook-head">
         <h2 id="notes-title">EVIDENCE NOTEBOOK</h2>
-        <button type="button" class="toggle" id="codex-inline-btn" aria-controls="codex-panel">📂 OPEN CASE DOSSIER / GRAMMAR CODEX</button>
+        <div class="notebook-actions">
+          <button type="button" class="toggle" id="pinboard-inline-btn" aria-controls="pinboard-modal">📌 EVIDENCE PINBOARD [E]</button>
+          <button type="button" class="toggle" id="codex-inline-btn" aria-controls="codex-panel">📂 OPEN CASE DOSSIER / GRAMMAR CODEX</button>
+        </div>
       </div>
       <ul id="ui-notes"></ul>
-      <p class="keys">Keys: Space/Enter = continue · ↑↓ + Enter = menu · 1–4 or A–D = choose · H = hint · C = codex · Esc = close</p>
+      <p class="keys">Keys: Space/Enter = continue · ↑↓ + Enter = menu · [1]–[4] or A–D = choose · H = hint · E = pinboard · R = register notes · C = codex · M = mute audio · Esc = close</p>
     </section>
 
     <section class="codex" id="codex-panel" aria-labelledby="codex-title" hidden>
@@ -284,22 +1498,22 @@
       <div class="codex-filters" id="codex-filters" role="group" aria-label="Filter grammar rules by tape"></div>
       <div class="codex-grid" id="codex-grid"></div>
     </section>
-    <section class="notebook" aria-label="1-to-1 English Coaching Options" style="margin-top:.8rem;border:2px solid var(--b);padding:.75rem .9rem;background:var(--k);">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.4rem;margin-bottom:.4rem;">
-        <h2 style="font-size:.95rem;color:var(--y);font-weight:normal;margin:0;">BELFAST DESK // TWO WAYS TO CONTINUE</h2>
-        <span style="font-size:.78rem;color:var(--c);">1-to-1 Cambridge, IELTS &amp; General English</span>
+    <section class="coaching-card" aria-label="1-to-1 English Coaching Options">
+      <div class="coaching-head">
+        <h2>BELFAST DESK // TWO WAYS TO CONTINUE</h2>
+        <span class="coaching-sub">1-to-1 Cambridge, IELTS &amp; General English</span>
       </div>
-      <p style="font-size:.85rem;color:var(--w);margin-bottom:.65rem;">Want feedback on your own writing or live speaking practice after clearing a tape? Start quietly with either option:</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.6rem;">
-        <div style="border:2px solid var(--c);padding:.55rem .7rem;">
-          <div style="font-size:.78rem;color:var(--c);margin-bottom:.25rem;">FREE FIRST STEP · 24H REPLY</div>
-          <div style="font-size:.86rem;color:var(--w);margin-bottom:.45rem;">Ask a question or send 1 short paragraph (up to 150 words) for a free red-pen look.</div>
-          <a href="index.html?tier=waitlist_free#enquiry-card" style="display:inline-block;border:2px solid var(--c);color:var(--c);text-decoration:none;padding:.18rem .6rem;font-size:.82rem;">Ask a question / free look &rarr;</a>
+      <p class="coaching-copy">Want feedback on your own writing or live speaking practice after clearing a tape? Start quietly with either option:</p>
+      <div class="coaching-grid">
+        <div class="coaching-opt is-cyan">
+          <div class="coaching-eyebrow">FREE FIRST STEP · 24H REPLY</div>
+          <div class="coaching-desc">Ask a question or send 1 short paragraph (up to 150 words) for a free red-pen look.</div>
+          <a href="index.html?tier=waitlist_free#enquiry-card" class="coaching-cta cta-cyan">Ask a question / free look &rarr;</a>
         </div>
-        <div style="border:2px solid var(--y);padding:.55rem .7rem;">
-          <div style="font-size:.78rem;color:var(--y);margin-bottom:.25rem;">FREE 15-MIN DIAGNOSTIC · £0</div>
-          <div style="font-size:.86rem;color:var(--w);margin-bottom:.45rem;">Speak from the first two minutes, with zero pressure or obligation to continue.</div>
-          <a href="index.html?offer=free_diagnostic_15#cal-booking-box" style="display:inline-block;background:var(--y);color:var(--k);border:2px solid var(--y);text-decoration:none;padding:.18rem .6rem;font-size:.82rem;font-weight:bold;">Book Free 15-Min Call &rarr;</a>
+        <div class="coaching-opt is-gold">
+          <div class="coaching-eyebrow">FREE 15-MIN DIAGNOSTIC · £0</div>
+          <div class="coaching-desc">Speak from the first two minutes, with zero pressure or obligation to continue.</div>
+          <a href="index.html?offer=free_diagnostic_15#cal-booking-box" class="coaching-cta cta-gold">Book Free 15-Min Call &rarr;</a>
         </div>
       </div>
     </section>
@@ -326,6 +1540,42 @@
         <button type="button" class="toggle" id="parry-clear">RESET TILES</button>
         <button type="button" class="toggle" id="parry-cancel">CANCEL (Esc)</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 5. EVIDENCE PINBOARD & COLLECTED C1 PHRASES DRAWER -->
+  <div class="pinboard-modal" id="pinboard-modal" role="dialog" aria-modal="true" aria-labelledby="pinboard-title" hidden>
+    <div class="pinboard-drawer" id="pinboard-drawer">
+      <div class="pinboard-head">
+        <div class="pinboard-head-top">
+          <div>
+            <span class="pinboard-kicker">DETECTIVE CASE FILE // TAPES 1-5 ARCHIVE</span>
+            <h2 id="pinboard-title">Evidence Pinboard &amp; Collected C1 Phrases</h2>
+            <div class="pinboard-summary" id="pinboard-summary">Unlocked Leads: 0 · Collected C1 Phrases: 0 / 18</div>
+          </div>
+          <button type="button" class="toggle" id="pinboard-close-btn">✕ CLOSE [Esc]</button>
+        </div>
+        <div class="pinboard-toolbar">
+          <div class="pinboard-tabs" role="tablist" aria-label="Pinboard sections">
+            <button type="button" class="pinboard-tab" role="tab" id="pin-tab-leads" data-pin-view="leads" aria-selected="true">📌 Case Leads</button>
+            <button type="button" class="pinboard-tab" role="tab" id="pin-tab-phrases" data-pin-view="phrases" aria-selected="false">✍️ C1 Phrases</button>
+            <button type="button" class="pinboard-tab" role="tab" id="pin-tab-recall" data-pin-view="recall" aria-selected="false">⚡ Quick-Recall</button>
+          </div>
+          <div class="pinboard-cta-group">
+            <button type="button" class="pinboard-copy-cta" id="pinboard-copy-phrases-btn">📋 Copy Collected C1 Phrases</button>
+            <button type="button" class="pinboard-recall-cta" id="pinboard-quick-recall-btn">⚡ Quick-Recall My C1 Phrases</button>
+          </div>
+        </div>
+        <div class="pinboard-speed-bar" role="group" aria-label="Typewriter speed">
+          <span class="pinboard-speed-label">TYPEWRITER SPEED</span>
+          <div class="pinboard-speed-group">
+            <button type="button" class="pin-speed-btn" data-speed-choice="normal" aria-pressed="true">NORMAL</button>
+            <button type="button" class="pin-speed-btn" data-speed-choice="fast" aria-pressed="false">FAST</button>
+            <button type="button" class="pin-speed-btn" data-speed-choice="instant" aria-pressed="false">INSTANT</button>
+          </div>
+        </div>
+      </div>
+      <div class="pinboard-body" id="pinboard-body"></div>
     </div>
   </div>
 
@@ -977,7 +2227,13 @@
        2. PERSISTENCE  (localStorage "chronicle88.v1")
        ================================================================ */
     function loadStore() {
-      const d = { tapesCleared: [], bestRank: {}, settings: { music: true, musicUserSet: false, sfx: true, speed: 'normal' } };
+      const d = {
+        tapesCleared: [],
+        bestRank: {},
+        unlockedLeads: {},
+        collectedPhrases: [],
+        settings: { music: true, musicUserSet: false, sfx: true, speed: 'normal' }
+      };
       try {
         const raw = localStorage.getItem(STORE_KEY);
         if (raw) {
@@ -985,11 +2241,29 @@
           if (o && typeof o === 'object') {
             if (Array.isArray(o.tapesCleared)) d.tapesCleared = o.tapesCleared.map(Number).filter(n => TAPES[n]);
             if (o.bestRank && typeof o.bestRank === 'object') d.bestRank = o.bestRank;
+            if (o.unlockedLeads && typeof o.unlockedLeads === 'object') {
+              Object.keys(o.unlockedLeads).forEach(k => {
+                const v = o.unlockedLeads[k];
+                if (v && typeof v === 'object' && typeof v.clue === 'string' && TAPES[Number(v.tapeId)]) {
+                  d.unlockedLeads[k] = {
+                    tapeId: Number(v.tapeId),
+                    sceneIdx: Number(v.sceneIdx) || 0,
+                    location: String(v.location || ''),
+                    tag: String(v.tag || ''),
+                    label: String(v.label || ''),
+                    clue: String(v.clue)
+                  };
+                }
+              });
+            }
+            if (Array.isArray(o.collectedPhrases)) {
+              d.collectedPhrases = Array.from(new Set(o.collectedPhrases.map(String).filter(k => /^\d+-\d+$/.test(k))));
+            }
             if (o.settings && typeof o.settings === 'object') Object.assign(d.settings, o.settings);
           }
         }
       } catch (e) { /* storage unavailable: play without saving */ }
-      if (!['slow', 'normal', 'instant'].includes(d.settings.speed)) d.settings.speed = 'normal';
+      if (!['normal', 'fast', 'instant'].includes(d.settings.speed)) d.settings.speed = 'normal';
       d.settings.music = d.settings.musicUserSet ? !!d.settings.music : true;
       d.settings.sfx = d.settings.sfx !== false;
       return d;
@@ -1093,18 +2367,65 @@
       o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
     }
     function sfx(kind) {
-      if (!STORE.settings.sfx) return;
-      const a = audio(); if (!a) return;
+      if (SELFTEST || !STORE.settings.sfx) return false;
+      const a = audio(); if (!a) return false;
       const t = a.currentTime;
       switch (kind) {
-        case 'blip': tone(1320, 0.018, 'square', 0.022, t); break;
-        case 'select': tone(880, 0.05, 'square', 0.045, t); break;
-        case 'clue': tone(1047, 0.06, 'square', 0.04, t); tone(1568, 0.09, 'square', 0.04, t + 0.06); break;
-        case 'ok': [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.09, 'square', 0.045, t + i * 0.07)); break;
-        case 'bad': tone(220, 0.3, 'square', 0.06, t, 110); break;
-        case 'dice': tone(300 + Math.random() * 400, 0.03, 'square', 0.035, t); break;
-        case 'fail': [392, 330, 262, 196].forEach((f, i) => tone(f, 0.22, 'square', 0.055, t + i * 0.2)); break;
+        case 'blip': {
+          // Subtle PC-8801 SSG square + warm triangle typewriter tick
+          const pitchStep = (TW && typeof TW.blips === 'number') ? (TW.blips % 5) : 0;
+          const sqFreq = 860 + pitchStep * 32;
+          tone(sqFreq, 0.016, 'square', 0.015, t, sqFreq * 0.92);
+          tone(sqFreq * 0.5, 0.022, 'triangle', 0.014, t, sqFreq * 0.44);
+          return true;
+        }
+        case 'paper':
+          // Soft PC-88 dossier page-flip flutter
+          tone(440, 0.028, 'triangle', 0.02, t, 620);
+          tone(660, 0.032, 'square', 0.011, t + 0.022, 520);
+          return true;
+        case 'select':
+          // Crisp PC-88 square/triangle choice select blip
+          tone(660, 0.034, 'square', 0.024, t, 880);
+          tone(330, 0.048, 'triangle', 0.024, t, 440);
+          return true;
+        case 'discovery':
+          // Warm 3-note PC-88 C-E-G discovery chord on collecting a new C1 phrase
+          [523.25, 659.25, 783.99].forEach((f, i) => {
+            const noteAt = t + i * 0.07;
+            tone(f, 0.28, 'triangle', 0.046, noteAt);
+            tone(f * 2, 0.14, 'square', 0.013, noteAt);
+          });
+          return true;
+        case 'clue':
+          tone(784, 0.055, 'square', 0.02, t);
+          tone(1046.5, 0.11, 'triangle', 0.042, t + 0.055);
+          return true;
+        case 'ok':
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const noteAt = t + i * 0.06;
+            tone(f, 0.11, 'triangle', 0.042, noteAt);
+            tone(f, 0.055, 'square', 0.014, noteAt);
+          });
+          return true;
+        case 'bad':
+          tone(220, 0.22, 'square', 0.032, t, 124);
+          tone(165, 0.24, 'triangle', 0.034, t, 110);
+          return true;
+        case 'dice': {
+          const df = 340 + Math.floor(Math.random() * 5) * 95;
+          tone(df, 0.028, 'square', 0.02, t);
+          tone(df * 0.5, 0.032, 'triangle', 0.022, t);
+          return true;
+        }
+        case 'fail':
+          [392, 329.63, 261.63, 196].forEach((f, i) => {
+            tone(f, 0.2, 'triangle', 0.046, t + i * 0.18);
+            tone(f, 0.09, 'square', 0.016, t + i * 0.18);
+          });
+          return true;
       }
+      return false;
     }
     const SONGS = {
       1: { lead: [69, 0, 72, 74, 76, 0, 74, 72, 69, 0, 67, 69, 72, 0, 0, 0], bass: [45, 45, 57, 45, 48, 48, 60, 48, 43, 43, 55, 43, 45, 45, 57, 45] },
@@ -1735,7 +3056,8 @@
        7. TEXT WINDOW: typewriter crawl, ▼ cursor, click/Enter/Space
        ================================================================ */
     const TW = { queue: [], typing: false, nodes: [], si: 0, ci: 0, timer: 0, blips: 0 };
-    function cps() { return SELFTEST ? 0 : ({ slow: 18, normal: 45, instant: 0 })[STORE.settings.speed]; }
+    const SPEED_ORDER = ['normal', 'fast', 'instant'];
+    function cps() { return SELFTEST ? 0 : ({ normal: 42, fast: 115, instant: 0 })[STORE.settings.speed]; }
     function say(pages, who) {
       if (who !== undefined) { el.speaker.textContent = who; drawFrame(); }
       TW.queue = (Array.isArray(pages) ? pages : [pages]).slice();
@@ -1751,7 +3073,9 @@
         if (s.br) { el.text.appendChild(document.createElement('br')); return; }
         const e = segEl(s); el.text.appendChild(e); TW.nodes.push({ e, t: s.t });
       });
-      TW.si = 0; TW.ci = 0; TW.typing = true; updCursor();
+      TW.si = 0; TW.ci = 0; TW.typing = true;
+      if (el.textwin) el.textwin.dataset.typing = 'true';
+      updCursor();
       if (!cps()) { completeTyping(); return; }
       tick();
     }
@@ -1767,7 +3091,12 @@
       if (node.t[TW.ci - 1] !== ' ' && (++TW.blips % 2 === 0)) sfx('blip');
       TW.timer = later(tick, 1000 / speed);
     }
-    function stopTyping() { TW.typing = false; cancel(TW.timer); TW.timer = 0; }
+    function stopTyping() {
+      TW.typing = false;
+      cancel(TW.timer);
+      TW.timer = 0;
+      if (el.textwin) el.textwin.dataset.typing = 'false';
+    }
     function finishTyping() { stopTyping(); updCursor(); }
     function completeTyping() { if (!TW.typing) return; TW.nodes.forEach(n => { n.e.textContent = n.t; }); finishTyping(); }
     function advanceText() { if (TW.typing) { completeTyping(); return true; } return nextPage(); }
@@ -1794,8 +3123,136 @@
     }
 
     /* ================================================================
-       8B. CASE DOSSIER / GRAMMAR CODEX (TAPES 1–4)
+       8B. CASE DOSSIER / GRAMMAR CODEX & C1 REGISTER NOTES (TAPES 1-5)
        ================================================================ */
+    const REGISTER_NOTES = {
+      '1-0': {
+        context: 'WITNESS TIMELINE STATEMENT',
+        why: 'In an investigation, verb tense is the timeline. Past Perfect places an event cleanly before a reference moment, while Past Simple sequences two actions one after the other.',
+        flat: 'When the siren sounded, the night clerk closed the shutter already.',
+        elevated: 'When the siren sounded, the night clerk had already closed the shutter.',
+        post: 'Separating "had already locked" (before 23:15) from "left" (at 23:15) pinpoints who was still inside the vault without a single wasted word.'
+      },
+      '1-1': {
+        context: 'OFFICIAL RADIO REPORT',
+        why: 'Formal police radio reports drop theatrical quotes and rely on accurate reporting verbs and backshifted tenses so the whole squad acts on clean, verified facts.',
+        flat: 'The suspect told that he won\'t stopped running down the corridor.',
+        elevated: 'The suspect said he was heading east and that he would not stop.',
+        post: 'Pairing "said" (no direct object) with clean backshift ("was hiding", "wouldn\'t surrender") keeps the dispatch brisk and unambiguous.'
+      },
+      '1-2': {
+        context: 'CROSS-EXAMINATION CHALLENGE',
+        why: 'A crisp question tag traps a shaky witness far better than shouting. Matching the exact auxiliary and flipping the polarity forces the suspect to confirm or contradict their own words.',
+        flat: 'You had never visited this bar before tonight, hadn\'t you?',
+        elevated: 'You had never visited this bar before tonight, had you?',
+        post: 'Because "never" already makes the statement negative, closing with positive "had you?" lands cleanly and exposes the loyalty-card lie.'
+      },
+      '1-3': {
+        context: 'FORENSIC DEDUCTION',
+        why: 'Investigators separate proof from guesswork through modal precision. Past modals of deduction state certainty and impossibility directly from physical evidence.',
+        flat: 'Maybe he didn\'t use the lift, so he should have climbed the roof.',
+        elevated: 'He can\'t have used the lift; he must have climbed onto the roof.',
+        post: 'Contrasting "can\'t have used" (impossible) with "must have launched" (certain) locks the harbour patrol onto the drone immediately.'
+      },
+      '2-0': {
+        context: 'PHYSICAL EVIDENCE LOG',
+        why: 'When the objects themselves tell the story, passive past deduction puts the spotlight directly on the physical evidence instead of an unknown person.',
+        flat: 'The heavy door can\'t have opened itself, so someone must pull the latch.',
+        elevated: 'The heavy door can\'t have been opened from outside; the latch must have been pulled inside.',
+        post: 'Passive "can\'t have been touched" and "must have been pulled" turn cobwebs and warm oil into airtight forensic proof.'
+      },
+      '2-1': {
+        context: 'CARVED INSCRIPTION READING',
+        why: 'In formal clues, contracts, and exam texts, a pair of commas decides whether a clause identifies one specific item from a group or merely adds background colour.',
+        flat: 'The inscription has commas, which means the commas are just decoration.',
+        elevated: 'Because the inscription has no commas, the relative clause defines which single object to choose.',
+        post: 'Reading the comma-free clause as defining narrows four mirrors down to one exact target without guessing.'
+      },
+      '2-2': {
+        context: 'CONSEQUENCE BRIEFING',
+        why: 'Mixed conditionals connect a single past mistake directly to a live present problem in one tight sentence, avoiding clumsy two-sentence explanations.',
+        flat: 'If I would have checked the bag yesterday, we will have the pass right now.',
+        elevated: 'If I had checked the bag yesterday, we would have the pass with us now.',
+        post: 'Pairing Past Perfect ("had brought") with present result ("would be down now") links yesterday\'s oversight cleanly to today\'s raised drawbridge.'
+      },
+      '3-0': {
+        context: 'AUTOMATED STATION LOG',
+        why: 'Technical status logs put the affected system first and separate work still in progress from work just completed, so control teams know what is safe to open.',
+        flat: 'Turbine 1 is repairing now, and Turbine 2 has just fixed.',
+        elevated: 'Turbine 1 is being repaired right now, and Turbine 2 has just been fixed.',
+        post: 'Present Continuous Passive ("is being repaired") vs Present Perfect Passive ("have just been replaced") satisfies MOTHER-88\'s exact status check.'
+      },
+      '3-1': {
+        context: 'EMERGENCY DELEGATION ORDER',
+        why: 'Causative structures distinguish clearly between doing dangerous work yourself and ordering a specialist or machine to carry it out.',
+        flat: 'We must have welded the outer plate by the robot right now.',
+        elevated: 'We must have the outer plate welded by the robot immediately.',
+        post: 'Putting the object before the past participle ("have the hull breach welded") issues an unmistakable delegation command to Drone-9.'
+      },
+      '3-2': {
+        context: 'MISSION TELEMETRY REPORT',
+        why: 'Operational timelines separate deadlines that will already be finished from hazards that will still be unfolding at the same timestamp.',
+        flat: 'By 08:00, the radar has reset, and the fog will have cleared at 08:00.',
+        elevated: 'By 08:00, the radar will have reset, and at 08:00 the fog will still be lifting.',
+        post: 'Future Perfect ("will have booted up") locks the 05:50 deadline before 06:00, while Future Continuous ("will still be passing") flags the live storm.'
+      },
+      '4-0': {
+        context: 'FORMAL ACCUSATION (C1)',
+        why: 'Fronting a negative or restrictive adverbial with subject-auxiliary inversion gives a C1 accusation crisp courtroom weight instead of sounding flat or conversational.',
+        flat: 'The guard never left the gate, and the thief didn\'t know the ink stained his coat.',
+        elevated: 'At no time did the guard leave the gate, and little did the thief realise the ink had stained his coat.',
+        post: 'Inverting "At no time did..." and "little did Finch realise" delivers the chalk-trap reveal with unmistakable C1 authority.'
+      },
+      '4-1': {
+        context: 'DIPLOMATIC CONFRONTATION (C1)',
+        why: 'C1 passive reporting lets an investigator confront an influential suspect with documented intelligence without overclaiming personal eyewitness proof.',
+        flat: 'Staff say that the envoy slipped ashore earlier, and everyone knows she met the broker.',
+        elevated: 'The envoy is rumoured to have slipped ashore earlier, and she is known to have met the broker.',
+        post: 'Present passive reporting + perfect infinitive ("is rumoured to have boarded") anchors the present rumour cleanly to an earlier past movement.'
+      },
+      '4-2': {
+        context: 'RAILWAY INCIDENT REPORT (C1)',
+        why: 'Dropping "if" and fronting "Had" creates concise, high-register C1 counterfactual prose suited to official railway and maritime inquiries.',
+        flat: 'If the signaller hadn\'t thrown the switch, the express would have struck the buffers.',
+        elevated: 'Had the signaller not thrown the switch, the express would have struck the buffers.',
+        post: '"Had the conductor not pulled..." removes informal filler and records the viaduct near-miss in authentic C1 inquiry register.'
+      },
+      '4-3': {
+        context: 'SIGNAL BOX CHARGE SHEET (C1)',
+        why: 'Combining passive past certainty with active past impossibility closes off every "accidental fault" defence in a single balanced sentence.',
+        flat: 'Someone probably messed with the box inside because the bolt couldn\'t just break.',
+        elevated: 'The relay must have been altered from inside, as the bolt can\'t have sheared on its own.',
+        post: 'Pairing "must have been tampered with" and "can\'t have failed" leaves Finch zero room to blame the storm.'
+      },
+      '5-0': {
+        context: 'SHIPYARD INQUIRY BRIEF (C1/C2)',
+        why: 'Cleft sentences act like a stage spotlight: a Wh-cleft isolates the single decisive clue, and an It-cleft pins the action squarely on the culprit.',
+        flat: 'The ink mark gave the suspect away, and Mercer signed the book.',
+        elevated: 'What gave the suspect away was the ink mark, and it was Mercer who signed the book.',
+        post: 'Using a Wh-cleft for the Prussian blue grease and an It-cleft for Mercer turns raw facts into a sharp C1/C2 indictment.'
+      },
+      '5-1': {
+        context: 'FORENSIC CHRONOLOGY (C1/C2)',
+        why: 'A fronted perfect participle compresses a two-step timeline into one taut C1/C2 clause while keeping the culprit in clear subject position right after the comma.',
+        flat: 'First he altered the ledger, and then after that he locked the blueprint cabinet.',
+        elevated: 'Having altered the ledger, he locked the blueprint cabinet.',
+        post: '"Having forged the manifest, Mercer switched..." establishes exact criminal sequence without a dangling participle.'
+      },
+      '5-2': {
+        context: 'ENGINE ROOM INCIDENT LOG (C1/C2)',
+        why: 'Delayed restrictive inversion ("Only when...") holds tension across the time clause and lands hard on the exact moment of sabotage in the main clause.',
+        flat: 'The saboteur only cut the seal when the bells rang at midnight.',
+        elevated: 'Only when the bells rang at midnight did the saboteur cut the seal.',
+        post: 'Keeping "the tide turned" in normal order and inverting the main clause ("did the saboteur loosen") nails classic C1/C2 exam syntax.'
+      },
+      '5-3': {
+        context: 'ADMIRALTY DISPATCH (C1/C2)',
+        why: 'Past subjunctive after "would rather + new subject" and "it is high time" conveys polite institutional firmness and urgency without sounding blunt or informal.',
+        flat: 'The board wants the plans to stay locked away, and the suspect should go to trial now.',
+        elevated: 'The board would rather the plans remained under seal, as it is high time the suspect stood trial.',
+        post: 'Stepping both verbs into the unreal past ("remained", "faced") gives the closing Belfast dispatch dignified Admiralty authority.'
+      }
+    };
     const CODEX_WORKOUTS = {
       '1-0': {
         formula: 'When + Past Simple, Past Simple (sequence)  |  When + Past Simple, Past Perfect (had + V3 = earlier past)',
@@ -1889,6 +3346,771 @@
       }
     };
     let codexFilter = 0;
+    let registerOpen = false;
+    let pinboardOpen = false;
+    let pinboardView = 'leads';
+    let pinboardTapeFilter = 0;
+    let pinboardChapterTape = 1;
+    let pinboardPrevFocus = null;
+    const RECALL = {
+      scope: 'collected',
+      deck: [],
+      idx: 0,
+      revealed: false,
+      nailed: 0,
+      review: 0,
+      done: false,
+      revealTimer: 0
+    };
+
+    function getAllPhraseEntries() {
+      const out = [];
+      Object.values(TAPES).forEach(t => {
+        t.scenes.forEach((sc, idx) => {
+          const key = `${t.id}-${idx}`;
+          const note = REGISTER_NOTES[key];
+          if (!note) return;
+          out.push({
+            key,
+            tapeId: t.id,
+            tapeTitle: t.title,
+            sceneIdx: idx,
+            location: sc.location,
+            tag: sc.tag,
+            focusKey: sc.key,
+            context: note.context,
+            flat: note.flat,
+            elevated: note.elevated,
+            why: note.why,
+            post: note.post
+          });
+        });
+      });
+      return out;
+    }
+
+    function getCollectedPhraseKeys() {
+      const set = new Set(Array.isArray(STORE.collectedPhrases) ? STORE.collectedPhrases : []);
+      STORE.tapesCleared.forEach(tid => {
+        const t = TAPES[tid];
+        if (!t) return;
+        t.scenes.forEach((_, idx) => set.add(`${tid}-${idx}`));
+      });
+      return Array.from(set).filter(k => Boolean(REGISTER_NOTES[k])).sort((a, b) => {
+        const [ta, sa] = a.split('-').map(Number);
+        const [tb, sb] = b.split('-').map(Number);
+        return ta !== tb ? ta - tb : sa - sb;
+      });
+    }
+
+    function getUnlockedLeadsList() {
+      const map = STORE.unlockedLeads || {};
+      return Object.keys(map).map(k => ({ key: k, ...map[k] })).sort((a, b) => {
+        if (a.tapeId !== b.tapeId) return a.tapeId - b.tapeId;
+        return a.sceneIdx - b.sceneIdx;
+      });
+    }
+
+    function recordUnlockedLead(tapeId, sceneIdx, sc, tg) {
+      if (!tg || !tg.clue) return;
+      if (!STORE.unlockedLeads) STORE.unlockedLeads = {};
+      const key = `${tapeId}-${sceneIdx}:${tg.id}`;
+      if (!STORE.unlockedLeads[key]) {
+        STORE.unlockedLeads[key] = {
+          tapeId,
+          sceneIdx,
+          location: sc.location,
+          tag: sc.tag,
+          label: tg.label || tg.id,
+          clue: tg.clue
+        };
+        saveStore();
+      }
+      updatePinboardBadge();
+    }
+
+    function recordCollectedPhrase(tapeId, sceneIdx) {
+      const key = `${tapeId}-${sceneIdx}`;
+      if (!REGISTER_NOTES[key]) return false;
+      if (!Array.isArray(STORE.collectedPhrases)) STORE.collectedPhrases = [];
+      let isNew = false;
+      if (!STORE.collectedPhrases.includes(key)) {
+        STORE.collectedPhrases.push(key);
+        saveStore();
+        isNew = true;
+      }
+      updatePinboardBadge();
+      return isNew;
+    }
+
+    function updatePinboardBadge() {
+      if (!el.pinCount) return;
+      const leadsCount = getUnlockedLeadsList().length;
+      const phrasesCount = getCollectedPhraseKeys().length;
+      el.pinCount.textContent = String(leadsCount + phrasesCount);
+      if (el.pinboardSummary) {
+        el.pinboardSummary.textContent = `Unlocked Leads: ${leadsCount} · Collected C1 Phrases: ${phrasesCount} / ${getAllPhraseEntries().length}`;
+      }
+      if (pinboardOpen) renderPinboard();
+    }
+
+    function buildCollectedC1PhrasesText() {
+      const allEntries = getAllPhraseEntries();
+      const collectedKeys = getCollectedPhraseKeys();
+      const collectedSet = new Set(collectedKeys);
+      const collectedEntries = allEntries.filter(e => collectedSet.has(e.key));
+      const leads = getUnlockedLeadsList();
+
+      const lines = [
+        "CHRONICLE '88: COLLECTED C1 PHRASES & REGISTER UPGRADES",
+        `Unlocked Leads: ${leads.length} | Collected C1 Phrases: ${collectedEntries.length} / ${allEntries.length}`,
+        ''
+      ];
+
+      if (collectedEntries.length > 0) {
+        lines.push('1. COLLECTED C1 PHRASES');
+        collectedEntries.forEach(p => {
+          lines.push(`- [Tape ${p.tapeId}, Ch ${p.sceneIdx + 1}] ${p.context} (${p.tag})`);
+          lines.push(`  Flat: ${p.flat}`);
+          lines.push(`  Elevated C1: ${p.elevated}`);
+          lines.push(`  Why: ${p.why}`);
+        });
+      } else {
+        const preview = allEntries.filter(e => e.tapeId >= 4);
+        lines.push('1. STARTER C1/C2 PHRASE PREVIEW (0 scenes solved yet; solve scenes to build your personal deck)');
+        preview.forEach(p => {
+          lines.push(`- [Tape ${p.tapeId}, Ch ${p.sceneIdx + 1}] ${p.context} (${p.tag})`);
+          lines.push(`  Flat: ${p.flat}`);
+          lines.push(`  Elevated C1: ${p.elevated}`);
+          lines.push(`  Why: ${p.why}`);
+        });
+      }
+
+      if (leads.length > 0) {
+        lines.push('', '2. UNLOCKED CASE LEADS');
+        leads.forEach(ld => {
+          lines.push(`- [Tape ${ld.tapeId}, Ch ${ld.sceneIdx + 1} | ${ld.location}] ${ld.label}: ${plain(ld.clue)}`);
+        });
+      }
+
+      return lines.join('\n').replace(/\u2014/g, ': ');
+    }
+
+    function copyCollectedC1Phrases() {
+      const text = buildCollectedC1PhrasesText();
+      const btn = el.pinboardCopyBtn;
+
+      const markCopied = () => {
+        if (!SELFTEST) { unlocked = true; sfx('clue'); }
+        if (btn) {
+          btn.classList.add('is-copied');
+          btn.textContent = '✓ Copied C1 Phrases!';
+          later(() => {
+            btn.classList.remove('is-copied');
+            btn.textContent = '📋 Copy Collected C1 Phrases';
+          }, 1900);
+        }
+        if (el.srLive) {
+          el.srLive.textContent = 'Collected C1 phrases copied to clipboard.';
+        }
+      };
+
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {}
+        markCopied();
+      };
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+      return text;
+    }
+
+    function playRecallTypewriterSfx() {
+      if (SELFTEST || !STORE.settings.sfx) return;
+      unlocked = true;
+      sfx('paper');
+      if (REDUCED) return;
+      [50, 105, 160, 215].forEach(ms => {
+        later(() => { if (pinboardOpen) sfx('blip'); }, ms);
+      });
+    }
+
+    function buildRecallDeck(preferredScope) {
+      const allEntries = getAllPhraseEntries();
+      const collectedSet = new Set(getCollectedPhraseKeys());
+      const collectedEntries = allEntries.filter(e => collectedSet.has(e.key));
+      let scope = preferredScope || (collectedEntries.length > 0 ? 'collected' : 'c1');
+      let list = [];
+      if (scope === 'collected') {
+        list = collectedEntries.length > 0 ? collectedEntries : allEntries.filter(e => e.tapeId >= 4);
+      } else if (scope === 'c1') {
+        list = allEntries.filter(e => e.tapeId >= 4);
+      } else {
+        list = allEntries.slice();
+      }
+      RECALL.scope = scope;
+      RECALL.deck = list.slice();
+      RECALL.idx = 0;
+      RECALL.revealed = false;
+      RECALL.nailed = 0;
+      RECALL.review = 0;
+      RECALL.done = false;
+      cancel(RECALL.revealTimer);
+      RECALL.revealTimer = 0;
+    }
+
+    function openQuickRecall(scopeOverride) {
+      buildRecallDeck(scopeOverride);
+      pinboardView = 'recall';
+      if (!pinboardOpen) {
+        togglePinboard(true, 'recall');
+      } else {
+        renderPinboard();
+        sfx('paper');
+      }
+    }
+
+    function togglePinboard(force, initialView, silent) {
+      if (!el.pinboardModal) return false;
+      const willOpen = typeof force === 'boolean' ? force : !pinboardOpen;
+      if (initialView && ['leads', 'phrases', 'recall'].includes(initialView)) {
+        pinboardView = initialView;
+      }
+      if (willOpen === pinboardOpen) {
+        if (willOpen) renderPinboard();
+        return pinboardOpen;
+      }
+      pinboardOpen = willOpen;
+      el.pinboardModal.hidden = !pinboardOpen;
+      if (el.pinboardBtn) el.pinboardBtn.setAttribute('aria-pressed', String(pinboardOpen));
+      if (pinboardOpen) {
+        pinboardPrevFocus = document.activeElement;
+        if (S && TAPES[S.tapeId]) pinboardChapterTape = S.tapeId;
+        if (pinboardView === 'recall' && RECALL.deck.length === 0) {
+          buildRecallDeck();
+        }
+        renderPinboard();
+        if (!silent) { unlocked = true; sfx('paper'); }
+        if (el.pinboardCloseBtn && !SELFTEST) el.pinboardCloseBtn.focus();
+      } else {
+        cancel(RECALL.revealTimer);
+        RECALL.revealTimer = 0;
+        if (!silent) sfx('select');
+        if (!silent && !SELFTEST) {
+          const back = pinboardPrevFocus && document.contains(pinboardPrevFocus) ? pinboardPrevFocus : el.pinboardBtn;
+          if (back && typeof back.focus === 'function') back.focus();
+        }
+      }
+      return pinboardOpen;
+    }
+
+    function buildChapterReplayStrip(collectedKeys) {
+      const collectedSet = new Set(collectedKeys);
+      const strip = document.createElement('section');
+      strip.className = 'chapter-replay-strip';
+      strip.id = 'pinboard-chapter-replay';
+      strip.setAttribute('aria-label', 'Chapter Select and Replay');
+
+      const activeTape = TAPES[pinboardChapterTape] || TAPES[1];
+      const tapeCollected = activeTape.scenes.filter((_, idx) => collectedSet.has(`${activeTape.id}-${idx}`)).length;
+      const tapeMissed = activeTape.scenes.length - tapeCollected;
+
+      const head = document.createElement('div');
+      head.className = 'chapter-replay-head';
+      const title = document.createElement('span');
+      title.className = 'chapter-replay-title';
+      title.textContent = '🎬 CHAPTER SELECT & REPLAY';
+      const meta = document.createElement('span');
+      meta.className = 'chapter-replay-meta';
+      meta.textContent = tapeMissed === 0
+        ? `TAPE ${activeTape.id}: ALL ${activeTape.scenes.length} C1 PHRASES COLLECTED`
+        : `TAPE ${activeTape.id}: ${tapeCollected}/${activeTape.scenes.length} C1 · ${tapeMissed} TO HUNT`;
+      head.appendChild(title);
+      head.appendChild(meta);
+      strip.appendChild(head);
+
+      const sub = document.createElement('div');
+      sub.className = 'chapter-replay-sub';
+      sub.textContent = 'Jump directly into any tape chapter to replay scenes and hunt uncollected C1 phrases.';
+      strip.appendChild(sub);
+
+      const tapeTabs = document.createElement('div');
+      tapeTabs.className = 'chapter-tape-tabs';
+      tapeTabs.setAttribute('role', 'group');
+      tapeTabs.setAttribute('aria-label', 'Select tape for chapter jump');
+      Object.values(TAPES).forEach(t => {
+        const doneInTape = t.scenes.filter((_, idx) => collectedSet.has(`${t.id}-${idx}`)).length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chapter-tape-btn';
+        btn.dataset.chapterTape = String(t.id);
+        btn.setAttribute('aria-pressed', String(pinboardChapterTape === t.id));
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = `Tape ${t.id}`;
+        const ratioSpan = document.createElement('span');
+        ratioSpan.className = 'chapter-tape-ratio';
+        ratioSpan.textContent = `${doneInTape}/${t.scenes.length}`;
+        btn.appendChild(nameSpan);
+        btn.appendChild(ratioSpan);
+        btn.addEventListener('click', () => {
+          pinboardChapterTape = t.id;
+          sfx('select');
+          renderPinboard();
+        });
+        tapeTabs.appendChild(btn);
+      });
+      strip.appendChild(tapeTabs);
+
+      const grid = document.createElement('div');
+      grid.className = 'chapter-replay-grid';
+      activeTape.scenes.forEach((sc, idx) => {
+        const key = `${activeTape.id}-${idx}`;
+        const hasC1 = collectedSet.has(key);
+        const isCurrent = Boolean(S && S.tapeId === activeTape.id && S.sceneIdx === idx && S.phase !== 'victory');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chapter-jump-btn' + (hasC1 ? ' is-collected' : '') + (isCurrent ? ' is-current' : '');
+        btn.dataset.jumpTape = String(activeTape.id);
+        btn.dataset.jumpScene = String(idx);
+
+        const top = document.createElement('span');
+        top.className = 'chapter-jump-top';
+        const chLabel = document.createElement('span');
+        chLabel.textContent = `CH ${idx + 1} / ${activeTape.scenes.length}`;
+        const status = document.createElement('span');
+        status.className = 'chapter-jump-status';
+        status.textContent = isCurrent ? '● PLAYING' : (hasC1 ? '✓ C1 REPLAY' : '○ HUNT C1');
+        top.appendChild(chLabel);
+        top.appendChild(status);
+
+        const loc = document.createElement('span');
+        loc.className = 'chapter-jump-loc';
+        loc.textContent = sc.location;
+
+        const tag = document.createElement('span');
+        tag.className = 'chapter-jump-tag';
+        tag.textContent = `${sc.tag} · ▶ Jump`;
+
+        btn.appendChild(top);
+        btn.appendChild(loc);
+        btn.appendChild(tag);
+        btn.addEventListener('click', () => {
+          jumpToChapter(activeTape.id, idx);
+        });
+        grid.appendChild(btn);
+      });
+      strip.appendChild(grid);
+      return strip;
+    }
+
+    function renderPinboard() {
+      if (!el.pinboardBody) return;
+      const leads = getUnlockedLeadsList();
+      const collectedKeys = getCollectedPhraseKeys();
+      const allPhrases = getAllPhraseEntries();
+
+      if (el.pinboardSummary) {
+        el.pinboardSummary.textContent = `Unlocked Leads: ${leads.length} · Collected C1 Phrases: ${collectedKeys.length} / ${allPhrases.length}`;
+      }
+      document.querySelectorAll('.pinboard-tab').forEach(tab => {
+        tab.setAttribute('aria-selected', String(tab.dataset.pinView === pinboardView));
+      });
+
+      el.pinboardBody.textContent = '';
+
+      if (pinboardView === 'recall') {
+        renderPinboardRecall();
+        return;
+      }
+
+      el.pinboardBody.appendChild(buildChapterReplayStrip(collectedKeys));
+
+      // Tape filter row for Leads and Phrases views
+      const filters = document.createElement('div');
+      filters.className = 'pinboard-filters';
+      [
+        { id: 0, label: 'All Tapes (1-5)' },
+        { id: 1, label: 'Tape 1' },
+        { id: 2, label: 'Tape 2' },
+        { id: 3, label: 'Tape 3' },
+        { id: 4, label: 'Tape 4 (C1)' },
+        { id: 5, label: 'Tape 5 (C1/C2)' }
+      ].forEach(f => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pin-filter-btn';
+        b.setAttribute('aria-pressed', String(pinboardTapeFilter === f.id));
+        b.textContent = f.label;
+        b.addEventListener('click', () => {
+          pinboardTapeFilter = f.id;
+          sfx('select');
+          renderPinboard();
+        });
+        filters.appendChild(b);
+      });
+      el.pinboardBody.appendChild(filters);
+
+      const grid = document.createElement('div');
+      grid.className = 'pinboard-grid';
+
+      if (pinboardView === 'leads') {
+        const filtered = leads.filter(ld => pinboardTapeFilter === 0 || ld.tapeId === pinboardTapeFilter);
+        if (!filtered.length) {
+          const empty = document.createElement('div');
+          empty.className = 'pin-empty';
+          empty.textContent = leads.length === 0
+            ? 'No case leads pinned yet. Use LOOK, TALK, and EXAMINE across Tapes 1-5 to pin evidence here automatically.'
+            : `No leads pinned for Tape ${pinboardTapeFilter} yet. Switch tape tabs or investigate scenes in Tape ${pinboardTapeFilter}.`;
+          grid.appendChild(empty);
+        } else {
+          filtered.forEach(ld => {
+            const card = document.createElement('article');
+            card.className = 'pin-card';
+            const meta = document.createElement('div');
+            meta.className = 'pin-card-meta';
+            const left = document.createElement('span');
+            left.textContent = `TAPE ${ld.tapeId} · CH ${ld.sceneIdx + 1} // ${ld.location}`;
+            const right = document.createElement('span');
+            right.className = 'pin-card-tag';
+            right.textContent = ld.label;
+            meta.appendChild(left);
+            meta.appendChild(right);
+            const txt = document.createElement('div');
+            txt.className = 'pin-card-text';
+            txt.appendChild(rich(ld.clue));
+            card.appendChild(meta);
+            card.appendChild(txt);
+            grid.appendChild(card);
+          });
+        }
+      } else {
+        const collectedSet = new Set(collectedKeys);
+        const filtered = allPhrases.filter(p => collectedSet.has(p.key) && (pinboardTapeFilter === 0 || p.tapeId === pinboardTapeFilter));
+        if (!filtered.length) {
+          const empty = document.createElement('div');
+          empty.className = 'pin-empty';
+          empty.textContent = collectedKeys.length === 0
+            ? 'No elevated C1 phrases collected yet. Solve any scene deduction across Tapes 1-5 to pin its upgraded phrasing here, or click "Quick-Recall My C1 Phrases" above to try a starter C1 preview deck.'
+            : `No collected phrases from Tape ${pinboardTapeFilter} yet. Solve scenes in Tape ${pinboardTapeFilter} to unlock them.`;
+          grid.appendChild(empty);
+        } else {
+          filtered.forEach(p => {
+            const card = document.createElement('article');
+            card.className = 'pin-card is-phrase';
+            const meta = document.createElement('div');
+            meta.className = 'pin-card-meta';
+            const left = document.createElement('span');
+            left.textContent = `TAPE ${p.tapeId} · CH ${p.sceneIdx + 1} // ${p.context}`;
+            const right = document.createElement('span');
+            right.className = 'pin-card-tag';
+            right.textContent = p.tag;
+            meta.appendChild(left);
+            meta.appendChild(right);
+
+            const pair = document.createElement('div');
+            pair.className = 'pin-phrase-pair';
+
+            const flatRow = document.createElement('div');
+            flatRow.className = 'pin-phrase-row is-flat';
+            const flatLab = document.createElement('span');
+            flatLab.className = 'pin-phrase-label';
+            flatLab.textContent = 'FLAT EVERYDAY VERSION';
+            const flatTxt = document.createElement('span');
+            flatTxt.textContent = p.flat;
+            flatRow.appendChild(flatLab);
+            flatRow.appendChild(flatTxt);
+
+            const upRow = document.createElement('div');
+            upRow.className = 'pin-phrase-row is-up';
+            const upLab = document.createElement('span');
+            upLab.className = 'pin-phrase-label';
+            upLab.textContent = 'ELEVATED C1 UPGRADE';
+            const upTxt = document.createElement('span');
+            upTxt.textContent = p.elevated;
+            upRow.appendChild(upLab);
+            upRow.appendChild(upTxt);
+
+            pair.appendChild(flatRow);
+            pair.appendChild(upRow);
+            card.appendChild(meta);
+            card.appendChild(pair);
+            grid.appendChild(card);
+          });
+        }
+      }
+      el.pinboardBody.appendChild(grid);
+    }
+
+    function renderPinboardRecall() {
+      const collectedKeys = getCollectedPhraseKeys();
+      const deckSwitch = document.createElement('div');
+      deckSwitch.className = 'pinboard-filters';
+      [
+        { id: 'collected', label: collectedKeys.length > 0 ? `My Collected (${collectedKeys.length})` : 'Starter C1 Preview (8)' },
+        { id: 'c1', label: 'Tapes 4-5 C1/C2 (8)' },
+        { id: 'all', label: 'All Tapes 1-5 (18)' }
+      ].forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pin-filter-btn';
+        b.setAttribute('aria-pressed', String(RECALL.scope === opt.id));
+        b.textContent = opt.label;
+        b.addEventListener('click', () => {
+          buildRecallDeck(opt.id);
+          sfx('select');
+          renderPinboard();
+        });
+        deckSwitch.appendChild(b);
+      });
+      el.pinboardBody.appendChild(deckSwitch);
+
+      if (RECALL.scope === 'collected' && collectedKeys.length === 0) {
+        const note = document.createElement('div');
+        note.className = 'recall-deck-note';
+        note.textContent = 'Preview deck active (Tapes 4-5 C1/C2): solve scenes across Tapes 1-5 to build your personal collected deck.';
+        el.pinboardBody.appendChild(note);
+      }
+
+      const card = document.createElement('div');
+      card.className = 'recall-card';
+      card.id = 'pinboard-recall-card';
+
+      if (RECALL.done || RECALL.idx >= RECALL.deck.length) {
+        const top = document.createElement('div');
+        top.className = 'recall-top';
+        const left = document.createElement('span');
+        left.textContent = 'QUICK-RECALL COMPLETE';
+        const right = document.createElement('span');
+        right.textContent = `Recalled: ${RECALL.nailed} · Flagged: ${RECALL.review}`;
+        top.appendChild(left);
+        top.appendChild(right);
+
+        const msg = document.createElement('div');
+        msg.className = 'pin-card-text';
+        msg.textContent = RECALL.review === 0
+          ? `Clean sweep across all ${RECALL.nailed} C1 upgrade phrases. Your active recall is sharp.`
+          : `You recalled ${RECALL.nailed} phrase${RECALL.nailed === 1 ? '' : 's'} cleanly and revisited ${RECALL.review} for reinforcement.`;
+
+        const acts = document.createElement('div');
+        acts.className = 'recall-actions';
+        const againBtn = document.createElement('button');
+        againBtn.type = 'button';
+        againBtn.className = 'recall-btn-primary';
+        againBtn.textContent = '↺ Run Quick-Recall Again';
+        againBtn.addEventListener('click', () => {
+          buildRecallDeck(RECALL.scope);
+          sfx('paper');
+          renderPinboard();
+        });
+        const listBtn = document.createElement('button');
+        listBtn.type = 'button';
+        listBtn.className = 'toggle';
+        listBtn.textContent = '✍️ View C1 Phrases';
+        listBtn.addEventListener('click', () => {
+          pinboardView = 'phrases';
+          sfx('select');
+          renderPinboard();
+        });
+        acts.appendChild(againBtn);
+        acts.appendChild(listBtn);
+        card.appendChild(top);
+        card.appendChild(msg);
+        card.appendChild(acts);
+        el.pinboardBody.appendChild(card);
+        return;
+      }
+
+      const item = RECALL.deck[RECALL.idx];
+      const top = document.createElement('div');
+      top.className = 'recall-top';
+      const step = document.createElement('span');
+      step.textContent = `CARD ${RECALL.idx + 1} / ${RECALL.deck.length} · TAPE ${item.tapeId}`;
+      const tally = document.createElement('span');
+      tally.textContent = `Recalled: ${RECALL.nailed} · Review: ${RECALL.review}`;
+      top.appendChild(step);
+      top.appendChild(tally);
+      card.appendChild(top);
+
+      const ctxRow = document.createElement('div');
+      ctxRow.className = 'recall-context';
+      const cue = document.createElement('span');
+      cue.className = 'recall-cue-pill';
+      cue.textContent = item.context;
+      const tag = document.createElement('span');
+      tag.className = 'recall-tag-pill';
+      tag.textContent = item.tag;
+      ctxRow.appendChild(cue);
+      ctxRow.appendChild(tag);
+      card.appendChild(ctxRow);
+
+      const flatBox = document.createElement('div');
+      flatBox.className = 'recall-flat-box';
+      const flatLab = document.createElement('span');
+      flatLab.className = 'pin-phrase-label';
+      flatLab.style.color = 'var(--red)';
+      flatLab.textContent = 'FLAT EVERYDAY VERSION (UPGRADE THIS PHRASING):';
+      const flatTxt = document.createElement('div');
+      flatTxt.textContent = item.flat;
+      flatBox.appendChild(flatLab);
+      flatBox.appendChild(flatTxt);
+      card.appendChild(flatBox);
+
+      const targetWrap = document.createElement('div');
+      targetWrap.id = 'recall-target-wrap';
+      if (!RECALL.revealed) {
+        const hiddenBox = document.createElement('div');
+        hiddenBox.className = 'recall-redacted';
+        hiddenBox.id = 'recall-redacted-box';
+        hiddenBox.textContent = `TARGET C1 UPGRADE HIDDEN: Recall the elevated ${item.tag} phrasing aloud or mentally, then click Reveal.`;
+        targetWrap.appendChild(hiddenBox);
+      } else {
+        const revBox = document.createElement('div');
+        revBox.className = 'recall-revealed';
+        revBox.id = 'recall-revealed-box';
+        const revLab = document.createElement('span');
+        revLab.className = 'pin-phrase-label';
+        revLab.style.color = 'var(--green)';
+        revLab.textContent = 'ELEVATED C1 UPGRADE:';
+        const revPhrase = document.createElement('div');
+        revPhrase.className = 'recall-revealed-phrase';
+        revPhrase.id = 'recall-revealed-phrase';
+        revPhrase.textContent = item.elevated;
+        const revWhy = document.createElement('div');
+        revWhy.className = 'recall-revealed-why';
+        revWhy.textContent = item.why;
+        revBox.appendChild(revLab);
+        revBox.appendChild(revPhrase);
+        revBox.appendChild(revWhy);
+        targetWrap.appendChild(revBox);
+      }
+      card.appendChild(targetWrap);
+
+      const acts = document.createElement('div');
+      acts.className = 'recall-actions';
+      if (!RECALL.revealed) {
+        const revBtn = document.createElement('button');
+        revBtn.type = 'button';
+        revBtn.className = 'recall-btn-primary';
+        revBtn.id = 'btn-recall-reveal';
+        revBtn.textContent = '👁️ Reveal C1 Upgrade';
+        revBtn.addEventListener('click', () => {
+          RECALL.revealed = true;
+          playRecallTypewriterSfx();
+          renderPinboard();
+        });
+        acts.appendChild(revBtn);
+      } else {
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = 'recall-btn-ok';
+        okBtn.id = 'btn-recall-nailed';
+        okBtn.textContent = '✓ Recalled It';
+        okBtn.addEventListener('click', () => {
+          unlocked = true;
+          sfx('clue');
+          RECALL.nailed++;
+          RECALL.idx++;
+          RECALL.revealed = false;
+          if (RECALL.idx >= RECALL.deck.length) RECALL.done = true;
+          renderPinboard();
+        });
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'recall-btn-review';
+        retryBtn.id = 'btn-recall-review';
+        retryBtn.textContent = '↺ Review Again';
+        retryBtn.addEventListener('click', () => {
+          unlocked = true;
+          sfx('select');
+          RECALL.review++;
+          if (!item._requeued) {
+            RECALL.deck.push({ ...item, _requeued: true });
+          }
+          RECALL.idx++;
+          RECALL.revealed = false;
+          if (RECALL.idx >= RECALL.deck.length) RECALL.done = true;
+          renderPinboard();
+        });
+        acts.appendChild(okBtn);
+        acts.appendChild(retryBtn);
+      }
+      card.appendChild(acts);
+      el.pinboardBody.appendChild(card);
+    }
+    function renderRegisterNotes(solvedNow) {
+      if (!el.registerBody || !S) return;
+      const key = `${S.tapeId}-${Math.min(S.sceneIdx, tape().scenes.length - 1)}`;
+      const note = REGISTER_NOTES[key];
+      if (!note) return;
+      if (el.registerContext) el.registerContext.textContent = note.context;
+      if (el.registerWhy) el.registerWhy.textContent = note.why;
+      if (el.registerFlat) el.registerFlat.textContent = note.flat;
+      if (el.registerElevated) el.registerElevated.textContent = note.elevated;
+      const unlocked = !!solvedNow || STORE.tapesCleared.includes(S.tapeId) || S.phase === 'result_ok' || S.phase === 'dice' || S.phase === 'dice_done' || S.phase === 'victory';
+      if (el.registerPostNote && el.registerPostText) {
+        el.registerPostNote.hidden = !unlocked;
+        el.registerPostText.textContent = unlocked ? note.post : '';
+      }
+    }
+    function toggleRegisterNotes(force) {
+      if (!el.registerBody) return false;
+      registerOpen = typeof force === 'boolean' ? force : el.registerBody.hidden;
+      el.registerBody.hidden = !registerOpen;
+      if (el.registerBtn) el.registerBtn.setAttribute('aria-pressed', String(registerOpen));
+      if (el.registerToggleBtn) {
+        el.registerToggleBtn.setAttribute('aria-expanded', String(registerOpen));
+        el.registerToggleBtn.textContent = registerOpen ? 'HIDE REGISTER NOTES [R]' : 'OPEN REGISTER NOTES [R]';
+      }
+      if (registerOpen) {
+        renderRegisterNotes();
+        sfx('paper');
+        if (el.registerDrawer && el.registerDrawer.scrollIntoView && !SELFTEST) {
+          el.registerDrawer.scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
+        }
+      } else {
+        sfx('select');
+      }
+      return registerOpen;
+    }
+    function renderProgressRibbon() {
+      if (!S || !el.chapterTrack) return;
+      const t = tape(), total = t.scenes.length;
+      const doneCount = S.phase === 'victory' ? total : S.sceneIdx;
+      const pct = Math.min(100, Math.round(((S.phase === 'victory' ? total : S.sceneIdx + 1) / total) * 100));
+      el.chapterTrack.style.gridTemplateColumns = `repeat(${total}, 1fr)`;
+      el.chapterTrack.setAttribute('aria-valuenow', String(pct));
+      el.chapterTrack.textContent = '';
+      for (let i = 0; i < total; i++) {
+        const pip = document.createElement('div');
+        pip.className = 'chapter-pip' + (i < doneCount ? ' is-done' : (i === S.sceneIdx && S.phase !== 'victory' ? ' is-active' : ''));
+        pip.textContent = i < doneCount ? `✓ CH ${i + 1}` : `CH ${i + 1}`;
+        el.chapterTrack.appendChild(pip);
+      }
+      if (el.leadsPill) {
+        if (S.phase === 'victory') {
+          el.leadsPill.textContent = 'CASE CLOSED';
+          el.leadsPill.classList.add('leads-ready');
+        } else {
+          const sc = curScene(), keys = keyTargets(sc), foundKeys = keys.filter(k => S.found[k.t.id]).length;
+          const ready = foundKeys >= keys.length;
+          el.leadsPill.textContent = ready ? `★ LEADS ${foundKeys}/${keys.length} READY` : `LEADS ${foundKeys}/${keys.length}`;
+          el.leadsPill.classList.toggle('leads-ready', ready);
+        }
+      }
+    }
     function toggleCodex(force) {
       if (!el.codexPanel) return false;
       const open = typeof force === 'boolean' ? force : el.codexPanel.hidden;
@@ -1899,7 +4121,7 @@
         renderCodex();
         if (el.codexPanel.scrollIntoView && !SELFTEST) el.codexPanel.scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
       }
-      sfx('select');
+      sfx(open ? 'paper' : 'select');
       return open;
     }
     function renderCodex() {
@@ -2014,7 +4236,7 @@
       items.forEach(it => {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'cmd' + (it.cls ? ' ' + it.cls : '');
-        if (it.key) { const k = document.createElement('span'); k.className = 'k'; k.textContent = it.key + '.'; b.appendChild(k); }
+        if (it.key) { const k = document.createElement('span'); k.className = 'k'; k.textContent = it.key; b.appendChild(k); }
         const lab = document.createElement('span'); lab.appendChild(rich(it.label)); b.appendChild(lab);
         if (it.disabled) b.disabled = true;
         b.addEventListener('click', () => { if (performance.now() < S.inputLockUntil) return; it.act(); });
@@ -2053,7 +4275,8 @@
       if (!tg) return false;
       const isNew = !S.found[tg.id];
       S.found[tg.id] = true;
-      if (tg.clue && isNew) { addNote(tg.clue); sfx('clue'); } else sfx('select');
+      if (tg.clue && isNew) { addNote(tg.clue); recordUnlockedLead(S.tapeId, S.sceneIdx, sc, tg); sfx('clue'); } else sfx('select');
+      renderProgressRibbon();
       say(tg.text, tg.who || sc.speaker);
       subMenu(v);
       return true;
@@ -2069,14 +4292,14 @@
         return false;
       }
       S.phase = 'deduce';
-      sfx('select');
+      sfx('paper');
       say(sc.mission, sc.speaker);
       renderChoices();
       return true;
     }
     function renderChoices() {
       const sc = curScene();
-      const items = S.order.map((ci, pos) => ({ key: LETTERS[pos], label: sc.choices[ci].text, act: () => selectChoice(pos) }));
+      const items = S.order.map((ci, pos) => ({ key: `[${pos + 1}]`, label: sc.choices[ci].text, act: () => selectChoice(pos) }));
       items.push({ label: 'HINT (rank −)', act: hint });
       items.push({ label: '◀ BACK TO INVESTIGATION', act: () => { if (S.phase !== 'deduce') return; S.phase = 'investigate'; sfx('select'); rootMenu(); } });
       menu(plain(sc.mission), items, true);
@@ -2100,7 +4323,8 @@
       if (ch.correct) {
         if (S.attempts === 0) S.stats.firstTry++;
         S.composure = Math.min(MAX_CMP, S.composure + 1);
-        sfx('ok');
+        const collectedNewPhrase = recordCollectedPhrase(S.tapeId, S.sceneIdx);
+        sfx(collectedNewPhrase ? 'discovery' : 'ok');
         showResult('ok', '✓ ' + ch.title, ch.why + '\n\nRULE: ' + sc.lesson);
         if (sc.dice) {
           S.phase = 'dice';
@@ -2111,6 +4335,7 @@
           S.phase = 'result_ok';
           menu('CASE', [{ label: 'CONTINUE ▶', cls: 'accent', act: advanceScene }]);
         }
+        renderRegisterNotes(true);
       } else {
         S.attempts++; S.stats.wrong++;
         S.stats.missed[sc.tag] = (S.stats.missed[sc.tag] || 0) + 1;
@@ -2182,10 +4407,16 @@
       S.inputLockUntil = performance.now() + 250;
       hideResult(); clearNotes();
       el.loc.textContent = sc.location;
-      el.sceneLabel.textContent = `TAPE ${S.tapeId} · SCENE ${S.sceneIdx + 1}/${n}`;
+      el.sceneLabel.textContent = `TAPE ${S.tapeId} · CHAPTER ${S.sceneIdx + 1}/${n}`;
       el.tag.textContent = sc.tag;
       el.canvas.setAttribute('aria-label', '8-bit PC-88-style illustration: ' + plain(sc.location));
-      hud(); startWipe();
+      if (!REDUCED && !SELFTEST && el.textwin) {
+        el.textwin.classList.remove('scene-fade');
+        void el.textwin.offsetWidth;
+        el.textwin.classList.add('scene-fade');
+      }
+      hud(); renderProgressRibbon(); renderRegisterNotes(false); startWipe();
+      if (S.sceneIdx > 0) sfx('paper');
       say(sc.intro, sc.speaker);
       rootMenu();
       if (el.codexPanel && !el.codexPanel.hidden) renderCodex();
@@ -2233,12 +4464,14 @@
       if (!STORE.tapesCleared.includes(t.id)) STORE.tapesCleared.push(t.id);
       const order = 'SABC', prev = STORE.bestRank[t.id];
       if (!prev || order.indexOf(rank) < order.indexOf(prev)) STORE.bestRank[t.id] = rank;
-      saveStore(); renderTabs();
+      saveStore(); renderTabs(); updatePinboardBadge();
       el.loc.textContent = 'CASE CLOSED';
       el.sceneLabel.textContent = `TAPE ${t.id} · COMPLETE`;
       el.tag.textContent = 'RANK ' + rank;
       el.canvas.setAttribute('aria-label', '8-bit PC-88-style illustration: CASE CLOSED');
       clearNotes();
+      renderProgressRibbon();
+      renderRegisterNotes(true);
       showResult('ok', `CASE CLOSED · RANK ${rank}`,
         `First-try solves: ${st.firstTry}/${n}\nMistakes: ${st.wrong} · Hints: ${st.hints} · Checkpoint retries: ${st.retries} · Failed hazard rolls: ${st.diceFails}\nStamina left: ${S.stamina}/${MAX_STA}`);
       startWipe();
@@ -2264,19 +4497,42 @@
         }, 2500);
       }
     }
-    function loadTape(id) {
+    function loadTape(id, startSceneIdx) {
       id = Number(id);
       if (!TAPES[id]) return false;
+      const maxIdx = TAPES[id].scenes.length - 1;
+      const targetIdx = typeof startSceneIdx === 'number' && Number.isFinite(startSceneIdx)
+        ? Math.max(0, Math.min(maxIdx, Math.floor(startSceneIdx)))
+        : 0;
       clearTimers(); stopTyping(); TW.queue = [];
       closeParryModal(true);
+      togglePinboard(false, null, true);
       const rng = S ? S.rng : Math.random;
-      S = freshState(id); S.rng = rng;
+      S = freshState(id); S.rng = rng; S.sceneIdx = targetIdx;
       P = freshParry();
       if (mus.on) mus.step = 0;
       renderTabs();
       renderScene();
-      track('chronicle88_tape_loaded', { tape: id });
+      track('chronicle88_tape_loaded', { tape: id, chapter: targetIdx + 1 });
       return true;
+    }
+
+    function jumpToChapter(tapeId, sceneIdx) {
+      const tid = Number(tapeId);
+      const t = TAPES[tid];
+      if (!t) return false;
+      const idx = Math.max(0, Math.min(t.scenes.length - 1, Math.floor(Number(sceneIdx) || 0)));
+      const ok = loadTape(tid, idx);
+      if (ok) {
+        if (!SELFTEST) { unlocked = true; sfx('paper'); }
+        if (el.srLive) {
+          el.srLive.textContent = `Jumped to Tape ${tid}, Chapter ${idx + 1}: ${t.scenes[idx].location}.`;
+        }
+        if (el.monitor && el.monitor.scrollIntoView && !SELFTEST) {
+          el.monitor.scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
+        }
+      }
+      return ok;
     }
 
     /* ================================================================
@@ -2388,11 +4644,53 @@
         }
         return;
       }
+      if (pinboardOpen) {
+        const pinTyping = e.target && e.target.closest && e.target.closest('input, select, textarea');
+        if (k === 'Escape' || (!pinTyping && (k === 'e' || k === 'E'))) {
+          e.preventDefault();
+          togglePinboard(false);
+          return;
+        }
+        if (k === 'Tab' && el.pinboardModal) {
+          const f = Array.from(el.pinboardModal.querySelectorAll('button:not([disabled])'));
+          if (!f.length) return;
+          const first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          else if (!el.pinboardModal.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        }
+        return;
+      }
       if (k === 'Escape' && el.codexPanel && !el.codexPanel.hidden) {
         e.preventDefault(); toggleCodex(false); return;
       }
+      if (k === 'Escape' && el.registerBody && !el.registerBody.hidden) {
+        e.preventDefault(); toggleRegisterNotes(false); return;
+      }
       const t = e.target, onBtn = t && t.closest && t.closest('button, a, input, select, textarea');
+      const isTyping = t && t.closest && t.closest('input, select, textarea');
       const locked = performance.now() < S.inputLockUntil;
+      if (isTyping) return;
+      if (k === 'e' || k === 'E') {
+        e.preventDefault();
+        togglePinboard();
+        return;
+      }
+      if (k === 'm' || k === 'M') {
+        e.preventDefault();
+        toggleGlobalAudioMute();
+        return;
+      }
+      if (k === 'r' || k === 'R') {
+        e.preventDefault();
+        toggleRegisterNotes();
+        return;
+      }
+      if (k === ' ' && TW.typing) {
+        e.preventDefault();
+        completeTyping();
+        return;
+      }
       if (k === 'Enter' || k === ' ') {
         if (onBtn) return;
         if (locked) { e.preventDefault(); return; }
@@ -2424,11 +4722,50 @@
         if (pos >= 0 && pos < S.order.length) { e.preventDefault(); if (!locked) selectChoice(pos); }
       }
     }
+    function toggleGlobalAudioMute() {
+      unlocked = true;
+      const anyOn = STORE.settings.sfx || STORE.settings.music;
+      if (anyOn) {
+        STORE.settings.sfx = false;
+        STORE.settings.music = false;
+        STORE.settings.musicUserSet = true;
+        stopMusic();
+      } else {
+        STORE.settings.sfx = true;
+        STORE.settings.music = true;
+        STORE.settings.musicUserSet = true;
+        startMusic();
+        sfx('select');
+      }
+      saveStore();
+      renderSettings();
+    }
+    function setTextSpeed(mode, silent) {
+      if (!SPEED_ORDER.includes(mode)) return STORE.settings.speed;
+      STORE.settings.speed = mode;
+      saveStore();
+      renderSettings();
+      if (mode === 'instant' && TW.typing) completeTyping();
+      if (!silent) { unlocked = true; sfx('select'); }
+      return STORE.settings.speed;
+    }
+    function getTextSpeed() {
+      return STORE.settings.speed;
+    }
     function renderSettings() {
       const s = STORE.settings;
-      el.bgm.textContent = 'MUSIC: ' + (s.music ? 'ON' : 'OFF'); el.bgm.setAttribute('aria-pressed', String(s.music));
-      el.sfxBtn.textContent = 'SFX: ' + (s.sfx ? 'ON' : 'OFF'); el.sfxBtn.setAttribute('aria-pressed', String(s.sfx));
-      el.speed.textContent = 'TEXT: ' + s.speed.toUpperCase();
+      el.bgm.textContent = 'MUSIC: ' + (s.music ? 'ON' : 'OFF');
+      el.bgm.setAttribute('aria-pressed', String(s.music));
+      el.bgm.classList.toggle('toggle-muted', !s.music);
+      el.sfxBtn.textContent = 'SFX: ' + (s.sfx ? 'ON [M]' : 'OFF [M]');
+      el.sfxBtn.setAttribute('aria-pressed', String(s.sfx));
+      el.sfxBtn.classList.toggle('toggle-muted', !s.sfx);
+      const speedLabel = s.speed.toUpperCase();
+      el.speed.textContent = 'TEXT: ' + speedLabel;
+      el.speed.setAttribute('aria-label', 'Typewriter speed: ' + speedLabel + ' (click to cycle NORMAL, FAST, INSTANT)');
+      document.querySelectorAll('[data-speed-choice]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.speedChoice === s.speed));
+      });
     }
 
     /* ================================================================
@@ -2438,12 +4775,21 @@
       const $ = id => document.getElementById(id);
       el = {
         game: $('game'), monitor: $('monitor'), lower: $('lower'), canvas: $('pixel-canvas'), loc: $('ui-location-tag'),
-        sceneLabel: $('ui-scene-label'), tag: $('ui-grammar-tag'), speaker: $('ui-speaker-name'), text: $('ui-story-text'),
+        sceneLabel: $('ui-scene-label'), tag: $('ui-grammar-tag'), leadsPill: $('ui-leads-pill'), chapterTrack: $('ui-chapter-track'),
+        speaker: $('ui-speaker-name'), text: $('ui-story-text'),
         cursor: $('ui-cursor'), textwin: $('textwin'), result: $('ui-result'), resHead: $('ui-result-header'), resBody: $('ui-result-explanation'),
         dice: $('ui-dice'), die1: $('die-1'), die2: $('die-2'), diceMsg: $('ui-dice-message'),
         cmdTitle: $('ui-cmd-title'), menu: $('ui-menu'), notes: $('ui-notes'), srLive: $('sr-live'),
         sta: $('ui-stat-stamina'), cmp: $('ui-stat-composure'), tok: $('ui-stat-tokens'), staWrap: $('stat-sta'),
         bgm: $('bgm-btn'), sfxBtn: $('sfx-btn'), speed: $('speed-btn'),
+        registerBtn: $('register-btn'), registerDrawer: $('register-drawer'), registerToggleBtn: $('register-toggle-btn'),
+        registerBody: $('register-body'), registerContext: $('register-context-badge'),
+        registerWhy: $('register-why-text'), registerFlat: $('register-flat-text'), registerElevated: $('register-elevated-text'),
+        registerPostNote: $('register-post-note'), registerPostText: $('register-post-text'),
+        pinboardBtn: $('pinboard-btn'), pinboardInlineBtn: $('pinboard-inline-btn'), pinCount: $('ui-pin-count'),
+        pinboardModal: $('pinboard-modal'), pinboardCloseBtn: $('pinboard-close-btn'),
+        pinboardSummary: $('pinboard-summary'), pinboardCopyBtn: $('pinboard-copy-phrases-btn'), pinboardQuickRecallBtn: $('pinboard-quick-recall-btn'),
+        pinboardBody: $('pinboard-body'),
         codexBtn: $('codex-btn'), codexInlineBtn: $('codex-inline-btn'), codexCloseBtn: $('codex-close-btn'),
         codexPanel: $('codex-panel'), codexFilters: $('codex-filters'), codexGrid: $('codex-grid'),
         modal: $('parry-modal'), pOrig: $('parry-original'), pKey: $('parry-key'), pBefore: $('parry-before'), pAfter: $('parry-after'),
@@ -2453,10 +4799,35 @@
       cx.imageSmoothingEnabled = false;
 
       document.querySelectorAll('.episode-tab').forEach(b => b.addEventListener('click', () => loadTape(b.dataset.tape)));
-      el.textwin.addEventListener('click', e => { if (e.target.closest('button, a')) return; if (performance.now() < S.inputLockUntil) return; advanceText(); });
+      el.textwin.addEventListener('click', e => {
+        if (e.target.closest('button, a')) return;
+        if (TW.typing) { completeTyping(); return; }
+        if (performance.now() < S.inputLockUntil) return;
+        advanceText();
+      });
       el.check.addEventListener('click', checkParryTiles);
       $('parry-clear').addEventListener('click', clearParryTiles);
       $('parry-cancel').addEventListener('click', () => { if (!P.locked) closeParryModal(); });
+      if (el.registerBtn) el.registerBtn.addEventListener('click', () => toggleRegisterNotes());
+      if (el.registerToggleBtn) el.registerToggleBtn.addEventListener('click', () => toggleRegisterNotes());
+      if (el.pinboardBtn) el.pinboardBtn.addEventListener('click', () => togglePinboard());
+      if (el.pinboardInlineBtn) el.pinboardInlineBtn.addEventListener('click', () => togglePinboard(true));
+      if (el.pinboardCloseBtn) el.pinboardCloseBtn.addEventListener('click', () => togglePinboard(false));
+      if (el.pinboardCopyBtn) el.pinboardCopyBtn.addEventListener('click', () => copyCollectedC1Phrases());
+      if (el.pinboardQuickRecallBtn) el.pinboardQuickRecallBtn.addEventListener('click', () => openQuickRecall());
+      if (el.pinboardModal) {
+        el.pinboardModal.addEventListener('click', e => {
+          if (e.target === el.pinboardModal) togglePinboard(false);
+        });
+      }
+      document.querySelectorAll('.pinboard-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          pinboardView = tab.dataset.pinView || 'leads';
+          if (pinboardView === 'recall' && RECALL.deck.length === 0) buildRecallDeck();
+          sfx('select');
+          renderPinboard();
+        });
+      });
       if (el.codexBtn) el.codexBtn.addEventListener('click', () => toggleCodex());
       if (el.codexInlineBtn) el.codexInlineBtn.addEventListener('click', () => toggleCodex());
       if (el.codexCloseBtn) el.codexCloseBtn.addEventListener('click', () => toggleCodex(false));
@@ -2467,10 +4838,13 @@
         saveStore(); renderSettings();
         if (STORE.settings.music) startMusic(); else stopMusic();
       });
-      el.sfxBtn.addEventListener('click', () => { STORE.settings.sfx = !STORE.settings.sfx; saveStore(); renderSettings(); sfx('select'); });
+      el.sfxBtn.addEventListener('click', () => { unlocked = true; STORE.settings.sfx = !STORE.settings.sfx; saveStore(); renderSettings(); sfx('select'); });
       el.speed.addEventListener('click', () => {
-        const order = ['slow', 'normal', 'instant'];
-        STORE.settings.speed = order[(order.indexOf(STORE.settings.speed) + 1) % 3]; saveStore(); renderSettings();
+        const next = SPEED_ORDER[(SPEED_ORDER.indexOf(STORE.settings.speed) + 1) % SPEED_ORDER.length];
+        setTextSpeed(next);
+      });
+      document.querySelectorAll('[data-speed-choice]').forEach(btn => {
+        btn.addEventListener('click', () => setTextSpeed(btn.dataset.speedChoice));
       });
       document.addEventListener('keydown', onKey);
       UNLOCK_EVENTS.forEach(ev => window.addEventListener(ev, unlockAudio, true));
@@ -2482,9 +4856,9 @@
       renderSettings();
       S = freshState(1); P = freshParry();
       renderTabs();
+      updatePinboardBadge();
       renderScene();
       startLoop();
-      if (!SELFTEST && STORE.settings.music) unlockAudio();
       if (SELFTEST) runSelfTest();
     }
 
@@ -2513,7 +4887,7 @@
           for (let r = 0; r < 200; r++) {
             S.phase = 'investigate'; S.order = shuffle(sc.choices.map((_, j) => j), S.rng); revealAll(); deduce();
             const btns = Array.from(el.menu.querySelectorAll('button')).slice(0, sc.choices.length);
-            const pos = btns.findIndex(b => b.textContent.replace(/^[A-D]\./, '') === correctText);
+            const pos = btns.findIndex(b => b.textContent.replace(/^\[[1-4]\]\s*|^[A-D]\.\s*/, '').trim() === correctText);
             if (pos >= 0) counts[pos]++;
           }
           const used = counts.filter(c => c > 0).length;
@@ -2613,7 +4987,8 @@
       } catch (e) {
         check('exception during self-test', false, (e && (e.stack || e.message)) || String(e));
       }
-      STORE.tapesCleared = []; STORE.bestRank = {};
+      STORE.tapesCleared = []; STORE.bestRank = {}; STORE.unlockedLeads = {}; STORE.collectedPhrases = [];
+      updatePinboardBadge();
       loadTape(1);
       const total = lines.length, failed = lines.filter(l => l.startsWith('FAIL')).length;
       const pre = document.createElement('pre');
@@ -2624,8 +4999,9 @@
     }
 
     window.Chronicle88 = {
-      loadTape, selectChoice, rollHazardCheck, advanceScene, checkParryTiles, openParry, closeParryModal, hint, deduce, toggleCodex,
-      TAPES, SCENES, PARRY_POOL,
+      loadTape, jumpToChapter, selectChoice, rollHazardCheck, advanceScene, checkParryTiles, openParry, closeParryModal, hint, deduce, toggleCodex, toggleRegisterNotes, togglePinboard, openQuickRecall, copyCollectedC1Phrases, buildCollectedC1PhrasesText,
+      setTextSpeed, getTextSpeed, sfx, completeTyping, isAudioReady: () => Boolean(AC),
+      TAPES, SCENES, PARRY_POOL, REGISTER_NOTES,
       get state() { return S; }
     };
 

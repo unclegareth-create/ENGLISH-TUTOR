@@ -93,13 +93,168 @@
     }
     .display-serif { font-family: var(--serif); }
     .mono-font { font-family: var(--mono); }
+    #reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 60;
+      pointer-events: none;
+      background: linear-gradient(90deg, #b45309 0%, #d97706 65%, #047857 100%);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      transition: transform 0.08s linear;
+      will-change: transform;
+    }
+    :focus-visible {
+      outline: 3px solid #b45309;
+      outline-offset: 2px;
+      border-radius: 0.375rem;
+    }
+    section[id] { scroll-margin-top: 5rem; }
+    p { text-wrap: pretty; }
+    h1, h2, h3 { text-wrap: balance; }
+    table { font-variant-numeric: tabular-nums; }
+    button, a, select, summary { touch-action: manipulation; }
+    .ed-desktop-nav { display: none; }
+    .ed-mobile-jump {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.4rem 0.8rem;
+      border-radius: 0.5rem;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+    .ed-mobile-jump:hover { background: #e2e8f0; }
+    @media (min-width: 1024px) {
+      .ed-desktop-nav {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0.45rem;
+      }
+      .ed-mobile-jump { display: none; }
+    }
+    .essay-toc-bar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .essay-toc-inner {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    @media (min-width: 640px) {
+      .essay-toc-inner {
+        padding: 0.8rem 1.5rem;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.9rem;
+      }
+    }
+    .essay-toc-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .essay-toc-list {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding-bottom: 2px;
+      max-width: 100%;
+    }
+    @media (min-width: 768px) {
+      .essay-toc-list {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        padding-bottom: 0;
+      }
+    }
+    .essay-toc-link {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      padding: 0.38rem 0.75rem;
+      border-radius: 9999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .essay-toc-link:hover {
+      background: #fffbeb;
+      border-color: #d97706;
+      color: #92400e;
+    }
+    .essay-toc-link.is-active {
+      background: #161614;
+      border-color: #161614;
+      color: #faf8f4;
+    }
+    .ed-table-shell {
+      position: relative;
+      max-width: 100%;
+    }
+    .ed-table-shell.has-overflow:not(.at-end)::after {
+      content: '';
+      position: absolute;
+      top: 1.65rem;
+      right: 0;
+      bottom: 0;
+      width: 28px;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(248, 250, 252, 0.94));
+      border-top-right-radius: 0.75rem;
+      border-bottom-right-radius: 0.75rem;
+    }
+    .ed-table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+    .table-scroll-hint {
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.35rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 0.35rem;
+    }
+    .ed-table-shell.has-overflow .table-scroll-hint {
+      display: flex;
+    }
     .reveal-box { display: none; }
     .reveal-box.open {
       display: block;
-      animation: fadeSlide 0.18s ease-out;
+      animation: fadeSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
     del.red-pen {
@@ -124,28 +279,470 @@
       border-radius: 3px;
       font-weight: 600;
     }
+    @media (max-width: 767px) {
+      main button,
+      .essay-toc-link {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      main select,
+      main input[type="text"],
+      main input[type="email"],
+      main summary {
+        min-height: 44px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    @media print {
+      #reading-progress,
+      .essay-toc-bar,
+      .table-scroll-hint {
+        display: none !important;
+      }
+      nav.sticky {
+        position: static !important;
+      }
+    }
+  
+    [hidden] { display: none !important; }
+    .bg-slate-900 :focus-visible, #research-series :focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+    .research-copy-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      padding-top: 0.4rem;
+    }
+    .copy-findings-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.52rem 0.95rem;
+      min-height: 40px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+    }
+    .copy-findings-btn:hover {
+      border-color: #b45309;
+      background: #fffbeb;
+      color: #78350f;
+    }
+    .copy-findings-btn.is-copied {
+      border-color: #059669;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    .copy-findings-btn-dark {
+      border-color: #475569;
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    .copy-findings-btn-dark:hover {
+      border-color: #fbbf24;
+      background: #334155;
+      color: #fde68a;
+    }
+    .copy-findings-btn-dark.is-copied {
+      border-color: #34d399;
+      background: #064e3b;
+      color: #a7f3d0;
+    }
+    .copy-findings-status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #047857;
+    }
+    .bg-slate-900 .copy-findings-status, #research-series .copy-findings-status {
+      color: #6ee7b7;
+    }
+    .research-lab-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      padding-top: 0.2rem;
+    }
+    .research-lab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.4rem 0.78rem;
+      border-radius: 999px;
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+      color: #78350f;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .research-lab-pill:hover {
+      background: #fef3c7;
+      border-color: #d97706;
+    }
+    @media (max-width: 768px) {
+      .copy-findings-btn,
+      .research-lab-pill,
+      .essay-toc-link,
+      nav a:not(.hidden),
+      main a.rounded-full:not(.hidden),
+      main a.rounded-xl:not(.hidden),
+      main button:not(.hidden) {
+        min-height: 44px;
+      }
+      .essay-toc-link {
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+    /* Study Findings Mini-Challenge (#study-findings-check) */
+    #study-findings-check {
+      background: #ffffff;
+      border: 1px solid #d6cfc3;
+      border-top: 4px solid #b45309;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.06);
+      color: #161614;
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    #study-findings-check *, #study-findings-check *::before, #study-findings-check *::after {
+      box-sizing: border-box;
+    }
+    #study-findings-check [hidden] {
+      display: none !important;
+    }
+    #study-findings-check .sfc-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.9rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid #e7e2d9;
+    }
+    #study-findings-check .sfc-kicker {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      margin: 0 0 0.45rem;
+    }
+    #study-findings-check .sfc-title {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.22;
+      color: #0f172a;
+      margin: 0 0 0.35rem;
+    }
+    #study-findings-check .sfc-sub {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #475569;
+      margin: 0;
+      max-width: 62ch;
+    }
+    #study-findings-check .sfc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      flex-shrink: 0;
+    }
+    #study-findings-check .sfc-score {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.65rem;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #study-findings-check .sfc-reset {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.45rem 0.95rem;
+      border-radius: 0.65rem;
+      background: #faf8f4;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    #study-findings-check .sfc-reset:hover {
+      border-color: #b45309;
+      background: #fffbeb;
+      color: #92400e;
+    }
+    #study-findings-check .sfc-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    #study-findings-check .sfc-item {
+      background: #faf8f4;
+      border: 1px solid #e7e2d9;
+      border-radius: 0.85rem;
+      padding: 1.1rem;
+    }
+    #study-findings-check .sfc-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #92400e;
+      margin: 0 0 0.35rem;
+    }
+    #study-findings-check .sfc-q {
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.48;
+      color: #0f172a;
+      margin: 0 0 0.8rem;
+    }
+    #study-findings-check .sfc-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+    }
+    #study-findings-check .sfc-opt {
+      display: flex;
+      width: 100%;
+      min-height: 44px;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 0.65rem;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.88rem;
+      font-weight: 500;
+      line-height: 1.45;
+      text-align: left;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    #study-findings-check .sfc-opt:hover:not(:disabled) {
+      border-color: #b45309;
+      background: #fffbeb;
+    }
+    #study-findings-check .sfc-opt:disabled {
+      cursor: default;
+    }
+    #study-findings-check .sfc-opt.is-correct {
+      border-color: #047857;
+      background: #ecfdf5;
+      color: #064e3b;
+    }
+    #study-findings-check .sfc-opt.is-wrong {
+      border-color: #be123c;
+      background: #fff1f2;
+      color: #881337;
+    }
+    #study-findings-check .sfc-opt.is-muted {
+      opacity: 0.65;
+    }
+    #study-findings-check .sfc-key {
+      flex-shrink: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 0.375rem;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.05rem;
+    }
+    #study-findings-check .sfc-opt.is-correct .sfc-key {
+      background: #047857;
+      border-color: #047857;
+      color: #ffffff;
+    }
+    #study-findings-check .sfc-opt.is-wrong .sfc-key {
+      background: #be123c;
+      border-color: #be123c;
+      color: #ffffff;
+    }
+    #study-findings-check .sfc-fb {
+      margin: 0.75rem 0 0;
+      padding: 0.7rem 0.9rem;
+      border-radius: 0.65rem;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      border: 1px solid #cbd5e1;
+    }
+    #study-findings-check .sfc-fb.is-correct {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #064e3b;
+    }
+    #study-findings-check .sfc-fb.is-wrong {
+      background: #fff1f2;
+      border-color: #fda4af;
+      color: #881337;
+    }
+    #study-findings-check .sfc-live-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    #study-findings-check .sfc-summary {
+      margin: 1rem 0 0;
+      padding: 0.85rem 1rem;
+      border-radius: 0.75rem;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      color: #064e3b;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    #study-findings-check .sfc-lab-row {
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e7e2d9;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+    #study-findings-check .sfc-lab-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+    #study-findings-check .sfc-lab-kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin: 0;
+    }
+    #study-findings-check .sfc-lab-desc {
+      font-size: 0.86rem;
+      color: #334155;
+      margin: 0;
+      line-height: 1.45;
+    }
+    #study-findings-check .sfc-lab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.65rem 1.2rem;
+      border-radius: 9999px;
+      background: #92400e;
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+      flex-shrink: 0;
+    }
+    #study-findings-check .sfc-lab-btn:hover {
+      background: #78350f;
+    }
+    #study-findings-check .sfc-lab-row.is-ready .sfc-lab-btn {
+      background: #065f46;
+    }
+    #study-findings-check .sfc-lab-row.is-ready .sfc-lab-btn:hover {
+      background: #064e3b;
+    }
+    @media (max-width: 639px) {
+      #study-findings-check {
+        padding: 1.1rem;
+      }
+      #study-findings-check .sfc-item {
+        padding: 0.9rem;
+      }
+      #study-findings-check .sfc-lab-btn {
+        width: 100%;
+      }
+    }
+    @media print {
+      .research-copy-bar, .research-bottom-copy-row { display: none !important; }
+    }
   </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%23161614'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Georgia,serif'%20font-size='20'%20font-weight='500'%20text-anchor='middle'%20fill='%23faf8f4'%3EG%3C/text%3E%3C/svg%3E" />
 </head>
 <body class="ed-page antialiased selection:bg-amber-200 selection:text-slate-900">
+  <div id="reading-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- Top Navigation Bar -->
-  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <a href="index.html" class="text-sm font-bold text-slate-900 hover:text-amber-800 transition flex items-center gap-2">
+  <nav aria-label="Study Navigation" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="index.html" class="text-sm font-bold text-slate-900 hover:text-amber-800 transition flex items-center gap-2 shrink-0">
           <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-white text-xs mono-font">GM</span>
           <span>GarethEnglish.com</span>
         </a>
         <span class="text-slate-300">/</span>
-        <a href="blog.html#research" class="text-xs font-semibold uppercase tracking-wider text-amber-800 hover:underline mono-font">Red-Pen Research Series</a>
+        <a href="blog.html#research" class="text-xs font-semibold uppercase tracking-wider text-amber-800 hover:underline mono-font truncate">From the Red Pen &middot; Study 06</a>
       </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-        <a href="#finding-1" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition">1. The 26.7 pp EFSR Distortion</a>
-        <a href="#finding-2" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition">2. Why Checkers Cry Wolf</a>
-        <a href="#red-pen-game" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white transition shadow-sm">3. 12-Sentence Red-Pen Game</a>
-        <a href="#research-series" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition mono-font">All 6 Studies &rarr;</a>
+      <a href="#essay-toc" class="ed-mobile-jump">Sections &darr;</a>
+      <div class="ed-desktop-nav text-xs font-semibold">
+        <a href="#finding-1" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition whitespace-nowrap">1. 26.7 pp Distortion</a>
+        <a href="#finding-2" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition whitespace-nowrap">2. Checker Blind Spots</a>
+        <a href="#red-pen-game" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white transition shadow-sm whitespace-nowrap">3. 12-Sentence Game</a>
+        <a href="#research-series" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition mono-font whitespace-nowrap">All 9 Studies &rarr;</a>
       </div>
     </div>
   </nav>
@@ -169,6 +766,17 @@
           <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
             When you tell a student that a completely grammatical clause like <em>"discussed if"</em>, <em>"most of the species"</em>, or <em>"pose a challenge to"</em> is an error, two bad things happen right off the bat: you falsely crush their Error-Free Sentence Ratio (EFSR), and you scare them into stuffing unnatural thesaurus words (<em>plethora, paramount, ubiquitous</em>) into every paragraph.
           </p>
+
+          <div class="research-copy-bar">
+            <button type="button" class="copy-findings-btn" data-copy-findings>Copy Research Summary / Key Findings</button>
+            <span class="copy-findings-status" role="status" aria-live="polite"></span>
+          </div>
+          <div class="research-lab-pills" aria-label="Matching interactive labs">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mono-font mr-1">Practise live:</span>
+            <a href="red-pen-speedrun.html" class="research-lab-pill">25-Paragraph Red-Pen Speed-Run &rarr;</a>
+              <a href="red-pen-challenge.html" class="research-lab-pill">2-Minute Red-Pen Challenge &rarr;</a>
+              <a href="belfast-sub-editor.html" class="research-lab-pill">The Belfast Sub-Editor &rarr;</a>
+          </div>
         </div>
 
         <!-- Desk Summary Card -->
@@ -203,6 +811,20 @@
       </div>
     </div>
   </header>
+
+  <nav id="essay-toc" aria-label="Jump to section" class="essay-toc-bar">
+    <div class="essay-toc-inner">
+      <span class="essay-toc-label">Jump to section</span>
+      <div class="essay-toc-list">
+        <a href="#finding-1" class="essay-toc-link">1. The 26.7 pp EFSR Drop</a>
+        <a href="#finding-2" class="essay-toc-link">2. Checker Blind Spots</a>
+        <a href="#red-pen-game" class="essay-toc-link">3. 12-Sentence Game</a>
+        <a href="#flagged-sentence-sandbox" class="essay-toc-link">4. Flagged-Sentence Check</a>
+        <a href="#belfast-desk-card" class="essay-toc-link">5. Belfast Desk Drop-Box</a>
+        <a href="#research-series" class="essay-toc-link">All 9 Studies</a>
+      </div>
+    </div>
+  </nav>
 
   <main id="main" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-14">
 
@@ -245,8 +867,10 @@
               <span class="text-xs font-bold uppercase tracking-wider text-slate-600 mono-font">Sentence-Level EFSR Distortion Audit</span>
               <span class="text-xs mono-font text-slate-500">N = 45 Exam Sentences</span>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <div class="ed-table-shell">
+              <div class="table-scroll-hint" aria-hidden="true">Scroll table horizontally &rarr;</div>
+              <div class="ed-table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Sentence-Level EFSR Distortion Audit">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr class="border-b-2 border-slate-300 text-slate-700 mono-font text-[11px] uppercase">
                     <th class="py-2 pr-2">Audited Exam Script</th>
@@ -291,6 +915,7 @@
                   </tr>
                 </tbody>
               </table>
+              </div>
             </div>
             <p class="text-[11px] text-slate-500 leading-relaxed">
               Source: <code>assets/data/spoken-and-style-audit.json</code>. Every sentence is audited individually: a sentence with a stylistic suggestion stays in the clean numerator unless it breaks an actual morphosyntactic or lexical rule.
@@ -325,7 +950,7 @@
           <div class="bg-white border border-amber-200 rounded-xl p-3.5 space-y-2 text-xs">
             <div class="mono-font text-slate-800"><strong>Blueprint:</strong> <code>It + BE + adverb + V3 + that + clause</code> [Keep clean!]</div>
             <div class="text-slate-700"><strong>Student Original:</strong> <em>"<span class="amber-style">It is widely argued that</span> public museums play <span class="amber-style">a very important role</span> in civic education."</em></div>
-            <button type="button" onclick="toggleReveal('wolf-rev-1')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            <button type="button" onclick="toggleReveal('wolf-rev-1')" aria-expanded="false" aria-controls="wolf-rev-1" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
               👁️ Reveal Cambridge Model
             </button>
             <div id="wolf-rev-1" class="reveal-box bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-emerald-950 space-y-1">
@@ -344,7 +969,7 @@
           <div class="bg-white border border-rose-200 rounded-xl p-3.5 space-y-2 text-xs">
             <div class="mono-font text-slate-800"><strong>Blueprint:</strong> <code>widespread damage</code> [uncountable harm] &nbsp;&ne;&nbsp; <code>damages</code> [court money]</div>
             <div class="text-slate-700"><strong>Student Original:</strong> <em>"Unregulated trawling has caused <del class="red-pen">countless damages</del> to fragile seabed habitats."</em></div>
-            <button type="button" onclick="toggleReveal('wolf-rev-2')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            <button type="button" onclick="toggleReveal('wolf-rev-2')" aria-expanded="false" aria-controls="wolf-rev-2" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
               👁️ Reveal Cambridge Model
             </button>
             <div id="wolf-rev-2" class="reveal-box bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-emerald-950 space-y-1">
@@ -567,8 +1192,70 @@
       </div>
     </section>
 
+    <!-- ================= STUDY FINDINGS 2-ITEM MINI-CHALLENGE ================= -->
+    <section id="study-findings-check" aria-labelledby="study-findings-check-heading">
+      <div class="sfc-head">
+        <div>
+          <p class="sfc-kicker">Study 06 Desk Check &middot; 2 Red-Pen Restraint Calls</p>
+          <h2 id="study-findings-check-heading" class="sfc-title">Test Yourself Against This Study&rsquo;s Findings</h2>
+          <p class="sfc-sub">Across 98 classroom repairs, 36.7% started from 100% grammatical English, and mislabelling style choices as errors slashed EFSR by up to 26.7 percentage points. Separate real GRA errors from harmless style notes.</p>
+        </div>
+        <div class="sfc-controls">
+          <span id="sfc-score" class="sfc-score">Score: 0 / 2</span>
+          <button type="button" id="sfc-reset" class="sfc-reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="sfc-list">
+        <div class="sfc-item" data-sfc-q="0" data-correct="2">
+          <p class="sfc-tag">1 &middot; True GRA Error vs Clean Style Preference</p>
+          <p class="sfc-q">An automated checker flags all three sentences below. Which one contains a genuine grammatical error that actually caps Grammatical Range and Accuracy?</p>
+          <div class="sfc-options" role="group" aria-label="Item 1 choices">
+            <button type="button" class="sfc-opt" data-q="0" data-opt="0" aria-pressed="false"><span class="sfc-key" aria-hidden="true">A</span><span>Public funding has been directed towards regional railways for the past decade.</span></button>
+            <button type="button" class="sfc-opt" data-q="0" data-opt="1" aria-pressed="false"><span class="sfc-key" aria-hidden="true">B</span><span>Local councils discussed if extended evening bus services would cut congestion.</span></button>
+            <button type="button" class="sfc-opt" data-q="0" data-opt="2" aria-pressed="false"><span class="sfc-key" aria-hidden="true">C</span><span>Unchecked coastal flooding has caused countless damages to small harbour businesses.</span></button>
+          </div>
+          <p class="sfc-fb" id="sfc-fb-0" hidden></p>
+        </div>
+
+        <div class="sfc-item" data-sfc-q="1" data-correct="1">
+          <p class="sfc-tag">2 &middot; Protecting Your True Error-Free Sentence Ratio</p>
+          <p class="sfc-q">A student writes: &ldquo;These housing pressures pose a real challenge to young families.&rdquo; How should an honest Belfast-desk red pen classify it?</p>
+          <div class="sfc-options" role="group" aria-label="Item 2 choices">
+            <button type="button" class="sfc-opt" data-q="1" data-opt="0" aria-pressed="false"><span class="sfc-key" aria-hidden="true">A</span><span>Grammar error: &ldquo;pose a challenge to&rdquo; is broken syntax and fails the error-free sentence count.</span></button>
+            <button type="button" class="sfc-opt" data-q="1" data-opt="1" aria-pressed="false"><span class="sfc-key" aria-hidden="true">B</span><span>100% grammatical: keep it in the error-free count, even if you later suggest a tighter style alternative.</span></button>
+            <button type="button" class="sfc-opt" data-q="1" data-opt="2" aria-pressed="false"><span class="sfc-key" aria-hidden="true">C</span><span>Uncountable noun slip: &ldquo;housing pressures&rdquo; cannot take a plural verb.</span></button>
+          </div>
+          <p class="sfc-fb" id="sfc-fb-1" hidden></p>
+        </div>
+      </div>
+
+      <p id="sfc-live" class="sfc-live-sr" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="sfc-summary" class="sfc-summary" aria-live="polite" hidden></div>
+
+      <div id="sfc-lab-row" class="sfc-lab-row">
+        <div class="sfc-lab-copy">
+          <p class="sfc-lab-kicker">Primary Matching Lab Desk</p>
+          <p class="sfc-lab-desc">Slash real C1 and IELTS errors under a 2-minute desk clock while sparing 100% spotless decoys.</p>
+        </div>
+        <a href="red-pen-challenge.html" class="sfc-lab-btn">Open 2-Minute Red-Pen Challenge &rarr;</a>
+      </div>
+    </section>
+
     <!-- ================= CROSS-LINKS: RED-PEN RESEARCH SERIES ================= -->
     <section id="research-series" class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 md:p-10 space-y-6">
+      <div class="research-bottom-copy-row flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" class="copy-findings-btn copy-findings-btn-dark" data-copy-findings>Copy Research Summary / Key Findings</button>
+          <span class="copy-findings-status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2" aria-label="Matching interactive lab tools">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mono-font">Interactive Labs:</span>
+          <a href="red-pen-speedrun.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold transition" style="text-decoration:none;">25-Paragraph Red-Pen Speed-Run &rarr;</a>
+          <a href="red-pen-challenge.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold transition" style="text-decoration:none;">2-Minute Red-Pen Challenge &rarr;</a>
+          <a href="belfast-sub-editor.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold transition" style="text-decoration:none;">The Belfast Sub-Editor &rarr;</a>
+        </div>
+      </div>
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-5">
         <div class="space-y-1.5">
           <div class="text-xs font-bold uppercase tracking-wider text-amber-300 mono-font">From the Red Pen &middot; 9-Part Classroom Linguistic Research Series</div>
@@ -853,7 +1540,13 @@
     function toggleReveal(id) {
       const el = document.getElementById(id);
       if (el) {
-        el.classList.toggle('open');
+        const isOpen = el.classList.toggle('open');
+        document.querySelectorAll('button[aria-controls="' + id + '"]').forEach(function (btn) {
+          btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (/Reveal|Hide/i.test(btn.textContent || '')) {
+            btn.textContent = isOpen ? '🙈 Hide Cambridge Model' : '👁️ Reveal Cambridge Model';
+          }
+        });
         fireGameTelemetry('reveal_model');
       }
     }
@@ -1001,7 +1694,7 @@
                 <button type="button" onclick="judgeSentence(${item.id}, 'style')" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${styBtnClass}">
                   🟢 Grammatical (Style Only)
                 </button>
-                <button type="button" onclick="toggleReveal('rp-mod-${item.id}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-slate-700 text-slate-800 text-xs font-bold transition">
+                <button type="button" onclick="toggleReveal('rp-mod-${item.id}')" aria-expanded="false" aria-controls="rp-mod-${item.id}" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-slate-700 text-slate-800 text-xs font-bold transition cursor-pointer">
                   👁️ Reveal Cambridge Model
                 </button>
               </div>
@@ -1383,6 +2076,94 @@
       });
     }
 
+    (function initEditorialChrome() {
+      var bar = document.getElementById('reading-progress');
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#essay-toc a[href^="#"]'));
+      var targets = tocLinks
+        .map(function (a) {
+          var id = a.getAttribute('href').slice(1);
+          var el = document.getElementById(id);
+          return el ? { link: a, el: el } : null;
+        })
+        .filter(Boolean);
+
+      var rafId = 0;
+      function updateScrollUI() {
+        rafId = 0;
+        var doc = document.documentElement;
+        var scrollTop = window.pageYOffset || doc.scrollTop || 0;
+        var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+        if (bar) {
+          var ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
+          bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+        }
+        if (targets.length) {
+          var active = targets[0];
+          var threshold = scrollTop + 140;
+          for (var i = 0; i < targets.length; i++) {
+            var top = targets[i].el.getBoundingClientRect().top + scrollTop;
+            if (top <= threshold) active = targets[i];
+          }
+          for (var j = 0; j < targets.length; j++) {
+            var isAct = targets[j] === active;
+            targets[j].link.classList.toggle('is-active', isAct);
+            if (isAct) targets[j].link.setAttribute('aria-current', 'location');
+            else targets[j].link.removeAttribute('aria-current');
+          }
+        }
+      }
+      function onScrollOrResize() {
+        if (!rafId) rafId = window.requestAnimationFrame(updateScrollUI);
+      }
+
+      function syncTableShells() {
+        document.querySelectorAll('.ed-table-shell').forEach(function (shell) {
+          var scroller = shell.querySelector('.ed-table-scroll, .table-wrapper');
+          if (!scroller) return;
+          var overflows = scroller.scrollWidth > scroller.clientWidth + 2;
+          shell.classList.toggle('has-overflow', overflows);
+          var atEnd = !overflows || (scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2);
+          shell.classList.toggle('at-end', atEnd);
+        });
+      }
+
+      function bindTableShells() {
+        document.querySelectorAll('.ed-table-shell').forEach(function (shell) {
+          var scroller = shell.querySelector('.ed-table-scroll, .table-wrapper');
+          if (!scroller || scroller.dataset.scrollBound === '1') return;
+          scroller.dataset.scrollBound = '1';
+          scroller.addEventListener('scroll', function () {
+            var atEnd = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2;
+            shell.classList.toggle('at-end', atEnd);
+          }, { passive: true });
+        });
+        document.querySelectorAll('details').forEach(function (det) {
+          det.addEventListener('toggle', function () {
+            window.requestAnimationFrame(syncTableShells);
+          });
+        });
+        syncTableShells();
+      }
+
+      window.addEventListener('scroll', onScrollOrResize, { passive: true });
+      window.addEventListener('resize', function () {
+        onScrollOrResize();
+        syncTableShells();
+      }, { passive: true });
+
+      window.addEventListener('DOMContentLoaded', function () {
+        updateScrollUI();
+        bindTableShells();
+      });
+      window.addEventListener('load', function () {
+        updateScrollUI();
+        syncTableShells();
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncTableShells);
+      }
+    })();
+
     window.addEventListener('DOMContentLoaded', function () {
       renderRedPenGame();
       updateEfsrDashboard();
@@ -1390,5 +2171,166 @@
     });
   </script>
   <script src="analytics.min.js?v=14" defer></script>
+
+  <script>
+    (function () {
+      var SUMMARY_TEXT = "Error or Just Style? Why Over-Correcting (and Automated Checkers) Hurt Good Exam Essays\nSource: https://garethenglish.com/grammar-error-vs-style-audit.html\n\nKey Verified Findings (Gareth Montgomery, Belfast Desk):\n1. Error vs Style benchmark across 98 repairs and 45 annotated sentences: 36.7% of flagged repairs are stylistic preferences, not genuine grammar errors.\n2. Counting grammatical choices (\"discussed if\", \"most of the species\", \"pose a challenge to\") as errors cuts a Band 7.0 essay EFSR from 60.0% to 33.3% (-26.7 pp).\n3. Automated checkers routinely cry wolf on clean passive frames while missing real L1 traps.\n4. Separating genuine errors from style preferences protects confidence and prevents unnatural thesaurus stuffing.\n\nMatching Interactive Practice Labs:\n- 25-Paragraph Red-Pen Speed-Run: https://garethenglish.com/red-pen-speedrun.html\n- 2-Minute Red-Pen Challenge: https://garethenglish.com/red-pen-challenge.html\n- The Belfast Sub-Editor: https://garethenglish.com/belfast-sub-editor.html";
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+      function copyText(text, done) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+        } else {
+          done(fallbackCopy(text));
+        }
+      }
+      var btns = document.querySelectorAll('[data-copy-findings]');
+      btns.forEach(function (btn) {
+        var defaultLabel = btn.getAttribute('data-default-label') || btn.textContent.trim();
+        btn.setAttribute('data-default-label', defaultLabel);
+        btn.addEventListener('click', function () {
+          var statusEl = btn.parentElement ? btn.parentElement.querySelector('.copy-findings-status') : null;
+          copyText(SUMMARY_TEXT, function (ok) {
+            if (ok) {
+              btn.classList.add('is-copied');
+              btn.textContent = 'Copied!';
+              if (statusEl) statusEl.textContent = 'Key findings copied to clipboard.';
+              window.setTimeout(function () {
+                btn.classList.remove('is-copied');
+                btn.textContent = defaultLabel;
+                if (statusEl) statusEl.textContent = '';
+              }, 2200);
+            } else if (statusEl) {
+              statusEl.textContent = 'Copy blocked by browser settings.';
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var root = document.getElementById('study-findings-check');
+      if (!root) return;
+      var FEEDBACK = [
+        'Option C is the genuine grammar error: "damage" (physical harm) is uncountable in English, so "countless damages" breaks countability ("damages" in the plural means legal compensation). Option A is a clean C1 passive, and Option B ("discussed if") is a harmless register preference that automated tools falsely penalise.',
+        'Option B protects the writer\'s true EFSR. "Pose a challenge to" is standard grammatical English, and "housing pressures" is a normal plural noun phrase. Marking clean sentences wrong artificially dropped pooled EFSR by 20.0 percentage points across the 45-sentence audit.'
+      ];
+      var items = Array.prototype.slice.call(root.querySelectorAll('.sfc-item'));
+      var scoreEl = document.getElementById('sfc-score');
+      var resetBtn = document.getElementById('sfc-reset');
+      var liveEl = document.getElementById('sfc-live');
+      var summaryEl = document.getElementById('sfc-summary');
+      var labRowEl = document.getElementById('sfc-lab-row');
+      var answered = [false, false];
+      var score = 0;
+
+      function recordStudyDay() {
+        try {
+          var d = new Date();
+          var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          var raw = window.localStorage.getItem('gm_study_days_v1');
+          var arr = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(arr)) arr = [];
+          if (arr.indexOf(today) === -1) {
+            arr.push(today);
+            arr.sort();
+            if (arr.length > 90) arr = arr.slice(-90);
+            window.localStorage.setItem('gm_study_days_v1', JSON.stringify(arr));
+          }
+        } catch (_) {}
+      }
+
+      function handlePick(qIdx, optIdx) {
+        if (answered[qIdx]) return;
+        var card = items[qIdx];
+        if (!card) return;
+        var correctIdx = parseInt(card.getAttribute('data-correct'), 10);
+        var isCorrect = optIdx === correctIdx;
+        answered[qIdx] = true;
+        if (isCorrect) score += 1;
+
+        var btns = card.querySelectorAll('.sfc-opt');
+        btns.forEach(function (btn, idx) {
+          btn.disabled = true;
+          btn.setAttribute('aria-pressed', idx === optIdx ? 'true' : 'false');
+          if (idx === correctIdx) btn.classList.add('is-correct');
+          else if (idx === optIdx) btn.classList.add('is-wrong');
+          else btn.classList.add('is-muted');
+        });
+
+        var fb = document.getElementById('sfc-fb-' + qIdx);
+        if (fb) {
+          fb.hidden = false;
+          fb.className = 'sfc-fb ' + (isCorrect ? 'is-correct' : 'is-wrong');
+          fb.textContent = (isCorrect ? 'Spot on. ' : 'Not quite. ') + FEEDBACK[qIdx];
+        }
+
+        if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / 2';
+        var doneCount = answered.filter(Boolean).length;
+        if (doneCount === 2) {
+          recordStudyDay();
+          var verdict = score === 2
+            ? 'Spot on (2 / 2). Today\'s study check is logged. Test your red-pen restraint against spotless decoys in the matching Lab desk below.'
+            : score === 1
+              ? 'Solid read (1 / 2). Today\'s study check is logged. Review the missed Belfast-desk note above, or hit Reset for a clean 2 / 2.'
+              : 'Good warm-up (0 / 2). Today\'s study check is logged. Read both Belfast-desk verdicts above, hit Reset for a clean 2 / 2, or practise in the Lab desk below.';
+          if (summaryEl) {
+            summaryEl.hidden = false;
+            summaryEl.textContent = verdict;
+          }
+          if (labRowEl) labRowEl.classList.add('is-ready');
+          if (liveEl) liveEl.textContent = verdict;
+        } else if (liveEl) {
+          liveEl.textContent = 'Item ' + (qIdx + 1) + ': ' + (isCorrect ? 'Spot on. ' : 'Not quite. ') + FEEDBACK[qIdx];
+        }
+      }
+
+      function resetChallenge() {
+        answered = [false, false];
+        score = 0;
+        if (scoreEl) scoreEl.textContent = 'Score: 0 / 2';
+        items.forEach(function (card, qIdx) {
+          card.querySelectorAll('.sfc-opt').forEach(function (btn) {
+            btn.disabled = false;
+            btn.setAttribute('aria-pressed', 'false');
+            btn.classList.remove('is-correct', 'is-wrong', 'is-muted');
+          });
+          var fb = document.getElementById('sfc-fb-' + qIdx);
+          if (fb) {
+            fb.hidden = true;
+            fb.textContent = '';
+            fb.className = 'sfc-fb';
+          }
+        });
+        if (summaryEl) {
+          summaryEl.hidden = true;
+          summaryEl.textContent = '';
+        }
+        if (labRowEl) labRowEl.classList.remove('is-ready');
+        if (liveEl) liveEl.textContent = 'Mini-challenge reset. Score: 0 / 2.';
+      }
+
+      root.querySelectorAll('.sfc-opt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          handlePick(parseInt(btn.getAttribute('data-q'), 10), parseInt(btn.getAttribute('data-opt'), 10));
+        });
+      });
+      if (resetBtn) resetBtn.addEventListener('click', resetChallenge);
+    })();
+  </script>
 </body>
 </html>

@@ -68,6 +68,14 @@
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+button {
+  touch-action: manipulation;
+}
+
 html, body {
   width: 100%;
   height: 100%;
@@ -151,6 +159,10 @@ html, body {
 
 #bench-canvas.is-hover-handle {
   cursor: grab;
+}
+
+#bench-canvas.is-hover-sensor {
+  cursor: pointer;
 }
 
 #bench-canvas.is-probe {
@@ -812,7 +824,7 @@ html, body {
   bottom: 14px;
   right: 14px;
   z-index: 18;
-  width: 256px;
+  width: 288px;
   padding: 9px 10px 7px;
   border-radius: 12px;
   background: var(--panel);
@@ -823,22 +835,32 @@ html, body {
 
 .spec-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
+  gap: 2px 10px;
   margin-bottom: 5px;
 }
 
 .spec-label {
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   color: var(--brass);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .spec-meta {
+  flex: 0 0 auto;
+  margin-left: auto;
   font-family: var(--font-mono);
   font-size: 0.65rem;
   color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 #spec-canvas {
@@ -1117,13 +1139,20 @@ kbd {
 }
 
 @media (pointer: coarse) {
-  .tb-btn, .pill-btn, .micro-btn {
-    min-inline-size: 40px;
-    min-block-size: 40px;
+  .pill-btn, .micro-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
   }
 }
 
-@media (max-width: 720px) {
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 768px) {
   .topbar {
     top: 6px;
     left: 6px;
@@ -1134,6 +1163,8 @@ kbd {
   }
   .brand {
     gap: 5px;
+    width: 100%;
+    flex-wrap: wrap;
   }
   .brand-mark {
     width: 24px;
@@ -1151,36 +1182,41 @@ kbd {
     padding: 2px;
     gap: 2px;
     max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .mode-switch::-webkit-scrollbar {
-    display: none;
   }
   .mode-btn {
-    padding: 3px 7px;
-    font-size: 0.67rem;
-    min-block-size: 26px;
+    padding: 6px 8px;
+    font-size: 0.68rem;
+    min-block-size: 44px;
+    min-height: 44px;
     white-space: nowrap;
+    gap: 4px;
   }
   .toolbar {
+    width: 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     max-width: 100%;
-    gap: 2px;
+    gap: 3px;
   }
   .toolbar::-webkit-scrollbar {
     display: none;
   }
+  .tb-group {
+    flex-shrink: 0;
+    gap: 3px;
+  }
   .tb-sep {
-    height: 14px;
+    flex-shrink: 0;
+    height: 22px;
     margin: 0 2px;
   }
   .tb-btn {
-    min-inline-size: 30px;
-    min-block-size: 30px;
-    padding: 4px 5px;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    min-height: 44px;
+    padding: 6px;
+    flex-shrink: 0;
   }
   .tb-btn span {
     position: absolute;
@@ -1209,10 +1245,17 @@ kbd {
     bottom: 76px;
     gap: 4px;
   }
+  .micro-btn,
+  .pill-btn,
+  .seg-btn,
+  .close-x,
+  .studio-select {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    min-height: 44px;
+  }
   .micro-btn {
-    min-inline-size: 34px;
-    min-block-size: 34px;
-    padding: 4px 8px;
+    padding: 6px 9px;
     font-size: 0.69rem;
   }
   .spectrometer {
@@ -1230,16 +1273,69 @@ kbd {
   }
   .tune-popover {
     left: 8px;
-    bottom: 120px;
+    bottom: 128px;
     width: min(262px, calc(100vw - 16px));
   }
 }
 
 @media (max-width: 540px) {
+  .topbar {
+    padding: 4px 6px;
+    gap: 4px 5px;
+  }
+  .brand {
+    gap: 4px;
+  }
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+  }
+  .brand-title {
+    font-size: 0.8rem;
+  }
+  .mode-switch {
+    padding: 2px;
+    gap: 2px;
+  }
+  .mode-btn {
+    padding: 6px 7px;
+    font-size: 0.66rem;
+    min-block-size: 44px;
+    min-height: 44px;
+    gap: 3px;
+  }
+  .comm-label-text {
+    display: none;
+  }
+  .badge-count {
+    font-size: 0.66rem;
+    padding: 1px 5px;
+  }
+  .tb-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    min-height: 44px;
+    padding: 6px;
+  }
+  .tb-sep {
+    margin: 0 1px;
+  }
   .spectrometer {
-    bottom: 120px;
-    width: 152px;
-    padding: 5px 7px 4px;
+    bottom: 128px;
+    width: 164px;
+    min-width: 164px;
+    padding: 5px 8px 4px;
+  }
+  .spec-head {
+    gap: 1px 10px;
+    margin-bottom: 3px;
+  }
+  .spec-label {
+    font-size: 0.56rem;
+    letter-spacing: 0.05em;
+  }
+  .spec-meta {
+    font-size: 0.56rem;
   }
   #spec-canvas {
     height: 28px;
@@ -1247,6 +1343,43 @@ kbd {
   .spec-axis {
     display: none;
   }
+}
+
+/* ================= EXHIBITION CLEAN-FRAME MODE ================= */
+.topbar,
+.sentence-dock,
+.rack,
+.corner-controls,
+.spectrometer,
+.inspector,
+.commission-banner {
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+body.exhibition-mode .topbar,
+body.exhibition-mode .topbar *,
+body.exhibition-mode .sentence-dock,
+body.exhibition-mode .sentence-dock *,
+body.exhibition-mode .rack,
+body.exhibition-mode .rack *,
+body.exhibition-mode .corner-controls,
+body.exhibition-mode .corner-controls *,
+body.exhibition-mode .spectrometer,
+body.exhibition-mode .spectrometer *,
+body.exhibition-mode .inspector,
+body.exhibition-mode .inspector *,
+body.exhibition-mode .commission-banner,
+body.exhibition-mode .commission-banner *,
+body.exhibition-mode .crystal-tooltip,
+body.exhibition-mode .tune-popover,
+body.exhibition-mode .spectacles-popover,
+body.exhibition-mode .share-toast,
+body.exhibition-mode .studio-dialog,
+body.exhibition-mode #gm-dossier-pill {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: none !important;
 }
 
 
@@ -1257,45 +1390,265 @@ kbd {
   --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 }
 
-.topbar {
-  gap: 8px;
-  padding: 6px 10px;
-}
+@media (min-width: 769px) {
+  .topbar {
+    gap: 5px;
+    padding: 5px 8px;
+  }
 
-.tb-btn {
-  padding: 4px 7px;
-  font-size: 0.73rem;
-  gap: 5px;
-}
+  .brand {
+    gap: 5px;
+  }
 
-.mode-btn {
-  padding: 4px 9px;
-  font-size: 0.74rem;
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .brand-title {
+    font-size: 0.9rem;
+  }
+
+  .brand-home-link,
+  .spectacles-btn,
+  .share-btn,
+  .save-plate-btn,
+  .clean-frame-btn {
+    padding: 4px 5px;
+    font-size: 0.6rem;
+    gap: 3px;
+  }
+
+  .brand-actions {
+    gap: 3px;
+  }
+
+  .toolbar {
+    gap: 2px;
+  }
+
+  .tb-group {
+    gap: 2px;
+  }
+
+  .tb-btn {
+    min-inline-size: 26px;
+    min-block-size: 28px;
+    padding: 4px 4px;
+    font-size: 0.67rem;
+    gap: 3px;
+  }
+
+  .tb-sep {
+    margin: 0 1px;
+  }
+
+  .mode-btn {
+    padding: 4px 6px;
+    font-size: 0.68rem;
+    gap: 4px;
+  }
 }
 
 .brand-home-link,
-.spectacles-btn {
+.spectacles-btn,
+.share-btn,
+.save-plate-btn,
+.clean-frame-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 4px;
   font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.06em;
+  font-size: 0.63rem;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--brass);
   text-decoration: none;
-  padding: 4px 8px;
+  padding: 4px 7px;
+  min-block-size: 28px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.03);
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.brand-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .brand-home-link:hover,
-.spectacles-btn:hover {
+.spectacles-btn:hover,
+.share-btn:hover,
+.save-plate-btn:hover,
+.clean-frame-btn:hover {
   border-color: var(--border-brass);
   color: var(--brass-bright);
   background: var(--brass-soft);
+}
+
+.clean-frame-btn[aria-pressed="true"] {
+  border-color: var(--border-brass);
+  color: var(--brass-bright);
+  background: rgba(216, 164, 72, 0.22);
+}
+
+/* Exhibition Clean-Frame Exit Pill (chrome hide rules live in style.css) */
+.exhibition-exit-pill {
+  appearance: none;
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 120;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-block-size: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-brass);
+  background: rgba(13, 17, 25, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--brass-bright);
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  opacity: 0.78;
+  box-shadow: var(--shadow);
+  transition: opacity 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.exhibition-exit-pill:hover,
+.exhibition-exit-pill:focus-visible {
+  opacity: 1;
+  border-color: var(--brass-bright);
+  background: rgba(16, 21, 31, 0.94);
+}
+
+.spec-pop-carry {
+  margin: 0;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(216, 164, 72, 0.1);
+  border: 1px solid var(--border-brass);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spec-pop-carry:empty {
+  display: none;
+}
+
+@media (max-width: 1480px) {
+  .cf-word-clean {
+    display: none;
+  }
+}
+
+.share-btn.is-copied,
+.save-plate-btn.is-saved {
+  border-color: rgba(94, 242, 154, 0.62);
+  background: rgba(94, 242, 154, 0.14);
+  color: var(--emerald);
+}
+
+.share-toast {
+  position: fixed;
+  top: var(--topbar-h, 66px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(14, 20, 29, 0.94);
+  border: 1px solid rgba(94, 242, 154, 0.55);
+  color: #b7fad2;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.share-toast.is-visible {
+  opacity: 1;
+}
+
+.share-toast[hidden] {
+  display: none;
+}
+
+/* Subtle Hover/Tap Crystal Wavelength Tooltip */
+.crystal-tooltip {
+  position: fixed;
+  z-index: 26;
+  max-width: min(310px, calc(100vw - 20px));
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(10, 14, 22, 0.94);
+  border: 1px solid var(--border-brass);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.crystal-tooltip[hidden] {
+  display: none;
+}
+
+.ct-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.ct-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ct-nm {
+  font-weight: 700;
+  color: var(--brass-bright);
+}
+
+.ct-sep {
+  color: var(--text-dim);
+}
+
+.ct-band {
+  font-weight: 600;
+  color: #f3efe6;
+}
+
+.ct-cue {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--text-muted);
 }
 
 .spectacles-popover {
@@ -1500,6 +1853,48 @@ kbd {
   border-color: rgba(255, 255, 255, 0.22);
 }
 
+.dock-chip.is-clinic {
+  border-color: rgba(240, 106, 106, 0.42);
+  background: rgba(240, 106, 106, 0.08);
+  color: #f6c2c2;
+}
+
+.dock-chip.is-clinic[aria-pressed="true"] {
+  border-color: var(--brass-bright);
+  background: rgba(216, 164, 72, 0.22);
+  color: var(--brass-bright);
+}
+
+.dock-morph-btn {
+  appearance: none;
+  flex-shrink: 0;
+  border: 1px solid var(--border-brass);
+  background: var(--brass-soft);
+  color: var(--brass-bright);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dock-morph-btn:hover {
+  background: rgba(216, 164, 72, 0.26);
+  border-color: var(--brass-bright);
+}
+
+.dock-morph-btn[data-morph-state="after"] {
+  border-color: rgba(94, 242, 154, 0.48);
+  background: rgba(94, 242, 154, 0.14);
+  color: #b7fad2;
+}
+
+.dock-morph-btn[hidden] {
+  display: none;
+}
+
 .dock-input-row {
   display: flex;
   align-items: center;
@@ -1592,11 +1987,33 @@ kbd {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .brand-home-link,
   .spectacles-btn {
-    font-size: 0.61rem;
-    padding: 3px 6px;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    min-height: 44px;
+    font-size: 0.62rem;
+    padding: 0 8px;
+  }
+  .brand-actions {
+    margin-left: auto;
+    gap: 4px;
+  }
+  .share-btn,
+  .save-plate-btn,
+  .clean-frame-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    min-height: 44px;
+    padding: 0 9px;
+    font-size: 0.62rem;
+  }
+  .exhibition-exit-pill {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    min-height: 44px;
+    padding: 8px 14px;
   }
   .sentence-dock {
     left: 8px;
@@ -1605,22 +2022,45 @@ kbd {
     transform: none;
     width: auto;
     padding: 6px 8px;
-    gap: 5px;
+    gap: 6px;
+  }
+  .sub-btn,
+  .dock-morph-btn,
+  .dock-chip {
+    min-block-size: 44px;
+    min-height: 44px;
+    padding: 6px 9px;
   }
   #sentence-input {
-    padding: 6px 9px;
+    min-height: 44px;
+    padding: 8px 10px;
     font-size: 0.94rem;
   }
+  .nm-bar-btn {
+    min-block-size: 44px;
+    min-height: 44px;
+    padding: 6px 4px;
+  }
+  .spec-pop-link {
+    min-block-size: 44px;
+    justify-content: center;
+  }
+  .spec-pop-foot a {
+    min-block-size: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
   .corner-controls {
-    bottom: 98px;
+    bottom: 128px;
     left: 8px;
   }
   .spectrometer {
-    bottom: 98px;
+    bottom: 128px;
     right: 8px;
   }
   .tune-popover {
-    bottom: 140px;
+    bottom: 178px;
     left: 8px;
   }
   .spectacles-popover {
@@ -1630,9 +2070,38 @@ kbd {
 }
 
 @media (max-width: 540px) {
+  .brand-home-link,
+  .spectacles-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    min-height: 44px;
+    font-size: 0.6rem;
+    padding: 0 7px;
+    gap: 3px;
+  }
+  .share-btn,
+  .save-plate-btn,
+  .clean-frame-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    min-height: 44px;
+    padding: 0 7px;
+    gap: 4px;
+  }
   .spectrometer {
-    bottom: 142px;
+    bottom: 180px;
     right: 8px;
+  }
+}
+
+@media (pointer: coarse) {
+  .share-btn,
+  .save-plate-btn,
+  .clean-frame-btn,
+  .dock-morph-btn,
+  .exhibition-exit-pill {
+    min-inline-size: 44px;
+    min-block-size: 44px;
   }
 }
 
@@ -1647,6 +2116,13 @@ kbd {
   </main>
 
   <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
+  <div id="share-toast" class="share-toast" role="status" aria-live="polite" hidden>Link copied</div>
+  <div id="crystal-tooltip" class="crystal-tooltip" role="tooltip" hidden></div>
+
+  <button type="button" id="btn-exit-frame" class="exhibition-exit-pill" aria-label="Exit Exhibition Clean Frame" title="Exit Exhibition Clean Frame (Esc or F)" hidden>
+    <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5v3h-3M10.5 2.5v3h3M5.5 13.5v-3h-3M10.5 13.5v-3h3"/></svg>
+    <span>Exit Frame (Esc)</span>
+  </button>
 
   <!-- Minimal single-row darkroom header -->
   <header class="topbar">
@@ -1668,13 +2144,27 @@ kbd {
         <span>Spectacles</span>
         <svg aria-hidden="true" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
       </button>
+      <div class="brand-actions">
+        <button type="button" class="share-btn" id="btn-share" aria-label="Share sentence link" title="Copy shareable sentence link">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5L9.5 6.5"/><path d="M5.2 6.8L3.7 8.3a2.4 2.4 0 0 0 3.4 3.4l1.5-1.5"/><path d="M10.8 9.2l1.5-1.5a2.4 2.4 0 0 0-3.4-3.4L7.4 5.8"/></svg>
+          <span>Share</span>
+        </button>
+        <button type="button" class="save-plate-btn" id="btn-save-plate" aria-label="Save Plate as PNG" title="Save plate artwork as PNG (S)">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7"/><path d="M5.2 6.8L8 9.6l2.8-2.8"/><path d="M2.5 11.2v1.6a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.6"/></svg>
+          <span id="save-plate-label">Save Plate</span>
+        </button>
+        <button type="button" class="clean-frame-btn" id="btn-clean-frame" aria-pressed="false" aria-label="Toggle Exhibition Clean Frame" title="Exhibition Clean Frame (F)">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5v-3h3M13.5 5.5v-3h-3M2.5 10.5v3h3M13.5 10.5v3h-3"/></svg>
+          <span><span class="cf-word-clean">Clean </span>Frame</span>
+        </button>
+      </div>
     </div>
 
     <div class="mode-switch" role="group" aria-label="Observatory mode">
       <button type="button" class="mode-btn" id="btn-mode-prism" aria-pressed="true">Sentence Prism</button>
       <button type="button" class="mode-btn" id="btn-mode-sandbox" aria-pressed="false">Optical Bench</button>
-      <button type="button" class="mode-btn" id="btn-mode-commissions" aria-pressed="false">
-        Commissions <span class="badge-count" id="comm-progress-badge">0/10</span>
+      <button type="button" class="mode-btn" id="btn-mode-commissions" aria-pressed="false" aria-label="Commissions 0 of 10">
+        <span class="comm-label-text">Commissions</span> <span class="badge-count" id="comm-progress-badge">0/10</span>
       </button>
     </div>
 
@@ -1725,10 +2215,6 @@ kbd {
         <button type="button" class="tb-btn icon-only" id="btn-redo" aria-label="Redo" title="Redo (Ctrl+Y)" aria-disabled="true">
           <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13.5 7H7.5A4 4 0 1 0 7.5 15H12"/><path d="M11.5 4.5L14.5 7L11.5 9.5"/></svg>
         </button>
-        <button type="button" class="tb-btn" id="btn-export-plate" title="Render a framed 1920x1200 darkroom plate PNG">
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="15" height="11" rx="2"/><circle cx="10" cy="10.5" r="3"/><path d="M7 5L8.2 3.2H11.8L13 5"/></svg>
-          <span>Plate</span>
-        </button>
         <button type="button" class="tb-btn icon-only" id="btn-guide" aria-label="Field guide and keyboard shortcuts" title="Field guide &amp; shortcuts (?)">
           <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M8.2 7.8A2 2 0 1 1 11.4 9.5C10.5 10.1 10 10.7 10 11.8"/><circle cx="10" cy="14.3" r="0.8" fill="currentColor"/></svg>
         </button>
@@ -1739,6 +2225,7 @@ kbd {
   <!-- Native Popover: Connected 5 Visual Spectacles Switcher -->
   <nav id="spectacles-popover" popover="auto" class="spectacles-popover" aria-label="Visual Spectacles switcher">
     <span class="spec-pop-kicker">5 Visual Spectacles (carries sentence)</span>
+    <p id="spec-pop-carry" class="spec-pop-carry" aria-live="off"></p>
     <ul class="spec-pop-list" role="list">
       <li>
         <a class="spec-pop-link" href="register-prism.html" aria-current="page">
@@ -1819,6 +2306,7 @@ kbd {
         <button type="button" class="sub-btn" id="btn-sub-anatomy" aria-pressed="true">Anatomy</button>
         <button type="button" class="sub-btn" id="btn-sub-register" aria-pressed="false">Register</button>
       </div>
+      <button type="button" class="dock-morph-btn" id="btn-prism-morph" data-morph-state="before" title="Flip live between Band 6.5 draft and C1 upgrade (Space)">Upgrade to C1 &#10022;</button>
       <div class="dock-chips" id="dock-chips"></div>
     </div>
     <div class="dock-input-row" id="dock-anatomy-row">
@@ -1865,6 +2353,7 @@ kbd {
     <div class="tune-checks">
       <label class="check-row"><input type="checkbox" id="chk-grid" checked /><span>M6 Breadboard Grid</span></label>
       <label class="check-row"><input type="checkbox" id="chk-foley" checked /><span>Brass Vernier Clicks</span></label>
+      <label class="check-row"><input type="checkbox" id="chk-c1-chime" checked /><span>C1 Crystal Harmonic Chime</span></label>
     </div>
     <div class="tune-actions">
       <button type="button" class="pill-btn" id="btn-copy-json">Copy Blueprint</button>
@@ -1936,7 +2425,8 @@ kbd {
         <h3>How It Works</h3>
         <ul class="guide-list">
           <li><strong>Anatomy:</strong> type or paste any English sentence at the bottom. Exam clichés and filler ricochet off the prism face as red glare; framing, clean prose, and C1 structure split into luminous caustics.</li>
-          <li><strong>Register:</strong> drag the brass slit vertically or rotate the flint prism on the canvas to bend one live sentence across five registers (650 nm blunt to 435 nm formal C2).</li>
+          <li><strong>Register:</strong> drag the brass slit vertically, press <kbd>&uarr;</kbd> / <kbd>&darr;</kbd>, or rotate the flint prism on the canvas to bend one live sentence across five registers (650 nm Band 5.5 blunt to 435 nm formal C2).</li>
+          <li><strong>Crystal Detectors:</strong> hover or tap any crystal on the canvas to inspect its live wavelength (nm), Band/Register label, and C1 structural cue.</li>
           <li><strong>Optical Bench &amp; Commissions:</strong> full free-form physics breadboard with 12 components, 8 Gallery setups, and 10 puzzles.</li>
           <li><strong>Deep links:</strong> <code>?view=register</code>, <code>?mode=bench</code>, <code>?mode=commissions</code>, or <code>?text=...</code></li>
         </ul>
@@ -1944,11 +2434,19 @@ kbd {
       <div>
         <h3>Keyboard Shortcuts</h3>
         <dl class="kbd-grid">
-          <dt><kbd>[</kbd> / <kbd>]</kbd> or <kbd>Q</kbd> / <kbd>E</kbd></dt><dd>Rotate selected optic (Shift: 15&deg; step)</dd>
-          <dt><kbd>Arrow Keys</kbd></dt><dd>Nudge selected optic (Shift: 20 mm)</dd>
+          <dt><kbd>?</kbd></dt><dd>Toggle this keyboard shortcuts &amp; field guide</dd>
+          <dt><kbd>F</kbd> / <kbd>Esc</kbd></dt><dd>Toggle Exhibition Clean Frame or close dialog</dd>
+          <dt><kbd>S</kbd></dt><dd>Save current bench plate as a PNG</dd>
+          <dt><kbd>Space</kbd></dt><dd>Flip Band 6.5 / C1 morph (Anatomy) or step Register band</dd>
+          <dt><kbd>1</kbd> to <kbd>9</kbd></dt><dd>Jump directly to Specimen 1 - 9 (or Register Band 1 - 5)</dd>
+          <dt><kbd>[</kbd> / <kbd>]</kbd></dt><dd>Tilt primary prism &amp; tune dispersion (or rotate selected optic; Shift: coarse)</dd>
+          <dt><kbd>&uarr;</kbd> / <kbd>&darr;</kbd></dt><dd>Sweep the 5 Register Bands (Band 5.5 to C2), or nudge selected optic</dd>
+          <dt><kbd>&larr;</kbd> / <kbd>&rarr;</kbd></dt><dd>Cycle all sentence specimens (incl. Belfast Clinic), or nudge optic</dd>
+          <dt><kbd>Q</kbd> / <kbd>E</kbd></dt><dd>Rotate selected optic on the bench</dd>
           <dt><kbd>Ctrl+D</kbd></dt><dd>Duplicate selected optic</dd>
           <dt><kbd>Del</kbd> / <kbd>Backspace</kbd></dt><dd>Remove selected optic</dd>
           <dt><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></dt><dd>Undo / Redo</dd>
+          <dt><kbd>M</kbd></dt><dd>Toggle Crystal Harp sound</dd>
           <dt><kbd>N</kbd></dt><dd>Toggle Snell angles &amp; TIR normals</dd>
           <dt><kbd>0</kbd></dt><dd>Reset camera framing</dd>
         </dl>
@@ -4960,9 +5458,12 @@ kbd {
     let masterGain = null;
     let harpBus = null;
     let foleyBus = null;
+    let chimeBus = null;
     let enabled = false;
     let foleyEnabled = true;
+    let chimeEnabled = true;
     let scaleKey = 'lydian';
+    let lastC1ChimeMs = 0;
 
     const voices = new Map();
 
@@ -4993,6 +5494,10 @@ kbd {
       foleyBus.gain.value = foleyEnabled ? 0.32 : 0.0001;
       foleyBus.connect(masterGain);
 
+      chimeBus = ctx.createGain();
+      chimeBus.gain.value = chimeEnabled ? 0.22 : 0.0001;
+      chimeBus.connect(masterGain);
+
       return ctx;
     }
 
@@ -5018,6 +5523,22 @@ kbd {
       foleyEnabled = Boolean(flag);
       if (ctx && foleyBus) {
         foleyBus.gain.setTargetAtTime(foleyEnabled ? 0.32 : 0.0001, ctx.currentTime, 0.03);
+      }
+    }
+
+    function setChimeEnabled(flag) {
+      chimeEnabled = Boolean(flag);
+      if (ctx && chimeBus) {
+        chimeBus.gain.setTargetAtTime(chimeEnabled ? 0.22 : 0.0001, ctx.currentTime, 0.04);
+      }
+    }
+
+    function setSuspended(flag) {
+      if (!ctx) return;
+      if (flag && ctx.state === 'running') {
+        ctx.suspend().catch(() => {});
+      } else if (!flag && ctx.state === 'suspended' && (enabled || foleyEnabled || chimeEnabled)) {
+        ctx.resume().catch(() => {});
       }
     }
 
@@ -5094,6 +5615,60 @@ kbd {
       src.start(now);
 
       setTimeout(() => playTick(0.75), 38);
+    }
+
+    function playC1CrystalChime() {
+      if (!chimeEnabled) return;
+      const nowMs = Date.now();
+      if (nowMs - lastC1ChimeMs < 240) return;
+      lastC1ChimeMs = nowMs;
+
+      const ac = ensureContext();
+      if (!ac || !chimeBus) return;
+
+      const trigger = () => {
+        if (!chimeEnabled || !ctx || ctx.state !== 'running' || !chimeBus) return;
+        const now = ctx.currentTime;
+        // Luminous 445nm violet crystal harmonic triad (D5, A5, E6)
+        const notes = [
+          { freq: 587.33, amp: 0.34, delay: 0.0, decay: 1.15 },
+          { freq: 880.0, amp: 0.22, delay: 0.055, decay: 1.05 },
+          { freq: 1318.51, amp: 0.12, delay: 0.11, decay: 0.85 }
+        ];
+        notes.forEach((n) => {
+          const t = now + n.delay;
+          const osc = ctx.createOscillator();
+          const shimmer = ctx.createOscillator();
+          const g = ctx.createGain();
+          const sg = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(n.freq, t);
+          shimmer.type = 'triangle';
+          shimmer.frequency.setValueAtTime(n.freq * 2.002, t);
+          sg.gain.value = 0.09;
+
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(n.amp, t + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.0005, t + n.decay);
+
+          osc.connect(g);
+          shimmer.connect(sg);
+          sg.connect(g);
+          g.connect(chimeBus);
+
+          osc.start(t);
+          shimmer.start(t);
+          osc.stop(t + n.decay + 0.04);
+          shimmer.stop(t + n.decay + 0.04);
+        });
+      };
+
+      if (ac.state === 'running') {
+        trigger();
+      } else if (ac.state === 'suspended') {
+        ac.resume().then(trigger).catch(() => {});
+      }
     }
 
     function playCommissionSolved() {
@@ -5254,9 +5829,13 @@ kbd {
       setScale,
       getScale: () => scaleKey,
       setFoleyEnabled,
+      isChimeEnabled: () => chimeEnabled,
+      setChimeEnabled,
+      setSuspended,
       playTick,
       playPlace,
       playShutter,
+      playC1CrystalChime,
       playCommissionSolved,
       updateSensors
     };
@@ -5960,6 +6539,7 @@ kbd {
     { re: /\bvery (big|bad|good|important|interesting|hard)\b/gi, tag: 'weak modifier' },
     { re: /\b(basically|literally|actually|definitely)\b/gi, tag: 'filler' },
     { re: /\bthe main reason why\b/gi, tag: 'wordy' },
+    { re: /\bdue to the fact that\b/gi, tag: 'wordy' },
     { re: /\bboth advantages and disadvantages\b/gi, tag: 'template' },
     { re: /\bmuch more money\b/gi, tag: 'flat phrasing' }
   ];
@@ -5976,7 +6556,7 @@ kbd {
     },
     {
       name: 'What-Cleft',
-      re: /\bwhat\s+(makes|sets|matters|strikes|drives|distinguishes|remains|counts|separates)[^,.?!]{1,48}\bis\b/gi
+      re: /\bwhat\s+(makes|sets|matters|strikes|drives|distinguishes|remains|counts|separates|strains|holds|keeps)[^,.?!]{1,48}\bis\b/gi
     },
     {
       name: 'Negative Inversion',
@@ -6130,23 +6710,59 @@ kbd {
   const ANATOMY_SPECIMENS = [
     {
       id: 'ielts-bloat',
+      pairId: 'ielts-clean',
+      bandRole: 'before',
       label: 'Bloated IELTS',
       text: "In today's modern society, every coin has two sides and a plethora of people strongly believe that remote work is a very big problem for teamwork."
     },
     {
       id: 'ielts-clean',
+      pairId: 'ielts-bloat',
+      bandRole: 'after',
       label: 'Clean Band 8',
       text: 'While remote work grants staff genuine flexibility, it is increasingly clear that informal mentorship suffers, thereby weakening team cohesion.'
     },
     {
       id: 'exec-bloat',
+      pairId: 'exec-clean',
+      bandRole: 'before',
       label: 'Rambling Client',
       text: 'I just wanted to reach out and touch base to let you know that basically we are currently in the process of trying to fix a small issue that might possibly delay launch.'
     },
     {
       id: 'exec-clean',
+      pairId: 'exec-bloat',
+      bandRole: 'after',
       label: 'Sharp Executive',
       text: 'Having isolated a checkout bug during final testing, we are moving launch to Thursday morning so the release lands cleanly.'
+    },
+    {
+      id: 'policy-bloat',
+      pairId: 'policy-clean',
+      bandRole: 'before',
+      label: 'Padded Policy',
+      text: 'Nowadays, it is an undeniable fact that a plethora of young families struggle with rent and there are both advantages and disadvantages to building suburbs.'
+    },
+    {
+      id: 'policy-clean',
+      pairId: 'policy-bloat',
+      bandRole: 'after',
+      label: 'C1 Policy',
+      text: 'Although suburban sprawl lowers upfront land costs, it is widely argued that reliable rail links matter far more, thereby keeping commutes manageable.'
+    },
+    {
+      id: 'research-bloat',
+      pairId: 'research-clean',
+      bandRole: 'before',
+      label: 'Cliché Essay',
+      text: "In today's fast-paced world, social media is a double-edged sword and in my personal opinion it is a very big conundrum for teenage sleep."
+    },
+    {
+      id: 'research-clean',
+      pairId: 'research-bloat',
+      bandRole: 'after',
+      label: 'C2 Synthesis',
+      text: 'Late-night scrolling is widely believed to fragment adolescent sleep, whereas quiet evening routines tend to restore focus; seldom have habits carried such clear stakes.'
     },
     {
       id: 'c2-cleft',
@@ -6157,8 +6773,58 @@ kbd {
       id: 'c2-inv',
       label: 'C2 Inversion',
       text: 'Rarely has a workplace shift redistributed autonomy and exhaustion so unevenly, though early studies tend to suggest hybrid teams adapt fastest.'
+    },
+    {
+      id: 'belfast-clinic-1-draft',
+      pairId: 'belfast-clinic-1-c1',
+      bandRole: 'before',
+      clinic: true,
+      label: 'Clinic 1: 6.5',
+      text: "In today's modern society, in my personal opinion, a plethora of councils basically delay rail repairs due to the fact that funding is a very big problem."
+    },
+    {
+      id: 'belfast-clinic-1-c1',
+      pairId: 'belfast-clinic-1-draft',
+      bandRole: 'after',
+      clinic: true,
+      label: 'Clinic 1: Prep. It',
+      text: 'It is widely argued that deferred rail maintenance strains regional commuters, thereby doubling repair bills within five years.'
+    },
+    {
+      id: 'belfast-clinic-2-draft',
+      pairId: 'belfast-clinic-2-c1',
+      bandRole: 'before',
+      clinic: true,
+      label: 'Clinic 2: 6.5',
+      text: 'Nowadays, I strongly believe that the main reason why rural clinics struggle is basically poor transport, and every coin has two sides for local patients.'
+    },
+    {
+      id: 'belfast-clinic-2-c1',
+      pairId: 'belfast-clinic-2-draft',
+      bandRole: 'after',
+      clinic: true,
+      label: 'Clinic 2: Inversion',
+      text: 'Not only do sparse bus timetables isolate rural patients, but what drives missed appointments most is unreliable evening transport.'
     }
   ];
+
+  function getMorphCounterpart(rawText) {
+    const clean = String(rawText || '').trim();
+    const cur = ANATOMY_SPECIMENS.find((sp) => sp.text.trim() === clean);
+    if (cur && cur.pairId) {
+      const pair = ANATOMY_SPECIMENS.find((sp) => sp.id === cur.pairId);
+      if (pair) return { current: cur, target: pair, showingAfter: cur.bandRole === 'after' };
+    }
+    const analysis = analyzeSentence(clean);
+    const clinicDraft = ANATOMY_SPECIMENS.find((sp) => sp.id === 'belfast-clinic-1-draft');
+    const clinicClean = ANATOMY_SPECIMENS.find((sp) => sp.id === 'belfast-clinic-1-c1');
+    const looksClean = analysis.glare.length === 0 && analysis.structure.length > 0;
+    return {
+      current: cur || null,
+      target: looksClean ? clinicDraft : clinicClean,
+      showingAfter: looksClean
+    };
+  }
 
   // Register Dial scenarios: rotating the prism or sliding the slit rewrites ONE floating sentence live!
   const REGISTER_SCENARIOS = [
@@ -6167,11 +6833,11 @@ kbd {
       label: 'Pushback',
       flat: 'I think your idea is wrong.',
       bands: [
-        { nm: 650, slitY: 342, chimeY: 408, tag: 'BLUNT', text: 'Honestly, that simply will not work.' },
-        { nm: 595, slitY: 357, chimeY: 432, tag: 'WARM', text: 'I am not fully convinced that gets us where we need to be.' },
-        { nm: 540, slitY: 376, chimeY: 463, tag: 'IELTS C1', text: 'It is doubtful whether this approach would prove viable in practice.' },
-        { nm: 490, slitY: 398, chimeY: 496, tag: 'BOARDROOM', text: 'I have a few reservations about rolling this out ahead of the audit.' },
-        { nm: 435, slitY: 430, chimeY: 548, tag: 'FORMAL C2', text: 'The underlying premise remains open to serious question.' }
+        { nm: 650, slitY: 342, chimeY: 408, tag: 'BLUNT', bandLabel: 'Band 5.5 · Blunt', cue: 'Direct spoken stance; trim bluntness for formal writing', text: 'Honestly, that simply will not work.' },
+        { nm: 595, slitY: 357, chimeY: 432, tag: 'WARM', bandLabel: 'Band 6.5 · Warm', cue: 'Personal hedge; add impersonal framing for Band 7.5+', text: 'I am not fully convinced that gets us where we need to be.' },
+        { nm: 540, slitY: 376, chimeY: 463, tag: 'IELTS C1', bandLabel: 'Band 7.5 · IELTS C1', cue: 'Preparatory "It" + Formal Concession', text: 'It is doubtful whether this approach would prove viable in practice.' },
+        { nm: 490, slitY: 398, chimeY: 496, tag: 'BOARDROOM', bandLabel: 'Band 8.0 · Boardroom', cue: 'Measured Executive Reservations + Concrete Milestone', text: 'I have a few reservations about rolling this out ahead of the audit.' },
+        { nm: 435, slitY: 430, chimeY: 548, tag: 'FORMAL C2', bandLabel: 'Band 8.5 / C2 · Formal', cue: 'Nominal Precision + Depersonalised Critique', text: 'The underlying premise remains open to serious question.' }
       ]
     },
     {
@@ -6179,11 +6845,11 @@ kbd {
       label: 'Late Launch',
       flat: 'The project is going to be late.',
       bands: [
-        { nm: 650, slitY: 342, chimeY: 408, tag: 'BLUNT', text: 'We missed the Friday cut-off again.' },
-        { nm: 595, slitY: 357, chimeY: 432, tag: 'WARM', text: 'We are running two days behind, so I wanted to flag it early.' },
-        { nm: 540, slitY: 376, chimeY: 463, tag: 'REPORT C1', text: 'Progress has been slower than anticipated, largely owing to supplier delays.' },
-        { nm: 490, slitY: 398, chimeY: 496, tag: 'BOARDROOM', text: 'We are revising the launch window to protect quality on the final release.' },
-        { nm: 435, slitY: 430, chimeY: 548, tag: 'FORMAL C2', text: 'Unforeseen constraints have necessitated a brief revision of the schedule.' }
+        { nm: 650, slitY: 342, chimeY: 408, tag: 'BLUNT', bandLabel: 'Band 5.5 · Blunt', cue: 'Plain casual report; lacks formal framing', text: 'We missed the Friday cut-off again.' },
+        { nm: 595, slitY: 357, chimeY: 432, tag: 'WARM', bandLabel: 'Band 6.5 · Warm', cue: 'Clear conversational update with direct cause', text: 'We are running two days behind, so I wanted to flag it early.' },
+        { nm: 540, slitY: 376, chimeY: 463, tag: 'REPORT C1', bandLabel: 'Band 7.5 · Report C1', cue: 'Measured Comparative + "Largely Owing To" Cause', text: 'Progress has been slower than anticipated, largely owing to supplier delays.' },
+        { nm: 490, slitY: 398, chimeY: 496, tag: 'BOARDROOM', bandLabel: 'Band 8.0 · Boardroom', cue: 'Purpose-Led Executive Framing', text: 'We are revising the launch window to protect quality on the final release.' },
+        { nm: 435, slitY: 430, chimeY: 548, tag: 'FORMAL C2', bandLabel: 'Band 8.5 / C2 · Formal', cue: 'Impersonal Subject + Formal Causal Verb', text: 'Unforeseen constraints have necessitated a brief revision of the schedule.' }
       ]
     },
     {
@@ -6191,11 +6857,11 @@ kbd {
       label: 'City Air',
       flat: 'Traffic pollution is a big problem in cities.',
       bands: [
-        { nm: 650, slitY: 342, chimeY: 408, tag: 'BLUNT', text: 'The traffic fumes in town are a proper mess.' },
-        { nm: 595, slitY: 357, chimeY: 432, tag: 'CLEAR', text: 'Urban air pollution has become impossible for commuters to ignore.' },
-        { nm: 540, slitY: 376, chimeY: 463, tag: 'C1 CLEFT', text: 'What makes urban air quality hard to tackle is its tie to daily commuting.' },
-        { nm: 490, slitY: 398, chimeY: 496, tag: 'POLICY', text: 'Persistent congestion now carries a measurable public health cost.' },
-        { nm: 435, slitY: 430, chimeY: 548, tag: 'C2 FLOW', text: 'Chronic congestion has worsened air quality, thereby straining local clinics.' }
+        { nm: 650, slitY: 342, chimeY: 408, tag: 'BLUNT', bandLabel: 'Band 5.5 · Blunt', cue: 'Colloquial idiom; swap for formal collocation', text: 'The traffic fumes in town are a proper mess.' },
+        { nm: 595, slitY: 357, chimeY: 432, tag: 'CLEAR', bandLabel: 'Band 6.5 · Clear', cue: 'Clean active claim; add a C1 structural pivot', text: 'Urban air pollution has become impossible for commuters to ignore.' },
+        { nm: 540, slitY: 376, chimeY: 463, tag: 'C1 CLEFT', bandLabel: 'Band 7.5 · C1 Cleft', cue: 'What-Cleft Focus + Concrete Cause', text: 'What makes urban air quality hard to tackle is its tie to daily commuting.' },
+        { nm: 490, slitY: 398, chimeY: 496, tag: 'POLICY', bandLabel: 'Band 8.0 · Policy', cue: 'Restrained Collocation + Objective Framing', text: 'Persistent congestion now carries a measurable public health cost.' },
+        { nm: 435, slitY: 430, chimeY: 548, tag: 'C2 FLOW', bandLabel: 'Band 8.5 / C2 · Flow', cue: 'Participle Result Clause ("thereby straining...")', text: 'Chronic congestion has worsened air quality, thereby straining local clinics.' }
       ]
     },
     {
@@ -6203,11 +6869,11 @@ kbd {
       label: 'Remote Work',
       flat: 'Technology changed how people work.',
       bands: [
-        { nm: 650, slitY: 342, chimeY: 408, tag: 'CASUAL', text: 'Laptops completely turned the nine-to-five upside down.' },
-        { nm: 595, slitY: 357, chimeY: 432, tag: 'NATURAL', text: 'Remote tools have quietly reshaped most people\'s working week.' },
-        { nm: 540, slitY: 376, chimeY: 463, tag: 'INVERSION', text: 'Not only have digital tools altered where staff work, but they have also blurred office hours.' },
-        { nm: 490, slitY: 398, chimeY: 496, tag: 'EXECUTIVE', text: 'Distributed software has fundamentally shifted how teams coordinate across borders.' },
-        { nm: 435, slitY: 430, chimeY: 548, tag: 'FORMAL C2', text: 'Rarely has a workplace shift redistributed autonomy and exhaustion so unevenly.' }
+        { nm: 650, slitY: 342, chimeY: 408, tag: 'CASUAL', bandLabel: 'Band 5.5 · Casual', cue: 'Informal metaphor; tighten register for academic writing', text: 'Laptops completely turned the nine-to-five upside down.' },
+        { nm: 595, slitY: 357, chimeY: 432, tag: 'NATURAL', bandLabel: 'Band 6.5 · Natural', cue: 'Natural active verb; ready for a C1 frame', text: 'Remote tools have quietly reshaped most people\'s working week.' },
+        { nm: 540, slitY: 376, chimeY: 463, tag: 'INVERSION', bandLabel: 'Band 7.5 · C1 Inversion', cue: 'Fronted Negative Inversion ("Not only have...")', text: 'Not only have digital tools altered where staff work, but they have also blurred office hours.' },
+        { nm: 490, slitY: 398, chimeY: 496, tag: 'EXECUTIVE', bandLabel: 'Band 8.0 · Executive', cue: 'Precise Organisational Clause Structure', text: 'Distributed software has fundamentally shifted how teams coordinate across borders.' },
+        { nm: 435, slitY: 430, chimeY: 548, tag: 'FORMAL C2', bandLabel: 'Band 8.5 / C2 · Formal', cue: 'Fronted Negative Inversion ("Rarely has...")', text: 'Rarely has a workplace shift redistributed autonomy and exhaustion so unevenly.' }
       ]
     }
   ];
@@ -6317,12 +6983,101 @@ kbd {
     };
   }
 
+  /**
+   * Resolve exact wavelength, Band/Register label, and C1 structural cue for any hovered/tapped crystal detector.
+   */
+  function getCrystalCue(sensorEl, ctxInfo) {
+    const info = ctxInfo || {};
+    const stats = info.stats || null;
+    const hasLight = Boolean(stats && stats.totalEnergy > 0.008 && stats.dominantLambda > 0);
+    const liveNm = hasLight ? Math.round(stats.dominantLambda) : null;
+
+    if (info.mode === 'prism' && info.prismSubMode === 'anatomy') {
+      const an = info.analysis || {};
+      if (sensorEl.id === 'sp_c_glare') {
+        const nm = liveNm || 660;
+        const hits = (an.glare || []).slice(0, 2).map((g) => `"${g.text}"`).join(', ');
+        return {
+          nm,
+          nmText: `${nm} nm`,
+          registerName: 'Band 5.5-6.0 · Reflected Glare',
+          cue: hits ? `Trim cliché padding: ${hits}` : 'Reflected exam templates and filler padding',
+          active: hasLight
+        };
+      }
+      if (sensorEl.id === 'sp_c_hedge') {
+        const nm = liveNm || 595;
+        const hits = (an.hedge || []).slice(0, 2).map((h) => h.text).join(' / ');
+        return {
+          nm,
+          nmText: `${nm} nm`,
+          registerName: 'Band 7.0 · Framing & Concession',
+          cue: hits ? `Concessive / hedging cues: ${hits}` : 'Fronted concession ("While...", "Although...") or measured hedging',
+          active: hasLight
+        };
+      }
+      if (sensorEl.id === 'sp_c_spine') {
+        const nm = liveNm || 535;
+        const words = an.spineWords || 0;
+        return {
+          nm,
+          nmText: `${nm} nm`,
+          registerName: 'Band 7.5 · Core Prose Spine',
+          cue: words > 0
+            ? `${words} clean working words · concrete subject + active verb`
+            : 'Concrete working clause free of template glare',
+          active: hasLight
+        };
+      }
+      if (sensorEl.id === 'sp_c_struct') {
+        const nm = liveNm || 435;
+        const names = (an.structure || []).slice(0, 2).map((s) => s.label).join(' / ');
+        return {
+          nm,
+          nmText: `${nm} nm`,
+          registerName: 'C1 Structure',
+          cue: names || 'Fronted Concession / Inversion, What-Cleft, or Participle Clause',
+          active: hasLight
+        };
+      }
+    }
+
+    if (info.mode === 'prism' && info.prismSubMode === 'register' && sensorEl.id === 'rd_chime') {
+      const band = info.registerBand || REGISTER_SCENARIOS[0].bands[2];
+      const nm = liveNm || band.nm;
+      return {
+        nm,
+        nmText: `${nm} nm`,
+        registerName: band.bandLabel || band.tag,
+        cue: band.cue || 'Use Up/Down arrows or drag the slit to sweep register bands',
+        active: hasLight
+      };
+    }
+
+    const bandMeta = NS.Spectrum && NS.Spectrum.BAND_META
+      ? (NS.Spectrum.BAND_META[sensorEl.targetBand || 'any'] || NS.Spectrum.BAND_META.any)
+      : { label: 'Optical Sensor', range: '400-700 nm' };
+    const nm = liveNm || 540;
+    const bandName = liveNm && NS.Spectrum ? NS.Spectrum.wavelengthBandName(liveNm) : bandMeta.label;
+    return {
+      nm,
+      nmText: liveNm ? `${liveNm} nm` : bandMeta.range,
+      registerName: `${sensorEl.label || bandMeta.label} · ${bandName}`,
+      cue: hasLight
+        ? `Power ${stats.totalEnergy.toFixed(2)}${sensorEl.targetBand && sensorEl.targetBand !== 'any' ? ` · Purity ${Math.round(stats.purity * 100)}%` : ''}${stats.satisfied ? ' · Charged' : ''}`
+        : `Dark detector · route ${bandMeta.label.toLowerCase()} light onto crystal`,
+      active: hasLight
+    };
+  }
+
   NS.SentencePrism = {
     analyzeSentence,
     ANATOMY_SPECIMENS,
     REGISTER_SCENARIOS,
     buildAnatomyScene,
-    buildRegisterDialScene
+    buildRegisterDialScene,
+    getCrystalCue,
+    getMorphCounterpart
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -6351,6 +7106,7 @@ kbd {
     const specCtx = specCanvas.getContext('2d');
     const liveStatus = document.getElementById('live-status');
     const sentenceInput = document.getElementById('sentence-input');
+    const crystalTooltip = document.getElementById('crystal-tooltip');
 
     const renderer = NS.Renderer.createRenderer(canvas);
     const audio = NS.Audio.createAudioEngine();
@@ -6372,6 +7128,8 @@ kbd {
       elements: [],
       selectedId: null,
       hoveredId: null,
+      focusedCrystalId: null,
+      lastTooltipKey: '',
       hoverHandle: false,
       dragMode: null,
       dragOffset: { x: 0, y: 0 },
@@ -6475,6 +7233,7 @@ kbd {
       state.mode = 'prism';
       if (subMode) state.prismSubMode = subMode;
       state.selectedId = null;
+      state.focusedCrystalId = null;
       renderer.resetCamera();
       syncSentencePrismScene();
       syncChromeVisibility();
@@ -6482,6 +7241,7 @@ kbd {
       renderSentenceDock();
       renderInspector();
       updateHistoryButtons();
+      updateCrystalTooltip();
     }
 
     function syncSentencePrismScene() {
@@ -6515,12 +7275,50 @@ kbd {
       markSceneChanged();
     }
 
+    function syncPrismMorphButton() {
+      const btn = document.getElementById('btn-prism-morph');
+      if (!btn) return;
+      const isAnat = state.prismSubMode === 'anatomy';
+      btn.hidden = !isAnat;
+      if (!isAnat) return;
+      const info = NS.SentencePrism.getMorphCounterpart(state.sentenceText);
+      btn.dataset.morphState = info.showingAfter ? 'after' : 'before';
+      btn.textContent = info.showingAfter ? 'Compare Band 6.5' : 'Upgrade to C1 \u2726';
+    }
+
+    function triggerPrismMorph() {
+      if (state.mode !== 'prism') return;
+      if (state.prismSubMode === 'register') {
+        const nextBand = (state.registerBandIdx + 1) % 5;
+        state.registerBandIdx = nextBand;
+        syncSentencePrismScene();
+        renderSentenceDock();
+        audio.playTick(0.9 + nextBand * 0.08);
+        const sc = NS.SentencePrism.REGISTER_SCENARIOS[state.registerScenarioIdx] || NS.SentencePrism.REGISTER_SCENARIOS[0];
+        announce(`Register band: ${sc.bands[nextBand].bandLabel}`);
+        return;
+      }
+      const info = NS.SentencePrism.getMorphCounterpart(state.sentenceText);
+      if (!info || !info.target) return;
+      state.sentenceText = info.target.text;
+      sentenceInput.value = info.target.text;
+      syncSentencePrismScene();
+      renderSentenceDock();
+      if (state.analysis && state.analysis.structure && state.analysis.structure.length > 0) {
+        audio.playC1CrystalChime();
+      } else {
+        audio.playTick(1.06);
+      }
+      announce(`Morphed prism to ${info.target.label}`);
+    }
+
     function renderSentenceDock() {
       const isAnat = state.prismSubMode === 'anatomy';
       document.getElementById('btn-sub-anatomy').setAttribute('aria-pressed', String(isAnat));
       document.getElementById('btn-sub-register').setAttribute('aria-pressed', String(!isAnat));
       document.getElementById('dock-anatomy-row').hidden = !isAnat;
       document.getElementById('dock-register-row').hidden = isAnat;
+      syncPrismMorphButton();
 
       const chipsHost = document.getElementById('dock-chips');
       chipsHost.innerHTML = '';
@@ -6532,7 +7330,7 @@ kbd {
         NS.SentencePrism.ANATOMY_SPECIMENS.forEach((sp) => {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = 'dock-chip';
+          b.className = sp.clinic ? 'dock-chip is-clinic' : 'dock-chip';
           b.setAttribute('aria-pressed', String(state.sentenceText.trim() === sp.text.trim()));
           b.textContent = sp.label;
           b.addEventListener('click', () => {
@@ -6540,7 +7338,11 @@ kbd {
             sentenceInput.value = sp.text;
             syncSentencePrismScene();
             renderSentenceDock();
-            audio.playTick(1.06);
+            if (state.analysis && state.analysis.structure && state.analysis.structure.length > 0) {
+              audio.playC1CrystalChime();
+            } else {
+              audio.playTick(1.06);
+            }
           });
           chipsHost.appendChild(b);
         });
@@ -6580,6 +7382,7 @@ kbd {
           nmHost.appendChild(b);
         });
       }
+      if (typeof syncAllSpectacleLinks === 'function') syncAllSpectacleLinks();
     }
 
     // ---------- Mode 2 & 3: Optical Bench & Commissions ----------
@@ -6591,6 +7394,7 @@ kbd {
       state.activePresetId = preset.id;
       state.elements = NS.Catalog.cloneElements(preset.elements);
       state.selectedId = null;
+      state.focusedCrystalId = null;
       state.dispersionScale = preset.dispersionScale != null ? preset.dispersionScale : 1.0;
       state.exposure = preset.exposure != null ? preset.exposure : 1.05;
       state.showMist = preset.showMist !== false;
@@ -6616,6 +7420,7 @@ kbd {
       state.activeCommissionIdx = idx;
       state.elements = NS.Catalog.cloneElements(comm.elements);
       state.selectedId = null;
+      state.focusedCrystalId = null;
       state.dispersionScale = comm.dispersionScale != null ? comm.dispersionScale : 1.0;
       state.exposure = 1.1;
       state.undoStack.length = 0;
@@ -6634,6 +7439,15 @@ kbd {
       announce(`Loaded Commission ${comm.number}: ${comm.title}`);
     }
 
+    function syncCommissionProgress() {
+      const solved = state.solvedCommissions.size;
+      const total = NS.Catalog.COMMISSIONS.length;
+      const badge = document.getElementById('comm-progress-badge');
+      const btn = document.getElementById('btn-mode-commissions');
+      if (badge) badge.textContent = `${solved}/${total}`;
+      if (btn) btn.setAttribute('aria-label', `Commissions ${solved} of ${total}`);
+    }
+
     function syncChromeVisibility() {
       const isPrism = state.mode === 'prism';
       const isSandbox = state.mode === 'sandbox';
@@ -6647,7 +7461,7 @@ kbd {
       document.getElementById('commission-banner').hidden = !isComm;
       document.getElementById('component-rack').hidden = !isSandbox;
       document.getElementById('btn-clear-bench').hidden = !isSandbox;
-      document.getElementById('comm-progress-badge').textContent = `${state.solvedCommissions.size}/${NS.Catalog.COMMISSIONS.length}`;
+      syncCommissionProgress();
     }
 
     function syncTuningInputs() {
@@ -6699,7 +7513,7 @@ kbd {
         state.commissionJustSolved = true;
         state.solvedCommissions.add(comm.id);
         saveSolvedSet();
-        document.getElementById('comm-progress-badge').textContent = `${state.solvedCommissions.size}/${NS.Catalog.COMMISSIONS.length}`;
+        syncCommissionProgress();
         audio.playCommissionSolved();
         announce(`Commission ${comm.number} solved!`);
       } else if (!allOk) {
@@ -7093,6 +7907,18 @@ kbd {
 
       const hit = findTopElementAt(wp.x, wp.y);
       if (hit) {
+        if (hit.type === 'sensor') {
+          state.focusedCrystalId = state.focusedCrystalId === hit.id ? null : hit.id;
+          if (hit.id === 'sp_c_struct' && state.analysis && state.analysis.structure && state.analysis.structure.length > 0) {
+            audio.playC1CrystalChime();
+          } else {
+            audio.playTick(1.12);
+          }
+          updateCrystalTooltip();
+        } else {
+          state.focusedCrystalId = null;
+          updateCrystalTooltip();
+        }
         state.selectedId = hit.id;
         renderInspector();
         if (!hit.locked) {
@@ -7108,6 +7934,8 @@ kbd {
       }
 
       state.selectedId = null;
+      state.focusedCrystalId = null;
+      updateCrystalTooltip();
       renderInspector();
       startPan(sx, sy, ev.pointerId);
     });
@@ -7216,6 +8044,15 @@ kbd {
       state.hoveredId = hovEl ? hovEl.id : null;
       canvas.classList.toggle('is-hover-handle', overHandle);
       canvas.classList.toggle('is-hover-optic', Boolean(hovEl && !hovEl.locked));
+      canvas.classList.toggle('is-hover-sensor', Boolean(hovEl && hovEl.type === 'sensor'));
+      updateCrystalTooltip();
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      state.hoveredId = null;
+      state.hoverHandle = false;
+      canvas.classList.remove('is-hover-handle', 'is-hover-optic', 'is-hover-sensor');
+      updateCrystalTooltip();
     });
 
     function endDrag(ev) {
@@ -7287,11 +8124,284 @@ kbd {
       }
     }
 
-    // ---------- Keyboard Shortcuts ----------
+    // ---------- Crystal Wavelength Hover/Tap Tooltip ----------
+    function updateCrystalTooltip() {
+      if (!crystalTooltip) return;
+      if (state.dragMode || state.probeHit) {
+        crystalTooltip.hidden = true;
+        return;
+      }
+
+      let targetSensor = null;
+      if (state.hoveredId) {
+        const h = state.elements.find((e) => e.id === state.hoveredId);
+        if (h && h.type === 'sensor') targetSensor = h;
+      }
+      if (!targetSensor && state.focusedCrystalId) {
+        const f = state.elements.find((e) => e.id === state.focusedCrystalId);
+        if (f && f.type === 'sensor') targetSensor = f;
+      }
+
+      if (!targetSensor) {
+        crystalTooltip.hidden = true;
+        return;
+      }
+
+      const sc = NS.SentencePrism.REGISTER_SCENARIOS[state.registerScenarioIdx] || NS.SentencePrism.REGISTER_SCENARIOS[0];
+      const registerBand = sc && sc.bands ? sc.bands[state.registerBandIdx] : null;
+      const stats = state.traceResult && state.traceResult.sensorStats
+        ? state.traceResult.sensorStats.get(targetSensor.id)
+        : null;
+      const cueData = NS.SentencePrism.getCrystalCue(targetSensor, {
+        mode: state.mode,
+        prismSubMode: state.prismSubMode,
+        analysis: state.analysis,
+        registerBand,
+        stats
+      });
+
+      const dotCol = NS.Spectrum.wavelengthToCss(cueData.nm || 540);
+      const contentKey = `${targetSensor.id}|${cueData.nmText}|${cueData.registerName}|${cueData.cue}|${cueData.active}`;
+      if (state.lastTooltipKey !== contentKey) {
+        state.lastTooltipKey = contentKey;
+        crystalTooltip.innerHTML =
+          `<div class="ct-head">` +
+            `<i class="ct-dot" style="background:${dotCol};box-shadow:0 0 8px ${dotCol}"></i>` +
+            `<span class="ct-nm">${escapeHtml(cueData.nmText)}</span>` +
+            `<span class="ct-sep" aria-hidden="true"> &middot; </span>` +
+            `<span class="ct-band">${escapeHtml(cueData.registerName)}</span>` +
+          `</div>` +
+          `<div class="ct-cue">${escapeHtml(cueData.cue)}</div>`;
+      }
+
+      crystalTooltip.hidden = false;
+
+      const pt = renderer.worldToScreen(targetSensor.x, targetSensor.y);
+      const rPx = (targetSensor.radius || 22) * renderer.view.scale;
+      const vw = root.innerWidth || canvas.clientWidth || 1200;
+      const vh = root.innerHeight || canvas.clientHeight || 720;
+      const tipW = crystalTooltip.offsetWidth || 240;
+      const tipH = crystalTooltip.offsetHeight || 52;
+      const topbarRect = topbarEl ? topbarEl.getBoundingClientRect() : { bottom: 64 };
+
+      let left = pt.x - tipW * 0.5;
+      left = Math.max(10, Math.min(vw - tipW - 10, left));
+
+      let top = pt.y - rPx - tipH - 12;
+      if (top < topbarRect.bottom + 8) {
+        top = pt.y + rPx + 14;
+      }
+      top = Math.max(topbarRect.bottom + 8, Math.min(vh - tipH - 12, top));
+
+      crystalTooltip.style.left = `${Math.round(left)}px`;
+      crystalTooltip.style.top = `${Math.round(top)}px`;
+    }
+
+    // ---------- Keyboard Beam Tuning & Shortcuts ----------
+    function getPrimaryPrism() {
+      return state.elements.find((e) => e.id === 'sp_prism' || e.id === 'rd_prism')
+        || state.elements.find((e) => e.type === 'prism')
+        || null;
+    }
+
+    function tunePrimaryPrism(dir, bigStep) {
+      const prism = getPrimaryPrism();
+      if (!prism) return;
+      const angleStep = bigStep ? 3.0 : 1.25;
+      const nextAngle = Math.max(-12, Math.min(12, normalizeDeg180((prism.angle || 0) + dir * angleStep)));
+      prism.angle = Number(nextAngle.toFixed(2));
+
+      const dispStep = bigStep ? 0.08 : 0.04;
+      const nextDisp = Math.max(0.85, Math.min(1.65, state.dispersionScale + dir * dispStep));
+      state.dispersionScale = Number(nextDisp.toFixed(2));
+
+      syncTuningInputs();
+      markSceneChanged();
+      audio.playTick(dir > 0 ? 1.08 : 0.92);
+      announce(`Primary prism tilted to ${prism.angle.toFixed(1)} degrees, dispersion ${state.dispersionScale.toFixed(2)}x`);
+    }
+
+    function sweepRegisterBand(delta) {
+      if (state.mode !== 'prism') return;
+      const nextBi = Math.max(0, Math.min(4, state.registerBandIdx + delta));
+
+      if (state.prismSubMode !== 'register') {
+        state.registerBandIdx = nextBi;
+        enterSentencePrism('register');
+        const sc = NS.SentencePrism.REGISTER_SCENARIOS[state.registerScenarioIdx];
+        const band = sc.bands[nextBi];
+        audio.playTick(0.9 + nextBi * 0.08);
+        announce(`Register sweep: ${band.bandLabel || band.tag} (${band.nm} nm)`);
+        return;
+      }
+
+      if (nextBi === state.registerBandIdx) {
+        audio.playTick(delta > 0 ? 1.2 : 0.82);
+        return;
+      }
+
+      const slitYs = [322, 336, 355, 376, 408];
+      const slit = state.elements.find((e) => e.id === 'rd_slit');
+      if (slit) slit.y = slitYs[nextBi];
+      const prism = state.elements.find((e) => e.id === 'rd_prism');
+      if (prism) prism.angle = 0;
+
+      updateRegisterFromBand(nextBi);
+      markSceneChanged();
+      const sc = NS.SentencePrism.REGISTER_SCENARIOS[state.registerScenarioIdx];
+      const band = sc.bands[nextBi];
+      announce(`Register sweep: ${band.bandLabel || band.tag} (${band.nm} nm)`);
+    }
+
+    function toggleHarp() {
+      const btn = document.getElementById('btn-harp');
+      const next = !audio.isHarpEnabled();
+      audio.setHarpEnabled(next);
+      if (btn) btn.setAttribute('aria-pressed', String(next));
+      if (next && state.traceResult) {
+        audio.updateSensors(state.elements, state.traceResult.sensorStats);
+        announce('Crystal Harp audio enabled');
+      } else {
+        announce('Crystal Harp audio muted');
+      }
+    }
+
+    function cyclePrismPreset(delta) {
+      if (state.mode !== 'prism') return;
+      if (state.prismSubMode === 'anatomy') {
+        const list = NS.SentencePrism.ANATOMY_SPECIMENS;
+        const curIdx = list.findIndex((sp) => sp.text.trim() === state.sentenceText.trim());
+        const nextIdx = curIdx === -1
+          ? (delta > 0 ? 0 : list.length - 1)
+          : (curIdx + delta + list.length) % list.length;
+        state.sentenceText = list[nextIdx].text;
+        sentenceInput.value = state.sentenceText;
+        syncSentencePrismScene();
+        renderSentenceDock();
+        if (state.analysis && state.analysis.structure && state.analysis.structure.length > 0) {
+          audio.playC1CrystalChime();
+        } else {
+          audio.playTick(delta > 0 ? 1.06 : 0.94);
+        }
+        announce(`Loaded specimen: ${list[nextIdx].label}`);
+      } else {
+        const list = NS.SentencePrism.REGISTER_SCENARIOS;
+        state.registerScenarioIdx = (state.registerScenarioIdx + delta + list.length) % list.length;
+        syncSentencePrismScene();
+        renderSentenceDock();
+        audio.playTick(delta > 0 ? 1.06 : 0.94);
+        announce(`Loaded register scenario: ${list[state.registerScenarioIdx].label}`);
+      }
+    }
+
+    // ---------- Exhibition / Clean-Frame Mode (F to toggle, Esc to exit) ----------
+    const btnCleanFrame = document.getElementById('btn-clean-frame');
+    const btnExitFrame = document.getElementById('btn-exit-frame');
+
+    function isTypingTarget(el) {
+      if (!el) return false;
+      const tag = el.tagName ? el.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      if (el.isContentEditable) return true;
+      if (typeof el.closest === 'function' && el.closest('[contenteditable="true"], [contenteditable=""]')) return true;
+      return false;
+    }
+
+    function closeOpenPopovers() {
+      ['spectacles-popover', 'bench-tune-popover'].forEach((id) => {
+        const pop = document.getElementById(id);
+        if (!pop) return;
+        if (typeof pop.hidePopover === 'function') {
+          try { if (pop.matches(':popover-open')) pop.hidePopover(); } catch (_) {}
+        }
+        if (!('popover' in HTMLElement.prototype)) {
+          pop.hidden = true;
+          pop.classList.remove('is-open');
+        }
+      });
+    }
+
+    function toggleGuideDialog() {
+      const dlg = document.getElementById('dlg-guide');
+      if (!dlg) return;
+      if (dlg.open) {
+        dlg.close();
+      } else if (!document.body.classList.contains('exhibition-mode') && !document.querySelector('dialog[open]')) {
+        dlg.showModal();
+      }
+    }
+
+    function setExhibitionMode(active, opts) {
+      const next = Boolean(active);
+      const already = document.body.classList.contains('exhibition-mode');
+      if (next === already) return;
+      document.body.classList.toggle('exhibition-mode', next);
+      if (btnCleanFrame) btnCleanFrame.setAttribute('aria-pressed', String(next));
+      if (btnExitFrame) btnExitFrame.hidden = !next;
+      if (next) {
+        closeOpenPopovers();
+        document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+        state.focusedCrystalId = null;
+        updateCrystalTooltip();
+        if (isTypingTarget(document.activeElement) && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+        announce('Exhibition Clean Frame enabled. Press Escape or F to restore controls.');
+      } else {
+        if (opts && opts.restoreFocus && btnCleanFrame) {
+          btnCleanFrame.focus({ preventScroll: true });
+        }
+        announce('Exhibition Clean Frame closed. Controls restored.');
+      }
+      requestAnimationFrame(() => handleResize());
+    }
+
+    function toggleExhibitionMode() {
+      setExhibitionMode(!document.body.classList.contains('exhibition-mode'));
+    }
+
+    if (btnCleanFrame) {
+      btnCleanFrame.addEventListener('click', () => {
+        audio.playTick(1.06);
+        toggleExhibitionMode();
+      });
+    }
+    if (btnExitFrame) {
+      btnExitFrame.addEventListener('click', () => {
+        audio.playTick(0.95);
+        setExhibitionMode(false, { restoreFocus: true });
+      });
+    }
+
     root.addEventListener('keydown', (ev) => {
       if (ev.key === 'Alt') state.altHeld = true;
-      if (ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
+
+      if (ev.key === '?' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        if (isTypingTarget(ev.target) || isTypingTarget(document.activeElement)) return;
+        if (document.body.classList.contains('exhibition-mode')) return;
+        const guideDlg = document.getElementById('dlg-guide');
+        const openDlg = document.querySelector('dialog[open]');
+        if (openDlg && openDlg !== guideDlg) return;
+        ev.preventDefault();
+        toggleGuideDialog();
+        return;
+      }
+
       if (document.querySelector('dialog[open]')) return;
+
+      if (ev.key === 'Escape' && document.body.classList.contains('exhibition-mode')) {
+        ev.preventDefault();
+        setExhibitionMode(false);
+        return;
+      }
+
+      if (isTypingTarget(ev.target) || isTypingTarget(document.activeElement)) return;
+
+      if (ev.key === 'Escape' && state.focusedCrystalId) {
+        state.focusedCrystalId = null;
+        updateCrystalTooltip();
+        return;
+      }
 
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
         ev.preventDefault();
@@ -7308,12 +8418,92 @@ kbd {
         duplicateSelected();
         return;
       }
-      if (ev.key === 'n' || ev.key === 'N') { toggleNormals(); return; }
-      if (ev.key === '0') { renderer.resetCamera(); syncTuningInputs(); return; }
-      if (ev.key === '?') { document.getElementById('dlg-guide').showModal(); return; }
+      if (!ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        if (ev.key === 'f' || ev.key === 'F') {
+          ev.preventDefault();
+          toggleExhibitionMode();
+          return;
+        }
+        if (ev.key === 'm' || ev.key === 'M') {
+          ev.preventDefault();
+          toggleHarp();
+          return;
+        }
+        if (ev.key === 's' || ev.key === 'S') {
+          ev.preventDefault();
+          savePlatePng();
+          return;
+        }
+        if (ev.key === 'n' || ev.key === 'N') { toggleNormals(); return; }
+        if (ev.key === '0') { renderer.resetCamera(); syncTuningInputs(); return; }
 
+        // Guarded Sentence Prism Keyboard Beam Tuning:
+        // [ / ] tilts primary prism + dispersion; ArrowUp / ArrowDown sweeps 5 Register Bands (Band 5.5 -> C2)
+        if (state.mode === 'prism') {
+          const aTag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName : '';
+          if (ev.code === 'Space' && aTag !== 'BUTTON' && aTag !== 'A') {
+            ev.preventDefault();
+            triggerPrismMorph();
+            return;
+          }
+          if (ev.key >= '1' && ev.key <= '9') {
+            const idx = Number(ev.key) - 1;
+            if (state.prismSubMode === 'anatomy' && idx < NS.SentencePrism.ANATOMY_SPECIMENS.length) {
+              ev.preventDefault();
+              const sp = NS.SentencePrism.ANATOMY_SPECIMENS[idx];
+              state.sentenceText = sp.text;
+              sentenceInput.value = sp.text;
+              syncSentencePrismScene();
+              renderSentenceDock();
+              if (state.analysis && state.analysis.structure && state.analysis.structure.length > 0) {
+                audio.playC1CrystalChime();
+              } else {
+                audio.playTick(1.06);
+              }
+              announce(`Loaded specimen: ${sp.label}`);
+              return;
+            }
+            if (state.prismSubMode === 'register' && idx < 5) {
+              ev.preventDefault();
+              state.registerBandIdx = idx;
+              syncSentencePrismScene();
+              renderSentenceDock();
+              audio.playTick(0.9 + idx * 0.08);
+              return;
+            }
+          }
+          if (ev.key === '[') {
+            ev.preventDefault();
+            tunePrimaryPrism(-1, ev.shiftKey);
+            return;
+          }
+          if (ev.key === ']') {
+            ev.preventDefault();
+            tunePrimaryPrism(1, ev.shiftKey);
+            return;
+          }
+          if (ev.key === 'ArrowUp') {
+            ev.preventDefault();
+            sweepRegisterBand(1);
+            return;
+          }
+          if (ev.key === 'ArrowDown') {
+            ev.preventDefault();
+            sweepRegisterBand(-1);
+            return;
+          }
+        }
+      }
+
+      const tag = ev.target && ev.target.tagName ? ev.target.tagName : '';
       const sel = state.elements.find((e) => e.id === state.selectedId);
-      if (!sel || sel.locked) return;
+      if (!sel || sel.locked) {
+        if (state.mode === 'prism' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && tag !== 'BUTTON' && tag !== 'A') {
+          if (ev.key === 'ArrowRight') { ev.preventDefault(); cyclePrismPreset(1); }
+          else if (ev.key === 'ArrowLeft') { ev.preventDefault(); cyclePrismPreset(-1); }
+        }
+        return;
+      }
 
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.mode === 'sandbox') {
         ev.preventDefault();
@@ -7377,6 +8567,10 @@ kbd {
     }
 
     // ---------- Live Spectrometer ----------
+    const compactSpecQuery = window.matchMedia ? window.matchMedia('(max-width: 540px)') : null;
+    function isCompactSpec() {
+      return !!(compactSpecQuery && compactSpecQuery.matches);
+    }
     function renderSpectrometer() {
       const w = specCanvas.width;
       const h = specCanvas.height;
@@ -7401,12 +8595,14 @@ kbd {
 
       const bins = new Float32Array(30);
       let labelText = 'SPECTROMETER · SENSORS';
+      let compactLabel = 'SPECTROMETER';
 
       if (state.probeHit) {
         const s = state.probeHit.segment;
         const bin = Math.max(0, Math.min(29, Math.floor((s.lambda - 400) / 10)));
         bins[bin] = 1.0;
         labelText = `PROBE · ${s.lambda.toFixed(1)} NM`;
+        compactLabel = `PROBE ${Math.round(s.lambda)} NM`;
       } else if (state.traceResult && state.traceResult.sensorStats) {
         let total = 0;
         state.traceResult.sensorStats.forEach((st) => {
@@ -7422,7 +8618,9 @@ kbd {
         }
       }
 
-      document.getElementById('spec-source-label').textContent = labelText;
+      const specLabelEl = document.getElementById('spec-source-label');
+      specLabelEl.textContent = isCompactSpec() ? compactLabel : labelText;
+      specLabelEl.title = labelText;
 
       let peak = 0;
       for (let i = 0; i < 30; i++) if (bins[i] > peak) peak = bins[i];
@@ -7439,17 +8637,61 @@ kbd {
       }
     }
 
-    // ---------- Main Render Loop ----------
+    // ---------- Main Render Loop (Battery-Smart Visibility Lifecycle) ----------
+    const reducedMotionQuery = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    let prefersReducedMotion = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+    if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
+      reducedMotionQuery.addEventListener('change', (e) => {
+        prefersReducedMotion = e.matches;
+      });
+    }
+
+    let rafId = null;
+    let pageHidden = document.hidden;
+    let lastTickMs = 0;
+
+    function stopLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function startLoop() {
+      if (pageHidden || rafId !== null) return;
+      lastTickMs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      pageHidden = document.hidden;
+      if (pageHidden) {
+        stopLoop();
+        audio.setSuspended(true);
+      } else {
+        audio.setSuspended(false);
+        startLoop();
+      }
+    });
+
     function tick(nowMs) {
-      state.time = nowMs * 0.001;
+      if (pageHidden) {
+        rafId = null;
+        return;
+      }
+      const dt = lastTickMs ? Math.min(0.05, Math.max(0, (nowMs - lastTickMs) / 1000)) : 0;
+      lastTickMs = nowMs;
+      state.time += dt;
 
       let anySweep = false;
-      for (let i = 0; i < state.elements.length; i++) {
-        const el = state.elements[i];
-        if (el.type === 'source' && el.sweep && el.enabled !== false) {
-          anySweep = true;
-          if (el._sweepBaseAngle == null) el._sweepBaseAngle = el.angle || 0;
-          el.angle = el._sweepBaseAngle + Math.sin(state.time * (el.sweepSpeed || 0.45) * Math.PI) * (el.sweepAmp || 10);
+      if (!prefersReducedMotion) {
+        for (let i = 0; i < state.elements.length; i++) {
+          const el = state.elements[i];
+          if (el.type === 'source' && el.sweep && el.enabled !== false) {
+            anySweep = true;
+            if (el._sweepBaseAngle == null) el._sweepBaseAngle = el.angle || 0;
+            el.angle = el._sweepBaseAngle + Math.sin(state.time * (el.sweepSpeed || 0.45) * Math.PI) * (el.sweepAmp || 10);
+          }
         }
       }
       if (anySweep) {
@@ -7507,14 +8749,20 @@ kbd {
 
       const segs = state.traceResult ? state.traceResult.segments.length : 0;
       const passes = renderer.getAccumPasses();
-      document.getElementById('spec-meta').textContent = passes > 1
-        ? `${segs} rays · ${passes}/${state.accumTargetPasses}x`
-        : `${segs} rays · live`;
+      // Phones get a compact readout so the label and ray count never crowd each other
+      document.getElementById('spec-meta').textContent = isCompactSpec()
+        ? `${segs} rays`
+        : passes > 1
+          ? `${segs} rays · ${passes}/${state.accumTargetPasses}x`
+          : `${segs} rays · live`;
 
       if (state.probeHit) renderSpectrometer();
 
       renderer.composeFrame(state);
-      requestAnimationFrame(tick);
+      if (state.hoveredId || state.focusedCrystalId) {
+        updateCrystalTooltip();
+      }
+      rafId = requestAnimationFrame(tick);
     }
 
     // ---------- Modals & Plate Exporter ----------
@@ -7602,14 +8850,25 @@ kbd {
     });
 
     sentenceInput.addEventListener('input', () => {
+      const prevStructCount = state.analysis && state.analysis.structure ? state.analysis.structure.length : 0;
       state.sentenceText = sentenceInput.value;
       syncSentencePrismScene();
+      const nextStructCount = state.analysis && state.analysis.structure ? state.analysis.structure.length : 0;
+      if (prevStructCount === 0 && nextStructCount > 0) {
+        audio.playC1CrystalChime();
+      }
       // Keep specimen chip highlights synced without stealing input focus
       document.querySelectorAll('#dock-chips .dock-chip').forEach((btn, i) => {
         const sp = NS.SentencePrism.ANATOMY_SPECIMENS[i];
         if (sp) btn.setAttribute('aria-pressed', String(state.sentenceText.trim() === sp.text.trim()));
       });
+      syncPrismMorphButton();
     });
+
+    const btnPrismMorph = document.getElementById('btn-prism-morph');
+    if (btnPrismMorph) {
+      btnPrismMorph.addEventListener('click', triggerPrismMorph);
+    }
 
     document.getElementById('btn-presets').addEventListener('click', () => document.getElementById('dlg-presets').showModal());
     document.getElementById('btn-comm-list').addEventListener('click', () => { refreshCommissionsGrid(); document.getElementById('dlg-commissions').showModal(); });
@@ -7637,37 +8896,36 @@ kbd {
       markSceneChanged();
       audio.playTick(0.95);
     });
-    document.getElementById('btn-harp').addEventListener('click', (e) => {
-      const next = !audio.isHarpEnabled();
-      audio.setHarpEnabled(next);
-      e.currentTarget.setAttribute('aria-pressed', String(next));
-      if (next && state.traceResult) {
-        audio.updateSensors(state.elements, state.traceResult.sensorStats);
-        announce('Crystal Harp audio enabled');
-      } else {
-        announce('Crystal Harp audio muted');
-      }
-    });
+    document.getElementById('btn-harp').addEventListener('click', toggleHarp);
 
     btnUndo.addEventListener('click', () => { if (btnUndo.getAttribute('aria-disabled') !== 'true') undo(); });
     btnRedo.addEventListener('click', () => { if (btnRedo.getAttribute('aria-disabled') !== 'true') redo(); });
-    document.getElementById('btn-export-plate').addEventListener('click', () => {
-      audio.playShutter();
-      exposePlatePreview();
-      document.getElementById('dlg-plate').showModal();
-    });
-    document.getElementById('btn-plate-rerender').addEventListener('click', () => { audio.playShutter(); exposePlatePreview(); });
-    document.getElementById('btn-plate-download').addEventListener('click', () => {
-      if (!state.lastPlateCanvas) return;
-      const slug = (document.getElementById('plate-title-input').value || 'sentence-prism')
-        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sentence-prism';
-      const a = document.createElement('a');
-      a.download = `garethenglish-${slug}.png`;
-      a.href = state.lastPlateCanvas.toDataURL('image/png');
-      a.click();
-      announce('Saved darkroom PNG plate');
-    });
-    document.getElementById('btn-guide').addEventListener('click', () => document.getElementById('dlg-guide').showModal());
+    const btnExportPlate = document.getElementById('btn-export-plate');
+    if (btnExportPlate) {
+      btnExportPlate.addEventListener('click', () => {
+        audio.playShutter();
+        exposePlatePreview();
+        document.getElementById('dlg-plate').showModal();
+      });
+    }
+    const btnPlateRerender = document.getElementById('btn-plate-rerender');
+    if (btnPlateRerender) {
+      btnPlateRerender.addEventListener('click', () => { audio.playShutter(); exposePlatePreview(); });
+    }
+    const btnPlateDownload = document.getElementById('btn-plate-download');
+    if (btnPlateDownload) {
+      btnPlateDownload.addEventListener('click', () => {
+        if (!state.lastPlateCanvas) return;
+        const slug = (document.getElementById('plate-title-input').value || 'sentence-prism')
+          .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sentence-prism';
+        const a = document.createElement('a');
+        a.download = `garethenglish-${slug}.png`;
+        a.href = state.lastPlateCanvas.toDataURL('image/png');
+        a.click();
+        announce('Saved darkroom PNG plate');
+      });
+    }
+    document.getElementById('btn-guide').addEventListener('click', toggleGuideDialog);
 
     document.getElementById('btn-insp-close').addEventListener('click', () => { state.selectedId = null; renderInspector(); });
     document.getElementById('btn-insp-dup').addEventListener('click', duplicateSelected);
@@ -7702,6 +8960,10 @@ kbd {
     });
     document.getElementById('chk-grid').addEventListener('change', (e) => { state.showGrid = e.target.checked; renderer.markBoardDirty(); });
     document.getElementById('chk-foley').addEventListener('change', (e) => audio.setFoleyEnabled(e.target.checked));
+    const chkC1Chime = document.getElementById('chk-c1-chime');
+    if (chkC1Chime) {
+      chkC1Chime.addEventListener('change', (e) => audio.setChimeEnabled(e.target.checked));
+    }
 
     document.getElementById('btn-copy-json').addEventListener('click', async () => {
       const payload = JSON.stringify({
@@ -7781,20 +9043,271 @@ kbd {
         const band = sc && sc.bands ? sc.bands[state.registerBandIdx] : null;
         return (band ? band.text : '').trim().slice(0, 400);
       }
-      const raw = sentenceInput ? sentenceInput.value : state.sentenceText;
+      const raw = (sentenceInput && sentenceInput.value.trim()) ? sentenceInput.value : state.sentenceText;
       return String(raw || '').trim().slice(0, 400);
     }
 
-    document.querySelectorAll('.js-spectacle-link').forEach((link) => {
-      const baseHref = (link.getAttribute('href') || '').split('?')[0];
-      const syncHref = () => {
-        const txt = getCarryOverText();
+    // ---------- 1-Click Share Sentence (?text=) & 1-Click Save Plate (PNG) ----------
+    const btnShare = document.getElementById('btn-share');
+    const btnSavePlate = document.getElementById('btn-save-plate');
+    const savePlateLabel = document.getElementById('save-plate-label');
+    const shareToast = document.getElementById('share-toast');
+    let shareToastTimer = 0;
+    let saveResetTimer = 0;
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus({ preventScroll: true });
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && root.isSecureContext) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+      }
+      return Promise.resolve(fallbackCopyText(text));
+    }
+
+    function showToast(message) {
+      if (shareToast) {
+        shareToast.textContent = message;
+        shareToast.hidden = false;
+        requestAnimationFrame(() => shareToast.classList.add('is-visible'));
+      }
+      announce(message);
+      root.clearTimeout(shareToastTimer);
+      shareToastTimer = root.setTimeout(() => {
+        if (btnShare) btnShare.classList.remove('is-copied');
+        if (shareToast) {
+          shareToast.classList.remove('is-visible');
+          root.setTimeout(() => {
+            if (!shareToast.classList.contains('is-visible')) shareToast.hidden = true;
+          }, 180);
+        }
+      }, 2000);
+    }
+
+    function showShareConfirmation() {
+      if (btnShare) btnShare.classList.add('is-copied');
+      showToast('Link copied');
+    }
+
+    function showSaveConfirmation() {
+      if (btnSavePlate) btnSavePlate.classList.add('is-saved');
+      if (savePlateLabel) savePlateLabel.textContent = 'Saved PNG!';
+      showToast('Saved PNG!');
+      root.clearTimeout(saveResetTimer);
+      saveResetTimer = root.setTimeout(() => {
+        if (btnSavePlate) btnSavePlate.classList.remove('is-saved');
+        if (savePlateLabel) savePlateLabel.textContent = 'Save Plate';
+      }, 2000);
+    }
+
+    function truncateCaption(raw, maxLen) {
+      const clean = String(raw || '').replace(/\u2014/g, ', ').replace(/\s+/g, ' ').trim();
+      if (!clean) return '';
+      if (clean.length <= maxLen) return clean;
+      const cut = clean.slice(0, maxLen - 3).replace(/\s+\S*$/, '');
+      return `${cut || clean.slice(0, maxLen - 3)}...`;
+    }
+
+    function savePlatePng() {
+      try {
+        if (!canvas || !canvas.width || !canvas.height) return;
+        if (state.dirtyScene || !state.traceResult) {
+          state.traceResult = NS.Physics.traceScene(state.elements, {
+            spectralBands: 18,
+            densityMult: 1.0,
+            dispersionScale: state.dispersionScale,
+            recordEvents: state.showNormals
+          });
+          renderer.paintRaysToLightBuffer(state.traceResult.segments, {
+            isAccumPass: false,
+            exposure: state.exposure,
+            showMist: state.showMist
+          });
+          state.dirtyScene = false;
+        }
+        renderer.composeFrame(state);
+
+        const outW = Math.max(960, canvas.width);
+        const outH = Math.round(outW * (canvas.height / canvas.width));
+        const out = document.createElement('canvas');
+        out.width = outW;
+        out.height = outH;
+        const oc = out.getContext('2d');
+        if (!oc) return;
+
+        // Darkroom anodized slate backdrop
+        oc.fillStyle = '#070a0f';
+        oc.fillRect(0, 0, outW, outH);
+        oc.drawImage(canvas, 0, 0, outW, outH);
+
+        // Subtle brass archival inner hairline border
+        const inset = Math.round(Math.min(outW, outH) * 0.018);
+        oc.strokeStyle = 'rgba(216, 164, 72, 0.28)';
+        oc.lineWidth = Math.max(1, outW / 1100);
+        oc.strokeRect(inset, inset, outW - inset * 2, outH - inset * 2);
+
+        // Tasteful bottom-right editorial caption watermark
+        const snippet = truncateCaption(getCarryOverText(), 70);
+        const scale = Math.max(0.9, Math.min(1.45, outW / 1200));
+        const titleSize = Math.round(13 * scale);
+        const quoteSize = Math.round(15 * scale);
+        const titleLine = 'GarethEnglish.com \u00B7 The Sentence Prism';
+        const quoteLine = snippet ? `"${snippet}"` : '';
+
+        oc.font = `600 ${titleSize}px "JetBrains Mono", ui-monospace, monospace`;
+        const titleW = oc.measureText(titleLine).width;
+        oc.font = `italic 500 ${quoteSize}px "Cormorant Garamond", Georgia, serif`;
+        const quoteW = quoteLine ? oc.measureText(quoteLine).width : 0;
+
+        const padX = Math.round(14 * scale);
+        const padY = Math.round(9 * scale);
+        const boxW = Math.min(outW - inset * 4, Math.max(titleW, quoteW) + padX * 2);
+        const boxH = quoteLine ? Math.round(titleSize + quoteSize + padY * 2 + 8 * scale) : Math.round(titleSize + padY * 2);
+        const boxX = outW - inset - Math.round(12 * scale) - boxW;
+        const boxY = outH - inset - Math.round(12 * scale) - boxH;
+
+        oc.save();
+        oc.fillStyle = 'rgba(10, 14, 22, 0.86)';
+        oc.strokeStyle = 'rgba(216, 164, 72, 0.44)';
+        oc.lineWidth = Math.max(1, scale);
+        oc.beginPath();
+        if (typeof oc.roundRect === 'function') {
+          oc.roundRect(boxX, boxY, boxW, boxH, Math.round(8 * scale));
+        } else {
+          oc.rect(boxX, boxY, boxW, boxH);
+        }
+        oc.fill();
+        oc.stroke();
+
+        oc.textAlign = 'right';
+        oc.textBaseline = 'top';
+        oc.font = `600 ${titleSize}px "JetBrains Mono", ui-monospace, monospace`;
+        oc.fillStyle = '#f2c672';
+        oc.fillText(titleLine, boxX + boxW - padX, boxY + padY, boxW - padX * 2);
+
+        if (quoteLine) {
+          oc.font = `italic 500 ${quoteSize}px "Cormorant Garamond", Georgia, serif`;
+          oc.fillStyle = 'rgba(238, 234, 224, 0.88)';
+          oc.fillText(quoteLine, boxX + boxW - padX, boxY + padY + titleSize + Math.round(5 * scale), boxW - padX * 2);
+        }
+        oc.restore();
+
+        const filename = 'sentence-prism-plate.png';
+        const triggerDownload = (href, revokeAfter) => {
+          const a = document.createElement('a');
+          a.href = href;
+          a.download = filename;
+          a.rel = 'noopener';
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          if (revokeAfter) {
+            root.setTimeout(() => { try { URL.revokeObjectURL(href); } catch (_) {} }, 1500);
+          }
+          audio.playShutter();
+          showSaveConfirmation();
+        };
+
+        if (typeof out.toBlob === 'function') {
+          out.toBlob((blob) => {
+            if (blob && blob.size > 0 && root.URL && typeof URL.createObjectURL === 'function') {
+              if (btnSavePlate) {
+                btnSavePlate.dataset.lastExportFilename = filename;
+                btnSavePlate.dataset.lastExportBytes = String(blob.size);
+              }
+              triggerDownload(URL.createObjectURL(blob), true);
+            } else {
+              const dataUrl = out.toDataURL('image/png');
+              if (btnSavePlate) {
+                btnSavePlate.dataset.lastExportFilename = filename;
+                btnSavePlate.dataset.lastExportBytes = String(dataUrl.length);
+              }
+              triggerDownload(dataUrl, false);
+            }
+          }, 'image/png');
+        } else {
+          const dataUrl = out.toDataURL('image/png');
+          if (btnSavePlate) {
+            btnSavePlate.dataset.lastExportFilename = filename;
+            btnSavePlate.dataset.lastExportBytes = String(dataUrl.length);
+          }
+          triggerDownload(dataUrl, false);
+        }
+      } catch (_) {}
+    }
+
+    if (btnSavePlate) {
+      btnSavePlate.addEventListener('click', savePlatePng);
+    }
+
+    if (btnShare) {
+      btnShare.addEventListener('click', () => {
+        const txt = getCarryOverText().slice(0, 400);
+        const baseUrl = root.location.protocol === 'file:'
+          ? root.location.href.split(/[?#]/)[0]
+          : (root.location.origin + root.location.pathname);
+        const shareUrl = txt ? `${baseUrl}?text=${encodeURIComponent(txt)}` : baseUrl;
+        btnShare.dataset.lastSharedUrl = shareUrl;
+        copyTextToClipboard(shareUrl).finally(() => {
+          audio.playTick(1.18);
+          showShareConfirmation();
+        });
+      });
+    }
+
+    const spectacleLinks = Array.from(document.querySelectorAll('.js-spectacle-link'));
+    const specPopCarry = document.getElementById('spec-pop-carry');
+    const specBtnEl = document.getElementById('btn-spectacles');
+    const specPopEl = document.getElementById('spectacles-popover');
+
+    function syncAllSpectacleLinks() {
+      const txt = getCarryOverText();
+      spectacleLinks.forEach((link) => {
+        const baseHref = link.dataset.baseHref || (link.getAttribute('href') || '').split('?')[0];
+        link.dataset.baseHref = baseHref;
         link.setAttribute('href', txt ? `${baseHref}?text=${encodeURIComponent(txt)}` : baseHref);
-      };
-      link.addEventListener('pointerenter', syncHref);
-      link.addEventListener('focus', syncHref);
-      link.addEventListener('click', syncHref);
+      });
+      if (specPopCarry) {
+        specPopCarry.textContent = txt ? `Carrying: "${truncateCaption(txt, 58)}"` : '';
+      }
+    }
+
+    spectacleLinks.forEach((link) => {
+      link.dataset.baseHref = (link.getAttribute('href') || '').split('?')[0];
+      link.addEventListener('pointerenter', syncAllSpectacleLinks);
+      link.addEventListener('pointerdown', syncAllSpectacleLinks);
+      link.addEventListener('focus', syncAllSpectacleLinks);
+      link.addEventListener('contextmenu', syncAllSpectacleLinks);
+      link.addEventListener('auxclick', syncAllSpectacleLinks);
+      link.addEventListener('click', syncAllSpectacleLinks);
     });
+
+    if (specBtnEl) {
+      specBtnEl.addEventListener('click', syncAllSpectacleLinks);
+    }
+    if (specPopEl) {
+      specPopEl.addEventListener('beforetoggle', syncAllSpectacleLinks);
+      specPopEl.addEventListener('toggle', syncAllSpectacleLinks);
+    }
+    if (sentenceInput) {
+      sentenceInput.addEventListener('input', syncAllSpectacleLinks);
+    }
 
     const skipLinkEl = document.getElementById('skip-to-workspace');
     if (skipLinkEl) {
@@ -7817,6 +9330,7 @@ kbd {
         specPop.hidden = true;
         specBtn.addEventListener('click', (e) => {
           e.stopPropagation();
+          syncAllSpectacleLinks();
           const willOpen = specPop.hidden;
           specPop.hidden = !willOpen;
           specPop.classList.toggle('is-open', willOpen);
@@ -7866,7 +9380,8 @@ kbd {
 
     function handleResize() {
       syncTopbarOffset();
-      renderer.resize(stageWrap.clientWidth, stageWrap.clientHeight, root.devicePixelRatio || 1);
+      const dpr = Math.min(root.devicePixelRatio || 1, 2);
+      renderer.resize(stageWrap.clientWidth, stageWrap.clientHeight, dpr);
       markSceneChanged();
     }
 
@@ -7881,9 +9396,11 @@ kbd {
     populateModals();
     handleResize();
     applyQueryParams();
+    syncAllSpectacleLinks();
 
     // Clean programmatic hook for deterministic video-studio capture & automated demos
     root.__prismStudio = {
+      setExhibitionMode,
       setCamera: (zoom, panX, panY) => {
         renderer.setCamera(zoom, panX, panY);
         markSceneChanged();
@@ -7921,10 +9438,29 @@ kbd {
         state.showNormals = Boolean(flag);
         document.getElementById('btn-normals').setAttribute('aria-pressed', String(state.showNormals));
         markSceneChanged();
+      },
+      getState: () => {
+        const prism = getPrimaryPrism();
+        return {
+          mode: state.mode,
+          prismSubMode: state.prismSubMode,
+          registerScenarioIdx: state.registerScenarioIdx,
+          registerBandIdx: state.registerBandIdx,
+          prismAngle: prism ? (prism.angle || 0) : null,
+          dispersionScale: state.dispersionScale,
+          focusedCrystalId: state.focusedCrystalId,
+          hoveredId: state.hoveredId,
+          sensors: state.elements
+            .filter((e) => e.type === 'sensor')
+            .map((s) => {
+              const p = renderer.worldToScreen(s.x, s.y);
+              return { id: s.id, label: s.label, sx: p.x, sy: p.y };
+            })
+        };
       }
     };
 
-    requestAnimationFrame(tick);
+    startLoop();
   }
 
   function normalizeDeg180(d) {

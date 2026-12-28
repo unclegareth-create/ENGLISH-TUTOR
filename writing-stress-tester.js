@@ -215,44 +215,54 @@
   ];
 
   // 2. C1/C2 High-Scoring Structural Marker Categories (Highlighted in Emerald Green)
+  // Ordered with specific Introductory 'It' / Passive Reporting ahead of It-Clefts so
+  // preparatory 'It' frames are never misclassified as clefts.
   const EMERALD_CATEGORIES = [
     {
       id: 'inversion',
       title: 'Negative & Restrictive Inversions',
       formula: 'Negative Adverbial + Auxiliary + Subject + Main Verb',
-      tip: 'Try opening a key rebuttal sentence with "Not only do/does...", "Seldom has...", or "Only by investing in... can authorities...".',
+      tip: 'Try opening a key rebuttal sentence with "Not only do/does...", "Seldom has...", "On no account must...", or "Only by investing in... can authorities...".',
       patterns: [
         /\bNot only\s+(?:do|does|did|is|are|was|were|can|could|should|will|would|have|has|had)\b(?:\s+[a-zA-Z'-]+){1,4}/gi,
-        /\b(?:Seldom|Rarely)\s+(?:do|does|did|have|has|had|is|are|was|were|can|could|will|would)\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
+        /\b(?:Seldom|Rarely|Never before|Never)\s+(?:do|does|did|have|has|had|is|are|was|were|can|could|will|would)\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
         /\bLittle\s+(?:did|do|does)\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
-        /\bUnder no circumstances\s+(?:should|must|can|could|will|would|do|does|did|is|are)\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
-        /\bAt no time\s+(?:did|do|does|was|were|have|has|had|should)\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
-        /\bHardly\s+had\b(?:\s+[a-zA-Z'-]+){1,4}/gi,
-        /\bNo sooner\s+had\b(?:\s+[a-zA-Z'-]+){1,4}/gi,
-        /\bOnly\s+(?:by|when|after|through|once)\b[^.?!,;]{3,55}?\b(?:can|could|will|would|do|does|did|is|are|should)\b/gi
+        /\b(?:Under no circumstances|On no account|In no way|By no means)\s+(?:should|must|can|could|will|would|do|does|did|is|are)\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
+        /\b(?:At no time|At no point)\s+(?:did|do|does|was|were|have|has|had|should|must)\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
+        /\b(?:Hardly|Scarcely|No sooner)\s+had\b(?:\s+[a-zA-Z'-]+){1,4}/gi,
+        /\bNot until\b[^.?!;]{3,60}?\b(?:did|was|were|could|would|can|will|do|does|have|has|had)\s+(?:the\s+|a\s+|an\s+|this\s+|these\s+)?[a-zA-Z'-]+/gi,
+        /\bOnly\s+(?:by|when|after|through|once|if)\b[^.?!;]{3,65}?\b(?:can|could|will|would|do|does|did|is|are|was|were|should|may|might|have|has)\s+(?:the\s+|a\s+|an\s+|this\s+|these\s+)?[a-zA-Z'-]+/gi,
+        /\b(?:Had|Were)\s+it\s+not\s+been\s+for\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
+        /\bWere\s+it\s+not\s+for\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
+        /\bWere\s+(?:the\s+|a\s+|an\s+)?(?:[a-zA-Z'-]+\s+){1,3}to\s+[a-z]{3,}\b/gi
+      ]
+    },
+    {
+      id: 'hedging',
+      title: 'Introductory "It" & Passive Reporting',
+      formula: 'It is widely argued that... | ...is/are believed to... | tend(s) to be',
+      tip: 'Replace sweeping personal claims ("I think everyone knows") with introductory "It" or passive reporting ("It is widely argued that...", "...are believed to...").',
+      patterns: [
+        /\bIt\s+(?:is|was|has\s+been)\s+(?:widely|often|generally|commonly|frequently|increasingly|broadly|universally|frequently)?\s*(?:argued|believed|thought|suggested|acknowledged|recognised|recognized|assumed|claimed|held|accepted|reported|estimated|contended|maintained|understood|noted|observed)\s+that\b/gi,
+        /\bIt\s+(?:could|might|may|can|should)\s+(?:well\s+)?be\s+(?:argued|contended|suggested|claimed|observed|noted|maintained)\s+that\b/gi,
+        /\bIt\s+is\s+(?:worth\s+noting|imperative|vital|essential|crucial|increasingly\s+evident|abundantly\s+clear)\s+that\b/gi,
+        /\b(?:is|are|was|were|has\s+been|have\s+been)\s+(?:widely|often|generally|commonly|increasingly|once|frequently|broadly|largely)?\s*(?:believed|thought|argued|considered|assumed|claimed|reported|alleged|estimated|expected|known|recognised|recognized|understood|held|seen|deemed|found|shown)\s+to\b(?:\s+(?:be|have(?:\s+been)?))?/gi,
+        /\b(?:is|are|was|were)\s+(?:widely|generally|commonly|broadly|increasingly)\s+regarded\s+as\b/gi,
+        /\bappear(?:s|ed)?\s+to\s+(?:have\s+been|be)\b/gi,
+        /\bseem(?:s|ed)?\s+to\s+(?:have\s+been|be)\b/gi,
+        /\btend(?:s|ed)?\s+to\s+be\b/gi
       ]
     },
     {
       id: 'cleft',
       title: 'Cleft Sentences (Syntactic Focusing)',
-      formula: 'What + Clause + is/was... | It is/was + [Focus] + that/who...',
+      formula: 'What + Clause + is/was... | It is/was + [Focused Noun/Phrase] + that/who...',
       tip: 'Spotlight your core thesis claim with a Wh-cleft ("What distinguishes sustainable policy is...") or It-cleft ("It is precisely this imbalance that...").',
       patterns: [
-        /\bWhat\s+(?:[a-zA-Z'-]+\s+){1,6}(?:is|was|remains)\b/gi,
-        /\bIt\s+(?:is|was)\s+(?:not\s+only\s+|precisely\s+|largely\s+|primarily\s+)?(?:the\s+|a\s+|an\s+|this\s+|that\s+)?(?:[a-zA-Z'-]+\s+){1,6}(?:that|who)\b/gi
-      ]
-    },
-    {
-      id: 'hedging',
-      title: 'Passive Reporting & Academic Hedging',
-      formula: 'is/are believed to... | it is widely argued that... | tend(s) to be',
-      tip: 'Replace sweeping personal opinions ("I think everyone knows") with impersonal reporting structures ("It is widely argued that...", "...are believed to...").',
-      patterns: [
-        /\b(?:is|are|was|were)\s+(?:widely\s+|often\s+|generally\s+|commonly\s+)?(?:believed|thought|argued|considered|assumed)\s+to\b/gi,
-        /\b(?:is|are|was|were)\s+widely\s+argued\b/gi,
-        /\bit\s+is\s+(?:widely\s+|often\s+|generally\s+)?(?:suggested|argued|believed|thought|acknowledged)\s+that\b/gi,
-        /\bappear(?:s)?\s+to\s+have\s+been\b/gi,
-        /\btend(?:s)?\s+to\s+be\b/gi
+        /\bWhat\s+(?!is\b|was\b|are\b|were\b|kind\b|type\b|sort\b|percentage\b|proportion\b|time\b|year\b|reason\b)(?:[a-zA-Z'-]+\s+){1,7}(?:is|was|remains)\b/gi,
+        /\bIt\s+(?:is|was)\s+not\s+until\b[^.?!;]{2,60}?\bthat\b/gi,
+        /\bIt\s+(?:is|was)\s+(?:precisely|largely|primarily|ultimately|solely|chiefly|only|not\s+only|not\s+merely|above\s+all|specifically)\s+(?:[a-zA-Z'-]+\s+){1,6}(?:that|who)\b/gi,
+        /\bIt\s+(?:is|was)\s+(?:the|this|that|these|those|our|their|such|through|by)\s+(?:[a-zA-Z'-]+\s+){1,6}(?:that|who)\b/gi
       ]
     },
     {
@@ -261,10 +271,9 @@
       formula: '..., thereby/thus + [verb]ing | Having + [past participle], ... | Faced with...',
       tip: 'Convert clunky "and this causes..." clauses into crisp consequential participle clauses (", thereby fostering...", "Faced with rising costs,...").',
       patterns: [
-        /,\s*thereby\s+[a-z]+ing\b(?:\s+[a-zA-Z'-]+){0,3}/gi,
-        /,\s*thus\s+[a-z]+ing\b(?:\s+[a-zA-Z'-]+){0,3}/gi,
-        /\bHaving\s+[a-z]+(?:ed|en|wn|un|t)\b(?:\s+[a-zA-Z'-]+){0,3}/gi,
-        /\bFaced\s+with\b(?:\s+[a-zA-Z'-]+){1,4}/gi
+        /,\s*(?:thereby|thus|consequently)\s+[a-z]{3,}ing\b(?:\s+[a-zA-Z'-]+){0,3}/gi,
+        /\bHaving\s+(?:(?:never|already|just|long|once|recently|repeatedly)\s+)?(?:been\s+)?(?:(?!even\b|open\b|then\b|when\b|been\b|need\b|speed\b|seed\b|shed\b|red\b|bed\b|own\b|town\b|down\b|ten\b|men\b)[a-z]{2,}(?:ed|en|wn)|spent|built|felt|kept|left|lost|made|met|paid|read|run|said|seen|sent|set|shown|sought|spoken|stood|struck|taken|taught|thought|told|understood|undergone|withstood|won|written|begun|become|brought|bought|caught|chosen|dealt|done|drawn|driven|fallen|found|given|gone|grown|had|heard|held|known|laid|led)\b(?:\s+(?!is\b|are\b|was\b|were\b)[a-zA-Z'-]+){0,3}/gi,
+        /\b(?:Faced\s+with|Driven\s+by|Equipped\s+with|Left\s+unchecked|Viewed\s+from|Compared\s+with|Coupled\s+with)\b(?:\s+[a-zA-Z'-]+){0,4}/gi
       ]
     },
     {
@@ -273,12 +282,10 @@
       formula: 'the proliferation/erosion/implementation/viability of... | a shift towards...',
       tip: 'Pack verb-heavy B2 clauses into dense academic noun phrases ("the implementation of congestion tariffs", "the discrepancy between...").',
       patterns: [
-        /\bthe\s+proliferation\s+of\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
-        /\bthe\s+erosion\s+of\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
-        /\bthe\s+implementation\s+of\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
-        /\ba\s+shift\s+towards\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
-        /\bthe\s+viability\s+of\b(?:\s+[a-zA-Z'-]+){1,3}/gi,
-        /\bthe\s+discrepancy\s+between\b(?:\s+[a-zA-Z'-]+){1,3}/gi
+        /\bthe\s+(?:proliferation|erosion|implementation|viability|expansion|adoption|emergence|allocation|decline)\s+of\b(?:\s+(?!is\b|are\b|was\b|were\b|has\b|have\b|had\b|can\b|could\b|will\b|would\b|may\b|might\b|should\b|must\b|forces\b|depends\b|means\b|creates\b|leads\b|results\b|requires\b|remains\b|makes\b|causes\b|reduces\b|increases\b|allows\b|enables\b|suggests\b|shows\b|demonstrates\b|proves\b|highlights\b|reflects\b|reveals\b)[a-zA-Z'-]+){1,3}/gi,
+        /\ba\s+shift\s+towards\b(?:\s+(?!is\b|are\b|was\b|were\b|has\b|have\b|had\b|can\b|could\b|will\b|would\b|backed\b)[a-zA-Z'-]+){1,3}/gi,
+        /\bthe\s+discrepancy\s+between\b(?:\s+(?!is\b|are\b|was\b|were\b|means\b|has\b|have\b)[a-zA-Z'-]+){1,3}/gi,
+        /\bthe\s+reliance\s+on\b(?:\s+(?!is\b|are\b|was\b|were\b|has\b|have\b)[a-zA-Z'-]+){1,3}/gi
       ]
     }
   ];
@@ -597,9 +604,13 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
       }
     });
 
-    // Sort spans by start index ascending; if tied, prefer emerald or longer span
+    // Sort spans by start index ascending; if tied, prefer Amber clichés over generic spans,
+    // then prefer specific Introductory 'It' / Passive Reporting over Clefts, then longer spans.
     candidateSpans.sort((a, b) => {
       if (a.start !== b.start) return a.start - b.start;
+      const aPri = a.type === 'amber' && a.kind === 'cliche' ? 3 : (a.categoryId === 'hedging' ? 2 : 1);
+      const bPri = b.type === 'amber' && b.kind === 'cliche' ? 3 : (b.categoryId === 'hedging' ? 2 : 1);
+      if (aPri !== bPri) return bPri - aPri;
       return (b.end - b.start) - (a.end - a.start);
     });
 
@@ -989,6 +1000,17 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
         border: 1px solid rgba(251, 113, 133, 0.45);
         color: #fecdd3;
       }
+      #live-syntax-stress-tester .preset-btn.is-active,
+      #live-syntax-stress-tester .preset-btn[aria-pressed="true"] {
+        background-color: #f59e0b;
+        border-color: #fbbf24;
+        color: #0f172a;
+      }
+      #live-syntax-stress-tester .preset-btn.is-active *,
+      #live-syntax-stress-tester .preset-btn[aria-pressed="true"] * {
+        color: #0f172a !important;
+        opacity: 1 !important;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -1026,16 +1048,16 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
 
             <!-- 3 One-Click Sample Draft Presets -->
             <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 shrink-0" role="group" aria-label="Load Sample Essay Preset">
-              <button type="button" data-preset-btn="trap" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition text-left border bg-amber-500 text-slate-950 border-amber-400 shadow-sm">
-                <span class="block text-[10px] uppercase tracking-wider opacity-80">Sample 1 &bull; Band 6.0–6.5</span>
+              <button type="button" data-preset-btn="trap" aria-pressed="true" class="preset-btn is-active px-3.5 py-2 rounded-xl text-xs font-bold transition text-left border bg-amber-500 text-slate-950 border-amber-400 shadow-sm">
+                <span class="block text-[10px] uppercase tracking-wider text-amber-300">Sample 1 &bull; Band 6.0-6.5</span>
                 <span>The Template Trap</span>
               </button>
-              <button type="button" data-preset-btn="borderline" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition text-left border bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700">
-                <span class="block text-[10px] uppercase tracking-wider text-amber-400">Sample 2 &bull; Borderline B2/C1</span>
+              <button type="button" data-preset-btn="borderline" aria-pressed="false" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition text-left border bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700">
+                <span class="block text-[10px] uppercase tracking-wider text-amber-300">Sample 2 &bull; Borderline B2/C1</span>
                 <span>Good Ideas, Zero Clefts</span>
               </button>
-              <button type="button" data-preset-btn="benchmark" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition text-left border bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700">
-                <span class="block text-[10px] uppercase tracking-wider text-emerald-400">Sample 3 &bull; Band 8.0 / C1+</span>
+              <button type="button" data-preset-btn="benchmark" aria-pressed="false" class="preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition text-left border bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700">
+                <span class="block text-[10px] uppercase tracking-wider text-emerald-300">Sample 3 &bull; Band 8.0 / C1+</span>
                 <span>Belfast Desk Benchmark</span>
               </button>
             </div>
@@ -1065,7 +1087,7 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
               <textarea
                 id="gm-stress-textarea"
                 rows="10"
-                placeholder="Paste your IELTS Task 2 or Cambridge C1 essay here (e.g., 150–350 words)..."
+                placeholder="Paste your IELTS Task 2 or Cambridge C1 essay here (e.g., 150 to 350 words)..."
                 class="w-full rounded-2xl border border-slate-300 bg-white p-4 text-sm sm:text-base text-slate-800 leading-relaxed shadow-inner focus:outline-none focus:border-indigo-600 transition resize-y"
               ></textarea>
             </div>
@@ -1212,7 +1234,7 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
             <div>
               <div class="flex flex-wrap items-center gap-2.5">
                 <h4 class="text-sm sm:text-base font-bold text-slate-900">
-                  Sentence-Opener Variety &amp; Clause Rhythm Analyzer
+                  Sentence-Opener Variety &amp; Clause Rhythm Analyser
                 </h4>
                 <span id="gm-cadence-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold border">
                   Varied Opener Rhythm
@@ -1266,7 +1288,7 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
                 Want My Real Red Pen on This Exact Draft?
               </h4>
               <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Automated scanners can spot surface patterns, but they cannot judge your argument logic or natural collocations. Send me this draft for a 48-hour written Google Doc audit (£19, credited toward any pack), or book a free 15-minute diagnostic call to map out your target score and study plan live.
+                Automated scanners can spot surface patterns, but they cannot judge your argument logic or natural collocations. Send me this draft for a 48-hour written Google Doc audit (£19, credited towards any pack), or book a free 15-minute diagnostic call to map out your target score and study plan live.
               </p>
               <p id="gm-conversion-copy-feedback" class="text-xs text-emerald-400 font-semibold hidden">
                 <i class="fa-solid fa-circle-check mr-1" aria-hidden="true"></i>
@@ -1292,7 +1314,7 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
                 <span>Book Free 15-Min Diagnostic Call &rarr;</span>
               </a>
               <span class="text-[11px] text-slate-400 text-center">
-                Auto-attaches your scan summary to both forms &bull; £19 audit credited toward any pack
+                Auto-attaches your scan summary to both forms &bull; £19 audit credited towards any pack
               </span>
             </div>
           </div>
@@ -1562,8 +1584,10 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
       // Update preset buttons active styling
       presetBtns.forEach((btn) => {
         const id = btn.getAttribute('data-preset-btn');
-        if (id === activePresetId) {
-          btn.className = 'preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition text-left border bg-amber-500 text-slate-950 border-amber-400 shadow-sm';
+        const isActive = id === activePresetId;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        if (isActive) {
+          btn.className = 'preset-btn is-active px-3.5 py-2 rounded-xl text-xs font-bold transition text-left border bg-amber-500 text-slate-950 border-amber-400 shadow-sm';
         } else {
           btn.className = 'preset-btn px-3.5 py-2 rounded-xl text-xs font-bold transition text-left border bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700';
         }

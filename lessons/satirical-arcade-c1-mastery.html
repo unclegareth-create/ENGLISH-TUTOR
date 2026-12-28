@@ -35,8 +35,19 @@
   <link rel="stylesheet" href="../style.min.css?v=15" />
   <link rel="stylesheet" href="../assets/css/research-supplement.css?v=1" />
   <style>
+    [hidden] { display: none !important; }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    @media (min-width: 1100px) {
+      .arcade-header-row {
+        flex-wrap: nowrap !important;
+      }
+      .arcade-header-actions {
+        flex-wrap: nowrap !important;
+        white-space: nowrap;
+      }
     }
     .heading-font {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -55,6 +66,100 @@
     .panel-view.active {
       display: block;
     }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #d97706 !important;
+      outline-offset: 2px !important;
+    }
+    .tab-btn,
+    header a,
+    header button,
+    main button,
+    main a:not(.block),
+    footer a,
+    main input[type="text"] {
+      min-height: 44px;
+    }
+    footer a {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 4px;
+    }
+    .part4-card-missed {
+      border-color: #f43f5e !important;
+    }
+    .part4-card-solved {
+      border-color: #10b981 !important;
+    }
+    .part4-card-hidden {
+      display: none !important;
+    }
+    .keycap-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 4px;
+      margin-right: 5px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.22);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .tab-btn.active .keycap-badge {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+    .arcade-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fef3c7;
+      border: 1px solid #f59e0b;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 260;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .arcade-toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+      .group:hover img,
+      .group:hover .w-16 { transform: none !important; }
+    }
   </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230369a1'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='20' font-weight='800' text-anchor='middle' fill='white'%3EG%3C/text%3E%3C/svg%3E" />
 </head>
@@ -63,13 +168,13 @@
 
   <!-- Top Global Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-amber-400 font-bold text-lg shadow-sm">
+    <div class="arcade-header-row max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-amber-400 font-bold text-lg shadow-sm flex-shrink-0">
           ⚙️
         </div>
-        <div>
-          <div class="flex items-center gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="text-xs uppercase tracking-wider font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Cambridge C1 · IELTS 7.5+</span>
             <span class="text-xs text-slate-400 font-medium">Video Study Unit</span>
           </div>
@@ -78,7 +183,13 @@
       </div>
 
       <!-- Quick Links / Badges -->
-      <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+      <div class="arcade-header-actions flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
+        <span id="lesson-best-readout" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-bold">
+          🏆 Best: 0/6
+        </span>
+        <button type="button" id="arcade-sfx-btn" onclick="toggleArcadeSfx()" aria-pressed="false" title="Press M to toggle sound effects" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200 font-bold transition-colors cursor-pointer">
+          🔊 SFX: On [M]
+        </button>
         <a href="../lab.html?track=games" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors">
           &larr; Back to Lab
         </a>
@@ -90,24 +201,41 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-2 border-t border-slate-100 overflow-x-auto py-2">
-      <button onclick="switchTab('warmup')" id="tab-warmup" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
-        1. Speaking Warm-Up (Part 2)
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-2 border-t border-slate-100 overflow-x-auto py-2" role="tablist" aria-label="Lesson sections">
+      <button type="button" role="tab" aria-selected="true" aria-controls="panel-warmup" onclick="switchTab('warmup')" id="tab-warmup" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap inline-flex items-center">
+        <span class="keycap-badge">1</span>Speaking Warm-Up (Part 2)
       </button>
-      <button onclick="switchTab('video')" id="tab-video" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
-        2. The Video & Themes
+      <button type="button" role="tab" aria-selected="false" aria-controls="panel-video" onclick="switchTab('video')" id="tab-video" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap inline-flex items-center">
+        <span class="keycap-badge">2</span>The Video &amp; Themes
       </button>
-      <button onclick="switchTab('grammar')" id="tab-grammar" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
-        3. C1 Structural Blueprints
+      <button type="button" role="tab" aria-selected="false" aria-controls="panel-grammar" onclick="switchTab('grammar')" id="tab-grammar" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap inline-flex items-center">
+        <span class="keycap-badge">3</span>C1 Structural Blueprints
       </button>
-      <button onclick="switchTab('part4')" id="tab-part4" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
-        4. Part 4 Key Word Drills
+      <button type="button" role="tab" aria-selected="false" aria-controls="panel-part4" onclick="switchTab('part4')" id="tab-part4" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap inline-flex items-center">
+        <span class="keycap-badge">4</span>Part 4 Key Word Drills
       </button>
-      <button onclick="switchTab('area')" id="tab-area" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
-        5. Part 3 A.R.E.A. Speaking
+      <button type="button" role="tab" aria-selected="false" aria-controls="panel-area" onclick="switchTab('area')" id="tab-area" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap inline-flex items-center">
+        <span class="keycap-badge">5</span>Part 3 A.R.E.A. Speaking
       </button>
     </div>
+
+    <!-- Lesson Mastery Progress Ribbon -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-2.5 flex flex-wrap items-center gap-3">
+      <span id="lesson-mastery-label" class="text-xs font-bold text-slate-700 whitespace-nowrap">Lesson Mastery: 0 / 6 Milestones (0%)</span>
+      <div class="flex-1 min-w-[140px] h-2 bg-slate-100 rounded-full overflow-hidden" role="progressbar" id="lesson-progressbar" aria-label="Satirical Arcade lesson progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+        <div id="lesson-progress-fill" class="h-full bg-amber-600 transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <span id="lesson-part4-counter" class="text-xs font-semibold text-slate-500 whitespace-nowrap">Part 4: 0/4</span>
+      <button type="button" id="ribbon-share-result-btn" onclick="shareSatiricalResult(this)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-colors cursor-pointer whitespace-nowrap">
+        📤 Share Result
+      </button>
+      <button type="button" id="ribbon-copy-notes-btn" onclick="copySatiricalStudyNotes(this)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap">
+        📋 Copy Study Notes
+      </button>
+      <div id="arcade-sr-status" class="sr-only" role="status" aria-live="polite"></div>
+    </div>
   </header>
+  <div id="arcade-toast" class="arcade-toast" role="status" aria-live="polite"></div>
 
   <!-- Main Container -->
   <main id="main" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full">
@@ -441,15 +569,15 @@
           </div>
 
           <div class="space-y-2">
-            <label class="block text-xs font-bold text-slate-700">Your Sentence Formulation:</label>
-            <input id="drill-cleft-input" type="text" placeholder="Type your cleft sentence here..." class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all">
+            <label for="drill-cleft-input" class="block text-xs font-bold text-slate-700">Your Sentence Formulation (press Enter to compare with the Cambridge Model):</label>
+            <input id="drill-cleft-input" type="text" placeholder="Type your cleft sentence here..." onkeydown="if(event.key==='Enter'){event.preventDefault();toggleModel('drill-cleft-model', document.getElementById('btn-cleft-model'));}" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all">
           </div>
 
-          <div class="flex items-center justify-between pt-2">
-            <button onclick="toggleModel('drill-cleft-model')" class="px-4 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <button type="button" id="btn-cleft-model" onclick="toggleModel('drill-cleft-model', this)" aria-expanded="false" class="px-4 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition-colors">
               👁️ Reveal Cambridge Model
             </button>
-            <span class="text-xs text-slate-400">Click to compare syntactic choices</span>
+            <span class="text-xs text-slate-400">Click or press Enter to compare syntactic choices</span>
           </div>
 
           <div id="drill-cleft-model" class="hidden p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs space-y-2 text-amber-950">
@@ -506,14 +634,35 @@
         </div>
       </div>
 
+      <!-- Drills List Header & Retry Missed Control -->
+      <div class="bg-white rounded-2xl border border-slate-200 px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs font-bold text-slate-700" id="part4-drill-status">
+          Part 4 Mastery: 0 / 4 Confirmed · 0 Missed
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="part4-retry-missed-btn" onclick="togglePart4MissedFilter()" aria-pressed="false" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 transition-colors">
+            🎯 Retry Missed (0)
+          </button>
+          <button type="button" id="part4-share-result-btn" onclick="shareSatiricalResult(this)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-colors">
+            📤 Share Result
+          </button>
+          <button type="button" id="part4-copy-notes-btn" onclick="copySatiricalStudyNotes(this)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition-colors">
+            📋 Copy Study Notes
+          </button>
+        </div>
+      </div>
+
       <!-- Drills List -->
       <div class="space-y-4">
 
         <!-- Question 1 -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3" id="q1-box">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 border-b border-slate-100 pb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500 border-b border-slate-100 pb-2">
             <span>QUESTION 1 OF 4</span>
-            <span class="mono-code bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200 font-bold">SELDOM</span>
+            <div class="flex items-center gap-2">
+              <span id="q1-kw-guard" class="text-xs font-bold text-slate-500">Keyword SELDOM: waiting</span>
+              <span class="mono-code bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200 font-bold">SELDOM</span>
+            </div>
           </div>
 
           <div class="text-sm text-slate-700 space-y-1">
@@ -523,20 +672,20 @@
 
           <div class="pt-2 flex flex-col sm:flex-row gap-2 items-start sm:items-center">
             <div class="flex-1 w-full relative">
-              <input id="q1-input" type="text" placeholder="Type 3 to 6 words (including SELDOM)..." oninput="updateWordCount('q1')" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all">
-              <span id="q1-count" class="absolute right-3 top-2.5 text-xs font-bold text-slate-400 tabular-nums">0 words</span>
+              <input id="q1-input" type="text" placeholder="Type 3 to 6 words (including SELDOM)..." oninput="updateWordCount('q1', 'SELDOM')" onkeydown="if(event.key==='Enter'){event.preventDefault();checkPart4('q1', ['seldom do visitors come', 'seldom do visitors ever come'], 'SELDOM');}" class="w-full px-3.5 py-2 pr-20 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all">
+              <span id="q1-count" class="absolute right-3 top-3 text-xs font-bold text-slate-400 tabular-nums">0 words</span>
             </div>
             <div class="flex gap-2">
-              <button onclick="checkPart4('q1', ['seldom do visitors come', 'seldom do visitors ever come'], 'SELDOM')" class="px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
+              <button type="button" onclick="checkPart4('q1', ['seldom do visitors come', 'seldom do visitors ever come'], 'SELDOM')" class="px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
                 Check
               </button>
-              <button onclick="toggleModel('q1-model')" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 transition-colors whitespace-nowrap">
+              <button type="button" onclick="toggleModel('q1-model', this)" aria-expanded="false" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 transition-colors whitespace-nowrap">
                 👁️ Model
               </button>
             </div>
           </div>
 
-          <div id="q1-feedback" class="hidden text-xs font-medium"></div>
+          <div id="q1-feedback" role="status" aria-live="polite" class="hidden text-xs font-medium"></div>
 
           <div id="q1-model" class="hidden p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1 text-slate-800">
             <p class="font-bold text-slate-900">Cambridge Key: <span class="mono-code text-amber-700 font-bold">Seldom do visitors come</span> (4 words)</p>
@@ -546,9 +695,12 @@
 
         <!-- Question 2 -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3" id="q2-box">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 border-b border-slate-100 pb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500 border-b border-slate-100 pb-2">
             <span>QUESTION 2 OF 4</span>
-            <span class="mono-code bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200 font-bold">INTENTION</span>
+            <div class="flex items-center gap-2">
+              <span id="q2-kw-guard" class="text-xs font-bold text-slate-500">Keyword INTENTION: waiting</span>
+              <span class="mono-code bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200 font-bold">INTENTION</span>
+            </div>
           </div>
 
           <div class="text-sm text-slate-700 space-y-1">
@@ -558,20 +710,20 @@
 
           <div class="pt-2 flex flex-col sm:flex-row gap-2 items-start sm:items-center">
             <div class="flex-1 w-full relative">
-              <input id="q2-input" type="text" placeholder="Type 3 to 6 words (including INTENTION)..." oninput="updateWordCount('q2')" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all">
-              <span id="q2-count" class="absolute right-3 top-2.5 text-xs font-bold text-slate-400 tabular-nums">0 words</span>
+              <input id="q2-input" type="text" placeholder="Type 3 to 6 words (including INTENTION)..." oninput="updateWordCount('q2', 'INTENTION')" onkeydown="if(event.key==='Enter'){event.preventDefault();checkPart4('q2', 'had no intention of installing', 'INTENTION');}" class="w-full px-3.5 py-2 pr-20 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all">
+              <span id="q2-count" class="absolute right-3 top-3 text-xs font-bold text-slate-400 tabular-nums">0 words</span>
             </div>
             <div class="flex gap-2">
-              <button onclick="checkPart4('q2', 'had no intention of installing', 'INTENTION')" class="px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
+              <button type="button" onclick="checkPart4('q2', 'had no intention of installing', 'INTENTION')" class="px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
                 Check
               </button>
-              <button onclick="toggleModel('q2-model')" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 transition-colors whitespace-nowrap">
+              <button type="button" onclick="toggleModel('q2-model', this)" aria-expanded="false" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 transition-colors whitespace-nowrap">
                 👁️ Model
               </button>
             </div>
           </div>
 
-          <div id="q2-feedback" class="hidden text-xs font-medium"></div>
+          <div id="q2-feedback" role="status" aria-live="polite" class="hidden text-xs font-medium"></div>
 
           <div id="q2-model" class="hidden p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1 text-slate-800">
             <p class="font-bold text-slate-900">Cambridge Key: <span class="mono-code text-amber-700 font-bold">had no intention of installing</span> (5 words)</p>
@@ -581,9 +733,12 @@
 
         <!-- Question 3 -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3" id="q3-box">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 border-b border-slate-100 pb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500 border-b border-slate-100 pb-2">
             <span>QUESTION 3 OF 4</span>
-            <span class="mono-code bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200 font-bold">UNTIL</span>
+            <div class="flex items-center gap-2">
+              <span id="q3-kw-guard" class="text-xs font-bold text-slate-500">Keyword UNTIL: waiting</span>
+              <span class="mono-code bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200 font-bold">UNTIL</span>
+            </div>
           </div>
 
           <div class="text-sm text-slate-700 space-y-1">
@@ -593,20 +748,20 @@
 
           <div class="pt-2 flex flex-col sm:flex-row gap-2 items-start sm:items-center">
             <div class="flex-1 w-full relative">
-              <input id="q3-input" type="text" placeholder="Type 3 to 6 words (including UNTIL)..." oninput="updateWordCount('q3')" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all">
-              <span id="q3-count" class="absolute right-3 top-2.5 text-xs font-bold text-slate-400 tabular-nums">0 words</span>
+              <input id="q3-input" type="text" placeholder="Type 3 to 6 words (including UNTIL)..." oninput="updateWordCount('q3', 'UNTIL')" onkeydown="if(event.key==='Enter'){event.preventDefault();checkPart4('q3', ['until the mechanism starts moving do', 'until the mechanism moves do'], 'UNTIL');}" class="w-full px-3.5 py-2 pr-20 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all">
+              <span id="q3-count" class="absolute right-3 top-3 text-xs font-bold text-slate-400 tabular-nums">0 words</span>
             </div>
             <div class="flex gap-2">
-              <button onclick="checkPart4('q3', ['until the mechanism starts moving do', 'until the mechanism moves do'], 'UNTIL')" class="px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
+              <button type="button" onclick="checkPart4('q3', ['until the mechanism starts moving do', 'until the mechanism moves do'], 'UNTIL')" class="px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
                 Check
               </button>
-              <button onclick="toggleModel('q3-model')" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 transition-colors whitespace-nowrap">
+              <button type="button" onclick="toggleModel('q3-model', this)" aria-expanded="false" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 transition-colors whitespace-nowrap">
                 👁️ Model
               </button>
             </div>
           </div>
 
-          <div id="q3-feedback" class="hidden text-xs font-medium"></div>
+          <div id="q3-feedback" role="status" aria-live="polite" class="hidden text-xs font-medium"></div>
 
           <div id="q3-model" class="hidden p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1 text-slate-800">
             <p class="font-bold text-slate-900">Cambridge Key: <span class="mono-code text-amber-700 font-bold">until the mechanism starts moving do</span> (6 words)</p>
@@ -616,9 +771,12 @@
 
         <!-- Question 4 -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3" id="q4-box">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 border-b border-slate-100 pb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500 border-b border-slate-100 pb-2">
             <span>QUESTION 4 OF 4</span>
-            <span class="mono-code bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200 font-bold">IT</span>
+            <div class="flex items-center gap-2">
+              <span id="q4-kw-guard" class="text-xs font-bold text-slate-500">Keyword IT: waiting</span>
+              <span class="mono-code bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200 font-bold">IT</span>
+            </div>
           </div>
 
           <div class="text-sm text-slate-700 space-y-1">
@@ -628,20 +786,20 @@
 
           <div class="pt-2 flex flex-col sm:flex-row gap-2 items-start sm:items-center">
             <div class="flex-1 w-full relative">
-              <input id="q4-input" type="text" placeholder="Type 3 to 6 words (including IT)..." oninput="updateWordCount('q4')" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all">
-              <span id="q4-count" class="absolute right-3 top-2.5 text-xs font-bold text-slate-400 tabular-nums">0 words</span>
+              <input id="q4-input" type="text" placeholder="Type 3 to 6 words (including IT)..." oninput="updateWordCount('q4', 'IT')" onkeydown="if(event.key==='Enter'){event.preventDefault();checkPart4('q4', 'it is their complete', 'IT');}" class="w-full px-3.5 py-2 pr-20 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all">
+              <span id="q4-count" class="absolute right-3 top-3 text-xs font-bold text-slate-400 tabular-nums">0 words</span>
             </div>
             <div class="flex gap-2">
-              <button onclick="checkPart4('q4', 'it is their complete', 'IT')" class="px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
+              <button type="button" onclick="checkPart4('q4', 'it is their complete', 'IT')" class="px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
                 Check
               </button>
-              <button onclick="toggleModel('q4-model')" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 transition-colors whitespace-nowrap">
+              <button type="button" onclick="toggleModel('q4-model', this)" aria-expanded="false" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 transition-colors whitespace-nowrap">
                 👁️ Model
               </button>
             </div>
           </div>
 
-          <div id="q4-feedback" class="hidden text-xs font-medium"></div>
+          <div id="q4-feedback" role="status" aria-live="polite" class="hidden text-xs font-medium"></div>
 
           <div id="q4-model" class="hidden p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1 text-slate-800">
             <p class="font-bold text-slate-900">Cambridge Key: <span class="mono-code text-amber-700 font-bold">It is their complete</span> (4 words)</p>
@@ -693,7 +851,7 @@
           <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs font-medium text-slate-800">
             <strong>Starter:</strong> <em>"It is widely argued that artisanal craft is fading, yet evidence suggests..."</em>
           </div>
-          <textarea placeholder="Your assertion..." rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all"></textarea>
+          <textarea id="area-a1" oninput="updateAreaProgress()" placeholder="Your assertion..." rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all"></textarea>
         </div>
 
         <!-- Stage R: Reason -->
@@ -706,7 +864,7 @@
           <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs font-medium text-slate-800">
             <strong>Starter:</strong> <em>"What fuels this renewed appreciation is a collective fatigue with frictionless digital screens..."</em>
           </div>
-          <textarea placeholder="Your reasoning..." rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all"></textarea>
+          <textarea id="area-r" oninput="updateAreaProgress()" placeholder="Your reasoning..." rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all"></textarea>
         </div>
 
         <!-- Stage E: Example -->
@@ -719,7 +877,7 @@
           <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs font-medium text-slate-800">
             <strong>Starter:</strong> <em>"A striking illustration is Tim Hunkin’s seaside arcade, where players eagerly queue to interact with physical cogs..."</em>
           </div>
-          <textarea placeholder="Your concrete example..." rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all"></textarea>
+          <textarea id="area-e" oninput="updateAreaProgress()" placeholder="Your concrete example..." rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all"></textarea>
         </div>
 
         <!-- Stage A: Alternative / Nuance -->
@@ -732,9 +890,23 @@
           <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs font-medium text-slate-800">
             <strong>Starter:</strong> <em>"That being said, unless such independent creators receive cultural subsidies, they inevitably remain niche curiosities..."</em>
           </div>
-          <textarea placeholder="Your nuanced counterweight..." rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all"></textarea>
+          <textarea id="area-a2" oninput="updateAreaProgress()" placeholder="Your nuanced counterweight..." rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-800 outline-none transition-all"></textarea>
         </div>
 
+      </div>
+
+      <!-- A.R.E.A. Draft Controls -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <span id="area-word-count" class="text-xs font-bold text-slate-600">A.R.E.A. Script: 0 words · 0 / 4 tiers drafted</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="copyAreaScript(this)" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors">
+            📋 Copy Clean A.R.E.A. Script
+          </button>
+          <button type="button" onclick="copySatiricalStudyNotes(this)" class="px-4 py-2 bg-amber-600 text-white rounded-xl text-xs font-bold hover:bg-amber-700 transition-colors">
+            📋 Copy Full Study Notes
+          </button>
+          <span id="area-copy-status" role="status" aria-live="polite" class="text-xs font-semibold text-emerald-700"></span>
+        </div>
       </div>
 
     </section>
@@ -790,24 +962,235 @@
 
   <!-- Application Logic -->
   <script>
+    const ARCADE_SFX_KEY = 'gm_satirical_arcade_sfx_muted_v1';
+    const BEST_STORAGE_KEY = 'gm_satirical_best_v1';
+    const STUDY_DAYS_KEY = 'gm_study_days_v1';
+    let arcadeToastTimer = null;
+
+    function getLocalDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function recordStudyDay(dateStr) {
+      if (/[?&]selftest=1\b/.test(location.search)) return;
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : getLocalDateKey();
+      try {
+        const raw = localStorage.getItem(STUDY_DAYS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        const list = Array.isArray(parsed)
+          ? parsed.filter((item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+          : [];
+        if (list.indexOf(day) === -1) list.push(day);
+        list.sort();
+        localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-60)));
+      } catch (_) {}
+    }
+
+    function showArcadeToast(msg) {
+      const el = document.getElementById('arcade-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('is-visible');
+      if (arcadeToastTimer) clearTimeout(arcadeToastTimer);
+      arcadeToastTimer = setTimeout(() => { el.classList.remove('is-visible'); }, 2400);
+    }
+    let arcadeAudioCtx = null;
+    let arcadeSfxMuted = false;
+    let personalBest = { bestMilestones: 0, maxMilestones: 6, bestPart4: 0, maxPart4: 4 };
+    try {
+      arcadeSfxMuted = localStorage.getItem(ARCADE_SFX_KEY) === '1';
+    } catch (_) {}
+    try {
+      const rawBest = localStorage.getItem(BEST_STORAGE_KEY);
+      if (rawBest) {
+        const parsed = JSON.parse(rawBest);
+        if (parsed && typeof parsed === 'object') {
+          personalBest.bestMilestones = Number(parsed.bestMilestones) || 0;
+          personalBest.bestPart4 = Number(parsed.bestPart4) || 0;
+        }
+      }
+    } catch (_) {}
+
+    function saveArcadeBest() {
+      try {
+        localStorage.setItem(BEST_STORAGE_KEY, JSON.stringify(personalBest));
+      } catch (_) {}
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (_) {}
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    const PART4_MODELS = {
+      q1: { kw: 'SELDOM', model: 'Seldom do visitors come (across arcade machines with such provocative themes.)' },
+      q2: { kw: 'INTENTION', model: 'had no intention of installing (digital touchscreens in his workshop.)' },
+      q3: { kw: 'UNTIL', model: 'until the mechanism starts moving do (people realise how intricate the wooden clockwork is.)' },
+      q4: { kw: 'IT', model: 'It is their complete (lack of digital screens that makes these satirical contraptions so memorable.)' }
+    };
+
+    const part4Solved = new Set();
+    const part4Missed = new Set();
+    let part4MissedFilter = false;
+    let cleftDrafted = false;
+    let areaCompleted = false;
+
+    function isTypingTarget(el) {
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!el.isContentEditable;
+    }
+
+    function announceArcade(msg) {
+      const sr = document.getElementById('arcade-sr-status');
+      if (sr) sr.textContent = msg;
+    }
+
+    function ensureArcadeAudio() {
+      if (arcadeSfxMuted || document.hidden) return null;
+      if (!arcadeAudioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) arcadeAudioCtx = new AC();
+      }
+      if (arcadeAudioCtx && arcadeAudioCtx.state === 'suspended') {
+        arcadeAudioCtx.resume().catch(() => {});
+      }
+      return arcadeAudioCtx;
+    }
+
+    function playMicroSfx(kind) {
+      const ctx = ensureArcadeAudio();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        if (kind === 'ok') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.34);
+        } else if (kind === 'err') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.18);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.22);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(kind === 'reveal' ? 620 : 480, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.09);
+        }
+      } catch (_) {}
+    }
+
+    function syncArcadeSfxUI() {
+      const btn = document.getElementById('arcade-sfx-btn');
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', String(arcadeSfxMuted));
+      btn.textContent = arcadeSfxMuted ? '🔇 SFX: Off [M]' : '🔊 SFX: On [M]';
+    }
+
+    function toggleArcadeSfx() {
+      arcadeSfxMuted = !arcadeSfxMuted;
+      try { localStorage.setItem(ARCADE_SFX_KEY, arcadeSfxMuted ? '1' : '0'); } catch (_) {}
+      syncArcadeSfxUI();
+      if (!arcadeSfxMuted) playMicroSfx('click');
+      else if (arcadeAudioCtx && arcadeAudioCtx.state === 'running') arcadeAudioCtx.suspend().catch(() => {});
+      announceArcade(arcadeSfxMuted ? 'Sound effects muted.' : 'Sound effects enabled.');
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && arcadeAudioCtx && arcadeAudioCtx.state === 'running') {
+        arcadeAudioCtx.suspend().catch(() => {});
+      } else if (!document.hidden && !arcadeSfxMuted && arcadeAudioCtx && arcadeAudioCtx.state === 'suspended') {
+        arcadeAudioCtx.resume().catch(() => {});
+      }
+    });
+
+    function updateLessonMastery() {
+      const milestones = part4Solved.size + (cleftDrafted ? 1 : 0) + (areaCompleted ? 1 : 0);
+      const pct = Math.round((milestones / 6) * 100);
+      let bestChanged = false;
+      if (milestones > personalBest.bestMilestones) { personalBest.bestMilestones = milestones; bestChanged = true; }
+      if (part4Solved.size > personalBest.bestPart4) { personalBest.bestPart4 = part4Solved.size; bestChanged = true; }
+      if (bestChanged) saveArcadeBest();
+
+      const lbl = document.getElementById('lesson-mastery-label');
+      if (lbl) lbl.textContent = `Lesson Mastery: ${milestones} / 6 Milestones (${pct}%)`;
+      const bestEl = document.getElementById('lesson-best-readout');
+      if (bestEl) bestEl.textContent = `🏆 Best: ${personalBest.bestMilestones}/6`;
+      const bar = document.getElementById('lesson-progressbar');
+      if (bar) bar.setAttribute('aria-valuenow', String(milestones));
+      const fill = document.getElementById('lesson-progress-fill');
+      if (fill) fill.style.width = `${pct}%`;
+      const p4c = document.getElementById('lesson-part4-counter');
+      if (p4c) p4c.textContent = `Part 4: ${part4Solved.size}/4`;
+
+      const p4Status = document.getElementById('part4-drill-status');
+      if (p4Status) p4Status.textContent = `Part 4 Mastery: ${part4Solved.size} / 4 Confirmed · ${part4Missed.size} Missed · Best Part 4: ${personalBest.bestPart4}/4`;
+      const retryBtn = document.getElementById('part4-retry-missed-btn');
+      if (retryBtn) {
+        retryBtn.textContent = part4MissedFilter
+          ? `↩ Show All 4 (${part4Missed.size} Missed)`
+          : `🎯 Retry Missed (${part4Missed.size})`;
+        retryBtn.setAttribute('aria-pressed', String(part4MissedFilter));
+      }
+    }
+
     // Tab switching
+    const TAB_ORDER = ['warmup', 'video', 'grammar', 'part4', 'area'];
     function switchTab(tabId) {
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-selected', 'false');
+      });
       document.querySelectorAll('.panel-view').forEach(panel => panel.classList.remove('active'));
-      
+
       const btn = document.getElementById('tab-' + tabId);
       const panel = document.getElementById('panel-' + tabId);
       if (btn && panel) {
         btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
         panel.classList.add('active');
+        playMicroSfx('click');
       }
     }
 
     // Toggle revealable answer models
-    function toggleModel(id) {
+    function toggleModel(id, triggerBtn) {
       const el = document.getElementById(id);
       if (el) {
-        el.classList.toggle('hidden');
+        const hiddenNow = el.classList.toggle('hidden');
+        if (triggerBtn) {
+          triggerBtn.setAttribute('aria-expanded', String(!hiddenNow));
+          if (!triggerBtn.dataset.origReveal) triggerBtn.dataset.origReveal = triggerBtn.textContent.trim();
+          triggerBtn.textContent = hiddenNow ? triggerBtn.dataset.origReveal : (triggerBtn.dataset.origReveal.includes('Cambridge') ? '🙈 Hide Cambridge Model' : '🙈 Hide');
+        }
+        if (!hiddenNow) recordStudyDay();
+        playMicroSfx('reveal');
       }
     }
 
@@ -821,7 +1204,7 @@
       const secs = timerSeconds % 60;
       const str = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
       document.getElementById('timer-display').innerText = str;
-      
+
       const pct = (timerSeconds / timerTotal) * 100;
       document.getElementById('timer-progress').style.width = pct + '%';
     }
@@ -835,6 +1218,7 @@
       document.getElementById('timer-hint').innerText = 'Take 1 minute to outline your 4 keywords.';
       document.getElementById('timer-progress').className = 'bg-slate-900 h-full transition-all duration-300';
       updateTimerUI();
+      playMicroSfx('click');
 
       timerInterval = setInterval(() => {
         if (timerSeconds > 0) {
@@ -857,6 +1241,7 @@
       document.getElementById('timer-hint').innerText = 'Deliver your 3-act story arc. Keep speaking until the timer elapses.';
       document.getElementById('timer-progress').className = 'bg-amber-600 h-full transition-all duration-300';
       updateTimerUI();
+      playMicroSfx('click');
 
       timerInterval = setInterval(() => {
         if (timerSeconds > 0) {
@@ -881,44 +1266,95 @@
       updateTimerUI();
     }
 
-    // Audio chime using Web Audio API (no external asset needed)
+    // Audio chime using shared Web Audio API context
     function playChime() {
+      const ctx = ensureArcadeAudio();
+      if (!ctx) return;
       try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
-        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.3); // A5
-        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 0.8);
-      } catch (e) {
-        // AudioContext not allowed or not supported
-      }
+        osc.stop(ctx.currentTime + 0.72);
+      } catch (e) {}
     }
 
-    // Live word count for Key Word Transformations
-    function updateWordCount(qId) {
+    // Live word count + unchanged keyword guard for Key Word Transformations
+    const PART4_KEYWORDS = { q1: 'SELDOM', q2: 'INTENTION', q3: 'UNTIL', q4: 'IT' };
+    function updateWordCount(qId, keyword) {
+      const kw = keyword || PART4_KEYWORDS[qId] || '';
       const input = document.getElementById(qId + '-input').value.trim().replace(/^[.!?,;:]+|[.!?,;:]+$/g, '').trim();
       const words = input.length > 0 ? input.split(/\s+/).length : 0;
       const countEl = document.getElementById(qId + '-count');
       countEl.innerText = words + ' ' + (words === 1 ? 'word' : 'words');
-      
+
       if (words >= 3 && words <= 6) {
-        countEl.className = 'absolute right-3 top-2.5 text-xs font-bold text-emerald-600 tabular-nums';
+        countEl.className = 'absolute right-3 top-3 text-xs font-bold text-emerald-600 tabular-nums';
       } else if (words > 6) {
-        countEl.className = 'absolute right-3 top-2.5 text-xs font-bold text-rose-600 tabular-nums';
+        countEl.className = 'absolute right-3 top-3 text-xs font-bold text-rose-600 tabular-nums';
       } else {
-        countEl.className = 'absolute right-3 top-2.5 text-xs font-bold text-slate-400 tabular-nums';
+        countEl.className = 'absolute right-3 top-3 text-xs font-bold text-slate-400 tabular-nums';
       }
+
+      const kwEl = document.getElementById(qId + '-kw-guard');
+      if (kwEl && kw) {
+        const hasKw = new RegExp('(?:^|\\s)' + kw.toLowerCase() + '(?:$|\\s)').test(input.toLowerCase());
+        if (!input) {
+          kwEl.textContent = 'Keyword ' + kw + ': waiting';
+          kwEl.className = 'text-xs font-bold text-slate-500';
+        } else if (hasKw) {
+          kwEl.textContent = 'Keyword ' + kw + ': intact ✓';
+          kwEl.className = 'text-xs font-bold text-emerald-700';
+        } else {
+          kwEl.textContent = 'Keep ' + kw + ' unchanged';
+          kwEl.className = 'text-xs font-bold text-rose-600';
+        }
+      }
+    }
+
+    function applyPart4MissedFilter() {
+      ['q1', 'q2', 'q3', 'q4'].forEach((qid) => {
+        const box = document.getElementById(qid + '-box');
+        if (!box) return;
+        const hide = part4MissedFilter && !part4Missed.has(qid);
+        box.classList.toggle('part4-card-hidden', hide);
+      });
+    }
+
+    function togglePart4MissedFilter() {
+      if (!part4MissedFilter && part4Missed.size === 0) {
+        playMicroSfx('click');
+        announceArcade('No missed Part 4 drills to retry yet.');
+        return;
+      }
+      part4MissedFilter = !part4MissedFilter;
+      if (part4MissedFilter) {
+        let firstInp = null;
+        part4Missed.forEach((qid) => {
+          const inp = document.getElementById(qid + '-input');
+          if (inp) {
+            inp.value = '';
+            updateWordCount(qid);
+            if (!firstInp) firstInp = inp;
+          }
+        });
+        if (firstInp) firstInp.focus();
+      }
+      applyPart4MissedFilter();
+      updateLessonMastery();
+      playMicroSfx('click');
+      announceArcade(part4MissedFilter ? `Showing ${part4Missed.size} missed Part 4 drills.` : 'Showing all 4 Part 4 drills.');
     }
 
     // Check Part 4 logic
     function checkPart4(qId, targetAnswers, keyword) {
+      const box = document.getElementById(qId + '-box');
       const inputEl = document.getElementById(qId + '-input');
       const feedbackEl = document.getElementById(qId + '-feedback');
       const rawVal = inputEl.value.trim();
@@ -928,29 +1364,41 @@
         .replace(/^[.!?,;:]+|[.!?,;:]+$/g, '')
         .replace(/\s+/g, ' ')
         .trim();
-      
+
       if (!cleaned) {
         feedbackEl.className = 'text-xs font-semibold text-rose-600';
         feedbackEl.innerText = 'Please enter an answer before checking.';
         feedbackEl.classList.remove('hidden');
+        playMicroSfx('err');
         return;
       }
+      recordStudyDay();
 
-      // Check keyword presence as an unchanged standalone word
       const kwRegex = new RegExp('(?:^|\\s)' + keyword.toLowerCase() + '(?:$|\\s)');
       if (!kwRegex.test(cleaned)) {
         feedbackEl.className = 'text-xs font-semibold text-rose-600';
         feedbackEl.innerText = 'Rule Alert: The key word "' + keyword + '" must appear unchanged in your answer.';
         feedbackEl.classList.remove('hidden');
+        if (!part4Solved.has(qId)) {
+          part4Missed.add(qId);
+          if (box) box.classList.add('part4-card-missed');
+        }
+        updateLessonMastery();
+        playMicroSfx('err');
         return;
       }
 
-      // Word count validation
       const words = cleaned.split(' ').length;
       if (words < 3 || words > 6) {
         feedbackEl.className = 'text-xs font-semibold text-rose-600';
         feedbackEl.innerText = 'Word Count Alert: You used ' + words + ' words. Cambridge Part 4 strictly allows 3 to 6 words.';
         feedbackEl.classList.remove('hidden');
+        if (!part4Solved.has(qId)) {
+          part4Missed.add(qId);
+          if (box) box.classList.add('part4-card-missed');
+        }
+        updateLessonMastery();
+        playMicroSfx('err');
         return;
       }
 
@@ -960,14 +1408,225 @@
       );
 
       if (isMatch) {
+        part4Solved.add(qId);
+        part4Missed.delete(qId);
+        if (box) {
+          box.classList.remove('part4-card-missed');
+          box.classList.add('part4-card-solved');
+        }
         feedbackEl.className = 'text-xs font-bold text-emerald-700 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200';
         feedbackEl.innerText = '✓ Correct! Meets all Cambridge criteria (' + words + ' words, exact syntax).';
+        playMicroSfx('ok');
+        if (part4MissedFilter && part4Missed.size === 0) {
+          part4MissedFilter = false;
+          applyPart4MissedFilter();
+        }
       } else {
+        if (!part4Solved.has(qId)) {
+          part4Missed.add(qId);
+          if (box) box.classList.add('part4-card-missed');
+        }
         feedbackEl.className = 'text-xs font-semibold text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200';
         feedbackEl.innerHTML = 'Close! Check your tense harmony or word choice. Click <strong>👁️ Model</strong> to inspect the Cambridge key.';
+        playMicroSfx('err');
       }
       feedbackEl.classList.remove('hidden');
+      updateLessonMastery();
     }
+
+    // Track Tab 5 A.R.E.A. progress & copy script
+    function updateAreaProgress() {
+      const ids = ['area-a1', 'area-r', 'area-e', 'area-a2'];
+      let tiers = 0;
+      let totalWords = 0;
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        const txt = el ? el.value.trim() : '';
+        if (txt) {
+          tiers++;
+          totalWords += txt.split(/\s+/).length;
+        }
+      });
+      const out = document.getElementById('area-word-count');
+      if (out) out.textContent = `A.R.E.A. Script: ${totalWords} words · ${tiers} / 4 tiers drafted`;
+      areaCompleted = tiers >= 2;
+      if (tiers >= 1) recordStudyDay();
+      updateLessonMastery();
+    }
+
+    function copyAreaScript(triggerBtn) {
+      const labels = [
+        ['Assertion', 'area-a1'],
+        ['Reason', 'area-r'],
+        ['Example', 'area-e'],
+        ['Alternative', 'area-a2']
+      ];
+      const parts = labels
+        .map(([lbl, id]) => {
+          const v = (document.getElementById(id)?.value || '').trim();
+          return v ? `${lbl}: ${v}` : '';
+        })
+        .filter(Boolean);
+      const statusEl = document.getElementById('area-copy-status');
+      if (parts.length === 0) {
+        if (statusEl) statusEl.textContent = 'Draft at least one tier first.';
+        playMicroSfx('err');
+        return;
+      }
+      const text = parts.join('\n\n');
+      const finish = (ok) => {
+        if (ok) {
+          if (statusEl) statusEl.textContent = 'Copied to clipboard ✓';
+          playMicroSfx('ok');
+          if (triggerBtn) {
+            const orig = triggerBtn.dataset.origLabel || triggerBtn.textContent;
+            triggerBtn.dataset.origLabel = orig;
+            triggerBtn.textContent = '✓ Copied!';
+            setTimeout(() => { triggerBtn.textContent = orig; }, 2200);
+          }
+        } else if (statusEl) {
+          statusEl.textContent = 'Copy unavailable in this browser.';
+        }
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(() => finish(true)).catch(() => finish(fallbackCopyText(text)));
+      } else {
+        finish(fallbackCopyText(text));
+      }
+    }
+
+    function copySatiricalStudyNotes(triggerBtn) {
+      const milestones = part4Solved.size + (cleftDrafted ? 1 : 0) + (areaCompleted ? 1 : 0);
+      const lines = [
+        'THE SATIRICAL ARCADE: CAMBRIDGE C1 & IELTS 7.5+ STUDY NOTES',
+        `Lesson Mastery: ${milestones} / 6 Milestones | Part 4: ${part4Solved.size} / 4 | Personal Best: ${personalBest.bestMilestones} / 6`,
+        ''
+      ];
+      if (part4Missed.size > 0) {
+        lines.push('MISSED PART 4 DRILLS TO REVIEW (CAMBRIDGE KEYS):');
+        Array.from(part4Missed).forEach((qid) => {
+          const item = PART4_MODELS[qid];
+          if (item) lines.push(`- ${qid.toUpperCase()} [${item.kw}]: ${item.model}`);
+        });
+        lines.push('');
+      } else {
+        lines.push('PART 4 CAMBRIDGE C1 TARGET KEYS:');
+        Object.entries(PART4_MODELS).forEach(([qid, item]) => {
+          lines.push(`- ${qid.toUpperCase()} [${item.kw}]: ${item.model}`);
+        });
+        lines.push('');
+      }
+      const cleftDraft = (document.getElementById('drill-cleft-input')?.value || '').trim();
+      if (cleftDraft) {
+        lines.push('YOUR IT-CLEFT PRACTICE DRAFT:');
+        lines.push(cleftDraft);
+        lines.push('Cambridge Model: It was its hand-crafted eccentricity, rather than expensive marketing, that earned the exhibition international acclaim.');
+        lines.push('');
+      }
+      const areaParts = [
+        ['Assertion', 'area-a1'],
+        ['Reason', 'area-r'],
+        ['Example', 'area-e'],
+        ['Alternative', 'area-a2']
+      ].map(([lbl, id]) => {
+        const v = (document.getElementById(id)?.value || '').trim();
+        return v ? `- ${lbl}: ${v}` : '';
+      }).filter(Boolean);
+      if (areaParts.length > 0) {
+        lines.push('PART 3 A.R.E.A. NOTES:');
+        lines.push(...areaParts);
+        lines.push('');
+      }
+      lines.push('CORE C1 STRUCTURAL FORMULAS:');
+      lines.push('- Wh-Cleft: [What + Clause] + [BE] + [Noun / Infinitive]');
+      lines.push('- Introductory It-Cleft: It + [BE] + [Focus] + [that / who] + [Clause]');
+      lines.push('- Negative Inversion: [Neg. Adv.] + [Aux] + [Subject] + [Verb]');
+
+      const text = lines.join('\n');
+      const finish = (ok) => {
+        if (ok) {
+          playMicroSfx('ok');
+          announceArcade('Satirical Arcade study notes copied to clipboard.');
+          showArcadeToast('Study notes copied!');
+          if (triggerBtn) {
+            const orig = triggerBtn.dataset.origLabel || triggerBtn.textContent;
+            triggerBtn.dataset.origLabel = orig;
+            triggerBtn.textContent = '✓ Copied!';
+            setTimeout(() => { triggerBtn.textContent = orig; }, 2200);
+          }
+        }
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(() => finish(true)).catch(() => finish(fallbackCopyText(text)));
+      } else {
+        finish(fallbackCopyText(text));
+      }
+    }
+
+    function buildSatiricalShareResultText() {
+      const today = getLocalDateKey();
+      const qIds = ['q1', 'q2', 'q3', 'q4'];
+      const p4Pips = qIds.map((qid) => (part4Solved.has(qid) ? '🟩' : (part4Missed.has(qid) ? '🟨' : '⬜')));
+      const extraPips = [cleftDrafted ? '🟩' : '⬜', areaCompleted ? '🟩' : '⬜'];
+      const milestones = part4Solved.size + (cleftDrafted ? 1 : 0) + (areaCompleted ? 1 : 0);
+      const lines = [
+        `The Satirical Arcade | C1 & IELTS 7.5+ Masterclass (${today})`,
+        p4Pips.concat(extraPips).join(''),
+        `Mastery: ${milestones}/6 Milestones | Part 4: ${part4Solved.size}/4 | Best: ${personalBest.bestMilestones}/6`,
+        'https://garethenglish.com/lessons/satirical-arcade-c1-mastery.html'
+      ];
+      return lines.join('\n').replace(/\u2014/g, ' - ');
+    }
+
+    function shareSatiricalResult(triggerBtn) {
+      const text = buildSatiricalShareResultText();
+      const finish = (ok) => {
+        if (ok) {
+          playMicroSfx('ok');
+          announceArcade('Result copied!');
+          showArcadeToast('Result copied!');
+          if (triggerBtn) {
+            const orig = triggerBtn.dataset.origLabel || triggerBtn.textContent;
+            triggerBtn.dataset.origLabel = orig;
+            triggerBtn.textContent = '✓ Copied!';
+            setTimeout(() => { triggerBtn.textContent = orig; }, 2200);
+          }
+        }
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(() => finish(true)).catch(() => finish(fallbackCopyText(text)));
+      } else {
+        finish(fallbackCopyText(text));
+      }
+      return text;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      syncArcadeSfxUI();
+      updateLessonMastery();
+      const cleftInp = document.getElementById('drill-cleft-input');
+      if (cleftInp) {
+        cleftInp.addEventListener('input', () => {
+          cleftDrafted = cleftInp.value.trim().split(/\s+/).filter(Boolean).length >= 5;
+          if (cleftDrafted) recordStudyDay();
+          updateLessonMastery();
+        });
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        toggleArcadeSfx();
+      } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (TAB_ORDER[idx]) {
+          e.preventDefault();
+          switchTab(TAB_ORDER[idx]);
+        }
+      }
+    });
   </script>
   <script src="../analytics.min.js?v=14" defer></script>
 </body>

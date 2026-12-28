@@ -126,21 +126,129 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%23161614'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Georgia,serif'%20font-size='20'%20font-weight='500'%20text-anchor='middle'%20fill='%23faf8f4'%3EG%3C/text%3E%3C/svg%3E" />
   <link rel="preload" href="assets/fonts/eb-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/cash-sans-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="style.min.css?v=15">
+  <link rel="stylesheet" href="style.min.css?v=18">
   <link rel="stylesheet" href="assets/fonts/fontawesome-local.css">
   <style>
+    html, body { overflow-x: clip; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid #0f4c75; outline-offset: 2px; }
+    .rdiff-tab {
+      min-height: 44px;
+      padding: 0.55rem 1rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(22, 22, 20, 0.16);
+      background: #ffffff;
+      color: #3e3c38;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .rdiff-tab:hover { border-color: #161614; color: #161614; }
+    .rdiff-tab[aria-selected="true"] {
+      background: #151614;
+      color: #faf8f4;
+      border-color: #151614;
+    }
+    .rdiff-mode-pill {
+      min-height: 44px;
+      padding: 0.45rem 0.9rem;
+      border-radius: 0.65rem;
+      border: 1px solid rgba(22, 22, 20, 0.14);
+      background: #ffffff;
+      color: #3e3c38;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .rdiff-mode-pill[aria-pressed="true"] {
+      background: #0f4c75;
+      color: #ffffff;
+      border-color: #0f4c75;
+    }
+    .rdiff-del {
+      background: #fcf3f1;
+      color: #a63226;
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+      padding: 0.08rem 0.25rem;
+      border-radius: 0.25rem;
+    }
+    .rdiff-ins {
+      background: #eef6f2;
+      color: #0e3d2d;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.08rem 0.28rem;
+      border-radius: 0.25rem;
+      border-bottom: 1.5px solid rgba(23, 89, 67, 0.4);
+    }
+    .rdiff-clean-hl {
+      background: #eef6f2;
+      color: #0e3d2d;
+      padding: 0.06rem 0.25rem;
+      border-radius: 0.25rem;
+      font-weight: 600;
+    }
+    .rdiff-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 9999px;
+      background: #151614;
+      color: #faf8f4;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-left: 0.25rem;
+      vertical-align: middle;
+    }
+    .gm-read-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; pointer-events: none; background: transparent; }
+    .gm-read-progress-bar { width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, #0f4c75 0%, #0284c7 65%, #175943 100%); transition: transform 0.08s linear; will-change: transform; }
     .sim-crit-highlight { transition: all 0.2s ease; cursor: pointer; border-radius: 0.375rem; padding: 0.1rem 0.3rem; }
     .sim-crit-highlight.active-crit { box-shadow: 0 0 0 2px #0f4c75; }
+    .sim-panel-fade { animation: fadeInSim 0.22s ease-out; }
+    details[open] > div { animation: fadeInSim 0.2s ease-out; }
     .kwt-model-drawer { display: none; }
     .kwt-model-drawer.open { display: block; animation: fadeInSim 0.22s ease-out; }
+    #live-syntax-stress-tester .preset-btn.is-active,
+    #live-syntax-stress-tester .preset-btn[aria-pressed="true"],
+    #live-syntax-stress-tester .preset-btn.bg-amber-500 {
+      color: #0f172a !important;
+    }
+    #live-syntax-stress-tester .preset-btn.is-active span,
+    #live-syntax-stress-tester .preset-btn[aria-pressed="true"] span,
+    #live-syntax-stress-tester .preset-btn.bg-amber-500 span {
+      color: #0f172a !important;
+      opacity: 1 !important;
+    }
+    @media (max-width: 768px) {
+      #live-syntax-stress-tester a { min-height: 44px; display: inline-flex; align-items: center; }
+    }
     @keyframes fadeInSim {
       from { opacity: 0; transform: translateY(-4px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .gm-read-progress-bar { transition: none; }
+    }
+    @media print {
+      .gm-read-progress { display: none !important; }
     }
   </style>
 </head>
 
 <body class="ed-page font-sans antialiased selection:bg-[#161614] selection:text-[#faf8f4]">
+  <div class="gm-read-progress" aria-hidden="true"><div class="gm-read-progress-bar" id="gm-read-progress-bar"></div></div>
   <a class="skip-link" href="#main">Skip to content</a>
   <!-- Unified Editorial Header Navigation (matches index.html) -->
   <header class="ed-header">
@@ -156,6 +264,7 @@
         <a href="cambridge-c2-cpe-tutor.html" class="ed-nav-link">C2 Proficiency</a>
         <a href="/#pricing" class="ed-nav-link">Pricing</a>
         <a href="lab.html" class="ed-nav-link">Free Lab</a>
+        <a href="blog.html" class="ed-nav-link">Study Guides</a>
       </nav>
 
       <div class="hidden lg:flex items-center shrink-0">
@@ -177,6 +286,7 @@
         <a href="cambridge-c2-cpe-tutor.html" class="flex items-center min-h-[44px] px-3 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">C2 Proficiency</a>
         <a href="/#pricing" class="flex items-center min-h-[44px] px-3 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">Pricing</a>
         <a href="lab.html" class="flex items-center min-h-[44px] px-3 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">Free Lab</a>
+        <a href="blog.html" class="flex items-center min-h-[44px] px-3 rounded-lg hover:bg-[#eae4d8]/70 text-sm font-semibold text-[#161614]">Study Guides</a>
       </div>
       <div class="pt-2 border-t border-black/10">
         <a href="/#cal-booking-box" class="flex items-center justify-center min-h-[48px] w-full text-center rounded-full bg-[#151614] hover:bg-[#0f4c75] text-[#faf8f4] font-semibold text-sm transition">
@@ -219,7 +329,7 @@
             <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3 rounded-xl bg-white border border-black/10 text-xs sm:text-sm text-[#3e3c38]">
               <span class="px-2.5 py-0.5 rounded-full bg-[#151614] text-[#faf8f4] font-mono uppercase tracking-wider text-[10px] shrink-0">8 Classroom Studies</span>
               <span>Why 96.4% of C1 frames hold together yet lose easy marks:</span>
-              <a href="#classroom-research" class="inline-flex items-center min-h-[36px] ed-link-inline whitespace-nowrap">Browse all 8 studies &darr;</a>
+              <a href="#classroom-research" class="inline-flex items-center min-h-[44px] ed-link-inline whitespace-nowrap">Browse all 8 studies &darr;</a>
             </div>
           </div>
 
@@ -247,7 +357,7 @@
 
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-[#68645d]">
                 <span><strong class="text-[#161614]">Move:</strong> Inverted conditional + concrete policy</span>
-                <a href="#red-pen-explainer-video" class="ed-link-inline whitespace-nowrap shrink-0">Watch 48-sec walkthrough &darr;</a>
+                <a href="#red-pen-explainer-video" class="inline-flex items-center min-h-[44px] ed-link-inline whitespace-nowrap shrink-0">Watch 48-sec walkthrough &darr;</a>
               </div>
             </div>
           </div>
@@ -316,6 +426,91 @@
       </div>
     </section>
 
+    <!-- Real Red-Pen Diff Specimens Switcher -->
+    <section id="red-pen-diff-specimens" class="py-12 sm:py-16 ed-band-paper border-b border-black/10 scroll-mt-24" aria-labelledby="diff-specimens-heading">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="max-w-3xl mb-7">
+          <span class="ed-eyebrow mb-3">
+            <span class="ed-eyebrow-mark" aria-hidden="true"></span>
+            <span>Real Red-Pen Diff Specimens &middot; Before &amp; After</span>
+          </span>
+          <h2 id="diff-specimens-heading" class="ed-display text-3xl sm:text-4xl text-[#161614] mb-3">
+            See My Red-Pen Surgery on Two Live Paragraphs
+          </h2>
+          <p class="text-[#3e3c38] text-sm sm:text-base leading-relaxed">
+            Pick a specimen below and click <strong>Show Red-Pen Surgery</strong> to step from the unedited student draft, through the struck-out filler and slips, to the restrained Band 8.5 / C2 rewrite with my one-line margin notes.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-black/10 overflow-hidden" style="box-shadow: var(--ed-shadow-sm);">
+          <!-- Specimen Tabs + Primary Surgery Toggle -->
+          <div class="p-4 sm:p-5 bg-[#f3efe7] border-b border-black/10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Red-Pen Diff Specimens">
+              <button type="button" id="diff-tab-a" role="tab" aria-selected="true" aria-controls="diff-specimen-panel" data-diff-specimen="transit" class="rdiff-tab">
+                Specimen A: IELTS Task 2 (Urban Transit)
+              </button>
+              <button type="button" id="diff-tab-b" role="tab" aria-selected="false" aria-controls="diff-specimen-panel" data-diff-specimen="proposal" class="rdiff-tab">
+                Specimen B: Cambridge C1 Proposal
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="diff-surgery-toggle" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full bg-[#a63226] hover:bg-[#8a271d] text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                Show Red-Pen Surgery
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode Bar -->
+          <div class="px-4 sm:px-6 py-3 bg-white border-b border-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 id="diff-specimen-title" class="text-base sm:text-lg font-bold text-[#161614]">
+                Specimen A: IELTS Academic Task 2 Urban Transit Paragraph
+              </h3>
+              <p id="diff-specimen-meta" class="font-mono text-xs text-[#175943] font-semibold mt-0.5">
+                Band 6.5 Draft &rarr; Band 8.5 Restrained Rewrite
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Diff View Stage">
+              <button type="button" id="diff-stage-0" data-diff-stage="0" aria-pressed="true" class="rdiff-mode-pill">1. Original Draft</button>
+              <button type="button" id="diff-stage-1" data-diff-stage="1" aria-pressed="false" class="rdiff-mode-pill">2. Red-Pen Surgery</button>
+              <button type="button" id="diff-stage-2" data-diff-stage="2" aria-pressed="false" class="rdiff-mode-pill">3. Band 8.5 / C2 Rewrite</button>
+            </div>
+          </div>
+
+          <!-- Diff Body + 1-Line Margin Notes -->
+          <div id="diff-specimen-panel" role="tabpanel" aria-labelledby="diff-tab-a" class="grid lg:grid-cols-12">
+            <div class="lg:col-span-7 p-5 sm:p-7 border-b lg:border-b-0 lg:border-r border-black/10 bg-white">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span id="diff-stage-badge" class="font-mono text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#fcf3f1] text-[#a63226] border border-[#a63226]/20 font-semibold">
+                  Original Student Draft
+                </span>
+                <span id="diff-word-stat" class="font-mono text-xs text-[#68645d]">63 words</span>
+              </div>
+              <div id="diff-specimen-body" class="font-display text-[1.15rem] sm:text-[1.24rem] leading-relaxed text-[#161614] space-y-3" aria-live="polite">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 p-5 sm:p-6 bg-[#faf8f4] flex flex-col justify-between gap-4">
+              <div>
+                <h4 class="font-mono text-xs uppercase tracking-wider text-[#68645d] font-bold mb-3">
+                  My 1-Line Margin Notes
+                </h4>
+                <ol id="diff-margin-notes" class="space-y-2.5 text-sm text-[#3e3c38]" aria-live="polite">
+                  <!-- Populated by JS -->
+                </ol>
+              </div>
+              <div class="pt-3 border-t border-black/10 flex flex-wrap items-center justify-between gap-2 text-xs text-[#68645d]">
+                <span>Three clean shifts, zero thesaurus padding.</span>
+                <a href="index.html?offer=async_essay_audit_19#enquiry-card" class="inline-flex items-center min-h-[44px] font-bold text-[#0f4c75] underline">Send your draft (&pound;19) &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Interactive Workspace Section -->
     <section id="gareth-writing-markup" class="py-12 sm:py-16 bg-white" aria-labelledby="suite-title">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -359,17 +554,17 @@
               </div>
 
               <!-- View Mode Switcher -->
-              <div class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/70 self-start lg:self-auto" role="group" aria-label="Essay View Mode">
-                <button type="button" data-view-mode="draft" id="mode-draft" aria-pressed="false" class="view-mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white">
+              <div class="flex flex-wrap items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/70 self-start lg:self-auto" role="group" aria-label="Essay View Mode">
+                <button type="button" data-view-mode="draft" id="mode-draft" aria-pressed="false" class="view-mode-btn min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white">
                   1. Student Draft
                 </button>
-                <button type="button" data-view-mode="markup" id="mode-markup" aria-pressed="true" class="view-mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">
+                <button type="button" data-view-mode="markup" id="mode-markup" aria-pressed="true" class="view-mode-btn min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">
                   2. Gareth's Markup
                 </button>
-                <button type="button" data-view-mode="polished" id="mode-polished" aria-pressed="false" class="view-mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white">
+                <button type="button" data-view-mode="polished" id="mode-polished" aria-pressed="false" class="view-mode-btn min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white">
                   3. Polished C1/C2
                 </button>
-                <button type="button" data-view-mode="split" id="mode-split" aria-pressed="false" class="view-mode-btn hidden sm:inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white" title="Compare Before &amp; After Side-by-Side">
+                <button type="button" data-view-mode="split" id="mode-split" aria-pressed="false" class="view-mode-btn hidden sm:inline-flex items-center gap-1 min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white" title="Compare Before &amp; After Side-by-Side">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"></path></svg>
                   Side-by-Side
                 </button>
@@ -613,29 +808,29 @@
           <!-- Top Bar: Script Toggle & Criteria Selector -->
           <div class="bg-slate-900 text-white p-4 sm:p-5 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Select Script Band Level">
-              <button type="button" id="sim-btn-65" onclick="setSimBand('65')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-rose-600 text-white shadow-sm">
+              <button type="button" id="sim-btn-65" aria-pressed="true" onclick="setSimBand('65')" class="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-rose-600 text-white shadow-sm">
                 Band 6.5 Script (Template Trap)
               </button>
-              <button type="button" id="sim-btn-80" onclick="setSimBand('80')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white">
+              <button type="button" id="sim-btn-80" aria-pressed="false" onclick="setSimBand('80')" class="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white">
                 Band 8.0 Script (Belfast Desk C1 Restraint)
               </button>
-              <button type="button" id="sim-btn-both" onclick="setSimBand('both')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white">
+              <button type="button" id="sim-btn-both" aria-pressed="false" onclick="setSimBand('both')" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white">
                 Side-by-Side Compare
               </button>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by Official Marking Criterion">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Inspect Criterion:</span>
-              <button type="button" onclick="selectSimCriterion('TR')" id="crit-pill-TR" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-indigo-600 text-white border border-indigo-400">
+              <button type="button" onclick="selectSimCriterion('TR')" id="crit-pill-TR" aria-pressed="true" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-indigo-600 text-white border border-indigo-400">
                 TR · Task Response
               </button>
-              <button type="button" onclick="selectSimCriterion('CC')" id="crit-pill-CC" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white border border-slate-700">
+              <button type="button" onclick="selectSimCriterion('CC')" id="crit-pill-CC" aria-pressed="false" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white border border-slate-700">
                 CC · Coherence &amp; Cohesion
               </button>
-              <button type="button" onclick="selectSimCriterion('LR')" id="crit-pill-LR" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white border border-slate-700">
+              <button type="button" onclick="selectSimCriterion('LR')" id="crit-pill-LR" aria-pressed="false" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white border border-slate-700">
                 LR · Lexical Resource
               </button>
-              <button type="button" onclick="selectSimCriterion('GRA')" id="crit-pill-GRA" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white border border-slate-700">
+              <button type="button" onclick="selectSimCriterion('GRA')" id="crit-pill-GRA" aria-pressed="false" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white border border-slate-700">
                 GRA · Grammatical Range
               </button>
             </div>
@@ -694,7 +889,7 @@
 
             <!-- Right: Red-Pen Marginalia Diagnostic Inspector -->
             <div class="lg:col-span-5 p-6 sm:p-7 bg-slate-50 flex flex-col justify-between">
-              <div id="sim-criterion-detail" class="space-y-4">
+              <div id="sim-criterion-detail" class="space-y-4" aria-live="polite">
                 <!-- Populated dynamically via JS -->
               </div>
               <div class="mt-6 pt-4 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-600">
@@ -724,6 +919,12 @@
               <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
+          <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-600">
+            <span class="font-semibold text-slate-800">More free marking desks:</span>
+            <a href="red-pen-speedrun.html" class="inline-flex items-center min-h-[44px] ed-link-inline">Red-Pen Speedrun (25 Paragraphs) &rarr;</a>
+            <a href="prose-microscope.html" class="inline-flex items-center min-h-[44px] ed-link-inline">The Prose Microscope (1-Click C1 Morphs) &rarr;</a>
+            <a href="belfast-sub-editor.html" class="inline-flex items-center min-h-[44px] ed-link-inline">The Belfast Sub-Editor &rarr;</a>
+          </div>
         </div>
       </div>
     </section>
@@ -742,12 +943,12 @@
             <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
               Every rule on this page comes from counted student scripts and exam papers: why L1 micro-slips hide 96.4% intact C1 frames (Study 1), why Part 4 shifts from B2 to C2 (Study 2), why sentence-opener variety beats sentence-length SD (Study 3), how English prose compressed over 200 years (Study 4), why live spoken slips differ from writing (Study 5), how error-vs-style over-marking lowers scores (Study 6), <a href="why-c1-writers-lose-easy-marks.html" class="font-bold text-indigo-700 hover:underline">why C1 writers lose easy marks across 372 marked sentences (Study 7)</a>, and <a href="cross-modality-c1-slips.html" class="font-bold text-indigo-700 hover:underline">paired spoken-vs-written slips (Study 8)</a>.
             </p>
-            <div class="pt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs sm:text-sm font-bold text-indigo-700">
-              <a href="ielts-writing-task-2.html" class="hover:underline">IELTS Task 2 Guide &rarr;</a>
-              <a href="cae-essay.html" class="hover:underline">Cambridge C1 Essay Guide &rarr;</a>
-              <a href="c1-c2-common-mistakes.html" class="hover:underline">10 Common C1/C2 Mistakes &rarr;</a>
-              <a href="key-word-transformations.html" class="hover:underline">Part 4 Key Word Transformations &rarr;</a>
-              <a href="word-formation.html" class="hover:underline">Part 3 Word Formation &rarr;</a>
+            <div class="pt-2 flex flex-wrap gap-x-4 gap-y-0.5 text-xs sm:text-sm font-bold text-indigo-700">
+              <a href="ielts-writing-task-2.html" class="inline-flex items-center min-h-[44px] hover:underline">IELTS Task 2 Guide &rarr;</a>
+              <a href="cae-essay.html" class="inline-flex items-center min-h-[44px] hover:underline">Cambridge C1 Essay Guide &rarr;</a>
+              <a href="c1-c2-common-mistakes.html" class="inline-flex items-center min-h-[44px] hover:underline">10 Common C1/C2 Mistakes &rarr;</a>
+              <a href="key-word-transformations.html" class="inline-flex items-center min-h-[44px] hover:underline">Part 4 Key Word Transformations &rarr;</a>
+              <a href="word-formation.html" class="inline-flex items-center min-h-[44px] hover:underline">Part 3 Word Formation &rarr;</a>
             </div>
           </div>
           <a href="blog.html#research" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition shrink-0 self-start lg:self-auto">
@@ -785,7 +986,7 @@
               <div class="text-base font-bold text-slate-900">Ning Yang</div>
               <div class="text-sm text-slate-600">Switzerland &bull; IELTS Overall 8.5 (Writing 7.5 in 6 weeks)</div>
             </div>
-            <a href="/#testimonials" class="text-sm font-semibold text-indigo-600 hover:underline">Read Ning&rsquo;s full review &rarr;</a>
+            <a href="/#testimonials" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-indigo-600 hover:underline">Read Ning&rsquo;s full review &rarr;</a>
           </figcaption>
         </figure>
       </div>
@@ -961,7 +1162,7 @@
   <script src="writing-feedback.js?v=2" defer></script>
   <script src="analytics.min.js?v=14" defer></script>
   <script src="dossier.min.js?v=13" defer></script>
-  <script src="writing-stress-tester.js?v=8" defer></script>
+  <script src="writing-stress-tester.min.js?v=10" defer></script>
   <script>
     var simCriteriaData = {
       TR: {
@@ -1023,26 +1224,33 @@
       var status = document.getElementById('sim-band-status');
       if (!p65 || !p80) return;
 
-      b65.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white';
-      b80.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white';
-      bBoth.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white';
+      b65.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white';
+      b80.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white';
+      bBoth.className = 'min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white';
+      b65.setAttribute('aria-pressed', mode === '65' ? 'true' : 'false');
+      b80.setAttribute('aria-pressed', mode === '80' ? 'true' : 'false');
+      bBoth.setAttribute('aria-pressed', mode === 'both' ? 'true' : 'false');
 
       if (mode === '65') {
         p65.classList.remove('hidden');
+        p65.classList.add('sim-panel-fade');
         p80.classList.add('hidden');
-        b65.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-rose-600 text-white shadow-sm';
+        b65.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-rose-600 text-white shadow-sm';
         status.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200';
         status.textContent = 'Viewing: Band 6.5 (Template Trap)';
       } else if (mode === '80') {
         p65.classList.add('hidden');
         p80.classList.remove('hidden');
-        b80.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
+        p80.classList.add('sim-panel-fade');
+        b80.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
         status.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
         status.textContent = 'Viewing: Band 8.0 (Belfast Desk C1 Restraint)';
       } else {
         p65.classList.remove('hidden');
         p80.classList.remove('hidden');
-        bBoth.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-sm';
+        p65.classList.add('sim-panel-fade');
+        p80.classList.add('sim-panel-fade');
+        bBoth.className = 'min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-sm';
         status.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200';
         status.textContent = 'Comparing: Band 6.5 vs Band 8.0 Side-by-Side';
       }
@@ -1056,10 +1264,11 @@
       ['TR', 'CC', 'LR', 'GRA'].forEach(function(code) {
         var pill = document.getElementById('crit-pill-' + code);
         if (!pill) return;
+        pill.setAttribute('aria-pressed', code === crit ? 'true' : 'false');
         if (code === crit) {
-          pill.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-indigo-600 text-white border border-indigo-400';
+          pill.className = 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-indigo-600 text-white border border-indigo-400';
         } else {
-          pill.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white border border-slate-700';
+          pill.className = 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-slate-800 text-slate-300 hover:text-white border border-slate-700';
         }
       });
 
@@ -1109,6 +1318,187 @@
     document.addEventListener('DOMContentLoaded', function() {
       selectSimCriterion('TR');
     });
+
+    (function () {
+      var specimens = {
+        transit: {
+          tabId: 'diff-tab-a',
+          title: 'Specimen A: IELTS Academic Task 2 Urban Transit Paragraph',
+          meta: 'Band 6.5 Draft \u2192 Band 8.5 Restrained Rewrite',
+          stages: [
+            {
+              badge: 'Original Student Draft (Band 6.5)',
+              badgeClass: 'font-mono text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#fcf3f1] text-[#a63226] border border-[#a63226]/20 font-semibold',
+              words: '63 words',
+              btnLabel: 'Show Red-Pen Surgery',
+              html: '<p>&ldquo;In today&rsquo;s modern society, a lot of people use private cars every day, and this makes big cities very noisy and polluted. The government should give more money to bus and train companies because public transport is much better for the environment. Also, if tickets are cheaper, many workers will stop driving to work, and traffic jams will go down.&rdquo;</p>',
+              notes: [
+                'Opens with filler ("In today\'s modern society") and chatty "a lot of people".',
+                'Vague funding claim ("give more money to bus and train companies").',
+                'Basic chain ("Also, if... and traffic jams will go down") caps Grammatical Range at 6.5.'
+              ]
+            },
+            {
+              badge: 'Gareth\u2019s Red-Pen Surgery (Struck-Out Filler & Upgrades)',
+              badgeClass: 'font-mono text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#fffbeb] text-[#92400e] border border-[#f59e0b]/30 font-semibold',
+              words: '3 surgical edits',
+              btnLabel: 'Show Band 8.5 Rewrite',
+              html: '<p><del class="rdiff-del">In today&rsquo;s modern society, a lot of people use private cars every day, and this makes big cities very noisy and polluted.</del> <ins class="rdiff-ins">It is widely recognised that heavy reliance on private cars intensifies both urban noise and air pollution.</ins><span class="rdiff-tag">1</span> <del class="rdiff-del">The government should give more money to bus and train companies because public transport is much better for the environment.</del> <ins class="rdiff-ins">What municipal authorities ought to prioritise is sustained investment in reliable rail and bus networks.</ins><span class="rdiff-tag">2</span> <del class="rdiff-del">Also, if tickets are cheaper, many workers will stop driving to work, and traffic jams will go down.</del> <ins class="rdiff-ins">Were peak-hour fares capped at an affordable level, commuters would steadily shift off congested roads, thereby easing gridlock.</ins><span class="rdiff-tag">3</span></p>',
+              notes: [
+                'Cut the filler opener and swap "a lot of people" for a crisp preparatory "It" passive.',
+                'Use a Wh-cleft to name the real actor ("municipal authorities") and sharpen policy focus.',
+                'Replace "Also, if... and..." with an inverted conditional and a trailing participle clause.'
+              ]
+            },
+            {
+              badge: 'Restrained Band 8.5 Rewrite (Clean Copy)',
+              badgeClass: 'font-mono text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#eef6f2] text-[#175943] border border-[#175943]/25 font-semibold',
+              words: '54 words (tighter & sharper)',
+              btnLabel: 'Back to Original Draft',
+              html: '<p>&ldquo;<span class="rdiff-clean-hl">It is widely recognised that</span> heavy reliance on private cars intensifies both urban noise and air pollution. <span class="rdiff-clean-hl">What municipal authorities ought to prioritise is</span> sustained investment in reliable rail and bus networks. <span class="rdiff-clean-hl">Were peak-hour fares capped at an affordable level,</span> commuters would steadily shift off congested roads<span class="rdiff-clean-hl">, thereby easing gridlock.</span>&rdquo;</p>',
+              notes: [
+                'Preparatory "It" removes personal filler in sentence one.',
+                'Wh-cleft ("What municipal authorities ought to prioritise is...") delivers a clear topic spine.',
+                'Inverted conditional + ", thereby easing gridlock" lifts GRA without a single thesaurus stunt.'
+              ]
+            }
+          ]
+        },
+        proposal: {
+          tabId: 'diff-tab-b',
+          title: 'Specimen B: Cambridge C1 Proposal Recommendation',
+          meta: 'Borderline C1 Draft \u2192 C2 Restrained Register',
+          stages: [
+            {
+              badge: 'Original Student Draft (Borderline C1)',
+              badgeClass: 'font-mono text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#fcf3f1] text-[#a63226] border border-[#a63226]/20 font-semibold',
+              words: '56 words',
+              btnLabel: 'Show Red-Pen Surgery',
+              html: '<p>&ldquo;To sum up, I really think our company should start a mentoring programme as soon as possible. At the moment, new employees feel very lost in their first month, and some of them quit quickly. If senior managers spend one hour a week with new staff, everyone will feel happier and stay longer.&rdquo;</p>',
+              notes: [
+                'Casual "I really think" undercuts formal Cambridge C1/C2 proposal register.',
+                '"Feel very lost" and "quit quickly" rely on informal everyday verbs instead of workplace lexis.',
+                'Plain "If... everyone will" misses the chance to show balanced C1/C2 subordination.'
+              ]
+            },
+            {
+              badge: 'Gareth\u2019s Red-Pen Surgery (Register & Structural Lift)',
+              badgeClass: 'font-mono text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#fffbeb] text-[#92400e] border border-[#f59e0b]/30 font-semibold',
+              words: '3 surgical edits',
+              btnLabel: 'Show C2 Rewrite',
+              html: '<p><del class="rdiff-del">To sum up, I really think our company should start a mentoring programme as soon as possible.</del> <ins class="rdiff-ins">In light of the findings above, I strongly recommend launching a structured mentoring scheme at the start of the next quarter.</ins><span class="rdiff-tag">1</span> <del class="rdiff-del">At the moment, new employees feel very lost in their first month, and some of them quit quickly.</del> <ins class="rdiff-ins">Currently, new hires are left without clear guidance during onboarding, resulting in avoidable early turnover.</ins><span class="rdiff-tag">2</span> <del class="rdiff-del">If senior managers spend one hour a week with new staff, everyone will feel happier and stay longer.</del> <ins class="rdiff-ins">Not only would pairing each recruit with an experienced colleague speed up training, but it would also strengthen long-term retention.</ins><span class="rdiff-tag">3</span></p>',
+              notes: [
+                'Drop casual "I really think" for crisp proposal register and name a concrete launch point.',
+                'Upgrade "feel very lost / quit quickly" to accurate workplace collocations and a participle link.',
+                'Swap the flat "If... everyone will" clause for a balanced "Not only... but also" inversion.'
+              ]
+            },
+            {
+              badge: 'Restrained C2 Proposal Rewrite (Clean Copy)',
+              badgeClass: 'font-mono text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#eef6f2] text-[#175943] border border-[#175943]/25 font-semibold',
+              words: '57 words (board-ready)',
+              btnLabel: 'Back to Original Draft',
+              html: '<p>&ldquo;<span class="rdiff-clean-hl">In light of the findings above, I strongly recommend</span> launching a structured mentoring scheme at the start of the next quarter. Currently, new hires are left without clear guidance during onboarding<span class="rdiff-clean-hl">, resulting in avoidable early turnover.</span> <span class="rdiff-clean-hl">Not only would pairing each recruit with an experienced colleague</span> speed up training, but it would also strengthen long-term retention.&rdquo;</p>',
+              notes: [
+                'Matches the target reader (senior management) cleanly from the first clause.',
+                'Uses natural professional collocations ("onboarding", "early turnover", "retention").',
+                'Closes with a negative inversion that weighs speed and retention in one controlled sentence.'
+              ]
+            }
+          ]
+        }
+      };
+
+      var activeSpecimen = 'transit';
+      var activeStage = 0;
+
+      function renderDiffSpecimen() {
+        var sp = specimens[activeSpecimen];
+        if (!sp) return;
+        var st = sp.stages[activeStage];
+        var titleEl = document.getElementById('diff-specimen-title');
+        var metaEl = document.getElementById('diff-specimen-meta');
+        var badgeEl = document.getElementById('diff-stage-badge');
+        var wordEl = document.getElementById('diff-word-stat');
+        var bodyEl = document.getElementById('diff-specimen-body');
+        var notesEl = document.getElementById('diff-margin-notes');
+        var toggleBtn = document.getElementById('diff-surgery-toggle');
+        var panelEl = document.getElementById('diff-specimen-panel');
+
+        if (titleEl) titleEl.textContent = sp.title;
+        if (metaEl) metaEl.textContent = sp.meta;
+        if (badgeEl) {
+          badgeEl.className = st.badgeClass;
+          badgeEl.textContent = st.badge;
+        }
+        if (wordEl) wordEl.textContent = st.words;
+        if (bodyEl) bodyEl.innerHTML = st.html;
+        if (toggleBtn) toggleBtn.textContent = st.btnLabel;
+        if (panelEl) panelEl.setAttribute('aria-labelledby', sp.tabId);
+        if (notesEl) {
+          notesEl.innerHTML = st.notes.map(function (line, i) {
+            return '<li class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-black/10">' +
+              '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#151614] text-[#faf8f4] font-mono text-xs font-bold shrink-0 mt-0.5">' + (i + 1) + '</span>' +
+              '<span class="leading-snug">' + line + '</span>' +
+            '</li>';
+          }).join('');
+        }
+
+        document.querySelectorAll('[data-diff-specimen]').forEach(function (btn) {
+          btn.setAttribute('aria-selected', btn.getAttribute('data-diff-specimen') === activeSpecimen ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-diff-stage]').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', Number(btn.getAttribute('data-diff-stage')) === activeStage ? 'true' : 'false');
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-diff-specimen]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeSpecimen = btn.getAttribute('data-diff-specimen');
+            activeStage = 0;
+            renderDiffSpecimen();
+          });
+        });
+        document.querySelectorAll('[data-diff-stage]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeStage = Number(btn.getAttribute('data-diff-stage'));
+            renderDiffSpecimen();
+          });
+        });
+        var toggleBtn = document.getElementById('diff-surgery-toggle');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', function () {
+            activeStage = (activeStage + 1) % 3;
+            renderDiffSpecimen();
+          });
+        }
+        renderDiffSpecimen();
+      });
+    })();
+
+    (function () {
+      var bar = document.getElementById('gm-read-progress-bar');
+      if (!bar) return;
+      var ticking = false;
+      function updateProgress() {
+        ticking = false;
+        var doc = document.documentElement;
+        var scrollTop = window.scrollY || doc.scrollTop || 0;
+        var maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+        var ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+        bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+      }
+      function onScroll() {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateProgress);
+        }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      updateProgress();
+    })();
   </script>
 </body>
 </html>

@@ -220,6 +220,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
 
     :focus-visible {
       outline: 3px solid var(--sky);
@@ -238,6 +239,7 @@
       font-family: var(--font-sans);
       line-height: 1.6;
       min-height: 100vh;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       background-image:
         radial-gradient(circle at 12% 0%, var(--amber-soft), transparent 42%),
@@ -252,7 +254,10 @@
       z-index: 9999;
       background: #142238;
       color: #ffffff;
-      padding: 8px 14px;
+      padding: 10px 14px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
       border-radius: 6px;
       font-weight: 700;
       text-decoration: none;
@@ -272,7 +277,7 @@
       border: 0;
     }
 
-    /* Sticky Flight HUD */
+    /* Sticky Flight HUD + Expedition Progress Bar */
     .hud {
       position: sticky;
       top: 0;
@@ -281,36 +286,43 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
-      padding: 10px 18px;
     }
 
     .hud-inner {
-      max-width: 1060px;
+      max-width: 1320px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
       flex-wrap: wrap;
+      padding: 8px 16px;
       font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.76rem;
+    }
+    @media (min-width: 1120px) {
+      .hud-inner, .hud-left, .hud-right { flex-wrap: nowrap; }
     }
 
     .hud-left, .hud-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
     .portal-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
       text-decoration: none;
       color: var(--sky);
       background: var(--surface);
       border: 1px solid var(--line);
-      padding: 5px 11px;
-      border-radius: 8px;
+      padding: 6px 12px;
+      border-radius: 9px;
       font-weight: 700;
+      white-space: nowrap;
       transition: border-color 0.15s, background-color 0.15s;
     }
 
@@ -318,11 +330,241 @@
 
     .flight-code {
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--amber);
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
+    }
+
+    .hud-progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--emerald);
+      font-weight: 700;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+
+    .hud-best-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-weight: 700;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+
+    .hud-btn.accent {
+      border-color: var(--sky);
+      color: var(--sky);
+      background: var(--sky-soft);
+    }
+
+    .passport-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      align-items: center;
+    }
+    .share-result-btn {
+      background: #0f766e;
+      border-color: #2dd4bf;
+      color: #ffffff;
+      min-height: 44px;
+      font-weight: 800;
+    }
+    .share-result-btn:hover {
+      background: #115e59;
+      border-color: #5eead4;
+      color: #ffffff;
+    }
+
+    /* Route & Destination Jump Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgba(9, 17, 30, 0.68);
+      backdrop-filter: blur(4px);
+    }
+
+    .route-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 120;
+      width: min(440px, 100vw);
+      background: var(--surface);
+      border-left: 2px solid var(--amber);
+      box-shadow: -16px 0 42px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface2);
+    }
+
+    .drawer-head h2 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .drawer-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      text-align: center;
+    }
+
+    .drawer-stat strong { display: block; color: var(--amber); font-size: 0.94rem; }
+    .drawer-stat span { font-size: 0.66rem; color: var(--muted); letter-spacing: 0.06em; }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .drawer-subhead {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+    }
+
+    .drawer-item.done {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    .drawer-item-info { min-width: 0; flex: 1; }
+    .drawer-item-code {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .drawer-badge {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      color: var(--muted);
+    }
+
+    .drawer-badge.done {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: var(--surface);
+    }
+
+    .drawer-item-title { font-weight: 700; font-size: 0.88rem; color: var(--ink); }
+    .drawer-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .drawer-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .drawer-btn:hover { border-color: var(--sky); color: var(--sky); }
+    .drawer-btn.replay { border-color: var(--amber); color: var(--amber); }
+
+    .drawer-places {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .drawer-place-btn {
+      min-height: 44px;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .drawer-place-btn:hover { border-color: var(--sky); }
+    .drawer-place-btn.rated { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+
+    .drawer-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface2);
     }
 
     .miles-box {
@@ -331,12 +573,12 @@
       gap: 8px;
       background: var(--surface);
       border: 1px solid var(--line);
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
     }
 
     .miles-track {
-      width: 112px;
+      width: 96px;
       height: 8px;
       background: var(--surface2);
       border-radius: 999px;
@@ -349,16 +591,14 @@
       height: 100%;
       width: var(--miles-pct, 0%);
       background: linear-gradient(90deg, var(--amber), var(--sky), var(--emerald));
-      @media (prefers-reduced-motion: no-preference) {
-        transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      }
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .hud-stamps {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 8px;
+      padding: 5px 9px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--line);
@@ -370,7 +610,7 @@
       border-radius: 50%;
       background: var(--surface2);
       border: 1px solid var(--line-strong);
-      transition: background-color 0.2s, border-color 0.2s;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
     }
 
     .hud-dot.earned {
@@ -379,21 +619,56 @@
     }
 
     .hud-btn {
+      min-height: 44px;
+      min-width: 44px;
       background: var(--surface);
       color: var(--ink);
       border: 1px solid var(--line);
-      padding: 5px 11px;
-      border-radius: 8px;
+      padding: 6px 12px;
+      border-radius: 9px;
       font: inherit;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       transition: border-color 0.15s, color 0.15s;
     }
 
     .hud-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+    .expedition-track {
+      height: 4px;
+      width: 100%;
+      background: var(--surface2);
+      overflow: hidden;
+    }
+
+    .expedition-fill {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber), var(--sky), var(--emerald));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 5px;
+      border-radius: 5px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface2);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--amber);
+      line-height: 1;
+    }
 
     /* Container */
     main {
@@ -514,13 +789,14 @@
 
     .passenger-bar input {
       width: 132px;
-      padding: 4px 9px;
+      min-height: 44px;
+      padding: 6px 10px;
       border-radius: 999px;
       border: 1px solid rgba(251, 191, 36, 0.65);
       background: rgba(15, 23, 42, 0.92);
       color: #ffffff;
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -626,6 +902,7 @@
       background: linear-gradient(135deg, #d97706, #f59e0b);
       color: #111827;
       border: 0;
+      min-height: 46px;
       padding: 12px 22px;
       border-radius: 11px;
       font-family: var(--font-sans);
@@ -650,6 +927,7 @@
       background: var(--surface2);
       color: var(--ink);
       border: 1px solid var(--line-strong);
+      min-height: 44px;
       padding: 9px 16px;
       border-radius: 10px;
       font-family: var(--font-sans);
@@ -666,10 +944,22 @@
 
     .btn-outline:hover { border-color: var(--sky); color: var(--sky); background: var(--sky-soft); }
 
+    .btn-outline.warn {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .btn-outline.warn:hover {
+      background: var(--amber);
+      color: #ffffff;
+    }
+
     .btn-reveal {
       background: var(--sky-soft);
       color: var(--sky);
       border: 1px solid var(--sky);
+      min-height: 44px;
       padding: 8px 14px;
       border-radius: 9px;
       font-family: var(--font-sans);
@@ -683,6 +973,21 @@
     }
 
     .btn-reveal:hover { background: var(--sky); color: #ffffff; }
+
+    .shortcut-hint {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--surface2);
+      border: 1px solid var(--line);
+    }
 
     /* Stage Jump Navigation */
     .stage-nav {
@@ -698,13 +1003,17 @@
     }
 
     .stage-nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 44px;
       text-decoration: none;
       font-family: var(--font-mono);
       font-size: 0.76rem;
       font-weight: 700;
       color: var(--muted);
-      padding: 6px 11px;
-      border-radius: 8px;
+      padding: 6px 12px;
+      border-radius: 9px;
       background: var(--surface2);
       border: 1px solid transparent;
       transition: color 0.15s, border-color 0.15s, background-color 0.15s;
@@ -714,6 +1023,21 @@
       color: var(--ink);
       border-color: var(--amber);
       background: var(--amber-soft);
+    }
+
+    .stage-nav a.done {
+      color: var(--emerald);
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    /* Desktop: keep the flight HUD and stage nav on one clean row each */
+    @media (min-width: 1200px) {
+      .hud-inner { max-width: 1120px; flex-wrap: nowrap; gap: 8px; font-size: 0.74rem; }
+      .hud-left, .hud-right { flex-wrap: nowrap; gap: 6px; white-space: nowrap; }
+      .miles-track { width: 80px; }
+      .stage-nav { flex-wrap: nowrap; justify-content: space-between; gap: 4px; padding: 8px 10px; }
+      .stage-nav a { flex: 1 1 auto; justify-content: center; white-space: nowrap; font-size: 0.7rem; padding: 6px 8px; }
     }
 
     /* Stage Panels */
@@ -860,7 +1184,8 @@
       font-family: var(--font-mono);
       font-size: 0.84rem;
       font-weight: 700;
-      padding: 7px 13px;
+      min-height: 44px;
+      padding: 8px 14px;
       border-radius: 999px;
       border: 1.5px solid var(--line-strong);
       background: var(--surface);
@@ -868,6 +1193,7 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       transition: background-color 0.15s, border-color 0.15s, color 0.15s;
     }
@@ -906,6 +1232,9 @@
       font-weight: 700;
       font-size: 0.9rem;
       color: var(--sky);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
     }
 
     .ref-grid {
@@ -972,6 +1301,8 @@
       transition: border-color 0.2s;
     }
 
+    .sentence-item.is-hidden { display: none; }
+
     .sentence-item.is-correct {
       border-color: var(--emerald);
       background: var(--emerald-soft);
@@ -982,9 +1313,35 @@
       background: var(--coral-soft);
     }
 
+    .s1-badge {
+      display: inline-block;
+      margin-left: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      vertical-align: middle;
+    }
+
+    .s1-badge.ok {
+      color: var(--emerald);
+      border: 1.5px solid var(--emerald);
+      background: var(--emerald-soft);
+      animation: stampPop 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    .s1-badge.bad {
+      color: var(--coral);
+      border: 1.5px solid var(--coral);
+      background: var(--coral-soft);
+      animation: stampPop 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
     .sentence-line {
       font-size: 1rem;
-      line-height: 1.7;
+      line-height: 1.8;
       color: var(--ink);
     }
 
@@ -1000,8 +1357,9 @@
       align-items: center;
       justify-content: center;
       min-width: 138px;
-      padding: 2px 12px;
-      margin: 0 4px;
+      min-height: 44px;
+      padding: 6px 12px;
+      margin: 2px 4px;
       border-radius: 8px;
       border: 2px dashed var(--sky);
       background: var(--surface);
@@ -1010,7 +1368,7 @@
       font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
-      vertical-align: baseline;
+      vertical-align: middle;
       transition: background-color 0.15s, border-color 0.15s;
     }
 
@@ -1094,6 +1452,8 @@
       background: var(--emerald-soft);
       color: var(--emerald);
       border: 1.5px solid var(--emerald);
+      transform: rotate(-2deg);
+      animation: stampPop 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     }
 
     .verdict-stamp.false {
@@ -1101,6 +1461,14 @@
       background: var(--coral-soft);
       color: var(--coral);
       border: 1.5px solid var(--coral);
+      transform: rotate(2deg);
+      animation: stampPop 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes stampPop {
+      0% { opacity: 0; transform: scale(1.6) rotate(-9deg); }
+      65% { opacity: 1; transform: scale(0.94) rotate(-1deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-2deg); }
     }
 
     .hottake-text {
@@ -1129,7 +1497,8 @@
     }
 
     .tf-btn {
-      padding: 9px 12px;
+      min-height: 44px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1.5px solid var(--line-strong);
       background: var(--surface);
@@ -1255,7 +1624,7 @@
     }
 
     .photo-stamp {
-      background: rgba(9, 17, 30, 0.85);
+      background: rgba(9, 17, 30, 0.88);
       border: 1.5px solid #fbbf24;
       color: #fde68a;
       font-family: var(--font-mono);
@@ -1263,8 +1632,26 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 6px;
+      transform: rotate(-2deg);
+      animation: stampPop 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    .place-region {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(9, 17, 30, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      pointer-events: none;
     }
 
     .place-body {
@@ -1278,19 +1665,23 @@
     .mini-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
     }
 
     .mini-chip {
       font-family: var(--font-mono);
-      font-size: 0.73rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 7px;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 8px;
       border: 1px solid var(--line-strong);
       background: var(--surface);
       color: var(--ink);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .mini-chip:hover { border-color: var(--amber); }
@@ -1303,7 +1694,8 @@
 
     .note-input {
       width: 100%;
-      padding: 8px 11px;
+      min-height: 44px;
+      padding: 9px 12px;
       border-radius: 9px;
       border: 1px solid var(--line-strong);
       background: var(--surface);
@@ -1332,7 +1724,17 @@
       gap: 12px;
     }
 
+    .case-card.is-hidden { display: none; }
     .case-card.solved { border-color: var(--emerald); }
+    .case-card.missed { border-color: var(--coral); }
+
+    .case-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
 
     .case-quote {
       font-size: 0.96rem;
@@ -1348,7 +1750,12 @@
     }
 
     .case-opt {
-      padding: 9px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 46px;
+      padding: 9px 11px;
       border-radius: 9px;
       border: 1.5px solid var(--line-strong);
       background: var(--surface);
@@ -1357,7 +1764,7 @@
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      text-align: center;
+      text-align: left;
     }
 
     .case-opt:hover:not(:disabled) { border-color: var(--sky); }
@@ -1448,18 +1855,35 @@
       font-family: var(--font-mono);
       font-size: 0.75rem;
       font-weight: 700;
-      padding: 5px 11px;
+      min-height: 44px;
+      padding: 8px 13px;
       border-radius: 999px;
       border: 1px solid var(--line-strong);
       background: var(--surface2);
       color: var(--muted);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
 
     .filter-btn.active {
       background: var(--sky);
       border-color: var(--sky);
       color: #ffffff;
+    }
+
+    .filter-btn.warn {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .filter-btn.warn.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #111827;
     }
 
     .q16-grid {
@@ -1470,6 +1894,7 @@
 
     .q16-btn {
       text-align: left;
+      min-height: 48px;
       background: var(--surface2);
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -1636,14 +2061,114 @@
       border-color: var(--emerald);
       background: var(--emerald-soft);
       color: var(--emerald);
-      @media (prefers-reduced-motion: no-preference) {
-        transform: rotate(-1.5deg);
-      }
+      transform: rotate(-1.5deg);
+    }
+
+    .stamp-card.just-stamped {
+      animation: stampPop 0.34s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     }
 
     .stamp-card:nth-child(even).stamped {
-      @media (prefers-reduced-motion: no-preference) {
-        transform: rotate(1.5deg);
+      transform: rotate(1.5deg);
+    }
+
+    .passport-folio-bar {
+      max-width: 660px;
+      margin: 16px auto 6px;
+      background: var(--surface2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+    }
+
+    .folio-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+    }
+
+    .folio-metric {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .folio-metric strong {
+      display: block;
+      font-size: 1.1rem;
+      color: var(--emerald);
+    }
+
+    .folio-metric span {
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .folio-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .folio-fill {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber), var(--sky), var(--emerald));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .final-seal {
+      display: none;
+      margin: 12px auto 6px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 2px solid var(--emerald);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transform: rotate(-2deg);
+    }
+
+    .final-seal.show {
+      display: inline-block;
+      animation: stampPop 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @media (max-width: 560px) {
+      .hud-inner { padding: 8px 12px; gap: 6px; }
+      .hero-board-strip { padding: 14px 14px 18px; }
+      .flap-row { grid-template-columns: 1fr auto; gap: 6px; }
+      .flap-label { grid-column: 1 / -1; }
+      .case-opts { grid-template-columns: 1fr; }
+      .miles-track { width: 70px; }
+      .passenger-bar { width: 100%; justify-content: space-between; }
+      .passenger-bar input { width: 120px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .stamp-card.stamped,
+      .stamp-card:nth-child(even).stamped,
+      .verdict-stamp,
+      .photo-stamp,
+      .final-seal { transform: none !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
       }
     }
 
@@ -1751,12 +2276,15 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <canvas id="confetti" aria-hidden="true"></canvas>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="atlasLive" role="status" aria-live="polite"></div>
 
   <header class="hud">
     <div class="hud-inner">
       <div class="hud-left">
-        <a class="portal-link" href="lab.html?track=games">&larr; Back to Interactive Lab</a>
-        <span class="flight-code">&#9992; FLIGHT GE-08 &middot; <span id="hudPassenger">EXPLORER</span></span>
+        <a class="portal-link" href="lab.html?track=games" aria-label="Back to Interactive Lab">&larr; Lab</a>
+        <span class="flight-code">&#9992; GE-08 &middot; <span id="hudPassenger">EXPLORER</span></span>
+        <span class="hud-progress-pill" id="hudFolioPct">PASSPORT 0/8 &middot; 0%</span>
+        <span class="hud-best-pill" id="hudBest">BEST: 0 MI</span>
       </div>
       <div class="hud-right">
         <span class="miles-box" aria-label="Air miles earned">
@@ -1765,14 +2293,37 @@
           <strong id="milesVal">0</strong>
         </span>
         <span class="hud-stamps" id="hudStamps" aria-label="Passport stamps collected"></span>
-        <button type="button" class="hud-btn" id="soundBtn">&#128266; Sound ON</button>
+        <button type="button" class="hud-btn accent" id="drawerOpenBtn" aria-expanded="false" aria-controls="routeDrawer">&#128506;&#65039; Route Map <span class="keycap">M</span></button>
+        <button type="button" class="hud-btn" id="soundBtn" aria-pressed="false">&#128266; Sound ON <span class="keycap">S</span></button>
         <button type="button" class="hud-btn" id="themeBtn">
           <span class="theme-opt-light">&#9728;&#65039; Light <span class="sr-only">theme</span></span>
           <span class="theme-opt-dark">&#127769; Dark <span class="sr-only">theme</span></span>
         </button>
       </div>
     </div>
+    <div class="expedition-track" role="progressbar" aria-label="Expedition completion progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="expeditionBarWrap">
+      <span class="expedition-fill" id="expeditionFill"></span>
+    </div>
   </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="route-drawer" id="routeDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading" hidden>
+    <div class="drawer-head">
+      <h2 id="drawerHeading">&#128506;&#65039; Route &amp; Destination Drawer</h2>
+      <button type="button" class="hud-btn" id="drawerCloseBtn" aria-label="Close route drawer">Close <span class="keycap">Esc</span></button>
+    </div>
+    <div class="drawer-summary">
+      <div class="drawer-stat"><strong id="drawerBestMiles">0 MI</strong><span>BEST MILES</span></div>
+      <div class="drawer-stat"><strong id="drawerBestStamps">0 / 8</strong><span>BEST STAMPS</span></div>
+      <div class="drawer-stat"><strong id="drawerBestStages">0 / 7</strong><span>BEST STAGES</span></div>
+    </div>
+    <div class="drawer-body" id="drawerList"></div>
+    <div class="drawer-foot">
+      <button type="button" class="drawer-btn share-result-btn" id="drawerShareResultBtn">&#128228; Share Result</button>
+      <button type="button" class="drawer-btn" id="drawerCopyNotesBtn">&#128203; Copy Study Notes</button>
+      <button type="button" class="drawer-btn replay" id="drawerResetProgressBtn">&#8634; Reset Saved Best</button>
+    </div>
+  </aside>
 
   <main id="main">
     <div class="desk-banner">
@@ -1782,7 +2333,7 @@
     <!-- HERO BOARDING PASS -->
     <section class="hero-card" aria-label="Expedition briefing">
       <div class="hero-visual">
-        <img src="assets/samples/world-atlas/travel-hero-oia.jpg" alt="Sunset over white cliffside houses and the Aegean sea in Oia, Santorini" width="1280" height="853" fetchpriority="high" />
+        <img src="assets/samples/world-atlas/travel-hero-oia.webp" alt="Sunset over white cliffside houses and the Aegean sea in Oia, Santorini" width="1280" height="853" fetchpriority="high" decoding="async" />
         <div class="hero-overlay">
           <div class="hero-top-row">
             <span class="boarding-stamp">&#127757; WORLD ATLAS EXPEDITION &middot; FLIGHT GE-08</span>
@@ -1819,20 +2370,29 @@
         <div class="hero-cta-col">
           <button type="button" class="btn-primary" id="boardBtn">&#9992; BOARD FLIGHT GE-08</button>
           <button type="button" class="btn-outline" id="flipBoardBtn">&#128260; Flip Departure Board</button>
+          <div class="shortcut-hint" aria-label="Keyboard shortcuts">
+            <span class="keycap">M</span> <span>Route Map</span>
+            <span>&middot;</span>
+            <span class="keycap">1</span>-<span class="keycap">4</span> <span>Cases</span>
+            <span>&middot;</span>
+            <span class="keycap">Enter</span> <span>Check / Spin</span>
+            <span>&middot;</span>
+            <span class="keycap">S</span> <span>Mute</span>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- QUICK STAGE NAVIGATION -->
-    <nav class="stage-nav" aria-label="Expedition stages">
-      <a href="#s0">00 Mic Check</a>
-      <a href="#s1">01 Sentence Log</a>
-      <a href="#s2">02 True or False</a>
-      <a href="#s3">03 9 Famous Places</a>
-      <a href="#s4">04 Case Studies</a>
-      <a href="#s5">05 Gate Roulette (16)</a>
-      <a href="#s6">06 Writing Lab</a>
-      <a href="#passport">Passport</a>
+    <nav class="stage-nav" id="stageNav" aria-label="Expedition stages">
+      <a href="#s0" data-stage="s0">00 Mic Check</a>
+      <a href="#s1" data-stage="s1">01 Sentence Log</a>
+      <a href="#s2" data-stage="s2">02 True or False</a>
+      <a href="#s3" data-stage="s3">03 9 Famous Places</a>
+      <a href="#s4" data-stage="s4">04 Case Studies</a>
+      <a href="#s5" data-stage="s5">05 Gate Roulette (16)</a>
+      <a href="#s6" data-stage="s6">06 Writing Lab</a>
+      <a href="#passport" data-stage="passport">Passport</a>
     </nav>
 
     <!-- STAGE 00: ACTIVE VOICE WARM-UP -->
@@ -1914,6 +2474,8 @@
 
       <div class="action-footer">
         <button type="button" class="btn-primary" id="s1Check">&#10004; Check All 8</button>
+        <button type="button" class="btn-outline warn" id="s1RetryMissed" style="display:none;">&#8634; Retry Missed (0)</button>
+        <button type="button" class="btn-outline" id="s1ShowAll" style="display:none;">Show All 8</button>
         <button type="button" class="btn-reveal" id="s1Reveal">&#128065;&#65039; Reveal Cambridge Model</button>
         <button type="button" class="btn-outline" id="s1Reset">&#8634; Clear Gaps</button>
         <span class="score-pill" id="s1Score" aria-live="polite"></span>
@@ -1963,6 +2525,10 @@
         <span class="stage-counter" id="s4Count">0 / 8 decoded</span>
       </div>
 
+      <div class="filter-row" id="s4FilterBar" role="group" aria-label="Filter traveller case studies">
+        <button type="button" class="filter-btn active" id="s4AllBtn">All Cases (8)</button>
+        <button type="button" class="filter-btn warn" id="s4RetryBtn" style="display:none;">&#8634; Retry Missed (0)</button>
+      </div>
       <div class="case-grid" id="s4Grid"></div>
     </section>
 
@@ -2035,10 +2601,24 @@
       <div class="stage-kicker">FLIGHT LOG COMPLETE</div>
       <h2 id="passportHeading">World Atlas Passport: EXPLORER</h2>
       <div class="passport-holder-pill" id="passportHolderStamp">HOLDER: EXPLORER &middot; FLIGHT GE-08</div>
+      <div><span class="final-seal" id="finalPassportSeal" aria-live="polite"></span></div>
       <p class="stage-lead passport-lead">Every adjective you use, match, or decode stamps your passport below. Claim your final explorer stamp when all missions are done.</p>
+      <div class="passport-folio-bar" aria-label="Expedition progress summary">
+        <div class="folio-metrics">
+          <div class="folio-metric"><strong id="folioStamps">0 / 8</strong><span>PASSPORT STAMPS</span></div>
+          <div class="folio-metric"><strong id="folioPlaces">0 / 9</strong><span>DESTINATIONS RATED</span></div>
+          <div class="folio-metric"><strong id="folioDrills">0 / 7</strong><span>DRILLS COMPLETED</span></div>
+          <div class="folio-metric"><strong id="folioBestMiles">0 MI</strong><span>PERSONAL BEST</span></div>
+        </div>
+        <div class="folio-track"><span class="folio-fill" id="folioFill"></span></div>
+      </div>
       <div class="passport-grid" id="passportGrid"></div>
       <div class="rank-line" id="rankLine">RANK: BACKPACK ROOKIE &middot; 0 MILES</div>
-      <button type="button" class="btn-primary" id="finishBtn">&#127942; STAMP FINAL PASSPORT</button>
+      <div class="passport-actions">
+        <button type="button" class="btn-primary" id="finishBtn">&#127942; STAMP FINAL PASSPORT</button>
+        <button type="button" class="btn-outline share-result-btn" id="shareResultBtn">&#128228; Share Result</button>
+        <button type="button" class="btn-outline" id="copyNotesBtn">&#128203; Copy Study Notes</button>
+      </div>
     </section>
 
     <!-- TASTEFUL COACHING FOOTER CTA -->
@@ -2098,13 +2678,22 @@
 
     /* ========== AVIATION WEB AUDIO ENGINE (zero external audio files) ========== */
     let AC = null;
+    const MUTE_KEY = 'ge_atlas_muted_v1';
     let muted = false;
-    const ac = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
+    try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch {}
+    const ac = () => {
+      if (!AC) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) AC = new AudioCtx();
+      }
+      return AC;
+    };
 
-    function tone(freq, dur = 0.12, type = 'triangle', vol = 0.11, delay = 0) {
+    function tone(freq, dur = 0.12, type = 'triangle', vol = 0.1, delay = 0) {
       if (muted) return;
       try {
         const ctx = ac();
+        if (!ctx) return;
         if (ctx.state === 'suspended') ctx.resume();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -2120,12 +2709,14 @@
     }
 
     const sfx = {
-      flap: () => tone(520 + Math.random() * 140, 0.035, 'square', 0.04),
-      board: () => { tone(784, 0.22, 'sine', 0.11, 0); tone(1046.5, 0.34, 'sine', 0.12, 0.14); },
+      click: () => tone(780, 0.035, 'triangle', 0.04),
+      flap: () => tone(520 + Math.random() * 140, 0.035, 'square', 0.035),
+      board: () => { tone(784, 0.22, 'sine', 0.1, 0); tone(1046.5, 0.34, 'sine', 0.11, 0.14); },
       stamp: () => {
         if (muted) return;
         try {
           const ctx = ac();
+          if (!ctx) return;
           if (ctx.state === 'suspended') ctx.resume();
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
@@ -2133,20 +2724,21 @@
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(175, t);
           osc.frequency.exponentialRampToValueAtTime(58, t + 0.11);
-          g.gain.setValueAtTime(0.18, t);
+          g.gain.setValueAtTime(0.16, t);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
           osc.connect(g).connect(ctx.destination);
           osc.start(t);
           osc.stop(t + 0.15);
-          tone(920, 0.04, 'sine', 0.05, 0.03);
+          tone(920, 0.04, 'sine', 0.045, 0.03);
         } catch {}
       },
-      good: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.16, 'triangle', 0.1, i * 0.065)),
-      bad: () => { tone(195, 0.18, 'sawtooth', 0.07, 0); tone(145, 0.24, 'sawtooth', 0.06, 0.09); },
+      good: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.16, 'triangle', 0.09, i * 0.065)),
+      bad: () => { tone(195, 0.18, 'sawtooth', 0.065, 0); tone(145, 0.24, 'sawtooth', 0.055, 0.09); },
       reveal: () => {
         if (muted) return;
         try {
           const ctx = ac();
+          if (!ctx) return;
           if (ctx.state === 'suspended') ctx.resume();
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
@@ -2154,23 +2746,36 @@
           osc.type = 'sine';
           osc.frequency.setValueAtTime(340, t);
           osc.frequency.exponentialRampToValueAtTime(1180, t + 0.22);
-          g.gain.setValueAtTime(0.08, t);
+          g.gain.setValueAtTime(0.075, t);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
           osc.connect(g).connect(ctx.destination);
           osc.start(t);
           osc.stop(t + 0.28);
         } catch {}
       },
-      alarm: () => [0, 0.28, 0.56].forEach((d) => { tone(880, 0.16, 'sine', 0.1, d); tone(660, 0.16, 'sine', 0.08, d + 0.13); }),
-      fanfare: () => [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5].forEach((f, i) => tone(f, 0.24, 'triangle', 0.12, i * 0.11))
+      alarm: () => [0, 0.28, 0.56].forEach((d) => { tone(880, 0.16, 'sine', 0.09, d); tone(660, 0.16, 'sine', 0.075, d + 0.13); }),
+      fanfare: () => [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5].forEach((f, i) => tone(f, 0.24, 'triangle', 0.11, i * 0.11))
     };
 
     const soundBtn = document.getElementById('soundBtn');
-    soundBtn.addEventListener('click', () => {
+    function paintSoundBtn() {
+      soundBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      soundBtn.innerHTML = (muted ? '&#128263; Muted' : '&#128266; Sound ON') + ' <span class="keycap">S</span>';
+    }
+    function toggleSound() {
       muted = !muted;
-      soundBtn.textContent = muted ? '\u{1F507} Muted' : '\u{1F50A} Sound ON';
+      try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch {}
+      paintSoundBtn();
       if (!muted) sfx.board();
-    });
+      announce(muted ? 'Sound effects muted' : 'Sound effects enabled');
+    }
+    soundBtn.addEventListener('click', toggleSound);
+    paintSoundBtn();
+
+    function announce(msg) {
+      const live = document.getElementById('atlasLive');
+      if (live) live.textContent = msg;
+    }
 
     /* ========== PASSENGER NAME PERSONALISATION ========== */
     const PASSENGER_KEY = 'ge_sample_world_atlas_passenger_v1';
@@ -2238,9 +2843,101 @@
       { key: 'vibrant', label: 'Vibrant', code: 'VBR-08', tone: 'pos' }
     ];
 
+    const BEST_KEY = 'gm_world_atlas_best_v1';
+    const STUDY_DAYS_KEY = 'gm_study_days_v1';
+
+    function getLocalDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function recordStudyDay(dateStr) {
+      if (/[?&]selftest=1\b/.test(location.search)) return;
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : getLocalDateKey();
+      try {
+        const raw = localStorage.getItem(STUDY_DAYS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        const list = Array.isArray(parsed)
+          ? parsed.filter((item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+          : [];
+        if (list.indexOf(day) === -1) list.push(day);
+        list.sort();
+        localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-60)));
+      } catch (_) {}
+    }
+    const STAGE_META = [
+      { id: 's0', code: '00', title: '60-Second Mic Check' },
+      { id: 's1', code: '01', title: 'Sentence Log (8 Gaps)' },
+      { id: 's2', code: '02', title: 'True or False Hot Takes' },
+      { id: 's3', code: '03', title: '9 Famous Places Photo Desk' },
+      { id: 's4', code: '04', title: 'Traveller Case Studies (8)' },
+      { id: 's5', code: '05', title: 'Departure Gate Roulette (16)' },
+      { id: 's6', code: '06', title: 'Writing & Reflection Lab' },
+      { id: 'passport', code: 'LOG', title: 'Final Passport & Study Notes' }
+    ];
     let miles = 0;
     const MILES_MAX = 500;
+    let bestMiles = 0;
+    let bestStamps = 0;
+    let bestStages = 0;
+    let passportSealed = false;
     const stampedWords = new Set();
+    const completedStages = new Set();
+    let placeTags = [];
+    let lastStampedWord = null;
+    let atlasReady = false;
+
+    function saveAtlasBest() {
+      bestMiles = Math.max(bestMiles, miles);
+      bestStamps = Math.max(bestStamps, stampedWords.size);
+      bestStages = Math.max(bestStages, completedStages.size);
+      if (!atlasReady) return;
+      try {
+        localStorage.setItem(BEST_KEY, JSON.stringify({
+          stamps: [...stampedWords],
+          stages: [...completedStages],
+          placeTags: placeTags.map((s) => [...s]),
+          miles,
+          bestMiles,
+          bestStamps,
+          bestStages,
+          passportSealed,
+          updatedAt: new Date().toISOString()
+        }));
+      } catch {}
+    }
+
+    function loadAtlasBest() {
+      try {
+        const raw = localStorage.getItem(BEST_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== 'object') return;
+        if (Array.isArray(saved.stamps)) {
+          saved.stamps.forEach((k) => {
+            if (WORDS.some((w) => w.key === k)) stampedWords.add(k);
+          });
+        }
+        if (Array.isArray(saved.stages)) {
+          saved.stages.forEach((st) => {
+            if (/^s[0-6]$/.test(st)) completedStages.add(st);
+          });
+        }
+        if (Array.isArray(saved.placeTags) && placeTags.length) {
+          saved.placeTags.forEach((arr, idx) => {
+            if (!Array.isArray(arr) || !placeTags[idx]) return;
+            placeTags[idx] = new Set(arr.filter((k) => WORDS.some((w) => w.key === k)).slice(0, 2));
+            if (placeTags[idx].size > 0) placeRewarded.add(idx);
+          });
+          syncAllPlaceCardsUI();
+        }
+        miles = Math.min(MILES_MAX, Math.max(0, Number(saved.miles) || 0));
+        bestMiles = Math.min(MILES_MAX, Math.max(miles, Number(saved.bestMiles) || 0));
+        bestStamps = Math.min(8, Math.max(stampedWords.size, Number(saved.bestStamps) || 0));
+        bestStages = Math.min(7, Math.max(completedStages.size, Number(saved.bestStages) || 0));
+        passportSealed = Boolean(saved.passportSealed);
+      } catch {}
+    }
 
     function getRank(m) {
       if (m >= 420) return 'WORLD ATLAS LEGEND';
@@ -2258,11 +2955,101 @@
       el._t = setTimeout(() => el.classList.remove('show'), 2100);
     }
 
-    function addMiles(amount, msg) {
-      miles = Math.min(MILES_MAX, miles + amount);
+    function renderRouteDrawer() {
+      const list = document.getElementById('drawerList');
+      if (!list) return;
+      document.getElementById('drawerBestMiles').textContent = `${bestMiles} MI`;
+      document.getElementById('drawerBestStamps').textContent = `${bestStamps} / 8`;
+      document.getElementById('drawerBestStages').textContent = `${bestStages} / 7`;
+      const stageHtml = STAGE_META.map((st) => {
+        const isDone = st.id === 'passport' ? passportSealed : completedStages.has(st.id);
+        const replayHtml = st.id !== 'passport'
+          ? `<button type="button" class="drawer-btn replay" data-drawer-replay="${st.id}" aria-label="Replay ${st.title}">Replay</button>`
+          : '';
+        return `<div class="drawer-item${isDone ? ' done' : ''}">
+          <div class="drawer-item-info">
+            <div class="drawer-item-code"><span>STAGE ${st.code}</span><span class="drawer-badge${isDone ? ' done' : ''}">${isDone ? '\u2714 CLEARED' : 'OPEN'}</span></div>
+            <div class="drawer-item-title">${st.title}</div>
+          </div>
+          <div class="drawer-item-actions">
+            <button type="button" class="drawer-btn" data-drawer-jump="${st.id}" aria-label="Jump to ${st.title}">Jump</button>
+            ${replayHtml}
+          </div>
+        </div>`;
+      }).join('');
+      const placesHtml = (typeof PLACES !== 'undefined' && Array.isArray(PLACES))
+        ? `<div class="drawer-subhead">9 WORLD DESTINATIONS (1-CLICK JUMP)</div><div class="drawer-places">${PLACES.map((p, i) => {
+            const rated = placeTags[i] && placeTags[i].size > 0;
+            return `<button type="button" class="drawer-place-btn${rated ? ' rated' : ''}" data-drawer-place="${i}"><span>${p.name}</span><span>${rated ? '\u2714' : '0' + (i + 1)}</span></button>`;
+          }).join('')}</div>`
+        : '';
+      list.innerHTML = stageHtml + placesHtml;
+    }
+
+    function updateExpeditionProgress() {
+      saveAtlasBest();
+      const ratedPlaces = placeTags.filter((s) => s.size > 0).length;
+      const totalUnits = 8 + 9 + 7;
+      const doneUnits = stampedWords.size + ratedPlaces + completedStages.size;
+      const pct = Math.min(100, Math.round((doneUnits / totalUnits) * 100));
+
+      const hudPct = document.getElementById('hudFolioPct');
+      if (hudPct) hudPct.textContent = `PASSPORT ${stampedWords.size}/8 \u00B7 ${pct}%`;
+      const hudBest = document.getElementById('hudBest');
+      if (hudBest) hudBest.textContent = `BEST: ${bestMiles} MI`;
+      const expBar = document.getElementById('expeditionFill');
+      if (expBar) expBar.style.width = `${pct}%`;
+      const expWrap = document.getElementById('expeditionBarWrap');
+      if (expWrap) expWrap.setAttribute('aria-valuenow', String(pct));
+
       document.getElementById('milesVal').textContent = miles;
       document.getElementById('milesBar').style.setProperty('--miles-pct', `${Math.round((miles / MILES_MAX) * 100)}%`);
       document.getElementById('rankLine').textContent = `RANK: ${getRank(miles)} \u00B7 ${miles} / ${MILES_MAX} MILES`;
+
+      const fs = document.getElementById('folioStamps');
+      const fp = document.getElementById('folioPlaces');
+      const fd = document.getElementById('folioDrills');
+      const fb = document.getElementById('folioBestMiles');
+      const ff = document.getElementById('folioFill');
+      if (fs) fs.textContent = `${stampedWords.size} / 8`;
+      if (fp) fp.textContent = `${ratedPlaces} / 9`;
+      if (fd) fd.textContent = `${completedStages.size} / 7`;
+      if (fb) fb.textContent = `${bestMiles} MI`;
+      if (ff) ff.style.width = `${pct}%`;
+
+      STAGE_META.forEach((st) => {
+        const isDone = st.id === 'passport' ? passportSealed : completedStages.has(st.id);
+        const link = document.querySelector(`#stageNav a[data-stage="${st.id}"]`);
+        if (link) {
+          const base = link.dataset.baseLabel || link.textContent.replace(/^\u2714\s*/, '');
+          link.dataset.baseLabel = base;
+          link.classList.toggle('done', isDone);
+          link.textContent = isDone ? `\u2714 ${base}` : base;
+        }
+      });
+
+      if (stampedWords.size === 8 || passportSealed) {
+        const seal = document.getElementById('finalPassportSeal');
+        if (seal && !seal.classList.contains('show')) {
+          seal.textContent = passportSealed ? 'EXPEDITION CLEARED \u00B7 FLIGHT GE-08' : 'PASSPORT COMPLETE \u00B7 ALL 8 STAMPS EARNED';
+          seal.classList.add('show');
+        }
+      }
+      if (atlasReady) renderRouteDrawer();
+    }
+
+    function markStageComplete(stageKey, label) {
+      recordStudyDay();
+      if (completedStages.has(stageKey)) return;
+      completedStages.add(stageKey);
+      updateExpeditionProgress();
+      announce(`${label} completed.`);
+    }
+
+    function addMiles(amount, msg) {
+      recordStudyDay();
+      miles = Math.min(MILES_MAX, miles + amount);
+      updateExpeditionProgress();
       if (msg) toast(msg);
     }
 
@@ -2273,22 +3060,28 @@
 
       document.getElementById('passportGrid').innerHTML = WORDS.map((w) => {
         const done = stampedWords.has(w.key);
-        return `<div class="stamp-card${done ? ' stamped' : ''}">
+        const fresh = done && lastStampedWord === w.key;
+        return `<div class="stamp-card${done ? ' stamped' : ''}${fresh ? ' just-stamped' : ''}">
           <span class="stamp-code">${w.code}</span>
           <span class="stamp-word">${w.label}</span>
           <span class="stamp-state">${done ? '\u2714 STAMPED' : 'LOCKED'}</span>
         </div>`;
       }).join('');
+      lastStampedWord = null;
+      updateExpeditionProgress();
     }
 
     function earnStamp(wordKey, silent = false) {
       const norm = wordKey.toLowerCase().replace('rundown', 'run down');
       if (!WORDS.some((w) => w.key === norm) || stampedWords.has(norm)) return;
       stampedWords.add(norm);
+      lastStampedWord = norm;
       renderPassport();
       if (!silent) {
+        recordStudyDay();
         sfx.stamp();
         toast(`Passport stamped: ${norm.toUpperCase()} (${stampedWords.size}/8)`);
+        announce(`Passport stamped: ${norm}, ${stampedWords.size} of 8 collected.`);
       }
     }
 
@@ -2409,9 +3202,10 @@
         addMiles(10, `+10 miles: Used "${w}" live!`);
       }
       document.getElementById('dropCount').textContent = `${droppedSet.size} / 8 words dropped`;
+      if (droppedSet.size >= 3) markStageComplete('s0', 'Stage 00 Mic Check');
     });
 
-    /* ========== STAGE 01: GAP-FILL SENTENCE ENGINE ========== */
+    /* ========== STAGE 01: GAP-FILL SENTENCE ENGINE + RETRY MISSED ========== */
     const S1_ITEMS = [
       {
         before: 'The village was so',
@@ -2467,7 +3261,18 @@
     let s1SelectedWord = null;
     let s1FocusedGap = null;
     let s1Filled = Array(S1_ITEMS.length).fill(null);
+    let s1Status = Array(S1_ITEMS.length).fill(null);
+    let s1Missed = new Set();
+    let s1FilterMissed = false;
     let s1CheckedReward = false;
+
+    function syncS1FilterButtons() {
+      const retryBtn = document.getElementById('s1RetryMissed');
+      const showAllBtn = document.getElementById('s1ShowAll');
+      retryBtn.style.display = s1Missed.size > 0 ? 'inline-flex' : 'none';
+      retryBtn.textContent = `\u21BA Retry Missed (${s1Missed.size})`;
+      showAllBtn.style.display = s1FilterMissed ? 'inline-flex' : 'none';
+    }
 
     function renderS1() {
       const usedSet = new Set(s1Filled.filter(Boolean));
@@ -2482,28 +3287,37 @@
         const val = s1Filled[idx];
         const label = val ? WORDS.find((w) => w.key === val).label.toLowerCase() : 'pick word';
         const isFoc = s1FocusedGap === idx;
-        return `<li class="sentence-item" data-s1="${idx}">
+        const st = s1Status[idx];
+        const hidden = s1FilterMissed && !s1Missed.has(idx);
+        const badge = st === 'ok'
+          ? '<span class="s1-badge ok">\u2714 LOGGED</span>'
+          : st === 'bad'
+            ? '<span class="s1-badge bad">\u2718 RECHECK</span>'
+            : '';
+        return `<li class="sentence-item${st === 'ok' ? ' is-correct' : st === 'bad' ? ' is-wrong' : ''}${hidden ? ' is-hidden' : ''}" data-s1="${idx}">
           <div class="sentence-line">
             <span class="s-num">0${idx + 1}.</span>
             ${item.before}
             <button type="button" class="gap-slot${val ? ' filled' : ''}${isFoc ? ' focused' : ''}" data-gap="${idx}" aria-label="Sentence ${idx + 1} blank">${label}</button>
-            ${item.after}
+            ${item.after}${badge}
           </div>
-          <div class="sentence-clue" id="s1Clue${idx}"><strong>Model:</strong> ${item.answer} &middot; ${item.clue}</div>
+          <div class="sentence-clue${st === 'ok' ? ' open' : ''}" id="s1Clue${idx}"><strong>Model:</strong> ${item.answer} &middot; ${item.clue}</div>
         </li>`;
       }).join('');
 
       const filledCount = s1Filled.filter(Boolean).length;
       document.getElementById('s1Count').textContent = `${filledCount} / 8 filled`;
+      syncS1FilterButtons();
     }
 
     document.getElementById('s1Bank').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-bank]');
       if (!btn || btn.disabled) return;
       const word = btn.dataset.bank;
-      sfx.flap();
+      sfx.click();
       if (s1FocusedGap !== null) {
         s1Filled[s1FocusedGap] = word;
+        s1Status[s1FocusedGap] = null;
         s1FocusedGap = null;
         s1SelectedWord = null;
       } else {
@@ -2518,75 +3332,106 @@
       const idx = Number(slot.dataset.gap);
       if (s1SelectedWord) {
         s1Filled[idx] = s1SelectedWord;
+        s1Status[idx] = null;
         s1SelectedWord = null;
         s1FocusedGap = null;
         sfx.stamp();
       } else if (s1Filled[idx]) {
         s1Filled[idx] = null;
+        s1Status[idx] = null;
         s1FocusedGap = idx;
         sfx.flap();
       } else {
         s1FocusedGap = s1FocusedGap === idx ? null : idx;
-        sfx.flap();
+        sfx.click();
       }
       renderS1();
     });
 
-    document.getElementById('s1Check').addEventListener('click', () => {
+    function runS1Check() {
+      recordStudyDay();
       let correct = 0;
+      s1Missed.clear();
       S1_ITEMS.forEach((item, idx) => {
-        const li = document.querySelector(`[data-s1="${idx}"]`);
-        const clue = document.getElementById(`s1Clue${idx}`);
-        li.classList.remove('is-correct', 'is-wrong');
         if (s1Filled[idx] === item.answer) {
           correct++;
-          li.classList.add('is-correct');
-          clue.classList.add('open');
+          s1Status[idx] = 'ok';
           earnStamp(item.answer, true);
-        } else if (s1Filled[idx]) {
-          li.classList.add('is-wrong');
+        } else {
+          s1Missed.add(idx);
+          s1Status[idx] = s1Filled[idx] ? 'bad' : null;
         }
       });
+      if (s1Missed.size === 0) s1FilterMissed = false;
+      renderS1();
       renderPassport();
       document.getElementById('s1Score').textContent = `Score: ${correct} / 8`;
       if (correct === 8) {
         sfx.good();
+        markStageComplete('s1', 'Stage 01 Sentence Log');
         if (!s1CheckedReward) {
           s1CheckedReward = true;
           addMiles(60, '+60 miles: Clean 8/8 Flight Log sweep!');
         }
       } else if (correct > 0) {
         sfx.reveal();
-        toast(`${correct} / 8 spot on! Fix the red ones and check again.`);
+        toast(`${correct} / 8 spot on! Use Retry Missed to clear the rest.`);
       } else {
         sfx.bad();
         toast('Pick words from the bank into the blanks first.');
       }
+    }
+
+    document.getElementById('s1Check').addEventListener('click', runS1Check);
+
+    document.getElementById('s1RetryMissed').addEventListener('click', () => {
+      if (!s1Missed.size) return;
+      s1Missed.forEach((idx) => {
+        s1Filled[idx] = null;
+        s1Status[idx] = null;
+      });
+      s1FilterMissed = true;
+      s1FocusedGap = [...s1Missed][0];
+      s1SelectedWord = null;
+      sfx.stamp();
+      renderS1();
+      const firstMissedItem = document.querySelector('#s1List .sentence-item:not(.is-hidden)');
+      if (firstMissedItem) firstMissedItem.scrollIntoView({ behavior: 'instant', block: 'center' });
+      toast(`Filtered to ${s1Missed.size} missed check${s1Missed.size === 1 ? '' : 's'}.`);
+    });
+
+    document.getElementById('s1ShowAll').addEventListener('click', () => {
+      s1FilterMissed = false;
+      sfx.click();
+      renderS1();
     });
 
     let s1ModelShown = false;
     document.getElementById('s1Reveal').addEventListener('click', () => {
       s1ModelShown = !s1ModelShown;
-      S1_ITEMS.forEach((item, idx) => {
-        if (s1ModelShown) {
+      if (s1ModelShown) {
+        s1Missed.clear();
+        s1FilterMissed = false;
+        S1_ITEMS.forEach((item, idx) => {
           s1Filled[idx] = item.answer;
+          s1Status[idx] = 'ok';
           earnStamp(item.answer, true);
-        }
-      });
+        });
+        markStageComplete('s1', 'Stage 01 Sentence Log');
+      } else {
+        s1Status = Array(S1_ITEMS.length).fill(null);
+      }
       renderS1();
       renderPassport();
-      S1_ITEMS.forEach((_, idx) => {
-        const li = document.querySelector(`[data-s1="${idx}"]`);
-        const clue = document.getElementById(`s1Clue${idx}`);
-        li.classList.toggle('is-correct', s1ModelShown);
-        clue.classList.toggle('open', s1ModelShown);
-      });
       document.getElementById('s1Reveal').textContent = s1ModelShown ? '\u{1F648} Hide Cambridge Model' : '\u{1F441}\uFE0F Reveal Cambridge Model';
       sfx.reveal();
     });
 
     document.getElementById('s1Reset').addEventListener('click', () => {
       s1Filled = Array(S1_ITEMS.length).fill(null);
+      s1Status = Array(S1_ITEMS.length).fill(null);
+      s1Missed.clear();
+      s1FilterMissed = false;
       s1SelectedWord = null;
       s1FocusedGap = null;
       s1ModelShown = false;
@@ -2687,6 +3532,7 @@
           addMiles(10, `+10 miles: Hot Take 0${idx + 1} stamped!`);
         }
         document.getElementById('s2Count').textContent = `${Object.keys(s2Votes).length} / 8 stamped`;
+        if (Object.keys(s2Votes).length >= 4) markStageComplete('s2', 'Stage 02 True or False');
         return;
       }
 
@@ -2703,77 +3549,87 @@
     const PLACES = [
       {
         name: 'Times Square, NY',
-        img: 'assets/samples/world-atlas/travel-times-square.jpg',
+        region: 'NORTH AMERICA',
+        img: 'assets/samples/world-atlas/travel-times-square.webp',
         w: 960, h: 640,
         alt: 'Glowing neon billboards, yellow taxis, and crowds in Times Square, New York',
         model: 'Times Square is extremely vibrant at dusk, but it is also very touristy and overcrowded, with huge digital screens and pricey gift shops on every corner.'
       },
       {
         name: 'Eiffel Tower, Paris',
-        img: 'assets/samples/world-atlas/travel-eiffel-tower.jpg',
+        region: 'EUROPE',
+        img: 'assets/samples/world-atlas/travel-eiffel-tower.webp',
         w: 960, h: 720,
         alt: 'Golden lit Eiffel Tower rising into a blue twilight sky in Paris',
         model: 'Some travellers call the Eiffel Tower slightly overrated because of the long queues, yet seeing it lit up at dusk still looks genuinely picturesque.'
       },
       {
         name: 'Rio Carnival, Brazil',
-        img: 'assets/samples/world-atlas/travel-rio-carnival.jpg',
+        region: 'SOUTH AMERICA',
+        img: 'assets/samples/world-atlas/travel-rio-carnival.webp',
         w: 960, h: 639,
         alt: 'Giant illuminated carnival float and cheering stadium crowds at Rio Carnival in Brazil',
         model: 'Rio Carnival is one of the most vibrant festivals on earth. The drum rhythms, neon floats, and costumes keep the whole stadium buzzing all night.'
       },
       {
         name: 'Patagonia, Argentina',
-        img: 'assets/samples/world-atlas/travel-patagonia.jpg',
+        region: 'SOUTH AMERICA',
+        img: 'assets/samples/world-atlas/travel-patagonia.webp',
         w: 960, h: 411,
         alt: 'Perito Moreno Glacier meeting turquoise water beneath rugged Patagonian peaks in Argentina',
         model: 'Patagonia is breathtakingly picturesque and tranquil. Standing in front of an endless wall of glacier ice makes city noise feel a million miles away.'
       },
       {
         name: 'Venice, Italy',
-        img: 'assets/samples/world-atlas/travel-venice.jpg',
+        region: 'EUROPE',
+        img: 'assets/samples/world-atlas/travel-venice.webp',
         w: 960, h: 525,
         alt: 'Historic palaces, gondolas, and boats gliding down the Grand Canal in Venice, Italy',
         model: 'Venice is undeniably picturesque, with its stone bridges and grand canals, though in peak summer the narrow lanes become seriously overcrowded and touristy.'
       },
       {
         name: 'Las Vegas Strip, USA',
-        img: 'assets/samples/world-atlas/travel-las-vegas.jpg',
+        region: 'NORTH AMERICA',
+        img: 'assets/samples/world-atlas/travel-las-vegas.webp',
         w: 960, h: 731,
         alt: 'Iconic Welcome to Fabulous Las Vegas sign framed by palm trees and desert sky',
         model: 'The Las Vegas Strip is loud, vibrant, and famously touristy. Almost every hotel looks like a theme park, which some visitors love while others find overrated.'
       },
       {
         name: 'Colosseum, Rome',
-        img: 'assets/samples/world-atlas/travel-colosseum.jpg',
+        region: 'EUROPE',
+        img: 'assets/samples/world-atlas/travel-colosseum.webp',
         w: 960, h: 673,
         alt: 'Ancient stone arches of the Colosseum in Rome under soft morning light',
         model: 'The Colosseum can feel overcrowded during midday tours, yet walking inside two-thousand-year-old stone arches is far from overrated.'
       },
       {
         name: 'Machu Picchu, Peru',
-        img: 'assets/samples/world-atlas/travel-machu-picchu.jpg',
+        region: 'SOUTH AMERICA',
+        img: 'assets/samples/world-atlas/travel-machu-picchu.webp',
         w: 960, h: 640,
         alt: 'Ancient stone terraces of Machu Picchu perched high among green Andean peaks in Peru',
         model: 'Machu Picchu is one of the most picturesque ruins in the world. If you arrive at sunrise before the tour buses, the mountain mist makes it feel remarkably tranquil.'
       },
       {
         name: 'Pyramids of Giza, Egypt',
-        img: 'assets/samples/world-atlas/travel-pyramids-giza.jpg',
+        region: 'NORTH AFRICA',
+        img: 'assets/samples/world-atlas/travel-pyramids-giza.webp',
         w: 960, h: 540,
         alt: 'The Great Pyramid of Giza rising against a clear blue desert sky in Egypt',
         model: 'The Pyramids of Giza look dramatic and unforgettable in person, although the surrounding streets can feel quite touristy with constant souvenir sellers.'
       }
     ];
 
-    const placeTags = PLACES.map(() => new Set());
+    placeTags = PLACES.map(() => new Set());
     const placeRewarded = new Set();
     const s3Grid = document.getElementById('s3Grid');
 
     s3Grid.innerHTML = PLACES.map((p, idx) => `
       <article class="place-card" data-pcard="${idx}">
         <figure class="place-figure">
-          <img src="${p.img}" alt="${p.alt}" width="${p.w}" height="${p.h}" loading="lazy" />
+          <img src="${p.img}" alt="${p.alt}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" />
+          <span class="place-region">${p.region}</span>
           <div class="place-stamps" id="pStamps${idx}"></div>
           <figcaption class="place-caption">
             <span>${p.name}</span>
@@ -2826,6 +3682,8 @@
         document.querySelector(`[data-pcard="${idx}"]`).classList.toggle('rated', set.size > 0);
         const ratedTotal = placeTags.filter((s) => s.size > 0).length;
         document.getElementById('s3Count').textContent = `${ratedTotal} / 9 rated`;
+        if (ratedTotal === 9) markStageComplete('s3', 'Stage 03 9 Famous Places');
+        updateExpeditionProgress();
         return;
       }
 
@@ -2838,7 +3696,27 @@
       }
     });
 
-    /* ========== STAGE 04: TRAVELLER CASE STUDIES ========== */
+    function syncAllPlaceCardsUI() {
+      PLACES.forEach((p, idx) => {
+        const set = placeTags[idx] || new Set();
+        const stampsEl = document.getElementById(`pStamps${idx}`);
+        if (stampsEl) {
+          stampsEl.innerHTML = [...set].map((k) => `<span class="photo-stamp">${k}</span>`).join('');
+        }
+        const card = document.querySelector(`[data-pcard="${idx}"]`);
+        if (card) {
+          card.classList.toggle('rated', set.size > 0);
+          card.querySelectorAll('.mini-chip').forEach((chip) => {
+            chip.classList.toggle('picked', set.has(chip.dataset.pw));
+          });
+        }
+      });
+      const ratedTotal = placeTags.filter((s) => s.size > 0).length;
+      const s3Count = document.getElementById('s3Count');
+      if (s3Count) s3Count.textContent = `${ratedTotal} / 9 rated`;
+    }
+
+    /* ========== STAGE 04: TRAVELLER CASE STUDIES + RETRY MISSED ========== */
     const CASES = [
       {
         quote: '"I spent the morning in a small caf\u00E9 near the town square. There was no traffic or loud music, and the atmosphere was calm. After a while, I felt my stress slowly disappear."',
@@ -2891,18 +3769,23 @@
     ];
 
     const solvedCases = new Set();
+    const missedCases = new Set();
+    let s4FilterMissed = false;
     const s4Grid = document.getElementById('s4Grid');
     s4Grid.innerHTML = CASES.map((c, idx) => `
       <article class="case-card" data-case="${idx}">
         <div>
-          <div class="hottake-id case-head-id">TRAVELLER REPORT 0${idx + 1}</div>
+          <div class="case-head-row">
+            <span class="hottake-id">TRAVELLER REPORT 0${idx + 1}</span>
+            <span class="verdict-stamp" id="cStamp${idx}"></span>
+          </div>
           <blockquote class="case-quote">${c.quote}</blockquote>
         </div>
         <div>
           <div class="case-opts">
-            ${c.opts.map((o) => {
+            ${c.opts.map((o, oi) => {
               const lbl = WORDS.find((w) => w.key === o).label;
-              return `<button type="button" class="case-opt" data-cidx="${idx}" data-choice="${o}">${lbl}</button>`;
+              return `<button type="button" class="case-opt" data-cidx="${idx}" data-choice="${o}"><span>${lbl}</span><span class="keycap">${oi + 1}</span></button>`;
             }).join('')}
           </div>
           <div class="case-feedback" id="cFb${idx}" aria-live="polite"></div>
@@ -2914,6 +3797,56 @@
       </article>
     `).join('');
 
+    function syncS4FilterUI() {
+      const retryBtn = document.getElementById('s4RetryBtn');
+      const allBtn = document.getElementById('s4AllBtn');
+      retryBtn.style.display = (missedCases.size > 0 || s4FilterMissed) ? 'inline-flex' : 'none';
+      retryBtn.textContent = `\u21BA Retry Missed (${missedCases.size})`;
+      retryBtn.classList.toggle('active', s4FilterMissed);
+      allBtn.classList.toggle('active', !s4FilterMissed);
+      document.querySelectorAll('#s4Grid .case-card').forEach((card) => {
+        const idx = Number(card.dataset.case);
+        card.classList.toggle('is-hidden', s4FilterMissed && !missedCases.has(idx));
+      });
+    }
+
+    document.getElementById('s4AllBtn').addEventListener('click', () => {
+      s4FilterMissed = false;
+      sfx.click();
+      syncS4FilterUI();
+    });
+
+    document.getElementById('s4RetryBtn').addEventListener('click', () => {
+      if (!missedCases.size) {
+        s4FilterMissed = false;
+        syncS4FilterUI();
+        return;
+      }
+      s4FilterMissed = true;
+      missedCases.forEach((idx) => {
+        const card = document.querySelector(`#s4Grid .case-card[data-case="${idx}"]`);
+        if (!card) return;
+        solvedCases.delete(idx);
+        card.classList.remove('solved', 'missed');
+        card.querySelectorAll('.case-opt').forEach((b) => {
+          b.disabled = false;
+          b.classList.remove('right', 'wrong');
+        });
+        document.getElementById(`cFb${idx}`).textContent = '';
+        const st = document.getElementById(`cStamp${idx}`);
+        st.className = 'verdict-stamp';
+        st.textContent = '';
+      });
+      document.getElementById('s4Count').textContent = `${solvedCases.size} / 8 decoded`;
+      sfx.stamp();
+      syncS4FilterUI();
+      const firstMissedCard = document.querySelector('#s4Grid .case-card:not(.is-hidden)');
+      if (firstMissedCard) {
+        firstMissedCard.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'instant', block: 'center' });
+      }
+      toast(`Filtered to ${missedCases.size} missed case${missedCases.size === 1 ? '' : 's'}.`);
+    });
+
     s4Grid.addEventListener('click', (e) => {
       const opt = e.target.closest('.case-opt');
       if (opt && !opt.disabled) {
@@ -2922,11 +3855,16 @@
         const item = CASES[idx];
         const card = opt.closest('.case-card');
         const fb = document.getElementById(`cFb${idx}`);
+        const stamp = document.getElementById(`cStamp${idx}`);
         if (choice === item.answer) {
           opt.classList.add('right');
           card.querySelectorAll('.case-opt').forEach((b) => { b.disabled = true; });
+          card.classList.remove('missed');
           card.classList.add('solved');
+          stamp.className = 'verdict-stamp true';
+          stamp.textContent = '\u2714 DECODED';
           fb.textContent = `\u2714 Spot on! ${item.why}`;
+          if (s4FilterMissed) missedCases.delete(idx);
           sfx.good();
           if (!solvedCases.has(idx)) {
             solvedCases.add(idx);
@@ -2934,11 +3872,22 @@
             addMiles(15, `+15 miles: Case Study 0${idx + 1} decoded!`);
           }
           document.getElementById('s4Count').textContent = `${solvedCases.size} / 8 decoded`;
+          if (solvedCases.size === 8) markStageComplete('s4', 'Stage 04 Case Studies');
+          if (s4FilterMissed && missedCases.size === 0) {
+            s4FilterMissed = false;
+            toast('All missed case studies cleared!');
+          }
+          syncS4FilterUI();
         } else {
           opt.classList.add('wrong');
           opt.disabled = true;
+          card.classList.add('missed');
+          missedCases.add(idx);
+          stamp.className = 'verdict-stamp false';
+          stamp.textContent = '\u2718 RECHECK';
           fb.textContent = '\u2718 Not quite. Check the strongest clue inside the quote and try another.';
           sfx.bad();
+          syncS4FilterUI();
         }
         return;
       }
@@ -2990,6 +3939,7 @@
         addMiles(10, `+10 miles: Gate G${gateNum} boarded!`);
       }
       document.getElementById('s5Count').textContent = `${askedGates.size} / 16 gates flown`;
+      if (askedGates.size >= 3) markStageComplete('s5', 'Stage 05 Gate Roulette');
       renderQ16();
     }
 
@@ -3002,6 +3952,7 @@
         loadGate(pick);
         return;
       }
+      document.getElementById('gateCode').textContent = 'SCANNING GATES...';
       let ticks = 0;
       const roll = setInterval(() => {
         const temp = Math.floor(Math.random() * Q16.length);
@@ -3100,6 +4051,7 @@
       }).join('');
 
       document.getElementById('hwCount').textContent = `${hits} / 8 words in story`;
+      if (hits >= 4) markStageComplete('s6', 'Stage 06 Writing Lab');
       try { localStorage.setItem(STORY_KEY, text); } catch {}
     }
 
@@ -3211,12 +4163,346 @@
     }
 
     document.getElementById('finishBtn').addEventListener('click', () => {
+      passportSealed = true;
       WORDS.forEach((w) => earnStamp(w.key, true));
       renderPassport();
+      const seal = document.getElementById('finalPassportSeal');
+      if (seal) {
+        seal.classList.remove('show');
+        void seal.offsetWidth;
+        seal.textContent = `EXPEDITION CLEARED \u00B7 FLIGHT GE-08`;
+        seal.classList.add('show');
+      }
       addMiles(50, `\u{1F3C6} World Atlas Passport stamped! Expedition complete, ${currentPassenger}!`);
+      announce(`World Atlas Passport stamped for ${currentPassenger}.`);
       sfx.fanfare();
       launchConfetti();
     });
+
+    /* ========== ROUTE JUMP DRAWER + REPLAY + STUDY NOTES ========== */
+    const drawerEl = document.getElementById('routeDrawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const drawerOpenBtn = document.getElementById('drawerOpenBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+
+    function openRouteDrawer() {
+      if (!drawerEl || !drawerEl.hidden) return;
+      if (atlasReady) renderRouteDrawer();
+      drawerEl.hidden = false;
+      if (drawerBackdrop) drawerBackdrop.hidden = false;
+      if (drawerOpenBtn) drawerOpenBtn.setAttribute('aria-expanded', 'true');
+      sfx.click();
+      if (drawerCloseBtn) drawerCloseBtn.focus();
+    }
+
+    function closeRouteDrawer(restoreFocus) {
+      if (!drawerEl || drawerEl.hidden) return;
+      drawerEl.hidden = true;
+      if (drawerBackdrop) drawerBackdrop.hidden = true;
+      if (drawerOpenBtn) {
+        drawerOpenBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) drawerOpenBtn.focus();
+      }
+    }
+
+    function replayStage(id) {
+      completedStages.delete(id);
+      if (id === 's0') {
+        droppedSet.clear();
+        t0.reset();
+        document.querySelectorAll('#warmupChips .word-chip').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        document.getElementById('dropCount').textContent = '0 / 8 words dropped';
+      } else if (id === 's1') {
+        document.getElementById('s1Reset').click();
+      } else if (id === 's2') {
+        Object.keys(s2Votes).forEach((k) => delete s2Votes[k]);
+        document.querySelectorAll('#s2Grid .hottake-card').forEach((card, i) => {
+          card.classList.remove('voted-true', 'voted-false');
+          card.querySelectorAll('.tf-btn').forEach((b) => b.classList.remove('picked'));
+          const st = document.getElementById(`s2Stamp${i}`);
+          if (st) { st.className = 'verdict-stamp'; st.textContent = ''; }
+        });
+        document.getElementById('s2Count').textContent = '0 / 8 stamped';
+      } else if (id === 's3') {
+        placeTags = PLACES.map(() => new Set());
+        placeRewarded.clear();
+        syncAllPlaceCardsUI();
+      } else if (id === 's4') {
+        solvedCases.clear();
+        missedCases.clear();
+        s4FilterMissed = false;
+        document.querySelectorAll('#s4Grid .case-card').forEach((card, i) => {
+          card.classList.remove('solved', 'missed', 'is-hidden');
+          card.querySelectorAll('.case-opt').forEach((b) => { b.disabled = false; b.classList.remove('right', 'wrong'); });
+          const fb = document.getElementById(`cFb${i}`);
+          if (fb) fb.textContent = '';
+          const st = document.getElementById(`cStamp${i}`);
+          if (st) { st.className = 'verdict-stamp'; st.textContent = ''; }
+        });
+        document.getElementById('s4Count').textContent = '0 / 8 decoded';
+        syncS4FilterUI();
+      } else if (id === 's5') {
+        askedGates.clear();
+        t5.reset();
+        document.getElementById('gateCode').textContent = 'GATE READY // 16 QUESTIONS';
+        document.getElementById('gateWordTag').textContent = 'TARGET: ANY ADJECTIVE';
+        document.getElementById('gateQuestion').textContent = 'Press SPIN GATE to reveal your next travel question.';
+        document.getElementById('s5Count').textContent = '0 / 16 gates flown';
+        renderQ16();
+      } else if (id === 's6') {
+        document.getElementById('clearStoryBtn').click();
+      }
+      updateExpeditionProgress();
+    }
+
+    function buildStudyNotes() {
+      const vocabCues = [
+        '- Picturesque (positive): visually charming, like a postcard or fairy tale.',
+        '- Vibrant (positive): full of energy, colour, music, and life.',
+        '- Tranquil (positive): peaceful, calm, and free from noise or rush.',
+        '- Cosmopolitan (positive): culturally diverse, blending many languages and global traditions.',
+        '- Touristy (negative): designed mainly for visitors, with inflated prices and souvenir shops.',
+        '- Overcrowded (negative): packed with far too many people to move or relax comfortably.',
+        '- Overrated (negative): praised heavily in guidebooks, yet disappointing in person.',
+        '- Run down (negative): neglected, worn out, or in poor physical condition.'
+      ];
+      const ratedLines = PLACES.map((p, i) => {
+        const tags = placeTags[i] ? [...placeTags[i]] : [];
+        return tags.length ? `- ${p.name}: ${tags.join(', ')}` : null;
+      }).filter(Boolean);
+      const lines = [
+        'WORLD ATLAS EXPEDITION (FLIGHT GE-08): TRAVEL ADJECTIVES STUDY NOTES',
+        `Passenger: ${currentPassenger} | Rank: ${getRank(miles)}`,
+        `Miles: ${miles}/${MILES_MAX} (Personal Best: ${bestMiles} MI) | Passport Stamps: ${stampedWords.size}/8 | Stages: ${completedStages.size}/7`,
+        '',
+        '8 CORE TRAVEL ADJECTIVES:',
+        ...vocabCues
+      ];
+      if (ratedLines.length) {
+        lines.push('', 'DESTINATIONS YOU RATED:', ...ratedLines);
+      }
+      if (s1Missed.size > 0) {
+        lines.push('', 'STAGE 01 SENTENCE LOG ITEMS TO REVIEW:');
+        [...s1Missed].forEach((i) => {
+          lines.push(`- 0${i + 1}: ${S1_ITEMS[i].before} [${S1_ITEMS[i].answer}] ${S1_ITEMS[i].after}`);
+        });
+      }
+      if (missedCases.size > 0) {
+        lines.push('', 'STAGE 04 CASE STUDIES TO REVIEW:');
+        [...missedCases].forEach((i) => {
+          lines.push(`- Report 0${i + 1} -> ${CASES[i].answer} (${CASES[i].why})`);
+        });
+      }
+      lines.push('', 'Source: https://garethenglish.com/world-atlas-travel.html');
+      return lines.join('\n').replace(new RegExp(String.fromCharCode(8212), 'g'), ':');
+    }
+
+    function buildShareResultText() {
+      const today = getLocalDateKey();
+      const stampPips = WORDS.map((w) => (stampedWords.has(w.key) ? '🟩' : '⬜')).join('');
+      const stageIds = ['s0', 's1', 's2', 's3', 's4', 's5', 's6'];
+      const stagePips = stageIds.map((id) => (completedStages.has(id) ? '🟩' : '⬜')).join('');
+      const lines = [
+        `World Atlas Expedition (Flight GE-08) | Travel Adjectives (${today})`,
+        stampPips,
+        stagePips,
+        `Miles: ${miles}/${MILES_MAX} (Best: ${bestMiles} MI) | Stamps: ${stampedWords.size}/8 | Stages: ${completedStages.size}/7`,
+        'https://garethenglish.com/world-atlas-travel.html'
+      ];
+      return lines.join('\n').replace(/\u2014/g, ' - ');
+    }
+
+    function copyTextWithToast(text, btn, toastMsg) {
+      const successMsg = toastMsg || 'Study notes copied to clipboard!';
+      const finish = (ok) => {
+        if (ok) {
+          sfx.good();
+          toast(successMsg);
+          announce(successMsg);
+          if (btn) {
+            const orig = btn.dataset.origLabel || btn.textContent;
+            btn.dataset.origLabel = orig;
+            btn.textContent = '\u2714 Copied!';
+            setTimeout(() => { btn.textContent = orig; }, 1800);
+          }
+        } else {
+          toast('Could not copy automatically.');
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => finish(true)).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;';
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch {}
+          ta.remove();
+          finish(ok);
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch {}
+        ta.remove();
+        finish(ok);
+      }
+    }
+
+    function copyAtlasNotes(btn) {
+      copyTextWithToast(buildStudyNotes(), btn, 'Study notes copied to clipboard!');
+    }
+
+    function shareAtlasResult(btn) {
+      const text = buildShareResultText();
+      copyTextWithToast(text, btn, 'Result copied!');
+      return text;
+    }
+
+    if (drawerOpenBtn) drawerOpenBtn.addEventListener('click', () => (drawerEl.hidden ? openRouteDrawer() : closeRouteDrawer(true)));
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => closeRouteDrawer(true));
+    if (drawerBackdrop) drawerBackdrop.addEventListener('click', () => closeRouteDrawer(true));
+
+    document.getElementById('drawerList').addEventListener('click', (e) => {
+      const jumpBtn = e.target.closest('[data-drawer-jump]');
+      if (jumpBtn) {
+        const id = jumpBtn.dataset.drawerJump;
+        closeRouteDrawer(false);
+        sfx.click();
+        const sec = document.getElementById(id);
+        if (sec) {
+          sec.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          const target = sec.querySelector('button, input, textarea, h2');
+          if (target) {
+            if (target.tagName === 'H2' && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+            target.focus({ preventScroll: true });
+          }
+        }
+        return;
+      }
+      const repBtn = e.target.closest('[data-drawer-replay]');
+      if (repBtn) {
+        const rid = repBtn.dataset.drawerReplay;
+        replayStage(rid);
+        closeRouteDrawer(false);
+        sfx.stamp();
+        toast('Stage reset for replay!');
+        const sec = document.getElementById(rid);
+        if (sec) sec.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        return;
+      }
+      const placeBtn = e.target.closest('[data-drawer-place]');
+      if (placeBtn) {
+        const idx = Number(placeBtn.dataset.drawerPlace);
+        closeRouteDrawer(false);
+        sfx.board();
+        const card = document.querySelector(`[data-pcard="${idx}"]`);
+        if (card) {
+          card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+          const chip = card.querySelector('.mini-chip');
+          if (chip) chip.focus({ preventScroll: true });
+        }
+      }
+    });
+
+    document.getElementById('shareResultBtn').addEventListener('click', function () { shareAtlasResult(this); });
+    document.getElementById('drawerShareResultBtn').addEventListener('click', function () { shareAtlasResult(this); });
+    document.getElementById('copyNotesBtn').addEventListener('click', function () { copyAtlasNotes(this); });
+    document.getElementById('drawerCopyNotesBtn').addEventListener('click', function () { copyAtlasNotes(this); });
+    document.getElementById('drawerResetProgressBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(BEST_KEY); } catch {}
+      miles = 0;
+      bestMiles = 0;
+      bestStamps = 0;
+      bestStages = 0;
+      passportSealed = false;
+      stampedWords.clear();
+      STAGE_META.forEach((st) => { if (st.id !== 'passport') replayStage(st.id); });
+      const seal = document.getElementById('finalPassportSeal');
+      if (seal) { seal.classList.remove('show'); seal.textContent = ''; }
+      renderPassport();
+      updateExpeditionProgress();
+      sfx.flap();
+      toast('Saved atlas progress and personal best reset.');
+    });
+
+    /* ========== GLOBAL KEYBOARD SHORTCUTS (M Routes, Esc, 1-4, Enter, S Mute) ========== */
+    function isTypingEl(el) {
+      return Boolean(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable));
+    }
+
+    function sectionInView(id) {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return r.top < window.innerHeight && r.bottom > 0;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawerEl && !drawerEl.hidden) {
+        e.preventDefault();
+        closeRouteDrawer(true);
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isTypingEl(document.activeElement)) return;
+
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        if (drawerEl && drawerEl.hidden) openRouteDrawer();
+        else closeRouteDrawer(true);
+        return;
+      }
+
+      if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        toggleSound();
+        return;
+      }
+
+      if (drawerEl && !drawerEl.hidden) return;
+
+      if (e.key >= '1' && e.key <= '4' && sectionInView('s4')) {
+        const focusedCard = document.activeElement && document.activeElement.closest('#s4Grid .case-card');
+        const targetCard = (focusedCard && !focusedCard.classList.contains('solved') && !focusedCard.classList.contains('is-hidden'))
+          ? focusedCard
+          : document.querySelector('#s4Grid .case-card:not(.solved):not(.is-hidden)');
+        if (targetCard) {
+          const btns = targetCard.querySelectorAll('.case-opt');
+          const btn = btns[Number(e.key) - 1];
+          if (btn && !btn.disabled) {
+            e.preventDefault();
+            btn.click();
+          }
+        }
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        if (document.activeElement && (document.activeElement.tagName === 'BUTTON' || document.activeElement.tagName === 'A' || document.activeElement.tagName === 'SUMMARY')) return;
+        if (sectionInView('s1') && s1Filled.some(Boolean)) {
+          e.preventDefault();
+          runS1Check();
+          return;
+        }
+        if (sectionInView('s5')) {
+          e.preventDefault();
+          document.getElementById('spinBtn').click();
+        }
+      }
+    });
+
+    loadAtlasBest();
+    atlasReady = true;
+    renderPassport();
+    updateExpeditionProgress();
   </script>
   <script src="analytics.min.js?v=14" defer></script>
 </body>

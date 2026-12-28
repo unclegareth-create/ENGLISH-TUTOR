@@ -94,7 +94,7 @@
       --bg-ink: #0f172a;
       --text-primary: #1e293b;
       --text-secondary: #475569;
-      --text-muted: #64748b;
+      --text-muted: #475569;
       --border-light: #e2dcd3;
       --border-strong: #cbd5e1;
       --accent-red: #b91c1c;
@@ -127,12 +127,63 @@
       padding: 0;
     }
 
+    html {
+      overflow-x: clip;
+    }
+
     body {
       background-color: var(--bg-paper);
       color: var(--text-primary);
       font-family: var(--font-sans);
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 9999;
+      background: var(--bg-ink);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      top: 12px;
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-sky);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto !important;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
 
     /* Top Editorial Navigation Bar */
@@ -144,6 +195,11 @@
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-light);
       padding: 0.85rem 1.5rem;
+    }
+    @media (max-width: 768px) {
+      .site-nav {
+        position: static;
+      }
     }
     .nav-inner {
       max-width: 1180px;
@@ -198,15 +254,33 @@
       font-size: 0.84rem;
       font-weight: 600;
       color: var(--text-secondary);
-      padding: 0.45rem 0.85rem;
+      padding: 0.5rem 0.9rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
       border-radius: 999px;
-      transition: all 0.18s ease;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
       border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      cursor: pointer;
     }
     .nav-pill:hover {
       color: var(--bg-ink);
       background: var(--bg-subtle);
       border-color: var(--border-light);
+    }
+    .nav-pill-sfx {
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--bg-ink);
+    }
+    .nav-pill-sfx[aria-pressed="false"] {
+      color: var(--text-muted);
+      background: var(--bg-subtle);
     }
     .nav-pill-primary {
       background: var(--bg-ink);
@@ -354,19 +428,198 @@
       background: var(--accent-sky-bg);
       border: 1px solid var(--accent-sky-border);
       border-radius: var(--radius-sm);
-      padding: 0.85rem 1rem;
+      padding: 0.9rem 1rem;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 0.55rem;
       font-size: 0.85rem;
       font-weight: 600;
       color: var(--accent-sky);
+    }
+    .progress-summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(3, 105, 161, 0.15);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-sky), var(--accent-emerald));
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hero-radar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .hero-radar-chip {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 0.22rem 0.5rem;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .hero-radar-chip.partial {
+      background: var(--accent-amber-bg);
+      border-color: var(--accent-amber-border);
+      color: var(--accent-amber);
+    }
+    .hero-radar-chip.complete {
+      background: var(--accent-emerald-bg);
+      border-color: var(--accent-emerald-border);
+      color: var(--accent-emerald);
+    }
+
+    /* Prominent C1 Formula Quick-Reference Strip */
+    .formula-atlas-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1.35rem;
+    }
+    @media (max-width: 1020px) {
+      .formula-atlas-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 560px) {
+      .formula-atlas-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .formula-atlas-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-top: 3px solid var(--accent-sky);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+      text-align: left;
+      cursor: pointer;
+      min-height: 44px;
+      font-family: inherit;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+    .formula-atlas-card:hover {
+      border-color: var(--accent-sky);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+    .formula-atlas-card.active {
+      background: var(--accent-sky-bg);
+      border-color: var(--accent-sky);
+    }
+    .formula-atlas-tag {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-sky);
+      margin-bottom: 0.2rem;
+    }
+    .formula-atlas-code {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--bg-ink);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    /* Workout Lab Toolbar (Progress + Retry Missed/Incomplete Filter) */
+    .lab-toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .lab-toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .lab-filter-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .btn-filter {
+      min-height: 44px;
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-paper);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-filter:hover {
+      border-color: var(--bg-ink);
+      color: var(--bg-ink);
+    }
+    .btn-filter.active {
+      background: var(--bg-ink);
+      color: #ffffff;
+      border-color: var(--bg-ink);
+    }
+    .btn-filter.filter-retry.active {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #ffffff;
+    }
+    .shortcut-hint {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .kbd-chip {
+      display: inline-block;
+      padding: 0.12rem 0.42rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-paper);
+      color: var(--bg-ink);
+      font-weight: 700;
+      font-size: 0.7rem;
     }
 
     /* Section Headers */
     .module-section {
       margin-bottom: 4rem;
-      scroll-margin-top: 5.5rem;
+      scroll-margin-top: 8.5rem;
     }
     .module-header {
       margin-bottom: 1.75rem;
@@ -411,13 +664,14 @@
       background: var(--bg-card);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
-      padding: 0.5rem 0.95rem;
+      padding: 0.55rem 1rem;
+      min-height: 44px;
       border-radius: var(--radius-sm);
       font-family: var(--font-sans);
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
@@ -524,7 +778,8 @@
       border-left: 4px solid var(--accent-emerald);
       border-radius: var(--radius-sm);
       padding: 1.1rem;
-      animation: fadeIn 0.22s ease;
+      margin-top: 0.85rem;
+      animation: modelReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .c1-upgrade-panel.open {
       display: block;
@@ -554,6 +809,10 @@
       from { opacity: 0; transform: translateY(-4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    @keyframes modelReveal {
+      from { opacity: 0; transform: translateY(-6px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     /* MODULE 2: 5 CORE C1 SYNTACTIC BLUEPRINTS */
     .blueprint-tabs {
@@ -570,7 +829,8 @@
       flex: 1 1 170px;
       background: transparent;
       border: 1px solid transparent;
-      padding: 0.7rem 0.9rem;
+      padding: 0.72rem 0.9rem;
+      min-height: 54px;
       border-radius: var(--radius-sm);
       font-family: var(--font-sans);
       font-size: 0.84rem;
@@ -578,10 +838,32 @@
       color: var(--text-secondary);
       cursor: pointer;
       text-align: left;
-      transition: all 0.16s ease;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
       display: flex;
       flex-direction: column;
       gap: 0.2rem;
+    }
+    .blueprint-tab-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 0.35rem;
+    }
+    .tab-progress-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.12rem 0.42rem;
+      border-radius: 999px;
+      background: var(--bg-paper);
+      color: var(--text-muted);
+      border: 1px solid var(--border-light);
+    }
+    .tab-progress-pill.done {
+      background: var(--accent-emerald-bg);
+      color: var(--accent-emerald);
+      border-color: var(--accent-emerald-border);
     }
     .blueprint-tab:hover {
       background: rgba(255, 255, 255, 0.65);
@@ -651,6 +933,7 @@
       font-size: 0.9rem;
       line-height: 1.65;
       border-left: 4px solid #38bdf8;
+      overflow-wrap: anywhere;
     }
     .formula-label {
       font-size: 0.7rem;
@@ -685,6 +968,75 @@
       border-radius: var(--radius-md);
       padding: 1.5rem;
       box-shadow: var(--shadow-sm);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .drill-card.is-solved {
+      border-left: 4px solid var(--accent-emerald);
+    }
+    .drill-card.is-missed {
+      border-left: 4px solid var(--accent-amber);
+    }
+    .drill-card.hidden-by-filter {
+      display: none;
+    }
+    .drill-radar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      border: 1px solid var(--border-light);
+    }
+    .radar-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+    .radar-chip {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .radar-chip.ok {
+      background: var(--accent-emerald-bg);
+      border-color: var(--accent-emerald-border);
+      color: var(--accent-emerald);
+    }
+    .radar-chip.warn {
+      background: var(--accent-red-bg);
+      border-color: var(--accent-red-border);
+      color: var(--accent-red);
+    }
+    .radar-chip.info {
+      background: var(--accent-sky-bg);
+      border-color: var(--accent-sky-border);
+      color: var(--accent-sky);
+    }
+    .filter-empty-card {
+      display: none;
+      background: var(--accent-emerald-bg);
+      border: 1px solid var(--accent-emerald-border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      text-align: center;
+      color: #065f46;
+      margin-bottom: 1rem;
+    }
+    .filter-empty-card.visible {
+      display: block;
     }
     .drill-top-row {
       display: flex;
@@ -768,12 +1120,16 @@
       background: var(--bg-ink);
       color: #fff;
       border: 1px solid var(--bg-ink);
-      padding: 0.52rem 1.05rem;
+      padding: 0.55rem 1.1rem;
+      min-height: 44px;
       border-radius: var(--radius-sm);
       font-family: var(--font-sans);
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
       transition: background 0.15s ease;
     }
     .btn-check:hover {
@@ -783,13 +1139,17 @@
       background: var(--accent-sky-bg);
       color: var(--accent-sky);
       border: 1px solid var(--accent-sky-border);
-      padding: 0.52rem 1.05rem;
+      padding: 0.55rem 1.1rem;
+      min-height: 44px;
       border-radius: var(--radius-sm);
       font-family: var(--font-sans);
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
     .btn-reveal:hover {
       background: #e0f2fe;
@@ -827,7 +1187,7 @@
     }
     .cambridge-model-box.open {
       display: block;
-      animation: fadeIn 0.2s ease;
+      animation: modelReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .model-sentence {
       font-family: var(--font-serif);
@@ -860,18 +1220,48 @@
     .btn-preset {
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
-      padding: 0.48rem 0.9rem;
+      padding: 0.52rem 0.95rem;
+      min-height: 44px;
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-secondary);
       cursor: pointer;
-      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
     .btn-preset:hover, .btn-preset.active {
       background: var(--bg-ink);
       color: #fff;
       border-color: var(--bg-ink);
+    }
+    .scanner-radar-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      border: 1px solid var(--border-light);
+      margin-bottom: 0.9rem;
+    }
+    .scanner-radar-chip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .scanner-radar-chip.hit {
+      background: var(--accent-emerald-bg);
+      border-color: var(--accent-emerald-border);
+      color: var(--accent-emerald);
     }
     .scanner-workbench {
       display: grid;
@@ -1161,7 +1551,8 @@
       align-items: center;
       justify-content: center;
       text-decoration: none;
-      padding: 0.56rem 1.05rem;
+      padding: 0.6rem 1.1rem;
+      min-height: 44px;
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 700;
@@ -1206,7 +1597,8 @@
       color: var(--bg-ink);
       border: 1px solid var(--border-strong);
       border-radius: 999px;
-      padding: 0.42rem 0.9rem;
+      padding: 0.52rem 0.95rem;
+      min-height: 44px;
       font-family: inherit;
       font-size: 0.78rem;
       font-weight: 700;
@@ -1265,7 +1657,8 @@
       color: #ffffff;
       border: none;
       border-radius: 999px;
-      padding: 0.68rem 1.35rem;
+      padding: 0.7rem 1.4rem;
+      min-height: 44px;
       font-family: inherit;
       font-size: 0.88rem;
       font-weight: 700;
@@ -1314,6 +1707,201 @@
       }
     }
 
+    @media (max-width: 640px) {
+      .site-nav {
+        padding: 0.75rem 1rem;
+      }
+      .container {
+        padding: 1.5rem 1rem 3.5rem;
+      }
+      .hero-main,
+      .hero-visual-card,
+      .detox-card,
+      .blueprint-header-card,
+      .drill-card,
+      .scanner-pane {
+        padding: 1.15rem;
+      }
+      .pane-header {
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      .footer-links a {
+        margin-left: 0;
+      }
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (min-width: 1024px) {
+      .nav-inner,
+      .nav-links {
+        flex-wrap: nowrap;
+      }
+      .nav-pill {
+        white-space: nowrap;
+        padding: 0.45rem 0.78rem;
+        font-size: 0.81rem;
+      }
+    }
+
+    .pb-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      background: var(--accent-emerald-bg);
+      color: var(--accent-emerald);
+      border: 1px solid var(--accent-emerald-border);
+    }
+
+    .scanner-radar-chip.cliche-clean {
+      background: var(--accent-emerald-bg);
+      border-color: var(--accent-emerald-border);
+      color: var(--accent-emerald);
+    }
+
+    .scanner-radar-chip.cliche-warn {
+      background: var(--accent-red-bg);
+      border-color: var(--accent-red-border);
+      color: var(--accent-red);
+      font-weight: 700;
+    }
+
+    /* Live Sentence-Length Rhythm Strip */
+    .sw-rhythm-strip {
+      margin: 0 0 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .sw-rhythm-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.75rem;
+      margin-bottom: 0.45rem;
+    }
+    .sw-rhythm-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--bg-ink);
+    }
+    .sw-rhythm-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+    }
+    .sw-rhythm-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .sw-rhythm-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .sw-rhythm-dot.is-short, .sw-rhythm-bar.is-short { background: #0284c7; }
+    .sw-rhythm-dot.is-medium, .sw-rhythm-bar.is-medium { background: #059669; }
+    .sw-rhythm-dot.is-complex, .sw-rhythm-bar.is-complex { background: #0f172a; }
+    .sw-rhythm-bars {
+      display: flex;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 15px;
+      margin-bottom: 0.4rem;
+    }
+    .sw-rhythm-bar {
+      height: 11px;
+      border-radius: 999px;
+      min-width: 14px;
+      max-width: 100%;
+      transition: width 0.18s ease, background-color 0.18s ease;
+    }
+    .sw-rhythm-bar-empty {
+      height: 8px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+    }
+    .sw-rhythm-note {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.42;
+    }
+    .btn-specimen {
+      background: var(--accent-amber-bg);
+      color: var(--accent-amber);
+      border-color: var(--accent-amber-border);
+      font-weight: 700;
+    }
+    .btn-specimen:hover {
+      background: #fef3c7;
+      border-color: var(--accent-amber);
+    }
+    .btn-specimen.is-active {
+      background: var(--bg-ink);
+      color: #ffffff;
+      border-color: var(--bg-ink);
+    }
+
+    .gm-toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 999;
+      background: var(--bg-ink);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.7rem 1.1rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    @media (max-width: 640px), (pointer: coarse) {
+      .btn-preset,
+      .btn-reveal,
+      .btn-check,
+      .redpen-copy-btn,
+      .redpen-input,
+      .scanner-task-select,
+      .nav-pill,
+      .btn-secondary,
+      .btn-filter {
+        min-height: 44px;
+      }
+    }
+
     /* Footer */
     .site-footer {
       border-top: 1px solid var(--border-light);
@@ -1342,11 +1930,11 @@
       color: var(--bg-ink);
     }
   </style>
-  <style>.skip-link{position:fixed;top:-100px;left:16px;z-index:9999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:6px;font-weight:700;text-decoration:none;}.skip-link:focus{top:12px;}</style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%23161614'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Georgia,serif'%20font-size='20'%20font-weight='500'%20text-anchor='middle'%20fill='%23faf8f4'%3EG%3C/text%3E%3C/svg%3E" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <div id="workbench-live-status" class="sr-only" role="status" aria-live="polite"></div>
 
   <!-- Top Navigation -->
   <header class="site-nav">
@@ -1362,6 +1950,7 @@
         <a href="#module-detox" class="nav-pill">1. Red Pen Detoxifier</a>
         <a href="#module-blueprints" class="nav-pill">2. The 5 C1 Blueprints (15 Drills)</a>
         <a href="#module-scanner" class="nav-pill">3. Live Paragraph Scanner</a>
+        <button type="button" id="btn-sfx-toggle" class="nav-pill nav-pill-sfx" aria-pressed="true" title="Toggle subtle audio micro-clicks (Shortcut: M)">🔊 SFX On (M)</button>
         <a href="index.html" class="nav-pill nav-pill-primary">&larr; Main Site</a>
       </nav>
     </div>
@@ -1423,8 +2012,23 @@
         </div>
 
         <div class="progress-summary-bar">
-          <span>Workout Lab Progress:</span>
-          <span id="global-drill-counter">0 / 15 Drills Solved</span>
+          <div class="progress-summary-top">
+            <span>Workout Lab Progress:</span>
+            <span id="global-drill-counter">0 / 15 Drills Solved</span>
+          </div>
+          <div class="progress-summary-top" style="font-size:0.75rem;">
+            <span class="pb-pill" id="syntax-pb-hero">Personal Best: 0 / 15 Drills · 0 / 5 Scanner</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Workout Lab Drill Progress" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="hero-progress-bar">
+            <div class="progress-fill" id="hero-progress-fill"></div>
+          </div>
+          <div class="hero-radar-strip" id="hero-radar-strip" aria-label="C1 structure mastery summary">
+            <span class="hero-radar-chip" data-radar-bp="bp-1">01 It · 0/3</span>
+            <span class="hero-radar-chip" data-radar-bp="bp-2">02 Passive · 0/3</span>
+            <span class="hero-radar-chip" data-radar-bp="bp-3">03 Cleft · 0/3</span>
+            <span class="hero-radar-chip" data-radar-bp="bp-4">04 Inversion · 0/3</span>
+            <span class="hero-radar-chip" data-radar-bp="bp-5">05 Participle · 0/3</span>
+          </div>
         </div>
       </aside>
     </section>
@@ -1465,7 +2069,7 @@
             </p>
           </div>
           <div>
-            <button type="button" class="btn-reveal detox-reveal-btn" data-target="detox-model-1">👁️ Reveal Cambridge Model</button>
+            <button type="button" class="btn-reveal detox-reveal-btn" data-target="detox-model-1" aria-expanded="false" aria-controls="detox-model-1">👁️ Reveal Cambridge Model</button>
             <div id="detox-model-1" class="c1-upgrade-panel">
               <span class="box-mini-label label-emerald">Clean Band 7.5+ / C1 Upgrade (Wh-Cleft + Preparatory 'It')</span>
               <p class="c1-upgrade-sentence">
@@ -1496,7 +2100,7 @@
             </p>
           </div>
           <div>
-            <button type="button" class="btn-reveal detox-reveal-btn" data-target="detox-model-2">👁️ Reveal Cambridge Model</button>
+            <button type="button" class="btn-reveal detox-reveal-btn" data-target="detox-model-2" aria-expanded="false" aria-controls="detox-model-2">👁️ Reveal Cambridge Model</button>
             <div id="detox-model-2" class="c1-upgrade-panel">
               <span class="box-mini-label label-emerald">Clean Band 7.5+ / C1 Upgrade (Negative Inversion)</span>
               <p class="c1-upgrade-sentence">
@@ -1527,7 +2131,7 @@
             </p>
           </div>
           <div>
-            <button type="button" class="btn-reveal detox-reveal-btn" data-target="detox-model-3">👁️ Reveal Cambridge Model</button>
+            <button type="button" class="btn-reveal detox-reveal-btn" data-target="detox-model-3" aria-expanded="false" aria-controls="detox-model-3">👁️ Reveal Cambridge Model</button>
             <div id="detox-model-3" class="c1-upgrade-panel">
               <span class="box-mini-label label-emerald">Clean Band 7.5+ / C1 Upgrade (Passive Reporting + Participle Clause)</span>
               <p class="c1-upgrade-sentence">
@@ -1558,7 +2162,7 @@
             </p>
           </div>
           <div>
-            <button type="button" class="btn-reveal detox-reveal-btn" data-target="detox-model-4">👁️ Reveal Cambridge Model</button>
+            <button type="button" class="btn-reveal detox-reveal-btn" data-target="detox-model-4" aria-expanded="false" aria-controls="detox-model-4">👁️ Reveal Cambridge Model</button>
             <div id="detox-model-4" class="c1-upgrade-panel">
               <span class="box-mini-label label-emerald">Clean Band 7.5+ / C1 Upgrade (Emphatic It-Cleft)</span>
               <p class="c1-upgrade-sentence">
@@ -1590,28 +2194,82 @@
         </div>
       </div>
 
+      <!-- Prominent 5-Formula C1 Structural Reference Strip -->
+      <div class="formula-atlas-grid" aria-label="C1 structural formation formulas at a glance">
+        <button type="button" class="formula-atlas-card active" data-jump-bp="bp-1">
+          <span class="formula-atlas-tag">01 · Introductory 'It'</span>
+          <span class="formula-atlas-code">It + BE + Adj / V3 + that + Clause</span>
+        </button>
+        <button type="button" class="formula-atlas-card" data-jump-bp="bp-2">
+          <span class="formula-atlas-tag">02 · Passive Reporting</span>
+          <span class="formula-atlas-code">Subject + BE + V3 + to + Infinitive</span>
+        </button>
+        <button type="button" class="formula-atlas-card" data-jump-bp="bp-3">
+          <span class="formula-atlas-tag">03 · Wh- &amp; It- Clefts</span>
+          <span class="formula-atlas-code">What + Clause + BE + Focus</span>
+        </button>
+        <button type="button" class="formula-atlas-card" data-jump-bp="bp-4">
+          <span class="formula-atlas-tag">04 · Negative Inversion</span>
+          <span class="formula-atlas-code">Not only / Rarely + Aux + Subj + V1</span>
+        </button>
+        <button type="button" class="formula-atlas-card" data-jump-bp="bp-5">
+          <span class="formula-atlas-tag">05 · Participle Clause</span>
+          <span class="formula-atlas-code">Main Clause, thereby + V-ing</span>
+        </button>
+      </div>
+
+      <!-- Lab Progress Bar & Retry Missed/Incomplete Filter Toolbar -->
+      <div class="lab-toolbar" aria-label="Drill progress and filters">
+        <div class="lab-toolbar-row">
+          <div class="lab-filter-group" role="group" aria-label="Filter syntax drills">
+            <button type="button" class="btn-filter active" id="filter-all-drills" data-drill-filter="all" aria-pressed="true">All 15 Drills</button>
+            <button type="button" class="btn-filter filter-retry" id="filter-retry-drills" data-drill-filter="retry" aria-pressed="false">Retry Missed / Incomplete (15)</button>
+            <button type="button" class="btn-secondary" id="btn-copy-syntax-notes">Copy Study Notes</button>
+            <button type="button" class="btn-secondary" id="btn-share-syntax-top">&#128228; Share Practice</button>
+          </div>
+          <div class="shortcut-hint">
+            <span class="pb-pill" id="syntax-pb-toolbar">Personal Best: 0 / 15</span>
+            <span><span class="kbd-chip">Enter</span> Check focused drill</span>
+            <span><span class="kbd-chip">M</span> Mute / unmute audio</span>
+          </div>
+        </div>
+        <div class="progress-summary-top" style="font-size:0.82rem;color:var(--text-secondary);font-weight:600;">
+          <span id="lab-progress-text">0 of 15 C1 upgrades verified (0%)</span>
+          <span id="lab-missed-text" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">0 needing revision</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="C1 Syntax Drills Solved" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="lab-progress-bar">
+          <div class="progress-fill" id="lab-progress-fill"></div>
+        </div>
+      </div>
+
       <!-- Blueprint Selector Tabs -->
       <div class="blueprint-tabs" role="tablist" aria-label="C1 Syntactic Blueprints">
         <button type="button" class="blueprint-tab active" role="tab" aria-selected="true" data-bp="bp-1">
-          <span class="tab-num">Blueprint 01</span>
+          <span class="blueprint-tab-top"><span class="tab-num">Blueprint 01</span><span class="tab-progress-pill" data-tab-progress="bp-1">0/3</span></span>
           <span>Introductory 'It'</span>
         </button>
         <button type="button" class="blueprint-tab" role="tab" aria-selected="false" data-bp="bp-2">
-          <span class="tab-num">Blueprint 02</span>
+          <span class="blueprint-tab-top"><span class="tab-num">Blueprint 02</span><span class="tab-progress-pill" data-tab-progress="bp-2">0/3</span></span>
           <span>Passive Reporting Verbs</span>
         </button>
         <button type="button" class="blueprint-tab" role="tab" aria-selected="false" data-bp="bp-3">
-          <span class="tab-num">Blueprint 03</span>
+          <span class="blueprint-tab-top"><span class="tab-num">Blueprint 03</span><span class="tab-progress-pill" data-tab-progress="bp-3">0/3</span></span>
           <span>Wh- &amp; It- Clefts</span>
         </button>
         <button type="button" class="blueprint-tab" role="tab" aria-selected="false" data-bp="bp-4">
-          <span class="tab-num">Blueprint 04</span>
+          <span class="blueprint-tab-top"><span class="tab-num">Blueprint 04</span><span class="tab-progress-pill" data-tab-progress="bp-4">0/3</span></span>
           <span>Negative Inversions</span>
         </button>
         <button type="button" class="blueprint-tab" role="tab" aria-selected="false" data-bp="bp-5">
-          <span class="tab-num">Blueprint 05</span>
+          <span class="blueprint-tab-top"><span class="tab-num">Blueprint 05</span><span class="tab-progress-pill" data-tab-progress="bp-5">0/3</span></span>
           <span>Resultative Participles</span>
         </button>
+      </div>
+
+      <div id="filter-empty-card" class="filter-empty-card" role="status" aria-live="polite">
+        <strong style="display:block;font-size:1.05rem;margin-bottom:0.35rem;">All 15 C1 Syntax Drills Verified!</strong>
+        <p style="font-size:0.9rem;margin-bottom:0.85rem;">Zero missed or incomplete drills left. Switch back to All 15 Drills to review models or test your own paragraph in Module 03 below.</p>
+        <button type="button" class="btn-secondary" id="btn-back-all-drills">Show All 15 Drills</button>
       </div>
 
       <!-- Dynamic Blueprint Panels Container (Populated & Interactive via JS + Pre-rendered Fallback) -->
@@ -1635,6 +2293,7 @@
       <div class="scanner-presets">
         <span class="preset-label">Draft Source:</span>
         <button type="button" class="btn-preset active" data-sample="clear">Write / Paste My Own Paragraph</button>
+        <button type="button" class="btn-preset btn-specimen" id="btn-load-band85-model" aria-pressed="false">&#10024; Load Band 8.5 Model</button>
         <button type="button" class="btn-preset" data-sample="0">Sample 1: Urban Congestion (Band 6.0)</button>
         <button type="button" class="btn-preset" data-sample="1">Sample 2: Remote Work Culture (Band 6.0)</button>
         <button type="button" class="btn-preset" data-sample="2">Sample 3: Arts vs STEM Funding (Band 6.5)</button>
@@ -1660,6 +2319,20 @@
           <div class="pane-header">
             <h3 class="pane-title">1. Candidate Draft Input</h3>
             <span id="scanner-word-count" class="detox-band-shift">0 words</span>
+          </div>
+          <div class="sw-rhythm-strip" id="sw-rhythm-strip" aria-label="Live sentence-length rhythm">
+            <div class="sw-rhythm-top">
+              <span class="sw-rhythm-label">Sentence Rhythm</span>
+              <span class="sw-rhythm-legend">
+                <span class="sw-rhythm-key"><span class="sw-rhythm-dot is-short" aria-hidden="true"></span>Short &le;10w</span>
+                <span class="sw-rhythm-key"><span class="sw-rhythm-dot is-medium" aria-hidden="true"></span>Med 11&ndash;22w</span>
+                <span class="sw-rhythm-key"><span class="sw-rhythm-dot is-complex" aria-hidden="true"></span>Complex 23+w</span>
+              </span>
+            </div>
+            <div class="sw-rhythm-bars" id="sw-rhythm-bars" role="img" aria-label="Sentence pacing bars">
+              <span class="sw-rhythm-bar-empty" aria-hidden="true"></span>
+            </div>
+            <div class="sw-rhythm-note" id="sw-rhythm-note" aria-live="polite">Draft a couple of sentences to see your pacing mix (short anchors, medium bridges, complex clauses).</div>
           </div>
           <textarea id="scanner-input" class="scanner-textarea" aria-label="Paste your essay paragraph here" placeholder="Type or paste a body paragraph here to scan for personal pronouns (I, my, we, our), thesaurus clichés, and C1 syntactic patterns..."></textarea>
 
@@ -1692,7 +2365,21 @@
         <div class="scanner-pane">
           <div class="pane-header">
             <h3 class="pane-title">2. Red Pen Highlight Mirror</h3>
-            <button type="button" class="btn-reveal" id="btn-scanner-reveal-model">👁️ Reveal Cambridge Model</button>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+              <button type="button" class="btn-secondary" id="btn-copy-draft-notes">Copy Clean Draft &amp; Notes</button>
+              <button type="button" class="btn-secondary" id="btn-share-syntax-result">&#128228; Share Practice</button>
+              <button type="button" class="btn-reveal" id="btn-scanner-reveal-model" aria-expanded="false" aria-controls="scanner-model-panel">👁️ Reveal Cambridge Model</button>
+            </div>
+          </div>
+
+          <div class="scanner-radar-bar" id="scanner-radar-bar" aria-label="Live C1 structure checklist radar">
+            <span class="radar-label" id="scanner-radar-summary">C1 Radar (0/5):</span>
+            <span class="scanner-radar-chip" data-scan-struct="it">Introductory 'It'</span>
+            <span class="scanner-radar-chip" data-scan-struct="passive">Passive Reporting</span>
+            <span class="scanner-radar-chip" data-scan-struct="cleft">Wh- / It- Cleft</span>
+            <span class="scanner-radar-chip" data-scan-struct="inversion">Negative Inversion</span>
+            <span class="scanner-radar-chip" data-scan-struct="participle">Participle (-ing)</span>
+            <span class="scanner-radar-chip cliche-clean" id="scanner-cliche-chip">Clichés: Clean</span>
           </div>
 
           <div class="legend-bar">
@@ -1795,6 +2482,8 @@
 
   </main>
 
+  <div id="gm-copy-toast" class="gm-toast" role="status" aria-live="polite" hidden>Copied!</div>
+
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
@@ -1816,6 +2505,110 @@
       'use strict';
 
       /* =========================================================================
+         0. SUBTLE MUTEABLE WEB AUDIO MICRO-CLICKS & LIVE ANNOUNCER
+         ========================================================================= */
+      let sfxEnabled = true;
+      let sfxCtx = null;
+      try {
+        if (localStorage.getItem('gm_workbench_sfx') === '0') sfxEnabled = false;
+      } catch (_) {}
+
+      const sfxToggleBtn = document.getElementById('btn-sfx-toggle');
+      const liveStatusEl = document.getElementById('workbench-live-status');
+
+      function announceStatus(msg) {
+        if (!liveStatusEl) return;
+        liveStatusEl.textContent = '';
+        window.setTimeout(() => {
+          liveStatusEl.textContent = msg;
+        }, 20);
+      }
+
+      function getSfxContext() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!sfxCtx) {
+          try {
+            sfxCtx = new Ctx();
+          } catch (_) {
+            return null;
+          }
+        }
+        if (sfxCtx && sfxCtx.state === 'suspended') {
+          sfxCtx.resume().catch(() => {});
+        }
+        return sfxCtx;
+      }
+
+      function playTone(ctx, freq, startOffset, duration, peakGain, type) {
+        const t0 = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(peakGain, t0 + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + duration + 0.02);
+      }
+
+      function playSfx(kind) {
+        if (!sfxEnabled) return;
+        const ctx = getSfxContext();
+        if (!ctx) return;
+        try {
+          if (kind === 'click') {
+            playTone(ctx, 560, 0, 0.045, 0.03, 'triangle');
+          } else if (kind === 'reveal') {
+            playTone(ctx, 440, 0, 0.06, 0.028, 'sine');
+            playTone(ctx, 660, 0.04, 0.08, 0.026, 'sine');
+          } else if (kind === 'pass') {
+            playTone(ctx, 587.33, 0, 0.14, 0.045, 'sine');
+            playTone(ctx, 880, 0.08, 0.22, 0.05, 'sine');
+          } else if (kind === 'nudge') {
+            playTone(ctx, 270, 0, 0.09, 0.035, 'triangle');
+            playTone(ctx, 220, 0.06, 0.11, 0.03, 'triangle');
+          }
+        } catch (_) {}
+      }
+
+      function syncSfxButton() {
+        if (!sfxToggleBtn) return;
+        sfxToggleBtn.setAttribute('aria-pressed', sfxEnabled ? 'true' : 'false');
+        sfxToggleBtn.textContent = sfxEnabled ? '🔊 SFX On (M)' : '🔇 SFX Off (M)';
+      }
+
+      function toggleSfx() {
+        sfxEnabled = !sfxEnabled;
+        try {
+          localStorage.setItem('gm_workbench_sfx', sfxEnabled ? '1' : '0');
+        } catch (_) {}
+        syncSfxButton();
+        if (sfxEnabled) playSfx('click');
+        announceStatus(sfxEnabled ? 'Audio micro-clicks enabled.' : 'Audio micro-clicks muted.');
+      }
+
+      syncSfxButton();
+      if (sfxToggleBtn) {
+        sfxToggleBtn.addEventListener('click', toggleSfx);
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) {
+          return;
+        }
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleSfx();
+        }
+      });
+
+      /* =========================================================================
          1. MODULE 1: RED PEN DETOXIFIER TOGGLES
          ========================================================================= */
       const detoxButtons = document.querySelectorAll('.detox-reveal-btn');
@@ -1828,7 +2621,9 @@
           const panel = document.getElementById(targetId);
           if (!panel) return;
           const isOpen = panel.classList.toggle('open');
+          btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
           btn.textContent = isOpen ? '🙈 Hide Cambridge Model' : '👁️ Reveal Cambridge Model';
+          playSfx('reveal');
         });
       });
 
@@ -1840,12 +2635,14 @@
             const panel = document.getElementById(targetId);
             if (panel) {
               panel.classList.toggle('open', allDetoxOpen);
+              btn.setAttribute('aria-expanded', allDetoxOpen ? 'true' : 'false');
               btn.textContent = allDetoxOpen ? '🙈 Hide Cambridge Model' : '👁️ Reveal Cambridge Model';
             }
           });
           toggleAllDetoxBtn.textContent = allDetoxOpen
             ? '🙈 Hide All 4 Cambridge Models'
             : '👁️ Reveal All 4 Cambridge Models';
+          playSfx('reveal');
         });
       }
 
@@ -2042,11 +2839,193 @@
 
       const blueprintsContainer = document.getElementById('blueprints-container');
       const solvedDrills = new Set();
+      const missedDrills = new Set();
+      let activeDrillFilter = 'all';
+
+      const PB_STORAGE_KEY = 'gm_syntaxwb_best_v1';
+      const STUDY_DAYS_KEY = 'gm_study_days_v1';
+      function recordStudyDay() {
+        try {
+          if (/[?&]selftest=1\b/.test(location.search)) return;
+          const d = new Date();
+          const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const raw = localStorage.getItem(STUDY_DAYS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          const list = Array.isArray(parsed)
+            ? parsed.filter((item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+            : [];
+          if (list.indexOf(today) === -1) {
+            list.push(today);
+            list.sort();
+            localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-90)));
+          }
+        } catch (_) {}
+      }
+      let personalBest = { bestSolved: 0, bestScanFrames: 0 };
+      try {
+        const savedPb = JSON.parse(localStorage.getItem(PB_STORAGE_KEY) || 'null');
+        if (savedPb && typeof savedPb === 'object') {
+          personalBest.bestSolved = Math.max(0, Number(savedPb.bestSolved) || 0);
+          personalBest.bestScanFrames = Math.max(0, Number(savedPb.bestScanFrames) || 0);
+        }
+      } catch (_) {}
+
+      function syncPersonalBestUI(currentSolved, currentScanFrames) {
+        let changed = false;
+        if (typeof currentSolved === 'number' && currentSolved > personalBest.bestSolved) {
+          personalBest.bestSolved = currentSolved;
+          changed = true;
+        }
+        if (typeof currentScanFrames === 'number' && currentScanFrames > personalBest.bestScanFrames) {
+          personalBest.bestScanFrames = currentScanFrames;
+          changed = true;
+        }
+        if (changed) {
+          try {
+            localStorage.setItem(PB_STORAGE_KEY, JSON.stringify({
+              bestSolved: personalBest.bestSolved,
+              bestScanFrames: personalBest.bestScanFrames,
+              updatedAt: new Date().toISOString()
+            }));
+          } catch (_) {}
+        }
+        const totalDrills = BLUEPRINTS_DATA.reduce((sum, bp) => sum + bp.drills.length, 0);
+        const heroPb = document.getElementById('syntax-pb-hero');
+        const tbPb = document.getElementById('syntax-pb-toolbar');
+        if (heroPb) heroPb.textContent = `Personal Best: ${personalBest.bestSolved} / ${totalDrills} Drills · ${personalBest.bestScanFrames} / 5 Scanner`;
+        if (tbPb) tbPb.textContent = `Personal Best: ${personalBest.bestSolved} / ${totalDrills}`;
+      }
+
+      let toastTimer = null;
+      function showCopyToast(msg) {
+        const toast = document.getElementById('gm-copy-toast');
+        if (!toast) return;
+        toast.textContent = msg || 'Copied!';
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
+      }
+
+      function copyTextSafe(text, toastLabel) {
+        const cleanText = String(text || '').replace(/\u2014/g, ': ');
+        const fallbackCopy = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = cleanText;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showCopyToast(toastLabel || 'Copied!');
+          } catch (_) {
+            showCopyToast('Copy failed: select manually.');
+          }
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(cleanText).then(() => {
+            showCopyToast(toastLabel || 'Copied!');
+          }).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
 
       function updateGlobalCounter() {
+        const total = BLUEPRINTS_DATA.reduce((sum, bp) => sum + bp.drills.length, 0);
+        const solvedCount = solvedDrills.size;
+        syncPersonalBestUI(solvedCount, undefined);
+        const pct = total ? Math.round((solvedCount / total) * 100) : 0;
+        const remainingCount = total - solvedCount;
+
         const counterEl = document.getElementById('global-drill-counter');
-        if (counterEl) {
-          counterEl.textContent = `${solvedDrills.size} / 15 Drills Solved`;
+        if (counterEl) counterEl.textContent = `${solvedCount} / ${total} Drills Solved`;
+
+        const heroBar = document.getElementById('hero-progress-bar');
+        const heroFill = document.getElementById('hero-progress-fill');
+        if (heroBar) heroBar.setAttribute('aria-valuenow', String(solvedCount));
+        if (heroFill) heroFill.style.width = `${pct}%`;
+
+        const labBar = document.getElementById('lab-progress-bar');
+        const labFill = document.getElementById('lab-progress-fill');
+        const labText = document.getElementById('lab-progress-text');
+        const missedText = document.getElementById('lab-missed-text');
+        const retryBtn = document.getElementById('filter-retry-drills');
+        if (labBar) labBar.setAttribute('aria-valuenow', String(solvedCount));
+        if (labFill) labFill.style.width = `${pct}%`;
+        if (labText) labText.textContent = `${solvedCount} of ${total} C1 upgrades verified (${pct}%)`;
+        if (missedText) missedText.textContent = `${missedDrills.size} needing revision`;
+        if (retryBtn) retryBtn.textContent = `Retry Missed / Incomplete (${remainingCount})`;
+
+        const shortLabels = {
+          'bp-1': '01 It',
+          'bp-2': '02 Passive',
+          'bp-3': '03 Cleft',
+          'bp-4': '04 Inversion',
+          'bp-5': '05 Participle'
+        };
+        BLUEPRINTS_DATA.forEach((bp) => {
+          const bpSolved = bp.drills.filter((d) => solvedDrills.has(d.id)).length;
+          const heroChip = document.querySelector(`[data-radar-bp="${bp.id}"]`);
+          if (heroChip) {
+            heroChip.textContent = `${shortLabels[bp.id]} · ${bpSolved}/${bp.drills.length}`;
+            heroChip.classList.remove('partial', 'complete');
+            if (bpSolved === bp.drills.length) heroChip.classList.add('complete');
+            else if (bpSolved > 0) heroChip.classList.add('partial');
+          }
+          const tabPill = document.querySelector(`[data-tab-progress="${bp.id}"]`);
+          if (tabPill) {
+            tabPill.textContent = `${bpSolved}/${bp.drills.length}`;
+            tabPill.classList.toggle('done', bpSolved === bp.drills.length);
+          }
+        });
+      }
+
+      function applyDrillFilter() {
+        const panels = document.querySelectorAll('.blueprint-panel');
+        const emptyCard = document.getElementById('filter-empty-card');
+        const allBtn = document.getElementById('filter-all-drills');
+        const retryBtn = document.getElementById('filter-retry-drills');
+        if (allBtn) {
+          allBtn.classList.toggle('active', activeDrillFilter === 'all');
+          allBtn.setAttribute('aria-pressed', activeDrillFilter === 'all' ? 'true' : 'false');
+        }
+        if (retryBtn) {
+          retryBtn.classList.toggle('active', activeDrillFilter === 'retry');
+          retryBtn.setAttribute('aria-pressed', activeDrillFilter === 'retry' ? 'true' : 'false');
+        }
+
+        let visibleCount = 0;
+        if (activeDrillFilter === 'retry') {
+          panels.forEach((panel) => {
+            const cards = panel.querySelectorAll('.drill-card');
+            let panelHasVisible = false;
+            cards.forEach((card) => {
+              const drillId = card.getAttribute('data-drill-id');
+              const keep = !solvedDrills.has(drillId) || missedDrills.has(drillId);
+              card.classList.toggle('hidden-by-filter', !keep);
+              if (keep) {
+                panelHasVisible = true;
+                visibleCount++;
+              }
+            });
+            panel.classList.toggle('active', panelHasVisible);
+          });
+          if (emptyCard) emptyCard.classList.toggle('visible', visibleCount === 0);
+        } else {
+          if (emptyCard) emptyCard.classList.remove('visible');
+          document.querySelectorAll('.drill-card').forEach((card) => {
+            card.classList.remove('hidden-by-filter');
+          });
+          if (showingAllBlueprints) {
+            panels.forEach((p) => p.classList.add('active'));
+          } else {
+            const activeTab = document.querySelector('.blueprint-tab.active');
+            const activeBp = activeTab ? activeTab.getAttribute('data-bp') : 'bp-1';
+            panels.forEach((p) => p.classList.toggle('active', p.id === `panel-${activeBp}`));
+          }
         }
       }
 
@@ -2057,15 +3036,22 @@
           const drillsHtml = bp.drills
             .map((drill, dIdx) => {
               return `
-              <div class="drill-card" id="card-${drill.id}">
+              <div class="drill-card" id="card-${drill.id}" data-drill-id="${drill.id}">
                 <div class="drill-top-row">
                   <span class="drill-id">${bp.num} · Workout Drill ${dIdx + 1} of 3</span>
-                  <span class="live-status-pill" id="status-${drill.id}">Awaiting your C1 rewrite...</span>
+                  <span class="live-status-pill" id="status-${drill.id}" role="status" aria-live="polite">Awaiting your C1 rewrite...</span>
                 </div>
                 <div class="flat-prompt-box">
                   <span class="box-mini-label" style="color:var(--text-muted);">Flat Band 6.0 Draft:</span>
                   <p class="flat-sentence">"${drill.flat}"</p>
                   <span class="starter-cue">${drill.cue}</span>
+                </div>
+                <div class="drill-radar-strip" id="radar-${drill.id}" aria-label="Live structure radar">
+                  <span class="radar-label">Structure Radar:</span>
+                  <span class="radar-chip" data-r="frame">Target Frame</span>
+                  <span class="radar-chip" data-r="depers">Depersonalised</span>
+                  <span class="radar-chip" data-r="lexis">Clean Lexis</span>
+                  <span class="radar-chip" data-r="clause">Full Clause</span>
                 </div>
                 <input
                   type="text"
@@ -2073,18 +3059,18 @@
                   id="input-${drill.id}"
                   data-bp-index="${index}"
                   data-drill-id="${drill.id}"
-                  placeholder="Type your C1 upgraded sentence here..."
+                  placeholder="Type your C1 upgraded sentence here (press Enter to check)..."
                   aria-label="${bp.title} Drill ${dIdx + 1}"
                 />
                 <div class="drill-actions">
                   <button type="button" class="btn-check" data-action="check" data-bp-index="${index}" data-drill-id="${drill.id}">
                     ✓ Check Syntax
                   </button>
-                  <button type="button" class="btn-reveal" data-action="reveal" data-drill-id="${drill.id}">
+                  <button type="button" class="btn-reveal" data-action="reveal" data-drill-id="${drill.id}" aria-expanded="false" aria-controls="model-${drill.id}">
                     👁️ Reveal Cambridge Model
                   </button>
                 </div>
-                <div class="drill-feedback-box" id="feedback-${drill.id}"></div>
+                <div class="drill-feedback-box" id="feedback-${drill.id}" role="status" aria-live="polite"></div>
                 <div class="cambridge-model-box" id="model-${drill.id}">
                   <span class="box-mini-label label-emerald">Cambridge Band 7.5+ Model Answer</span>
                   <p class="model-sentence">${drill.model}</p>
@@ -2118,45 +3104,89 @@
       }
 
       renderBlueprints();
+      updateGlobalCounter();
 
-      // Tab Switching Logic
+      // Tab Switching & Formula Atlas Jump Logic
       const blueprintTabs = document.querySelectorAll('.blueprint-tab');
+      const formulaAtlasCards = document.querySelectorAll('.formula-atlas-card');
       const showAllBlueprintsBtn = document.getElementById('btn-show-all-blueprints');
       let showingAllBlueprints = false;
 
+      function activateBlueprintTab(targetBp, shouldScroll) {
+        showingAllBlueprints = false;
+        activeDrillFilter = 'all';
+        if (showAllBlueprintsBtn) {
+          showAllBlueprintsBtn.textContent = 'Show All 5 Blueprints Stacked';
+        }
+        blueprintTabs.forEach((t) => {
+          const isMatch = t.getAttribute('data-bp') === targetBp;
+          t.classList.toggle('active', isMatch);
+          t.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+        formulaAtlasCards.forEach((c) => {
+          c.classList.toggle('active', c.getAttribute('data-jump-bp') === targetBp);
+        });
+        applyDrillFilter();
+        if (shouldScroll) {
+          const panel = document.getElementById(`panel-${targetBp}`);
+          if (panel && typeof panel.scrollIntoView === 'function') {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      }
+
       blueprintTabs.forEach((tab) => {
         tab.addEventListener('click', () => {
-          showingAllBlueprints = false;
-          if (showAllBlueprintsBtn) {
-            showAllBlueprintsBtn.textContent = 'Show All 5 Blueprints Stacked';
-          }
-          const targetBp = tab.getAttribute('data-bp');
-          blueprintTabs.forEach((t) => {
-            t.classList.remove('active');
-            t.setAttribute('aria-selected', 'false');
-          });
-          tab.classList.add('active');
-          tab.setAttribute('aria-selected', 'true');
-
-          document.querySelectorAll('.blueprint-panel').forEach((panel) => {
-            panel.classList.toggle('active', panel.id === `panel-${targetBp}`);
-          });
+          activateBlueprintTab(tab.getAttribute('data-bp'), false);
+          playSfx('click');
         });
       });
 
+      formulaAtlasCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          activateBlueprintTab(card.getAttribute('data-jump-bp'), true);
+          playSfx('click');
+        });
+      });
+
+      const filterAllBtn = document.getElementById('filter-all-drills');
+      const filterRetryBtn = document.getElementById('filter-retry-drills');
+      const backAllDrillsBtn = document.getElementById('btn-back-all-drills');
+
+      if (filterAllBtn) {
+        filterAllBtn.addEventListener('click', () => {
+          activeDrillFilter = 'all';
+          applyDrillFilter();
+          playSfx('click');
+        });
+      }
+      if (filterRetryBtn) {
+        filterRetryBtn.addEventListener('click', () => {
+          activeDrillFilter = 'retry';
+          applyDrillFilter();
+          playSfx('click');
+          announceStatus(`Filtering to missed and incomplete drills.`);
+        });
+      }
+      if (backAllDrillsBtn) {
+        backAllDrillsBtn.addEventListener('click', () => {
+          activeDrillFilter = 'all';
+          applyDrillFilter();
+          playSfx('click');
+        });
+      }
+
       if (showAllBlueprintsBtn) {
         showAllBlueprintsBtn.addEventListener('click', () => {
+          activeDrillFilter = 'all';
           showingAllBlueprints = !showingAllBlueprints;
-          const panels = document.querySelectorAll('.blueprint-panel');
           if (showingAllBlueprints) {
-            panels.forEach((p) => p.classList.add('active'));
             showAllBlueprintsBtn.textContent = 'Return to Single-Tab View';
           } else {
-            const activeTab = document.querySelector('.blueprint-tab.active');
-            const activeBp = activeTab ? activeTab.getAttribute('data-bp') : 'bp-1';
-            panels.forEach((p) => p.classList.toggle('active', p.id === `panel-${activeBp}`));
             showAllBlueprintsBtn.textContent = 'Show All 5 Blueprints Stacked';
           }
+          applyDrillFilter();
+          playSfx('click');
         });
       }
 
@@ -2164,30 +3194,115 @@
       const PRONOUN_TRAP_REGEX = /\b(i|we|my|our|us|me|you|your)\b/i;
       const SNAKE_OIL_REGEX = /\b(plethora|conundrum|ubiquitous|paramount|myriad|nutshell|double-edged)\b/i;
 
+      function updateDrillRadar(drillId, bp, state) {
+        const radarEl = document.getElementById(`radar-${drillId}`);
+        if (!radarEl) return;
+        const frameChip = radarEl.querySelector('[data-r="frame"]');
+        const depersChip = radarEl.querySelector('[data-r="depers"]');
+        const lexisChip = radarEl.querySelector('[data-r="lexis"]');
+        const clauseChip = radarEl.querySelector('[data-r="clause"]');
+
+        [frameChip, depersChip, lexisChip, clauseChip].forEach((c) => {
+          if (c) c.classList.remove('ok', 'warn', 'info');
+        });
+
+        if (!state.hasText) {
+          if (frameChip) frameChip.textContent = 'Target Frame';
+          if (depersChip) depersChip.textContent = 'Depersonalised';
+          if (lexisChip) lexisChip.textContent = 'Clean Lexis';
+          if (clauseChip) clauseChip.textContent = 'Full Clause';
+          return;
+        }
+
+        if (frameChip) {
+          if (state.matchesStructure) {
+            frameChip.classList.add('ok');
+            frameChip.textContent = `✓ ${bp.title.split(' ')[0]} Frame`;
+          } else if (state.hasUninvertedNeg || state.hasInversionInfinitiveSlip) {
+            frameChip.classList.add('warn');
+            frameChip.textContent = '⚠ Check Inversion';
+          } else if (state.otherBpTitle) {
+            frameChip.classList.add('info');
+            frameChip.textContent = `Spotted: ${state.otherBpTitle}`;
+          } else {
+            frameChip.textContent = 'Scanning Frame...';
+          }
+        }
+        if (depersChip) {
+          if (state.hasPronounTrap) {
+            depersChip.classList.add('warn');
+            depersChip.textContent = '⚠ Personal Pronoun';
+          } else {
+            depersChip.classList.add('ok');
+            depersChip.textContent = '✓ Depersonalised';
+          }
+        }
+        if (lexisChip) {
+          if (state.hasSnakeOil) {
+            lexisChip.classList.add('warn');
+            lexisChip.textContent = '⚠ Cliché Flag';
+          } else {
+            lexisChip.classList.add('ok');
+            lexisChip.textContent = '✓ Clean Lexis';
+          }
+        }
+        if (clauseChip) {
+          if (state.wordCount >= 7) {
+            clauseChip.classList.add('ok');
+            clauseChip.textContent = `✓ ${state.wordCount}w Clause`;
+          } else {
+            clauseChip.textContent = `${state.wordCount} / 7+ words`;
+          }
+        }
+      }
+
       function evaluateDrillInput(bpIndex, drillId, showDetailedBox) {
         const bp = BLUEPRINTS_DATA[bpIndex];
         const inputEl = document.getElementById(`input-${drillId}`);
         const statusEl = document.getElementById(`status-${drillId}`);
         const feedbackEl = document.getElementById(`feedback-${drillId}`);
+        const cardEl = document.getElementById(`card-${drillId}`);
         if (!bp || !inputEl || !statusEl || !feedbackEl) return;
 
         const val = inputEl.value.trim();
         if (!val) {
           statusEl.className = 'live-status-pill';
           statusEl.textContent = 'Awaiting your C1 rewrite...';
+          updateDrillRadar(drillId, bp, { hasText: false });
           if (showDetailedBox) {
             feedbackEl.className = 'drill-feedback-box show nudge';
             feedbackEl.innerHTML = '<strong>Red Pen Nudge:</strong> Type a full sentence above first, or click <em>👁️ Reveal Cambridge Model</em> to study the pattern.';
+            playSfx('nudge');
           }
           return;
         }
 
         const hasPronounTrap = PRONOUN_TRAP_REGEX.test(val);
+        recordStudyDay();
         const hasSnakeOil = SNAKE_OIL_REGEX.test(val);
         const hasUninvertedNeg = bp.id === 'bp-4' && /\b(?:not\s+only|rarely|seldom|at\s+no\s+time|under\s+no\s+circumstances)\s+(?!do\b|does\b|did\b|have\b|has\b|had\b|can\b|could\b|will\b|would\b|should\b|must\b|is\b|are\b|was\b|were\b)[a-z]+/i.test(val);
         const hasInversionInfinitiveSlip = bp.id === 'bp-4' && /\b(?:does|did|can|could|will|would|should)\s+(?:[a-z]+\s+){1,3}(?:generates|exploits|consults|provides|serves|creates|causes|reduces|increases)\b/i.test(val);
         const matchesStructure = bp.regexCheck.test(val) && !hasUninvertedNeg && !hasInversionInfinitiveSlip;
         const wordCount = val.split(/\s+/).length;
+
+        let otherBpTitle = '';
+        if (!matchesStructure) {
+          const other = BLUEPRINTS_DATA.find((item) => item.id !== bp.id && item.regexCheck.test(val));
+          if (other) otherBpTitle = other.title.split(' ')[0];
+        }
+
+        updateDrillRadar(drillId, bp, {
+          hasText: true,
+          matchesStructure,
+          hasPronounTrap,
+          hasSnakeOil,
+          hasUninvertedNeg,
+          hasInversionInfinitiveSlip,
+          wordCount,
+          otherBpTitle
+        });
+
+        const isCleanPass = matchesStructure && !hasPronounTrap && !hasSnakeOil && wordCount >= 7;
 
         if (hasSnakeOil) {
           statusEl.className = 'live-status-pill warning';
@@ -2198,19 +3313,27 @@
         } else if (hasUninvertedNeg || hasInversionInfinitiveSlip) {
           statusEl.className = 'live-status-pill warning';
           statusEl.textContent = hasUninvertedNeg ? '⚠️ Missing Inversion Order' : '⚠️ Use Base Infinitive After Does/Did';
-        } else if (matchesStructure && wordCount >= 7) {
+        } else if (isCleanPass) {
           const wasAlreadySolved = solvedDrills.has(drillId);
           statusEl.className = 'live-status-pill detected';
           statusEl.textContent = `✓ ${bp.title} Detected`;
           solvedDrills.add(drillId);
+          missedDrills.delete(drillId);
+          if (cardEl) {
+            cardEl.classList.add('is-solved');
+            cardEl.classList.remove('is-missed');
+          }
           updateGlobalCounter();
-          if (!wasAlreadySolved && window.CandidateDossier && typeof window.CandidateDossier.recordAttempt === 'function') {
-            const cat = bp.id === 'bp-4' ? 'inversion' : (bp.id === 'bp-3' ? 'cleft_clauses' : 'register_shift');
-            window.CandidateDossier.recordAttempt({
-              category: cat,
-              game: 'IELTS C1 Syntax Workbench',
-              correct: true
-            });
+          if (!wasAlreadySolved) {
+            playSfx('pass');
+            if (window.CandidateDossier && typeof window.CandidateDossier.recordAttempt === 'function') {
+              const cat = bp.id === 'bp-4' ? 'inversion' : (bp.id === 'bp-3' ? 'cleft_clauses' : 'register_shift');
+              window.CandidateDossier.recordAttempt({
+                category: cat,
+                game: 'IELTS C1 Syntax Workbench',
+                correct: true
+              });
+            }
           }
         } else {
           statusEl.className = 'live-status-pill';
@@ -2218,10 +3341,17 @@
         }
 
         if (showDetailedBox) {
-          if (matchesStructure && !hasPronounTrap && !hasSnakeOil && wordCount >= 7) {
+          if (isCleanPass) {
             feedbackEl.className = 'drill-feedback-box show pass';
             feedbackEl.innerHTML = `<strong>Structural frame present:</strong> Your sentence deploys <em>${bp.title}</em> with zero personal pronouns or clichés. Click <strong>👁️ Reveal Cambridge Model</strong> to check agreement, prepositions, and phrasing against mine.`;
+            playSfx('pass');
           } else {
+            missedDrills.add(drillId);
+            if (cardEl && !solvedDrills.has(drillId)) {
+              cardEl.classList.add('is-missed');
+            }
+            updateGlobalCounter();
+            playSfx('nudge');
             const issues = [];
             if (hasUninvertedNeg) {
               issues.push(`Inversion required: place the auxiliary before the subject (e.g., <em>"Not only does fast fashion..."</em>, not <em>"Not only fast fashion..."</em>).`);
@@ -2255,6 +3385,16 @@
           }
         });
 
+        blueprintsContainer.addEventListener('keydown', (e) => {
+          const target = e.target;
+          if (e.key === 'Enter' && target && target.classList.contains('drill-input')) {
+            e.preventDefault();
+            const bpIndex = parseInt(target.getAttribute('data-bp-index'), 10);
+            const drillId = target.getAttribute('data-drill-id');
+            evaluateDrillInput(bpIndex, drillId, true);
+          }
+        });
+
         blueprintsContainer.addEventListener('click', (e) => {
           const btn = e.target.closest('button');
           if (!btn) return;
@@ -2268,7 +3408,9 @@
             const modelBox = document.getElementById(`model-${drillId}`);
             if (modelBox) {
               const isOpen = modelBox.classList.toggle('open');
+              btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
               btn.textContent = isOpen ? '🙈 Hide Cambridge Model' : '👁️ Reveal Cambridge Model';
+              playSfx('reveal');
             }
           }
         });
@@ -2333,7 +3475,116 @@
       };
 
       let currentSampleIndex = -1;
+      let isBand85ModelLoaded = false;
+      let savedScannerDraft = null;
       let lastScanSummary = '';
+      let lastDistinctC1Count = 0;
+
+      const BAND85_SPECIMEN_PARAGRAPH = [
+        'It is widely recognised that chronic urban congestion stems primarily from decades of underinvestment in reliable suburban rail networks across regional cities.',
+        'High fares deter daily commuters.',
+        'Unreliable regional bus timetables are widely believed to push working families back into private cars during wet winter mornings.',
+        'Not only does persistent peak-hour gridlock erode urban air quality, but it also drains hours of productive working time from independent local businesses across the city.',
+        'What municipal authorities must prioritise is affordable, frequent public transit across suburban corridors, thereby cutting hazardous roadside emissions throughout congested residential districts.'
+      ].join(' ');
+
+      const loadBand85Btn = document.getElementById('btn-load-band85-model');
+
+      function syncBand85Btn() {
+        if (!loadBand85Btn) return;
+        loadBand85Btn.setAttribute('aria-pressed', isBand85ModelLoaded ? 'true' : 'false');
+        loadBand85Btn.classList.toggle('is-active', isBand85ModelLoaded);
+        loadBand85Btn.textContent = isBand85ModelLoaded ? '\u21BA Restore My Draft' : '\u2728 Load Band 8.5 Model';
+      }
+
+      function analyzeSwRhythm(raw) {
+        const text = String(raw || '').trim();
+        if (!text) {
+          return {
+            sentences: [],
+            note: 'Draft a couple of sentences to see your pacing mix (short anchors, medium bridges, complex clauses).'
+          };
+        }
+        const prose = text
+          .replace(/\r?\n+/g, ' ')
+          .replace(/\b(Mr|Mrs|Ms|Dr|Prof|St|vs|etc|Fig|No|e\.g|i\.e)\./gi, '$1\u0000');
+        const parts = prose
+          .split(/(?<=[.!?])\s+/)
+          .map((s) => s.replace(/\u0000/g, '.').trim())
+          .filter(Boolean);
+        const sentences = parts
+          .map((s) => {
+            const w = s.split(/\s+/).filter(Boolean).length;
+            const b = w <= 10 ? 'short' : (w <= 22 ? 'medium' : 'complex');
+            return { words: w, bucket: b };
+          })
+          .filter((s) => s.words >= 2);
+
+        let shortC = 0;
+        let medC = 0;
+        let compC = 0;
+        let maxCompRun = 0;
+        let curComp = 0;
+        let maxShortRun = 0;
+        let curShort = 0;
+        let maxW = 0;
+        sentences.forEach((s) => {
+          if (s.words > maxW) maxW = s.words;
+          if (s.bucket === 'complex') { compC++; curComp++; curShort = 0; }
+          else if (s.bucket === 'short') { shortC++; curShort++; curComp = 0; }
+          else { medC++; curComp = 0; curShort = 0; }
+          if (curComp > maxCompRun) maxCompRun = curComp;
+          if (curShort > maxShortRun) maxShortRun = curShort;
+        });
+
+        let note = '';
+        if (sentences.length === 0) {
+          note = 'Draft a couple of sentences to see your pacing mix (short anchors, medium bridges, complex clauses).';
+        } else if (sentences.length === 1) {
+          const w = sentences[0].words;
+          if (w <= 10) note = `Crisp opening (${w}w): follow with a fuller clause to build momentum.`;
+          else if (w <= 22) note = `Steady opening (${w}w): add your next sentence to check the pacing mix.`;
+          else note = `Long opening (${w}w): balance it next with a shorter, punchier anchor.`;
+        } else if (maxCompRun >= 3) {
+          note = `${maxCompRun === 3 ? 'Three' : maxCompRun} long sentences in a row: try splitting one for breath.`;
+        } else if (maxW >= 36) {
+          note = `One sentence stretches to ${maxW} words: tighten or split it so the main verb stays plain as day.`;
+        } else if (maxShortRun >= 3) {
+          note = 'Several short sentences in a row: link two with a participle or concession clause.';
+        } else if (shortC > 0 && compC > 0) {
+          note = 'Good mix of punchy anchors and complex clauses.';
+        } else if (medC > 0 && compC > 0) {
+          note = 'Steady rhythm: balanced medium sentences alongside longer C1 clauses.';
+        } else if (shortC > 0 && medC > 0) {
+          note = 'Clear, readable pace: weave in one longer complex clause where an idea needs nuance.';
+        } else if (compC === sentences.length) {
+          note = 'Two long clauses back to back: a brief anchor sentence next will steady the pace.';
+        } else if (shortC === sentences.length) {
+          note = 'Brief sentences so far: develop the next idea into a fuller C1 clause.';
+        } else {
+          note = `Even medium pacing across ${sentences.length} sentences: add a short anchor or a fuller C1 clause for variety.`;
+        }
+        return { sentences, shortC, medC, compC, note };
+      }
+
+      function renderSwRhythmStrip(raw) {
+        const barsEl = document.getElementById('sw-rhythm-bars');
+        const noteEl = document.getElementById('sw-rhythm-note');
+        if (!barsEl || !noteEl) return;
+        const res = analyzeSwRhythm(raw);
+        if (!res.sentences.length) {
+          barsEl.innerHTML = '<span class="sw-rhythm-bar-empty" aria-hidden="true"></span>';
+          barsEl.setAttribute('aria-label', 'No sentences drafted yet');
+        } else {
+          barsEl.innerHTML = res.sentences.map((s, idx) => {
+            const widthPx = Math.min(72, Math.max(14, Math.round(s.words * 2.1)));
+            const bLabel = s.bucket === 'short' ? 'Short' : (s.bucket === 'medium' ? 'Medium' : 'Complex');
+            return `<span class="sw-rhythm-bar is-${s.bucket}" style="width:${widthPx}px" title="Sentence ${idx + 1}: ${s.words} words (${bLabel})"></span>`;
+          }).join('');
+          barsEl.setAttribute('aria-label', `${res.sentences.length} sentences: ${res.shortC} short, ${res.medC} medium, ${res.compC} complex`);
+        }
+        noteEl.textContent = res.note;
+      }
 
       function syncScannerPrompt() {
         const key = scannerTaskType ? scannerTaskType.value : 'advantages-outweigh';
@@ -2349,11 +3600,54 @@
           .replace(/>/g, '&gt;');
       }
 
+      let lastRadarSummaryText = '0 / 5 C1 structures active';
+
       function runLiveScan() {
         if (!scannerInput || !scannerMirror) return;
         const raw = scannerInput.value;
         const words = raw.trim() ? raw.trim().split(/\s+/).length : 0;
         if (scannerWordCount) scannerWordCount.textContent = `${words} words`;
+        renderSwRhythmStrip(raw);
+
+        const radarCounts = { it: 0, passive: 0, cleft: 0, inversion: 0, participle: 0 };
+        const clicheChip = document.getElementById('scanner-cliche-chip');
+        const radarSummaryEl = document.getElementById('scanner-radar-summary');
+
+        function syncScannerRadar(foundCliches) {
+          const labels = {
+            it: "Introductory 'It'",
+            passive: 'Passive Reporting',
+            cleft: 'Wh- / It- Cleft',
+            inversion: 'Negative Inversion',
+            participle: 'Participle (-ing)'
+          };
+          let distinctCount = 0;
+          Object.keys(labels).forEach((key) => {
+            const chip = document.querySelector(`[data-scan-struct="${key}"]`);
+            const n = radarCounts[key] || 0;
+            if (n > 0) distinctCount++;
+            if (!chip) return;
+            chip.classList.toggle('hit', n > 0);
+            chip.textContent = n > 0 ? `✓ ${labels[key]} (${n})` : labels[key];
+          });
+          if (radarSummaryEl) radarSummaryEl.textContent = `C1 Radar (${distinctCount}/5):`;
+          if (clicheChip) {
+            clicheChip.classList.remove('cliche-clean', 'cliche-warn');
+            if (foundCliches && foundCliches.length > 0) {
+              clicheChip.classList.add('cliche-warn');
+              clicheChip.textContent = `⚠ Cliché Flag (${foundCliches.length})`;
+            } else {
+              clicheChip.classList.add('cliche-clean');
+              clicheChip.textContent = raw.trim() ? '✓ Zero Clichés' : 'Clichés: Clean';
+            }
+          }
+          lastDistinctC1Count = distinctCount;
+          lastRadarSummaryText = `${distinctCount} / 5 C1 structures active (It:${radarCounts.it}, Passive:${radarCounts.passive}, Cleft:${radarCounts.cleft}, Inversion:${radarCounts.inversion}, Participle:${radarCounts.participle})`;
+          if (currentSampleIndex === -1 && !isBand85ModelLoaded && words >= 10) {
+            syncPersonalBestUI(undefined, distinctCount);
+          }
+          return distinctCount;
+        }
 
         if (!raw.trim()) {
           scannerMirror.innerHTML = '<span style="color:var(--text-muted);">Paste or type a body paragraph on the left (aim for 90–150 words) to run the Pre-Flight Check and syntactic mirror...</span>';
@@ -2362,6 +3656,7 @@
           metricC1.textContent = '0';
           metricRegister.textContent = '--';
           lastScanSummary = '';
+          syncScannerRadar([]);
           scannerActionList.innerHTML = '<li>Type or paste 2+ sentences above to check personal pronouns, repeated openers, sentence length spread, and Advantages-Outweigh balance.</li>';
           return;
         }
@@ -2370,36 +3665,42 @@
         let pronounCount = 0;
         let clicheCount = 0;
         let c1Count = 0;
+        const matchedClichePhrases = [];
 
-        // 1. Highlight C1 Frames first
+        // 1. Highlight C1 Frames first (false-positive-safe patterns; skip direct questions for clefts/inversions)
         const c1Patterns = [
-          /\b(It\s+is\s+(?:widely\s+|generally\s+|often\s+|increasingly\s+)?(?:argued|accepted|acknowledged|recognised|recognized|evident|clear|essential|vital)\s+that)\b/gi,
-          /\b((?:is|are|was|were)\s+(?:widely\s+|often\s+|generally\s+)?(?:believed|argued|thought|considered|shown|estimated|said)\s+to\s+(?:be|have|\w+))\b/gi,
-          /\b(Not\s+only\s+(?:do|does|did|have|has|can|will|is|are)\s+[\w\s]+?,?\s+but\b)/gi,
-          /\b((?:Rarely|Seldom|Little|At\s+no\s+time|Under\s+no\s+circumstances)\s+(?:do|does|did|have|has|can|will|should|must)\s+\w+)/gi,
-          /\b(What\s+(?!is\b|are\b|was\b|were\b)[\w\s'-]{3,65}?\s+(?:is|was|are|were)\b)/gi,
-          /\b(It\s+(?:is|was)\s+through\s+[\w\s]{3,45}\s+that\b)/gi,
-          /(,\s*(?:thereby|thus|hence)\s+(?!morning\b|evening\b|thing\b)[a-z]{2,}ing\b)/gi
+          { key: 'it', rx: /\b(It\s+(?:is|was|has\s+been)\s+(?:widely\s+|generally\s+|often\s+|increasingly\s+|commonly\s+|broadly\s+)?(?:argued|accepted|acknowledged|recognised|recognized|evident|clear|apparent|essential|vital|imperative|undeniable)\s+that)\b/gi },
+          { key: 'passive', rx: /\b((?:is|are|was|were)\s+(?:widely\s+|often\s+|generally\s+|commonly\s+|broadly\s+)?(?:believed|argued|thought|considered|shown|estimated|said|understood|reported)\s+to\s+(?:be|have|[a-z]{2,}))\b/gi },
+          { key: 'inversion', rx: /\b(Not\s+only\s+(?:do|does|did|have|has|had|can|could|will|would|should|is|are|was|were)\s+[^.!?\n]{3,60}?,?\s+but\b)/gi },
+          { key: 'inversion', rx: /\b((?:Rarely|Seldom|Little|Scarcely|Hardly|At\s+no\s+time|Under\s+no\s+circumstances|On\s+no\s+account)\s+(?:do|does|did|have|has|had|can|could|will|would|should|must)\s+[a-z]{2,})\b/gi },
+          { key: 'cleft', rx: /\b(What\s+(?!is\b|are\b|was\b|were\b|if\b|a\b|an\b|do\b|does\b|did\b|can\b|would\b)[a-z][a-z\s'-]{3,60}?\s+(?:is|was|are|were)\s+(?:that|to|the|a|an|not|[a-z]{2,}))(?=[^?\n]*(?:[.!;\n]|$))/gi },
+          { key: 'cleft', rx: /\b(It\s+(?:is|was)\s+(?:through|precisely|primarily|only\s+by|only\s+through)\s+[a-z\s'-]{3,45}\s+that\b)/gi },
+          { key: 'participle', rx: /(,\s*(?:thereby|thus|hence)\s+(?!morning\b|evening\b|thing\b|something\b|nothing\b|everything\b|building\b|meeting\b|funding\b|working\b)[a-z]{3,}ing\b)/gi },
+          { key: 'participle', rx: /((?:^|[.!?]\s+|\n)Having\s+(?:been\s+)?[a-z]{3,}(?:ed|en|t)\b[^.!?\n]{2,60},)/gi }
         ];
 
         c1Patterns.forEach((pat) => {
-          html = html.replace(pat, (match) => {
+          html = html.replace(pat.rx, (match) => {
             c1Count++;
+            radarCounts[pat.key]++;
             return `<span class="hl-c1" title="C1 Syntactic Frame Pattern">${match}</span>`;
           });
         });
 
-        // 2. Highlight Snake-Oil / Clichés
+        // 2. Highlight Snake-Oil / Exam Clichés (word-boundary guarded to avoid false positives)
         const clichePatterns = [
-          /\b(with\s+the\s+(?:rapid\s+)?development\s+of\s+(?:modern\s+)?society|every\s+coin\s+has\s+two\s+sides|in\s+a\s+nutshell|double-edged\s+sword|plethora|conundrum|ubiquitous|paramount\s+conundrum|myriad|ameliorate|erudition)\b/gi
+          /\b(with\s+the\s+(?:rapid\s+)?development\s+of\s+(?:modern\s+)?society|every\s+coin\s+has\s+two\s+sides|in\s+a\s+nutshell|since\s+the\s+dawn\s+of\s+time|double[-\s]+edged\s+sword|nowadays|in\s+my\s+personal\s+opinion|more\s+and\s+more\s+people|plethora|conundrum|ubiquitous|paramount\s+conundrum|myriad|ameliorate|erudition)\b/gi
         ];
 
         clichePatterns.forEach((pat) => {
           html = html.replace(pat, (match) => {
             clicheCount++;
+            matchedClichePhrases.push(match);
             return `<span class="hl-snakeoil" title="Memorised Cliché or Forced Thesaurus Word">${match}</span>`;
           });
         });
+
+        syncScannerRadar(matchedClichePhrases);
 
         // 3. Highlight Personal Pronouns
         const pronounPattern = /\b(I|me|my|mine|we|us|our|ours|you|your|yours)\b/gi;
@@ -2469,9 +3770,10 @@
         }
 
         if (clicheCount > 0) {
+          const uniqueCliches = [...new Set(matchedClichePhrases.map((x) => x.toLowerCase()))];
           actionItems.push({
             cls: 'diag-warn',
-            html: `<strong>Cut Snake-Oil &amp; Templates (${clicheCount} flagged):</strong> Toss out memorised clichés and forced thesaurus nouns; let clean verbs carry the meaning.`
+            html: `<strong>Polite Cliché Red-Pen Flag (${clicheCount} found: ${uniqueCliches.map((x) => '&ldquo;' + escapeHtml(x) + '&rdquo;').join(', ')}):</strong> Examiners spot memorised templates like <em>"every coin has two sides"</em>, <em>"in a nutshell"</em>, and <em>"nowadays"</em> immediately. Replace them with concrete timeframes and clean C1 structures.`
           });
         }
 
@@ -2533,7 +3835,7 @@
         lastScanSummary = `${promptInfo.text} | Words: ${words} | Pronouns: ${pronounCount} | Clichés: ${clicheCount} | C1 frames: ${c1Count} | Range: ${minLen}-${maxLen}w | Status: ${registerLabel}` + (diagFlags.length ? ` | Flags: ${diagFlags.join('; ')}` : '');
 
         // Persist custom candidate scans only (never initial sample or preset drafts)
-        if (currentSampleIndex === -1 && words >= 12) {
+        if (currentSampleIndex === -1 && !isBand85ModelLoaded && words >= 12) {
           try {
             const missing = [];
             if (pronounCount > 0) missing.push('Academic Depersonalisation');
@@ -2580,24 +3882,70 @@
       }
 
       presetButtons.forEach((btn) => {
+        if (btn.id === 'btn-load-band85-model') return;
         btn.addEventListener('click', () => {
-          presetButtons.forEach((b) => b.classList.remove('active'));
+          isBand85ModelLoaded = false;
+          savedScannerDraft = null;
+          syncBand85Btn();
+          presetButtons.forEach((b) => { if (b.id !== 'btn-load-band85-model') b.classList.remove('active'); });
           btn.classList.add('active');
           const sampleAttr = btn.getAttribute('data-sample');
           loadSampleParagraph(sampleAttr);
         });
       });
 
+      if (loadBand85Btn) {
+        loadBand85Btn.addEventListener('click', () => {
+          if (isBand85ModelLoaded) {
+            isBand85ModelLoaded = false;
+            const prev = savedScannerDraft;
+            savedScannerDraft = null;
+            if (prev) {
+              currentSampleIndex = prev.sampleIdx;
+              scannerInput.value = prev.text;
+            } else {
+              currentSampleIndex = -1;
+              scannerInput.value = '';
+            }
+            syncBand85Btn();
+            runLiveScan();
+            showCopyToast('Your draft restored.');
+            playSfx('click');
+            return;
+          }
+          savedScannerDraft = { text: scannerInput.value, sampleIdx: currentSampleIndex };
+          isBand85ModelLoaded = true;
+          currentSampleIndex = -1;
+          presetButtons.forEach((b) => { if (b.id !== 'btn-load-band85-model') b.classList.remove('active'); });
+          scannerInput.value = BAND85_SPECIMEN_PARAGRAPH;
+          scannerModelTitle.textContent = 'Band 8.5 Specimen: All 5 C1 Structural Shifts Active';
+          scannerModelText.innerHTML =
+            '<strong>It is widely recognised that</strong> chronic urban congestion stems primarily from decades of underinvestment in reliable suburban rail networks across regional cities. High fares deter daily commuters. Unreliable regional bus timetables <strong>are widely believed to push</strong> working families back into private cars during wet winter mornings. <strong>Not only does</strong> persistent peak-hour gridlock erode urban air quality, <strong>but</strong> it also drains hours of productive working time from independent local businesses across the city. <strong>What municipal authorities must prioritise is</strong> affordable, frequent public transit across suburban corridors<strong>, thereby cutting</strong> hazardous roadside emissions throughout congested residential districts.';
+          scannerModelNotes.textContent =
+            'Notice the zero clichés, zero personal pronouns, varied sentence lengths (one 5-word punchy anchor balancing longer C1 clauses), and all five C1 shifts firing together.';
+          syncBand85Btn();
+          recordStudyDay();
+          runLiveScan();
+          playSfx('reveal');
+        });
+      }
+
       if (scannerInput) {
         scannerInput.addEventListener('input', () => {
+          if (isBand85ModelLoaded) {
+            isBand85ModelLoaded = false;
+            savedScannerDraft = null;
+            syncBand85Btn();
+          }
           if (
             currentSampleIndex >= 0 &&
             SAMPLE_PARAGRAPHS[currentSampleIndex] &&
             scannerInput.value !== SAMPLE_PARAGRAPHS[currentSampleIndex].draft
           ) {
             currentSampleIndex = -1;
-            presetButtons.forEach((b) => b.classList.remove('active'));
+            presetButtons.forEach((b) => { if (b.id !== 'btn-load-band85-model') b.classList.remove('active'); });
           }
+          if (scannerInput.value.trim()) recordStudyDay();
           runLiveScan();
         });
       }
@@ -2605,7 +3953,9 @@
       if (scannerRevealBtn && scannerModelPanel) {
         scannerRevealBtn.addEventListener('click', () => {
           const isOpen = scannerModelPanel.classList.toggle('open');
+          scannerRevealBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
           scannerRevealBtn.textContent = isOpen ? '🙈 Hide Cambridge Model' : '👁️ Reveal Cambridge Model';
+          playSfx('reveal');
         });
       }
 
@@ -2619,6 +3969,69 @@
       // Initialize with clean empty input + selected prompt
       syncScannerPrompt();
       loadSampleParagraph('clear');
+      syncPersonalBestUI();
+
+      // 1-Click Copy Clean Draft & Study Notes (zero em-dashes)
+      function buildSyntaxStudyNotes(includeDraft) {
+        const totalDrills = BLUEPRINTS_DATA.reduce((sum, bp) => sum + bp.drills.length, 0);
+        const lines = [
+          'GarethEnglish.com: IELTS & C1 Syntax Upgrade Workbench Study Notes',
+          `Drills Verified: ${solvedDrills.size} / ${totalDrills} | Personal Best: ${personalBest.bestSolved} / ${totalDrills} Drills, ${personalBest.bestScanFrames} / 5 Scanner`,
+          `Live Scanner C1 Radar: ${lastRadarSummaryText}`
+        ];
+        if (lastScanSummary) lines.push(`Scanner Diagnostics: ${lastScanSummary}`);
+        if (includeDraft && scannerInput && scannerInput.value.trim()) {
+          lines.push('', '--- Clean Draft ---', scannerInput.value.trim());
+        }
+        lines.push(
+          '',
+          '--- 5 Core C1 Structural Blueprints ---',
+          "1. Introductory 'It': It + BE + Adj / V3 + that + Clause",
+          '2. Passive Reporting: Subject + BE + V3 + to + Infinitive',
+          '3. Wh- & It- Clefts: What + Clause + BE + Focus / It is through X that Y',
+          '4. Negative Inversion: Not only / Rarely + Aux + Subject + V1',
+          '5. Resultative Participle: Main Clause, thereby + V-ing'
+        );
+        return lines.join('\n');
+      }
+
+      const btnCopySyntaxNotes = document.getElementById('btn-copy-syntax-notes');
+      if (btnCopySyntaxNotes) {
+        btnCopySyntaxNotes.addEventListener('click', () => {
+          copyTextSafe(buildSyntaxStudyNotes(true), 'Copied Study Notes!');
+          playSfx('click');
+        });
+      }
+      const btnCopyDraftNotes = document.getElementById('btn-copy-draft-notes');
+      if (btnCopyDraftNotes) {
+        btnCopyDraftNotes.addEventListener('click', () => {
+          copyTextSafe(buildSyntaxStudyNotes(true), 'Copied Clean Draft & Notes!');
+          playSfx('click');
+        });
+      }
+
+      function shareSyntaxPractice(btn) {
+        const totalDrills = BLUEPRINTS_DATA.reduce((sum, bp) => sum + bp.drills.length, 0);
+        const words = scannerInput && scannerInput.value.trim() ? scannerInput.value.trim().split(/\s+/).length : 0;
+        const lines = [
+          'GarethEnglish.com | IELTS & C1 Syntax Upgrade Workbench',
+          `Syntax Drills Verified: ${solvedDrills.size}/${totalDrills} | Live Scanner C1 Radar: ${lastDistinctC1Count}/5 (${words}w)`,
+          `Personal Best: ${personalBest.bestSolved}/${totalDrills} Drills | ${personalBest.bestScanFrames}/5 Scanner`,
+          'https://garethenglish.com/ielts-c1-syntax-workbench.html'
+        ];
+        const origLabel = btn ? (btn.dataset.origLabel || btn.textContent) : '\uD83D\uDCE4 Share Practice';
+        if (btn && !btn.dataset.origLabel) btn.dataset.origLabel = origLabel;
+        copyTextSafe(lines.join('\n'), 'Result copied!');
+        if (btn) {
+          btn.textContent = '\u2713 Result copied!';
+          setTimeout(() => { btn.textContent = origLabel; }, 2200);
+        }
+        playSfx('click');
+      }
+
+      [document.getElementById('btn-share-syntax-result'), document.getElementById('btn-share-syntax-top')].forEach((btn) => {
+        if (btn) btn.addEventListener('click', () => shareSyntaxPractice(btn));
+      });
 
       // Copy scanned paragraph + prompt + pre-flight metrics helper + Free Red-Pen AJAX
       const copyScanBtn = document.getElementById('btn-copy-scan-to-form');

@@ -48,6 +48,7 @@
       --font-mono: 'JetBrains Mono', monospace;
     }
 
+    [hidden] { display: none !important; }
     * {
       box-sizing: border-box;
       margin: 0;
@@ -91,20 +92,37 @@
     }
 
     .top-bar-inner {
-      max-width: 1280px;
+      max-width: 1380px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.65rem;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
+      gap: 0.65rem;
       flex-wrap: wrap;
+    }
+
+    @media (min-width: 1200px) {
+      .top-bar-inner {
+        flex-wrap: nowrap;
+      }
+      .brand-group,
+      .nav-links,
+      .hud-cluster {
+        flex-wrap: nowrap;
+      }
+      .brand-link,
+      .nav-pill,
+      .hud-stat,
+      .hud-btn {
+        white-space: nowrap;
+      }
     }
 
     .brand-link {
@@ -354,14 +372,22 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
       gap: 1.25rem;
     }
 
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
       gap: 1.15rem;
+    }
+
+    .grid-2 > *,
+    .grid-3 > *,
+    .hero-inner > *,
+    .card,
+    .encounter-card {
+      min-width: 0;
     }
 
     /* Speaking Warm-up Specifics */
@@ -433,6 +459,7 @@
       padding: 1rem 1.15rem;
     }
 
+    .rule-card h3,
     .rule-card h4 {
       font-family: var(--font-serif);
       font-size: 1rem;
@@ -622,12 +649,13 @@
     .reveal-panel {
       display: none;
       margin-top: 0.85rem;
-      padding: 1rem;
+      padding: 1rem 1.15rem;
       background: #f0fdf4;
       border: 1px solid #86efac;
       border-left: 4px solid var(--accent-emerald);
       border-radius: var(--radius-sm);
       font-size: 0.92rem;
+      box-shadow: 0 3px 12px rgba(4, 120, 87, 0.08);
     }
 
     .reveal-panel.open {
@@ -807,13 +835,22 @@
       font-family: var(--font-mono);
       font-size: 0.98rem;
       font-weight: 600;
-      padding: 0.42rem 0.75rem;
+      padding: 0.55rem 0.75rem;
       border: 2px solid #94a3b8;
       border-radius: 6px;
-      min-width: 290px;
+      min-width: 0;
+      width: 100%;
+      max-width: 360px;
+      min-height: 44px;
       background: #ffffff;
       color: var(--ink-primary);
       transition: border-color 0.15s ease;
+    }
+    @media (min-width: 640px) {
+      .gap-input {
+        width: auto;
+        min-width: 280px;
+      }
     }
 
     .gap-input:focus {
@@ -839,6 +876,10 @@
     }
 
     .rune-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
       background: var(--bg-tint);
       border: 1px solid var(--border-warm);
       color: var(--ink-primary);
@@ -1023,6 +1064,181 @@
       color: #fbbf24;
       text-decoration: none;
     }
+
+    /* Quest Progress Bar, Missed Filter, Focus & 390x844 Mobile Ergonomics */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .quest-progress-strip {
+      max-width: 1380px;
+      margin: 0.5rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .quest-debrief-bar {
+      margin-top: 1.5rem;
+      background: var(--bg-slate);
+      color: #f8fafc;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+    .quest-progress-track {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .quest-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #10b981);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .quest-progress-pct {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    .filter-pill.missed-pill {
+      border-color: rgba(185, 28, 28, 0.45);
+      color: #991b1b;
+      background: #fef2f2;
+    }
+    .filter-pill.missed-pill.active {
+      background: #991b1b;
+      color: #ffffff;
+      border-color: #7f1d1d;
+    }
+    .encounter-card.missed {
+      border-color: #dc2626;
+    }
+    .rune-undo-btn {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rune-undo-btn:hover {
+      background: #ffe4e6;
+      border-color: #fb7185;
+    }
+    .btn-share-eldoria {
+      background: #065f46;
+      border: 1px solid #10b981;
+      color: #ffffff;
+    }
+    .btn-share-eldoria:hover {
+      background: #047857;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+    .debrief-actions-eldoria {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+    .eldoria-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fef3c7;
+      border: 1px solid #fbbf24;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 260;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .eldoria-toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #d97706 !important;
+      outline-offset: 2px !important;
+    }
+    .brand-link,
+    .site-footer a,
+    .nav-pill,
+    .hud-btn,
+    .jump-btn,
+    .cue-tab,
+    .btn-action,
+    .btn-secondary,
+    .reveal-btn,
+    .filter-pill,
+    .step-btn,
+    .check-btn,
+    .rune-chip,
+    .rune-undo-btn,
+    .kw-slot input {
+      min-height: 44px;
+    }
+    .site-footer a {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 6px;
+    }
+    .nav-pill,
+    .hud-btn,
+    .filter-pill,
+    .rune-chip,
+    .rune-undo-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (max-width: 600px) {
+      .top-bar { padding: 0.65rem 0.85rem; }
+      .hero-banner { padding: 1.75rem 1rem 1.5rem; }
+      .container { padding: 1.25rem 0.85rem 3rem; }
+      .card, .encounter-card { padding: 1.1rem; }
+      .part4-prompt-box { padding: 0.9rem; }
+      .cue-card-box { padding: 1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
   </style>
   <style>.skip-link{position:fixed;top:-100px;left:16px;z-index:9999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:6px;font-weight:700;text-decoration:none;}.skip-link:focus{top:12px;}</style>
 </head>
@@ -1035,23 +1251,31 @@
       <div class="brand-group">
         <a href="index.html" class="brand-link" title="Return to GarethEnglish Home">
           <span>🏰</span>
-          <span>GarethEnglish · Chronicles of Eldoria</span>
+          <span>GarethEnglish · Eldoria</span>
         </a>
         <nav class="nav-links" aria-label="Primary Lab Navigation">
-          <a href="lab.html" class="nav-pill">Interactive Lab</a>
-          <a href="sounds.html" class="nav-pill">Prosody &amp; Audio Studio</a>
+          <a href="lab.html" class="nav-pill">Lab</a>
+          <a href="sounds.html" class="nav-pill">Audio Studio</a>
           <a href="grammar-crypt.html" class="nav-pill">Grammar Crypt</a>
           <a href="key-word-transformations.html" class="nav-pill">Part 4 Hub</a>
         </nav>
       </div>
 
       <div class="hud-cluster" role="region" aria-label="Quest Progress and Controls">
-        <span class="hud-stat" id="hud-solved" title="Completed Quest Encounters">⚔️ Trials: 0 / 15</span>
-        <span class="hud-stat" id="hud-marks" title="Cambridge Part 4 Split Marks (2 per encounter)">🏅 Marks: 0 / 30</span>
-        <span class="hud-stat" id="hud-rank" title="Current Chronicler Rank">📜 Rank: Apprentice Chronicler</span>
-        <button type="button" class="hud-btn" id="btn-audio-toggle" aria-pressed="true">🔊 Harp Chimes: On</button>
-        <button type="button" class="hud-btn" id="btn-screenshare-toggle" aria-pressed="false">🖥️ Screen-Share View</button>
+        <span class="hud-stat" id="hud-solved" title="Completed Quest Encounters">⚔️ 0 / 15</span>
+        <span class="hud-stat" id="hud-marks" title="Cambridge Part 4 Split Marks (2 per encounter)">🏅 0 / 30</span>
+        <span class="hud-stat" id="hud-best" title="Persisted Personal Best Marks">🏆 Best: 0 / 30</span>
+        <button type="button" class="hud-btn" id="btn-audio-toggle" aria-pressed="true" title="Press M to toggle Harp Chimes">🔊 SFX: On [M]</button>
+        <button type="button" class="hud-btn" id="btn-screenshare-toggle" aria-pressed="false">🖥️ Share View</button>
       </div>
+    </div>
+    <div class="quest-progress-strip">
+      <div class="quest-progress-track" role="progressbar" id="eldoria-progressbar" aria-label="Eldoria quest mastery" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
+        <div class="quest-progress-fill" id="eldoria-progress-fill"></div>
+      </div>
+      <span class="quest-progress-pct" id="eldoria-progress-pct">0% Mastered</span>
+      <span class="quest-progress-pct" id="hud-rank" style="color:#cbd5e1;" title="Current Chronicler Rank">📜 Rank: Apprentice Chronicler</span>
+      <div id="eldoria-sr-status" class="sr-only" role="status" aria-live="polite"></div>
     </div>
   </header>
 
@@ -1125,40 +1349,40 @@
       <div class="section-header">
         <div>
           <div class="section-kicker">Step 1 · Active Voice First (First 10 Minutes)</div>
-          <h2 id="warmup-heading" class="section-title">IELTS Speaking Part 2 Long Turn &amp; C1 Storyteller Warm-Up</h2>
+          <h2 id="warmup-heading" class="section-title">C1 Storyteller Speaking Warm-Up: Chronicle &amp; Turning Point</h2>
         </div>
-        <span style="font-size:0.88rem; color:var(--ink-muted); font-weight:600;">Choose a prompt, write 4 single trigger words, and speak aloud for 2 minutes.</span>
+        <span style="font-size:0.88rem; color:var(--ink-muted); font-weight:600;">Choose a story prompt, jot 4 single trigger words, and speak aloud using C1 syntax.</span>
       </div>
 
-      <!-- Gareth's 3 Talk-Structuring Rules -->
+      <!-- C1 Storyteller Speaking Tips -->
       <div class="grid-3" style="margin-bottom: 1.35rem;">
         <div class="rule-card">
-          <h4>1. The 1-Minute Note Secret</h4>
-          <p>Write only <strong>4 single trigger keywords</strong> down the margin (one per prompt bullet). Never write full sentences: reading scripted lines flattens your natural intonation right off the bat.</p>
+          <h3>1. Four-Word Chronicle Margin</h3>
+          <p>Jot down only <strong>4 single trigger words</strong> down the margin (one per prompt beat). Never script full sentences: reading off paper flattens your storytelling cadence right off the bat.</p>
         </div>
         <div class="rule-card">
-          <h4>2. The 3-Act Story Arc</h4>
-          <p>Pace your 2 minutes like a classic chronicle: <strong>Act I: Past Context (30s)</strong> &rarr; <strong>Act II: Sensory Snapshot / Core Scene (45s)</strong> &rarr; <strong>Act III: Reflection / 'So What?' (45s)</strong>.</p>
+          <h3>2. Shape the Tale in Three Beats</h3>
+          <p>Build momentum like a classic chronicle: <strong>Opening Scene</strong> (set the time and stakes) &rarr; <strong>Turning Point</strong> (zoom into one vivid sensory moment) &rarr; <strong>Aftermath</strong> (explain why the choice still echoes).</p>
         </div>
         <div class="rule-card">
-          <h4>3. The Cambridge Anchor</h4>
-          <p>Bullet points are springboards, not an interrogation checklist. If you finish the bullets at 90 seconds, do not stop: deepen your reflection and compare past vs. present until halted.</p>
+          <h3>3. Deepen the Story, Not a Checklist</h3>
+          <p>Treat the prompt bullets as creative springboards rather than an interrogation list. If you cover them early, explore character motive, contrast past with present, and weave in a C1 inversion or cleft.</p>
         </div>
       </div>
 
       <div class="grid-2">
-        <!-- Left Column: Cue Card Selector & Prompt -->
+        <!-- Left Column: Story Prompt Selector -->
         <div class="card">
-          <div class="cue-selector-bar" role="tablist" aria-label="Speaking Part 2 Cue Cards">
-            <button type="button" class="cue-tab active" data-cue="0" role="tab" aria-selected="true">📜 Cue Card A: Epic Chronicle</button>
-            <button type="button" class="cue-tab" data-cue="1" role="tab" aria-selected="false">🏔️ Cue Card B: Challenging Expedition</button>
-            <button type="button" class="cue-tab" data-cue="2" role="tab" aria-selected="false">⏳ Cue Card C: High-Stakes Decision</button>
+          <div class="cue-selector-bar" role="tablist" aria-label="C1 Storyteller Prompts">
+            <button type="button" class="cue-tab active" data-cue="0" role="tab" aria-selected="true">📜 Prompt A: Epic Chronicle</button>
+            <button type="button" class="cue-tab" data-cue="1" role="tab" aria-selected="false">🏔️ Prompt B: Challenging Expedition</button>
+            <button type="button" class="cue-tab" data-cue="2" role="tab" aria-selected="false">⏳ Prompt C: High-Stakes Decision</button>
           </div>
 
           <div class="cue-card-box" id="active-cue-box">
-            <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; color:var(--accent-gold); letter-spacing:0.06em;">IELTS Speaking Part 2 · 1 Min Prep / 2 Min Long Turn</div>
+            <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; color:var(--accent-gold); letter-spacing:0.06em;">C1 Storyteller Prompt · Active Voice Warm-Up</div>
             <h3 class="cue-card-title" id="cue-title">Describe a legendary story, historical chronicle, or epic film that left a lasting impression on you.</h3>
-            <p style="font-size:0.9rem; color:var(--ink-secondary);">You should say:</p>
+            <p style="font-size:0.9rem; color:var(--ink-secondary);">Points to explore aloud:</p>
             <ul class="cue-bullets" id="cue-bullets-list">
               <li>when and how you first encountered this story or chronicle</li>
               <li>what the central conflict or perilous journey was about</li>
@@ -1166,13 +1390,13 @@
               <li>and explain why this chronicle still resonates with you today.</li>
             </ul>
             <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed var(--border-warm); font-size:0.88rem; color:var(--ink-secondary);">
-              <strong>Part 3 A.R.E.A. Extension (Answer &rarr; Reason &rarr; Example &rarr; Alternative):</strong>
+              <strong>Follow-Up Discussion Extension:</strong>
               <span id="cue-part3-q">Why do ancient myths and heroic tales continue to captivate modern audiences in a technological age?</span>
             </div>
           </div>
 
           <!-- 4 Spoken C1 Storyteller Upgrade Triggers -->
-          <h4 style="font-family:var(--font-serif); margin-bottom:0.5rem;">Spoken C1 Storyteller Upgrades (Drop 2 of these into your 2-minute turn):</h4>
+          <h4 style="font-family:var(--font-serif); margin-bottom:0.5rem;">Spoken C1 Storyteller Upgrades (Drop 2 of these into your spoken story):</h4>
           <div class="grid-2" style="gap:0.75rem;">
             <div style="background:var(--bg-tint); padding:0.75rem; border-radius:var(--radius-sm); font-size:0.86rem;">
               <strong>1. Act I Negative Inversion Hook</strong>
@@ -1212,13 +1436,13 @@
           </div>
         </div>
 
-        <!-- Right Column: Interactive 60s/120s Timer & 4-Trigger Keyword Margin Pad -->
+        <!-- Right Column: Optional Storyteller Pacer & 4-Trigger Keyword Margin Pad -->
         <div class="timer-console">
           <div>
-            <div style="font-size:0.76rem; text-transform:uppercase; letter-spacing:0.08em; color:#fbbf24; font-weight:700;">Live Speaking Clock &amp; 3-Act Pacer</div>
+            <div style="font-size:0.76rem; text-transform:uppercase; letter-spacing:0.08em; color:#fbbf24; font-weight:700;">Optional Storyteller Pacer</div>
             <div class="timer-readout-row">
               <div class="timer-digits" id="timer-display">01:00</div>
-              <span class="timer-phase-pill" id="timer-phase-label">Mode: 60s Preparation</span>
+              <span class="timer-phase-pill" id="timer-phase-label">Ready: Jot 4 Trigger Words</span>
             </div>
           </div>
 
@@ -1227,15 +1451,15 @@
           </div>
 
           <div class="timer-controls">
-            <button type="button" class="btn-action" id="btn-timer-prep">⏱️ Start 60s Prep</button>
-            <button type="button" class="btn-action" id="btn-timer-speak">🎙️ Start 120s Long Turn</button>
+            <button type="button" class="btn-action" id="btn-timer-prep">⏱️ 60s Notes</button>
+            <button type="button" class="btn-action" id="btn-timer-speak">🎙️ 120s Story</button>
             <button type="button" class="btn-secondary" id="btn-timer-pause">⏸️ Pause</button>
             <button type="button" class="btn-secondary" id="btn-timer-reset">↺ Reset</button>
           </div>
 
           <div style="border-top: 1px solid #334155; padding-top: 0.85rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
-              <strong style="font-size:0.88rem; color:#fde68a;">The 1-Minute Note Secret: 4 Single Trigger Keywords</strong>
+              <strong style="font-size:0.88rem; color:#fde68a;">Chronicle Margin Pad: 4 Single Trigger Words</strong>
               <span id="kw-guard-status" style="font-size:0.76rem; color:#34d399; font-weight:700;">✓ Single-word discipline active</span>
             </div>
             <p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:0.5rem;">Jot down one evocative noun, verb, or adjective per bullet point. If you type a full sentence, the margin guard will flag it!</p>
@@ -1412,6 +1636,8 @@
         </div>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
           <button type="button" class="step-btn" id="btn-strike-all">✂️ Strike All Echoes (Step 1)</button>
+          <button type="button" class="step-btn btn-share-eldoria" id="btn-share-quest-result">📤 Share Result</button>
+          <button type="button" class="step-btn" id="btn-copy-quest-notes">📋 Copy Study Notes</button>
           <button type="button" class="step-btn" id="btn-reset-all-trials">↺ Reset All 15 Trials</button>
         </div>
       </div>
@@ -1446,6 +1672,7 @@
       <div class="filter-bar" role="toolbar" aria-label="Filter Encounters by Syntax Pillar">
         <div class="filter-pills">
           <button type="button" class="filter-pill active" data-filter="all">All 15 Trials</button>
+          <button type="button" class="filter-pill missed-pill" id="filter-pill-missed" data-filter="missed">🎯 Retry Missed (0)</button>
           <button type="button" class="filter-pill" data-filter="inversion">Pillar I: Negative Inversions (5)</button>
           <button type="button" class="filter-pill" data-filter="subjunctive">Pillar II: Subjunctive &amp; Unreal Past (4)</button>
           <button type="button" class="filter-pill" data-filter="conditional">Pillar III: Inverted Conditionals (3)</button>
@@ -2304,6 +2531,8 @@
           <textarea id="weaver-input" class="weaver-textarea" placeholder="Try starting with 'Never before had...', 'It is high time...', 'Had it not been for...' or 'What stood out most was...'"></textarea>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button type="button" class="btn-action" id="btn-load-sample">✨ Load Sample C1 Chronicle</button>
+            <button type="button" class="step-btn btn-share-eldoria" id="btn-share-weaver-result">📤 Share Result</button>
+            <button type="button" class="step-btn" id="btn-copy-weaver-notes">📋 Copy Study Notes</button>
             <button type="button" class="step-btn" id="btn-clear-weaver">Clear</button>
           </div>
           <div class="scanner-badges" id="scanner-badges" aria-live="polite">
@@ -2314,9 +2543,21 @@
           </div>
         </div>
       </div>
+
+      <div class="quest-debrief-bar" role="region" aria-label="Eldoria Chronicle Debrief and Study Notes">
+        <div>
+          <div style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.08em; color:#fbbf24; font-weight:800;">Chronicle Debrief &amp; Revision Ledger</div>
+          <div id="eldoria-debrief-summary" style="font-size:0.88rem; color:#cbd5e1; margin-top:2px;">Complete the 15 Eldoria syntax trials and Chronicle Weaver paragraph, then copy your tailored C1 revision notes in one click.</div>
+        </div>
+        <div class="debrief-actions-eldoria">
+          <button type="button" class="btn-action btn-share-eldoria" id="btn-debrief-share-result">📤 Share Result</button>
+          <button type="button" class="btn-action" id="btn-debrief-copy-notes">📋 Copy Study Notes</button>
+        </div>
+      </div>
     </section>
 
   </main>
+  <div id="eldoria-toast" class="eldoria-toast" role="status" aria-live="polite"></div>
 
   <footer class="site-footer">
     <p><strong>GarethEnglish.com</strong> · Crafted by Gareth Montgomery (Sprucefield, Northern Ireland) · 100% Vanilla HTML5, CSS3 &amp; Web Audio API (Zero External Dependencies).</p>
@@ -2337,11 +2578,26 @@
          1. WEB AUDIO API HARP & CHIME SYNTHESIZER (PURE WEB AUDIO)
          =================================================================== */
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const SFX_PREF_KEY = 'gareth_eldoria_sfx_v1';
       let audioCtx = null;
       let soundEnabled = true;
+      try {
+        if (localStorage.getItem(SFX_PREF_KEY) === '0') soundEnabled = false;
+      } catch (_) {}
+
+      function isTypingTarget(el) {
+        if (!el) return false;
+        const tag = el.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!el.isContentEditable;
+      }
+
+      function announceEldoria(msg) {
+        const sr = document.getElementById('eldoria-sr-status');
+        if (sr) sr.textContent = msg;
+      }
 
       function ensureAudio() {
-        if (!AudioCtx || !soundEnabled) return null;
+        if (!AudioCtx || !soundEnabled || document.hidden) return null;
         if (!audioCtx) {
           audioCtx = new AudioCtx();
         }
@@ -2369,7 +2625,7 @@
       }
 
       function sfxChime(kind) {
-        if (!soundEnabled) return;
+        if (!soundEnabled || document.hidden) return;
         if (kind === 'tile') {
           playHarpNote(440, 0.14, 0, 'sine', 0.05);
         } else if (kind === 'reveal') {
@@ -2392,14 +2648,39 @@
       }
 
       const audioToggleBtn = document.getElementById('btn-audio-toggle');
-      if (audioToggleBtn) {
-        audioToggleBtn.addEventListener('click', () => {
-          soundEnabled = !soundEnabled;
-          audioToggleBtn.setAttribute('aria-pressed', String(soundEnabled));
-          audioToggleBtn.textContent = soundEnabled ? '🔊 Harp Chimes: On' : '🔇 Harp Chimes: Off';
-          if (soundEnabled) sfxChime('tile');
-        });
+      function syncAudioToggleUI() {
+        if (!audioToggleBtn) return;
+        audioToggleBtn.setAttribute('aria-pressed', String(soundEnabled));
+        audioToggleBtn.textContent = soundEnabled ? '🔊 SFX: On [M]' : '🔇 SFX: Off [M]';
       }
+      function toggleSoundEnabled() {
+        soundEnabled = !soundEnabled;
+        try { localStorage.setItem(SFX_PREF_KEY, soundEnabled ? '1' : '0'); } catch (_) {}
+        syncAudioToggleUI();
+        if (soundEnabled) sfxChime('tile');
+        else if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+        announceEldoria(soundEnabled ? 'Harp chimes enabled.' : 'Harp chimes muted.');
+      }
+      syncAudioToggleUI();
+      if (audioToggleBtn) {
+        audioToggleBtn.addEventListener('click', toggleSoundEnabled);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && audioCtx && audioCtx.state === 'running') {
+          audioCtx.suspend().catch(() => {});
+        } else if (!document.hidden && soundEnabled && audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleSoundEnabled();
+        }
+      });
 
       /* ===================================================================
          2. SCREEN-SHARE VIEW MODE TOGGLE
@@ -2409,7 +2690,7 @@
         screenShareBtn.addEventListener('click', () => {
           const active = document.body.classList.toggle('screenshare-mode');
           screenShareBtn.setAttribute('aria-pressed', String(active));
-          screenShareBtn.textContent = active ? '🖥️ Exit Screen-Share' : '🖥️ Screen-Share View';
+          screenShareBtn.textContent = active ? '🖥️ Exit Share' : '🖥️ Share View';
         });
       }
 
@@ -2597,13 +2878,18 @@
          4. INTERACTIVE REVEAL BUTTONS (👁️ Reveal Cambridge Model)
          =================================================================== */
       document.querySelectorAll('[data-toggle-reveal]').forEach((btn) => {
+        btn.setAttribute('aria-expanded', 'false');
         btn.addEventListener('click', () => {
           const targetId = btn.getAttribute('data-toggle-reveal');
           const panel = targetId ? document.getElementById(targetId) : null;
           if (!panel) return;
           const isOpen = panel.classList.toggle('open');
+          btn.setAttribute('aria-expanded', String(isOpen));
           btn.textContent = isOpen ? '🙈 Hide Cambridge Model' : '👁️ Reveal Cambridge Model';
-          if (isOpen) sfxChime('reveal');
+          if (isOpen) {
+            recordStudyDay();
+            sfxChime('reveal');
+          }
         });
       });
 
@@ -2611,15 +2897,74 @@
          5. THE 15 QUEST ENCOUNTERS ENGINE & CAMBRIDGE PART 4 VALIDATOR
          =================================================================== */
       const STORAGE_KEY = 'gareth_eldoria_c1_quest_v1';
-      let questState = { solved: {}, marks: {} };
+      const BEST_STORAGE_KEY = 'gm_fantasy_best_v1';
+      const STUDY_DAYS_KEY = 'gm_study_days_v1';
+      let eldoriaToastTimer = null;
+
+      function getLocalDateKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function recordStudyDay(dateStr) {
+        if (/[?&]selftest=1\b/.test(location.search)) return;
+        const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : getLocalDateKey();
+        try {
+          const raw = localStorage.getItem(STUDY_DAYS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          const list = Array.isArray(parsed)
+            ? parsed.filter((item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+            : [];
+          if (list.indexOf(day) === -1) list.push(day);
+          list.sort();
+          localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-60)));
+        } catch (_) {}
+      }
+
+      function showEldoriaToast(msg) {
+        const el = document.getElementById('eldoria-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        if (eldoriaToastTimer) clearTimeout(eldoriaToastTimer);
+        eldoriaToastTimer = setTimeout(() => { el.classList.remove('is-visible'); }, 2400);
+      }
+      let questState = { solved: {}, marks: {}, missed: {} };
+      let personalBest = { bestSolved: 0, totalTrials: 15, bestMarks: 0, maxMarks: 30, bestWeaverBadges: 0 };
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) questState = JSON.parse(saved) || { solved: {}, marks: {} };
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            questState = {
+              solved: parsed.solved || {},
+              marks: parsed.marks || {},
+              missed: parsed.missed || {}
+            };
+          }
+        }
+      } catch (_) {}
+      try {
+        const savedBest = localStorage.getItem(BEST_STORAGE_KEY);
+        if (savedBest) {
+          const parsedBest = JSON.parse(savedBest);
+          if (parsedBest && typeof parsedBest === 'object') {
+            personalBest.bestSolved = Number(parsedBest.bestSolved) || 0;
+            personalBest.bestMarks = Number(parsedBest.bestMarks) || 0;
+            personalBest.bestWeaverBadges = Number(parsedBest.bestWeaverBadges) || 0;
+          }
+        }
       } catch (_) {}
 
       function saveQuestState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(questState));
+        } catch (_) {}
+      }
+
+      function savePersonalBest() {
+        try {
+          localStorage.setItem(BEST_STORAGE_KEY, JSON.stringify(personalBest));
         } catch (_) {}
       }
 
@@ -2650,14 +2995,32 @@
 
       function updateHudStats() {
         const solvedCount = Object.keys(questState.solved).filter((k) => questState.solved[k]).length;
+        const missedCount = Object.keys(questState.missed).filter((k) => questState.missed[k]).length;
         const totalMarks = Object.values(questState.marks).reduce((acc, m) => acc + (Number(m) || 0), 0);
+        const pct = Math.round((solvedCount / 15) * 100);
+
+        let bestChanged = false;
+        if (solvedCount > personalBest.bestSolved) { personalBest.bestSolved = solvedCount; bestChanged = true; }
+        if (totalMarks > personalBest.bestMarks) { personalBest.bestMarks = totalMarks; bestChanged = true; }
+        if (bestChanged) savePersonalBest();
 
         const solvedEl = document.getElementById('hud-solved');
         const marksEl = document.getElementById('hud-marks');
+        const bestEl = document.getElementById('hud-best');
         const rankEl = document.getElementById('hud-rank');
+        const progBar = document.getElementById('eldoria-progressbar');
+        const progFill = document.getElementById('eldoria-progress-fill');
+        const progPct = document.getElementById('eldoria-progress-pct');
+        const missedPill = document.getElementById('filter-pill-missed');
+        const debriefEl = document.getElementById('eldoria-debrief-summary');
 
-        if (solvedEl) solvedEl.textContent = `⚔️ Trials: ${solvedCount} / 15`;
-        if (marksEl) marksEl.textContent = `🏅 Marks: ${totalMarks} / 30`;
+        if (solvedEl) solvedEl.textContent = `⚔️ ${solvedCount} / 15`;
+        if (marksEl) marksEl.textContent = `🏅 ${totalMarks} / 30`;
+        if (bestEl) bestEl.textContent = `🏆 Best: ${personalBest.bestMarks} / 30`;
+        if (progBar) progBar.setAttribute('aria-valuenow', String(solvedCount));
+        if (progFill) progFill.style.width = `${pct}%`;
+        if (progPct) progPct.textContent = `${pct}% Mastered`;
+        if (missedPill) missedPill.textContent = `🎯 Retry Missed (${missedCount})`;
         if (rankEl) {
           let rank = 'Apprentice Chronicler';
           if (solvedCount >= 15) rank = '👑 High Chronicler of Eldoria (C2 Master)';
@@ -2666,6 +3029,130 @@
           else if (solvedCount >= 2) rank = '📜 Sworn Scribe of Minas Vael';
           rankEl.textContent = `📜 Rank: ${rank}`;
         }
+        if (debriefEl) {
+          debriefEl.textContent = `Trials Solved: ${solvedCount}/15 (${totalMarks}/30 marks, ${missedCount} missed) | Personal Best: ${personalBest.bestMarks}/30 (${personalBest.bestSolved}/15 trials).`;
+        }
+      }
+
+      function fallbackCopyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { ta.setSelectionRange(0, text.length); } catch (_) {}
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function copyEldoriaStudyNotes(triggerBtn) {
+        const solvedCount = Object.keys(questState.solved).filter((k) => questState.solved[k]).length;
+        const totalMarks = Object.values(questState.marks).reduce((acc, m) => acc + (Number(m) || 0), 0);
+        const missedIds = Object.keys(questState.missed).filter((k) => questState.missed[k]);
+        const lines = [
+          'THE CHRONICLES OF ELDORIA: C1 INVERSION, CLEFT & SUBJUNCTIVE STUDY NOTES',
+          `Trials Solved: ${solvedCount} / 15 | Marks: ${totalMarks} / 30 | Personal Best: ${personalBest.bestMarks} / 30 (${personalBest.bestSolved} / 15 trials)`,
+          ''
+        ];
+        if (missedIds.length > 0) {
+          lines.push('MISSED TRIALS TO REVIEW (CAMBRIDGE PART 4 MODELS):');
+          missedIds.forEach((cid) => {
+            const card = document.querySelector(`.encounter-card[data-id="${cid}"]`);
+            if (!card) return;
+            const title = card.querySelector('.chapter-badge')?.textContent.trim() || `Trial ${cid}`;
+            const kw = card.getAttribute('data-keyword') || '';
+            const model = (card.getAttribute('data-answers') || '').split('|')[0] || '';
+            lines.push(`- ${title} [${kw}]: ${model}`);
+          });
+          lines.push('');
+        } else {
+          lines.push('HIGH-FREQUENCY ELDORIA PART 4 TARGET MODELS:');
+          Array.from(encounterCards).slice(0, 6).forEach((card) => {
+            const title = card.querySelector('.chapter-badge')?.textContent.trim() || '';
+            const kw = card.getAttribute('data-keyword') || '';
+            const model = (card.getAttribute('data-answers') || '').split('|')[0] || '';
+            lines.push(`- ${title} [${kw}]: ${model}`);
+          });
+          lines.push('');
+        }
+        const weaverDraft = (document.getElementById('weaver-input')?.value || '').trim();
+        if (weaverDraft) {
+          lines.push('CHRONICLE WEAVER DRAFT:');
+          lines.push(weaverDraft);
+          lines.push('');
+        }
+        lines.push('4 CORE ELDORIA C1 BLUEPRINTS:');
+        lines.push('- Negative Inversion: Never before / Hardly / No sooner / Little + Aux + Subject + Verb');
+        lines.push('- Unreal Past & Subjunctive: It is high time + S + Past Simple | S1 + would rather + S2 + Past Simple');
+        lines.push('- Inverted Conditionals: Should + S + V1 | Were + S + to-V1 | Had it not been for + Noun Phrase');
+        lines.push('- Cleft Focus: What + Clause + BE + Focus | It was not until ... that ...');
+
+        const text = lines.join('\n');
+        const finish = (ok) => {
+          if (ok) {
+            sfxChime('success');
+            announceEldoria('Eldoria study notes copied to clipboard.');
+            showEldoriaToast('Study notes copied!');
+            if (triggerBtn) {
+              const orig = triggerBtn.dataset.origLabel || triggerBtn.textContent;
+              triggerBtn.dataset.origLabel = orig;
+              triggerBtn.textContent = '✓ Copied!';
+              setTimeout(() => { triggerBtn.textContent = orig; }, 2200);
+            }
+          }
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(() => finish(true)).catch(() => finish(fallbackCopyText(text)));
+        } else {
+          finish(fallbackCopyText(text));
+        }
+      }
+
+      function buildEldoriaShareResultText() {
+        const today = getLocalDateKey();
+        const ids = Array.from(encounterCards).map((c) => c.getAttribute('data-id'));
+        const pips = ids.map((cid) => (questState.solved[cid] ? '🟩' : (questState.missed[cid] ? '🟨' : '⬜')));
+        const row1 = pips.slice(0, 8).join('');
+        const row2 = pips.slice(8).join('');
+        const solvedCount = Object.keys(questState.solved).filter((k) => questState.solved[k]).length;
+        const totalMarks = Object.values(questState.marks).reduce((acc, m) => acc + (Number(m) || 0), 0);
+        const lines = [
+          `The Chronicles of Eldoria | C1 Syntax Trials (${today})`,
+          row1,
+          row2,
+          `Solved: ${solvedCount}/15 | Marks: ${totalMarks}/30 | Best: ${personalBest.bestMarks}/30`,
+          'https://garethenglish.com/fantasy.html'
+        ];
+        return lines.join('\n').replace(/\u2014/g, ' - ');
+      }
+
+      function shareEldoriaResult(triggerBtn) {
+        const text = buildEldoriaShareResultText();
+        const finish = (ok) => {
+          if (ok) {
+            sfxChime('success');
+            announceEldoria('Result copied!');
+            showEldoriaToast('Result copied!');
+            if (triggerBtn) {
+              const orig = triggerBtn.dataset.origLabel || triggerBtn.textContent;
+              triggerBtn.dataset.origLabel = orig;
+              triggerBtn.textContent = '✓ Copied!';
+              setTimeout(() => { triggerBtn.textContent = orig; }, 2200);
+            }
+          }
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(() => finish(true)).catch(() => finish(fallbackCopyText(text)));
+        } else {
+          finish(fallbackCopyText(text));
+        }
+        return text;
       }
 
       const encounterCards = document.querySelectorAll('.encounter-card');
@@ -2725,7 +3212,8 @@
           });
         }
 
-        // Rune Chips append/remove words cleanly
+        // Rune Chips append words + Undo button
+        const runeBank = card.querySelector('.rune-bank');
         runeChips.forEach((chip) => {
           chip.addEventListener('click', () => {
             if (!input) return;
@@ -2737,20 +3225,43 @@
             input.focus();
           });
         });
+        if (runeBank && input) {
+          const undoBtn = document.createElement('button');
+          undoBtn.type = 'button';
+          undoBtn.className = 'rune-undo-btn';
+          undoBtn.textContent = '⌫ Undo';
+          undoBtn.setAttribute('aria-label', `Undo last word in Trial ${id}`);
+          undoBtn.addEventListener('click', () => {
+            const parts = input.value.trim().split(/\s+/).filter(Boolean);
+            parts.pop();
+            input.value = parts.join(' ');
+            updateLiveGuards();
+            sfxChime('tile');
+            input.focus();
+          });
+          runeBank.appendChild(undoBtn);
+        }
 
         // Step 1: Strike Out the Echoes
+        echoBtn?.setAttribute('aria-pressed', 'false');
         echoBtn?.addEventListener('click', () => {
           const active = card.classList.toggle('echo-struck');
           echoBtn.classList.toggle('active', active);
+          echoBtn.setAttribute('aria-pressed', String(active));
           sfxChime('tile');
         });
 
         // Steps 2-4 Deconstruction Drawer
+        deconBtn?.setAttribute('aria-expanded', 'false');
         deconBtn?.addEventListener('click', () => {
           if (!deconGrid) return;
           const open = deconGrid.classList.toggle('open');
           deconBtn.classList.toggle('active', open);
-          if (open) sfxChime('reveal');
+          deconBtn.setAttribute('aria-expanded', String(open));
+          if (open) {
+            recordStudyDay();
+            sfxChime('reveal');
+          }
         });
 
         // Check Answer with 2-Mark Split Evaluation
@@ -2769,8 +3280,13 @@
             sfxChime('error');
             return;
           }
+          recordStudyDay();
 
           if (!hasKeyword) {
+            questState.missed[id] = true;
+            card.classList.add('missed');
+            saveQuestState();
+            updateHudStats();
             feedbackBanner.textContent = `0 / 2 Marks: You omitted or altered the required keyword "${keyword}". Never inflect or omit the keyword in Part 4.`;
             feedbackBanner.classList.add('wrong');
             sfxChime('error');
@@ -2778,6 +3294,10 @@
           }
 
           if (wc < 3 || wc > 6) {
+            questState.missed[id] = true;
+            card.classList.add('missed');
+            saveQuestState();
+            updateHudStats();
             feedbackBanner.textContent = `0 / 2 Marks: Your answer has ${wc} words. Cambridge Part 4 strictly requires between 3 and 6 words.`;
             feedbackBanner.classList.add('wrong');
             sfxChime('error');
@@ -2788,7 +3308,9 @@
 
           if (isExactMatch) {
             card.classList.add('solved');
+            card.classList.remove('missed');
             questState.solved[id] = true;
+            delete questState.missed[id];
             questState.marks[id] = 2;
             saveQuestState();
             updateHudStats();
@@ -2796,6 +3318,8 @@
             feedbackBanner.classList.add('correct');
             sfxChime('success');
           } else {
+            questState.missed[id] = true;
+            card.classList.add('missed');
             // Check 1-mark partial credit (first 2 words or last 2 words match)
             const firstTarget = normaliseAnswer(validAnswers[0] || '').split(' ');
             const studentWords = norm.split(' ');
@@ -2812,6 +3336,8 @@
               feedbackBanner.classList.add('partial');
               sfxChime('partial');
             } else {
+              saveQuestState();
+              updateHudStats();
               feedbackBanner.innerHTML = `<strong>✗ 0 / 2 Marks:</strong> Not quite right. Use <em>✂️ Step 1: Strike Out the Echoes</em> to isolate the missing meaning, then check the tense.`;
               feedbackBanner.classList.add('wrong');
               sfxChime('error');
@@ -2824,6 +3350,8 @@
           card.classList.add('solved');
           input.value = validAnswers[0];
           updateLiveGuards();
+        } else if (questState.missed[id]) {
+          card.classList.add('missed');
         }
       });
 
@@ -2844,10 +3372,10 @@
       });
 
       document.getElementById('btn-reset-all-trials')?.addEventListener('click', () => {
-        questState = { solved: {}, marks: {} };
+        questState = { solved: {}, marks: {}, missed: {} };
         saveQuestState();
         encounterCards.forEach((c) => {
-          c.classList.remove('solved', 'echo-struck');
+          c.classList.remove('solved', 'missed', 'echo-struck');
           const inp = c.querySelector('.gap-input');
           if (inp) {
             inp.value = '';
@@ -2869,15 +3397,33 @@
           filterPills.forEach((p) => p.classList.remove('active'));
           pill.classList.add('active');
           let shown = 0;
+          let firstMissedInput = null;
           encounterCards.forEach((card) => {
             const p = card.getAttribute('data-pillar');
-            const match = filter === 'all' || p === filter;
+            const cid = card.getAttribute('data-id');
+            const match = filter === 'all'
+              ? true
+              : (filter === 'missed' ? !!questState.missed[cid] : p === filter);
             card.style.display = match ? '' : 'none';
-            if (match) shown++;
+            if (match) {
+              shown++;
+              if (filter === 'missed') {
+                const inp = card.querySelector('.gap-input');
+                if (inp) {
+                  inp.value = '';
+                  inp.dispatchEvent(new Event('input'));
+                  if (!firstMissedInput) firstMissedInput = inp;
+                }
+              }
+            }
           });
           if (filterCountLabel) {
-            filterCountLabel.textContent = `Showing ${shown} of 15 encounters`;
+            filterCountLabel.textContent = filter === 'missed' && shown === 0
+              ? '0 missed trials to retry right now'
+              : `Showing ${shown} of 15 encounters`;
           }
+          if (firstMissedInput) firstMissedInput.focus();
+          announceEldoria(filter === 'missed' ? `Showing ${shown} missed trials for retry.` : `Showing ${shown} encounters.`);
           sfxChime('tile');
         });
       });
@@ -2910,6 +3456,12 @@
         setBadge(scanSubj, hasSubj, 'Subjunctive / High Time / Rather');
         setBadge(scanCond, hasCond, 'Inverted Conditional (Were/Had/Should)');
         setBadge(scanCleft, hasCleft, 'Cleft Spotlight (What.../It was...that)');
+        const badgeTotal = [hasInv, hasSubj, hasCond, hasCleft].filter(Boolean).length;
+        if (badgeTotal > 0) recordStudyDay();
+        if (badgeTotal > personalBest.bestWeaverBadges) {
+          personalBest.bestWeaverBadges = badgeTotal;
+          savePersonalBest();
+        }
       }
 
       weaverInput?.addEventListener('input', scanWeaverText);
@@ -2920,6 +3472,18 @@
           "Never before had the coastal garrison witnessed such a sudden winter gale. It is high time the harbour council reinforced the outer breakwater before another storm strikes. Had it not been for the lighthouse keeper's vigilance, three merchant vessels would have run aground on the reef. Ultimately, what saved the crew that night was disciplined seamanship rather than sheer luck.";
         scanWeaverText();
         sfxChime('success');
+      });
+
+      ['btn-copy-quest-notes', 'btn-copy-weaver-notes', 'btn-debrief-copy-notes'].forEach((btnId) => {
+        document.getElementById(btnId)?.addEventListener('click', (e) => {
+          copyEldoriaStudyNotes(e.currentTarget);
+        });
+      });
+
+      ['btn-share-quest-result', 'btn-share-weaver-result', 'btn-debrief-share-result'].forEach((btnId) => {
+        document.getElementById(btnId)?.addEventListener('click', (e) => {
+          shareEldoriaResult(e.currentTarget);
+        });
       });
 
       document.getElementById('btn-clear-weaver')?.addEventListener('click', () => {

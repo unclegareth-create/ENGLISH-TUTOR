@@ -66,6 +66,10 @@
       padding: 0;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     body {
       background-color: var(--bg-obsidian);
       background-image:
@@ -191,7 +195,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
 
     .brass-pill:hover {
@@ -520,7 +524,7 @@
     .portrait-stage {
       position: relative;
       display: grid;
-      grid-template-columns: 270px 1fr;
+      grid-template-columns: 270px minmax(0, 1fr);
       background: linear-gradient(135deg, #1a120b 0%, #0e0906 100%);
       border-bottom: 1px solid var(--brass-border);
       min-height: 330px;
@@ -587,11 +591,17 @@
 
     .suspect-header-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.75rem 1rem;
       border-bottom: 1px solid rgba(212, 175, 55, 0.2);
       padding-bottom: 0.75rem;
+    }
+
+    .suspect-full-title {
+      flex: 1 1 220px;
+      min-width: 0;
     }
 
     .suspect-full-title h2 {
@@ -609,8 +619,10 @@
 
     .statement-nav {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.45rem;
+      padding-right: 0.15rem;
     }
 
     .stmt-dot-btn {
@@ -795,7 +807,7 @@
       align-items: center;
       gap: 0.3rem;
       text-align: center;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
 
     .stance-btn:hover {
@@ -955,7 +967,7 @@
       border-radius: 8px;
       padding: 0.7rem 0.85rem;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
       position: relative;
       display: flex;
       align-items: flex-start;
@@ -1447,9 +1459,1056 @@
     }
     @media (pointer: coarse) {
       .gm-desk-bridge-list a {
-        min-block-size: 36px;
+        min-block-size: 44px;
         padding: 0.42rem 0.85rem;
       }
+    }
+
+    /* ================= WAVE 3 POLISH: DOSSIER, FALLACY CROSS-EXAM, STREAKS, A11Y ================= */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [role="button"]:focus-visible {
+      outline: 2px solid var(--brass-bright);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.26);
+    }
+
+    .brass-pill,
+    .stmt-dot-btn,
+    .stance-btn,
+    .c1-chip,
+    .mini-btn,
+    .cipher-tab-btn,
+    .hotspot-pin,
+    .fallacy-choice-btn,
+    .retry-missed-btn,
+    .gm-desk-bridge-list a {
+      min-height: 44px;
+    }
+
+    .stmt-dot-btn,
+    .hotspot-pin {
+      min-width: 44px;
+    }
+
+    .mini-btn {
+      padding: 0.42rem 0.72rem;
+      font-size: 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .brass-pill.sfx-muted {
+      background: linear-gradient(180deg, rgba(127, 29, 29, 0.65) 0%, rgba(45, 10, 10, 0.85) 100%);
+      border-color: #f87171;
+      color: #fecaca;
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 0.35rem;
+      border-radius: 5px;
+      border: 1px solid rgba(229, 193, 88, 0.62);
+      border-bottom-width: 2px;
+      background: rgba(10, 7, 5, 0.9);
+      color: var(--brass-bright);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* Live Interrogation Progress Ribbon & Streak Tracker */
+    .inquisitor-progress-ribbon {
+      grid-column: 1 / -1;
+      padding: 0.85rem 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem 1.25rem;
+    }
+
+    .ribbon-progress-col {
+      flex: 1 1 280px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+
+    .ribbon-progress-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .ribbon-progress-meta strong {
+      color: var(--brass-bright);
+    }
+
+    .ribbon-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      overflow: hidden;
+    }
+
+    .ribbon-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--brass-mid) 0%, var(--brass-bright) 55%, var(--emerald-lamp) 100%);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ribbon-metrics-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .ribbon-streak-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--brass-border);
+      background: rgba(12, 8, 5, 0.88);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-ivory);
+    }
+
+    .ribbon-streak-chip.hot {
+      border-color: var(--emerald-lamp);
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.65), rgba(14, 24, 18, 0.92));
+      color: #a7f3d0;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
+    }
+
+    .ribbon-rank-chip {
+      border-color: rgba(229, 193, 88, 0.55);
+      background: linear-gradient(135deg, rgba(44, 31, 14, 0.9), rgba(14, 10, 6, 0.94));
+    }
+
+    .ribbon-rank-chip strong {
+      color: var(--brass-bright);
+    }
+
+    .ribbon-keys-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+
+    /* Slipped Past Verdict Stamp on Sworn Testimony */
+    .contradiction-stamp.slipped-stamp {
+      border-color: #b45309;
+      color: #92400e;
+      background: rgba(254, 243, 199, 0.95);
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.3);
+      transform: rotate(6deg) scale(1);
+    }
+
+    .confession-c1-breakdown {
+      margin-top: 0.6rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed rgba(248, 113, 113, 0.35);
+      font-size: 0.88rem;
+      color: #fde68a;
+      line-height: 1.42;
+    }
+
+    /* Fallacy Cross-Examination Dossier ("Spot the Trick -> Counter with C1 Precision") */
+    .fallacy-dossier-body {
+      padding: 1.15rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .fallacy-parchment {
+      position: relative;
+      background: linear-gradient(135deg, #f3e8d2 0%, #e4d3b3 100%);
+      color: var(--text-ink);
+      border: 2px solid #8c6d32;
+      border-radius: 9px;
+      padding: 1.1rem 1.25rem;
+      box-shadow: inset 0 0 18px rgba(110, 75, 25, 0.22), 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .fallacy-suspect-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px dashed rgba(92, 67, 34, 0.35);
+    }
+
+    .fallacy-suspect-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1.5px solid #7c5c23;
+      flex-shrink: 0;
+    }
+
+    .fallacy-quote-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.28rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #1a1109;
+    }
+
+    .fallacy-suspect-meta {
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+
+    /* Verdict stamp sits in its own reserved slot at the end of the suspect row, never over the subtitle */
+    .fallacy-verdict-stamp {
+      position: relative;
+      flex: 0 0 auto;
+      align-self: center;
+      margin: 0.2rem 0.3rem 0.2rem auto;
+      white-space: nowrap;
+      padding: 0.28rem 0.72rem;
+      border: 3px double currentColor;
+      border-radius: 6px;
+      font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      pointer-events: none;
+      transform: rotate(-7deg);
+      animation: stampSlam 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+      z-index: 4;
+    }
+
+    .fallacy-verdict-stamp.stamp-exposed {
+      color: #065f46;
+      background: rgba(209, 250, 229, 0.96);
+      box-shadow: 0 5px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .fallacy-verdict-stamp.stamp-slipped {
+      color: #991b1b;
+      background: rgba(254, 226, 226, 0.96);
+      box-shadow: 0 5px 16px rgba(239, 68, 68, 0.35);
+    }
+
+    .fallacy-choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 700px) {
+      .fallacy-choices-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .fallacy-choice-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-align: left;
+      padding: 0.72rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--brass-border);
+      background: linear-gradient(180deg, #271b11 0%, #150e09 100%);
+      color: var(--text-ivory);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .fallacy-choice-btn:hover:not(:disabled) {
+      border-color: var(--brass-bright);
+      background: linear-gradient(180deg, #372617 0%, #1e140c 100%);
+      transform: translateY(-1px);
+    }
+
+    .fallacy-choice-btn:disabled {
+      cursor: default;
+    }
+
+    .fallacy-choice-btn.choice-correct {
+      border-color: var(--emerald-lamp);
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.85), rgba(11, 34, 24, 0.95));
+      color: #ecfdf5;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.25);
+    }
+
+    .fallacy-choice-btn.choice-wrong {
+      border-color: var(--crimson-glow);
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.82), rgba(48, 12, 12, 0.95));
+      color: #fef2f2;
+    }
+
+    .fallacy-choice-btn.choice-dim {
+      opacity: 0.55;
+    }
+
+    .fallacy-choice-copy {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .fallacy-choice-name {
+      font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--brass-bright);
+    }
+
+    .fallacy-choice-cue {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Sharper "Spot the Trick -> Counter with C1 Precision" Breakdown Card */
+    .trick-counter-card {
+      background: linear-gradient(135deg, rgba(16, 36, 26, 0.85) 0%, rgba(20, 14, 9, 0.96) 100%);
+      border: 1.5px solid var(--brass-bright);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .trick-counter-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--brass-bright);
+    }
+
+    .trick-counter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 720px) {
+      .trick-counter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .trick-pane {
+      background: rgba(10, 7, 5, 0.82);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-left: 3px solid var(--amber-gas);
+      border-radius: 8px;
+      padding: 0.72rem 0.85rem;
+      font-size: 0.92rem;
+      color: var(--text-ivory);
+      line-height: 1.44;
+    }
+
+    .trick-pane.counter-pane {
+      border-left-color: var(--emerald-lamp);
+    }
+
+    .trick-pane-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.67rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brass-bright);
+      margin-bottom: 0.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.2rem 0.6rem;
+    }
+
+    .trick-pane-label span {
+      white-space: nowrap;
+    }
+
+    .trick-counter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+    }
+
+    .retry-missed-btn {
+      background: linear-gradient(180deg, #991b1b 0%, #5c1010 100%);
+      border: 1px solid #fca5a5;
+      color: #fff5f5;
+      padding: 0.55rem 1.05rem;
+      border-radius: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      box-shadow: 0 4px 16px rgba(185, 28, 28, 0.4);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .retry-missed-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .copy-dossier-btn {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.2) 0%, rgba(124, 92, 35, 0.28) 100%);
+      border: 1px solid var(--brass-bright);
+      color: var(--text-ivory);
+      padding: 0.5rem 0.95rem;
+      border-radius: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .copy-dossier-btn:hover {
+      background: rgba(212, 175, 55, 0.3);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .copy-dossier-btn.copied {
+      background: rgba(6, 95, 70, 0.85);
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+
+    .ledger-export-bar {
+      padding: 0.65rem 0.9rem 0.85rem;
+      border-top: 1px solid var(--brass-border);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .fallacy-summary-box {
+      background: linear-gradient(135deg, rgba(28, 20, 13, 0.96), rgba(9, 26, 19, 0.96));
+      border: 1.5px solid var(--brass-bright);
+      border-radius: 10px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .fallacy-summary-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+      gap: 0.65rem;
+      margin: 1rem 0;
+    }
+
+    .fallacy-stat-tile {
+      background: rgba(10, 7, 5, 0.82);
+      border: 1px solid var(--brass-border);
+      border-radius: 8px;
+      padding: 0.65rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .fallacy-stat-tile strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--brass-bright);
+      margin-top: 0.18rem;
+    }
+
+    /* Daily Belfast Case Sprint & Victorian Logic Glossary Drawer */
+    .ribbon-action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.4rem 0.78rem;
+      border-radius: 8px;
+      border: 1px solid rgba(229, 193, 88, 0.52);
+      background: linear-gradient(135deg, rgba(44, 31, 14, 0.92), rgba(14, 10, 6, 0.96));
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--text-ivory);
+      cursor: pointer;
+      min-height: 36px;
+      transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+    }
+
+    .ribbon-action-pill:hover {
+      border-color: var(--brass-bright);
+      color: var(--brass-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.22);
+    }
+
+    .ribbon-action-pill.daily-sprint-pill {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.72), rgba(12, 20, 16, 0.95));
+      color: #d1fae5;
+    }
+
+    .ribbon-action-pill.daily-sprint-pill strong {
+      color: #6ee7b7;
+    }
+
+    .ribbon-action-pill.daily-sprint-pill.is-complete {
+      border-color: var(--brass-bright);
+      background: linear-gradient(135deg, rgba(56, 40, 14, 0.92), rgba(6, 66, 48, 0.88));
+    }
+
+    .ribbon-action-pill.daily-sprint-pill.is-complete strong {
+      color: var(--brass-bright);
+    }
+
+    .daily-sprint-btn {
+      background: linear-gradient(180deg, rgba(6, 95, 70, 0.88) 0%, rgba(6, 55, 42, 0.95) 100%);
+      border: 1px solid #34d399;
+      color: #ecfdf5;
+      padding: 0.42rem 0.76rem;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: filter 0.16s ease, transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .daily-sprint-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .daily-sprint-btn.active {
+      border-color: var(--brass-bright);
+      box-shadow: 0 0 12px rgba(229, 193, 88, 0.32);
+    }
+
+    .daily-sprint-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      background: linear-gradient(90deg, rgba(6, 78, 59, 0.72), rgba(20, 14, 9, 0.94));
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.71rem;
+      color: #a7f3d0;
+    }
+
+    .daily-sprint-banner strong {
+      color: var(--brass-bright);
+    }
+
+    .ledger-export-bar {
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .glossary-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 3, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 1200;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.18s ease, visibility 0s linear 0.18s;
+    }
+
+    .glossary-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.2s ease, visibility 0s linear 0s;
+    }
+
+    .glossary-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(760px, 100vw);
+      max-width: 100vw;
+      height: 100vh;
+      background: linear-gradient(180deg, #1b130d 0%, #0d0906 100%);
+      border-left: 2px solid var(--brass-bright);
+      box-shadow: -18px 0 48px rgba(0, 0, 0, 0.9);
+      z-index: 1210;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(102%);
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.24s;
+    }
+
+    .glossary-drawer.open {
+      transform: translateX(0);
+      visibility: visible;
+      pointer-events: auto;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+    }
+
+    .glossary-header {
+      padding: 0.95rem 1.2rem;
+      background: rgba(10, 7, 5, 0.96);
+      border-bottom: 1px solid var(--brass-border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .glossary-title {
+      font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--brass-bright);
+      letter-spacing: 0.05em;
+    }
+
+    .glossary-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 0.16rem;
+      line-height: 1.38;
+    }
+
+    .glossary-toolbar {
+      padding: 0.65rem 1.2rem;
+      background: rgba(16, 11, 7, 0.94);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .glossary-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+    }
+
+    .glossary-filter-btn {
+      background: rgba(12, 8, 5, 0.85);
+      border: 1px solid var(--brass-border);
+      color: var(--text-muted);
+      padding: 0.36rem 0.68rem;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+    }
+
+    .glossary-filter-btn:hover {
+      border-color: var(--brass-bright);
+      color: var(--text-ivory);
+    }
+
+    .glossary-filter-btn.active {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--brass-bright);
+      color: var(--brass-bright);
+    }
+
+    .glossary-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 1.2rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .glossary-section-heading {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--brass-bright);
+      padding-bottom: 0.35rem;
+      border-bottom: 1px dashed rgba(212, 175, 55, 0.32);
+      margin-top: 0.25rem;
+    }
+
+    .glossary-card {
+      background: linear-gradient(160deg, rgba(28, 20, 13, 0.96), rgba(14, 10, 7, 0.98));
+      border: 1px solid var(--brass-border);
+      border-left: 3px solid var(--amber-gas);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+    }
+
+    .glossary-card.is-syntax {
+      border-left-color: var(--emerald-lamp);
+      background: linear-gradient(160deg, rgba(14, 30, 22, 0.95), rgba(14, 10, 7, 0.98));
+    }
+
+    .glossary-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .glossary-card-name {
+      font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--brass-bright);
+    }
+
+    .glossary-card-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(10, 7, 5, 0.78);
+      color: var(--text-muted);
+    }
+
+    .glossary-card-def {
+      font-size: 0.94rem;
+      color: var(--text-ivory);
+      line-height: 1.44;
+    }
+
+    .glossary-formula-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #fde68a;
+      background: rgba(8, 6, 4, 0.82);
+      border-left: 3px solid var(--brass-bright);
+      border-radius: 0 6px 6px 0;
+      padding: 0.4rem 0.62rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .glossary-example-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    .glossary-ex-pane {
+      background: rgba(9, 7, 5, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 7px;
+      padding: 0.58rem 0.7rem;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      color: var(--text-ivory);
+      min-width: 0;
+    }
+
+    .glossary-ex-pane.is-counter {
+      border-left: 3px solid var(--emerald-lamp);
+    }
+
+    .glossary-ex-pane.is-trap {
+      border-left: 3px solid var(--crimson-glow);
+    }
+
+    .glossary-ex-label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.22rem;
+      font-weight: 700;
+    }
+
+    .glossary-ex-pane.is-trap .glossary-ex-label {
+      color: #fca5a5;
+    }
+
+    .glossary-ex-pane.is-counter .glossary-ex-label {
+      color: #6ee7b7;
+    }
+
+    @media (min-width: 1200px) {
+      .top-bar {
+        flex-wrap: nowrap;
+        padding: 0.42rem 0.9rem;
+        gap: 0.7rem;
+      }
+      .brand-cluster {
+        gap: 0.58rem;
+        flex: 0 1 auto;
+        min-width: 0;
+      }
+      .ric-badge {
+        width: 34px;
+        height: 34px;
+        font-size: 0.86rem;
+        flex-shrink: 0;
+      }
+      .brand-titles {
+        min-width: 0;
+      }
+      .brand-titles h1 {
+        font-size: 0.96rem;
+        letter-spacing: 0.06em;
+        line-height: 1.15;
+        white-space: nowrap;
+      }
+      .brand-titles p {
+        font-size: 0.62rem;
+        letter-spacing: 0.04em;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      .brand-time-extra {
+        display: none;
+      }
+      .header-controls {
+        flex-wrap: nowrap;
+        flex: 0 0 auto;
+        gap: 0.3rem;
+      }
+      .top-bar .brass-pill {
+        min-height: 34px;
+        padding: 0.28rem 0.5rem;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        font-size: 0.7rem;
+        font-weight: 600;
+        gap: 0.26rem;
+        white-space: nowrap;
+      }
+      .top-bar .brass-pill .keycap {
+        min-width: 17px;
+        height: 17px;
+        font-size: 0.6rem;
+        padding: 0 0.22rem;
+      }
+    }
+
+    @media (min-width: 1380px) {
+      .top-bar {
+        padding: 0.46rem 1.25rem;
+        gap: 1rem;
+      }
+      .brand-titles h1 {
+        font-size: 1.06rem;
+        letter-spacing: 0.07em;
+      }
+      .brand-titles p {
+        font-size: 0.66rem;
+      }
+      .brand-time-extra {
+        display: inline;
+      }
+      .header-controls {
+        gap: 0.4rem;
+      }
+      .top-bar .brass-pill {
+        min-height: 36px;
+        padding: 0.32rem 0.62rem;
+        font-size: 0.73rem;
+        gap: 0.32rem;
+      }
+      .top-bar .brass-pill .keycap {
+        min-width: 18px;
+        height: 18px;
+        font-size: 0.62rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .ribbon-action-pill,
+      .daily-sprint-btn,
+      .copy-dossier-btn,
+      .glossary-filter-btn,
+      .warrant-select,
+      .cipher-text-input,
+      .voice-input,
+      #inquisitorInput,
+      .wax-seal-btn,
+      button,
+      select,
+      input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]) {
+        min-height: 44px;
+      }
+      .voice-input,
+      #inquisitorInput {
+        padding: 0.5rem 0.35rem;
+      }
+      .cipher-text-input {
+        padding: 0.58rem 0.75rem;
+      }
+      .gm-desk-bridge-list a {
+        min-block-size: 44px;
+        min-height: 44px;
+        padding: 0.42rem 0.85rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-bar {
+        padding: 0.6rem 0.85rem;
+        /* Wrapped control rows would pin ~430px of chrome over the case on phones */
+        position: relative;
+      }
+      .inquisitor-workspace {
+        padding: 0.85rem 0.85rem 2rem;
+      }
+      .testimony-chamber,
+      .interrogation-deck,
+      .fallacy-dossier-body,
+      .cipher-dossier-body {
+        padding: 0.95rem;
+      }
+      .suspect-header-row {
+        flex-direction: column;
+      }
+      .contradiction-stamp {
+        position: static;
+        display: none;
+        margin-bottom: 0.65rem;
+        transform: rotate(-2deg);
+      }
+      .fallacy-verdict-stamp {
+        transform: rotate(-2deg);
+        font-size: 0.74rem;
+      }
+      .contradiction-stamp.visible {
+        display: inline-block;
+      }
+      .glossary-example-grid {
+        grid-template-columns: 1fr;
+      }
+      .glossary-header,
+      .glossary-toolbar,
+      .glossary-drawer-body {
+        padding-left: 0.9rem;
+        padding-right: 0.9rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .gaslight-vignette {
+        animation: none !important;
+      }
+    }
+
+    .gaslight-copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      z-index: 1500;
+      padding: 0.62rem 1.15rem;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2a1d12 0%, #120c08 100%);
+      color: var(--brass-bright);
+      border: 1px solid var(--brass-bright);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.78);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .gaslight-copy-toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
   </style>
 </head>
@@ -1467,32 +2526,85 @@
       <div class="ric-badge" title="Royal Irish Constabulary · Detective Division">RIC</div>
       <div class="brand-titles">
         <h1>The Gaslight Inquisitor</h1>
-        <p>14 LINEN HALL STREET, BELFAST · 14 NOVEMBER 1894 · 11:42 PM</p>
+        <p>14 LINEN HALL ST, BELFAST · 14 NOV 1894<span class="brand-time-extra"> · 11:42 PM</span></p>
       </div>
     </div>
 
     <div class="header-controls">
-      <a href="lab.html?track=games" class="brass-pill" style="text-decoration:none;">&larr; Back to Lab</a>
-      <button class="brass-pill" id="btnBriefingAudio" onclick="playOpeningBriefing()">
-        <span>🔊</span> <span id="briefingBtnText">Play Inspector's Briefing</span>
+      <a href="lab.html?track=games" class="brass-pill" style="text-decoration:none;" title="Back to Study Lab">&larr; Lab</a>
+      <button type="button" class="brass-pill" id="btnBriefingAudio" onclick="playOpeningBriefing()" title="Play Inspector's Briefing">
+        <span>🔊</span> <span id="briefingBtnText">Briefing</span>
       </button>
-      <button class="brass-pill active" id="btnAtmosphere" onclick="toggleAtmosphere()">
-        <span>🌧️</span> <span id="atmosText">Belfast Rain &amp; Clock: ON</span>
+      <button type="button" class="brass-pill" id="btnSfxMute" aria-pressed="false" onclick="toggleSfxMute()" title="Toggle Micro-SFX (Hotkey: M)">
+        <span id="sfxMuteIcon" aria-hidden="true">🔔</span>
+        <span id="sfxMuteLabel">SFX: ON</span>
+        <kbd class="keycap">M</kbd>
       </button>
-      <button class="brass-pill" onclick="openCrimeSceneModal()">
-        <span>🕯️</span> <span>Inspect Locked Study</span>
+      <button type="button" class="brass-pill active" id="btnAtmosphere" onclick="toggleAtmosphere()" title="Toggle Belfast Rain and Clock Atmosphere">
+        <span>🌧️</span> <span id="atmosText">Rain: ON</span>
       </button>
-      <button class="brass-pill" id="btnCaseFileIV" onclick="focusCaseFileIV()">
-        <span>🔐</span> <span>Case File IV: Whitehall Cipher (<span id="headerCipherCount">0</span>/8)</span>
+      <button type="button" class="brass-pill" onclick="openCrimeSceneModal()" title="Inspect Lord Ravenscroft's Study">
+        <span>🕯️</span> <span>Study</span>
       </button>
-      <button class="brass-pill" id="btnOpenWarrant" onclick="openWarrantModal()">
-        <span>📜</span> <span>Arrest Warrant (<span id="headerCrackCount">0</span>/6)</span>
+      <button type="button" class="brass-pill" id="btnJumpFallacies" onclick="focusFallacyCrossExam()" title="Jump to Fallacy Cross-Exam">
+        <span>🎯</span> <span>Fallacies (<span id="headerFallacyCount">0</span>/12)</span>
+      </button>
+      <button type="button" class="brass-pill" id="btnCaseFileIV" onclick="focusCaseFileIV()" title="Jump to Whitehall Cipher">
+        <span>🔐</span> <span>Cipher (<span id="headerCipherCount">0</span>/8)</span>
+      </button>
+      <button type="button" class="brass-pill" id="btnOpenWarrant" onclick="openWarrantModal()" title="Open Arrest Warrant">
+        <span>📜</span> <span>Warrant (<span id="headerCrackCount">0</span>/6)</span>
       </button>
     </div>
   </header>
 
+  <div id="inquisitorLiveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
   <!-- Main 3-Column Detective Interrogation Workspace -->
   <main id="main" class="inquisitor-workspace">
+
+    <!-- LIVE INTERROGATION PROGRESS RIBBON & STREAK TRACKER -->
+    <section class="victorian-panel inquisitor-progress-ribbon" aria-label="Interrogation Progress and Streak Tracker">
+      <div class="ribbon-progress-col">
+        <div class="ribbon-progress-meta">
+          <span>CASE DOSSIER PROGRESS · 14 LINEN HALL STREET</span>
+          <strong id="ribbonProgressLabel">0 / 26 Proofs Cleared (0%)</strong>
+        </div>
+        <div class="ribbon-track" role="progressbar" id="ribbonProgressBar" aria-label="Case dossier completion" aria-valuemin="0" aria-valuemax="26" aria-valuenow="0">
+          <div class="ribbon-fill" id="ribbonProgressFill"></div>
+        </div>
+      </div>
+
+      <div class="ribbon-metrics-cluster">
+        <div class="ribbon-streak-chip ribbon-rank-chip" id="inquisitorBestRankBadge">
+          <span aria-hidden="true">🎖️</span>
+          <span>Best Rank:</span>
+          <strong id="inquisitorBestRankVal">Constable</strong>
+        </div>
+        <div class="ribbon-streak-chip" id="inquisitorStreakBadge">
+          <span aria-hidden="true">🔥</span>
+          <span>Streak:</span>
+          <strong id="inquisitorStreakVal">0</strong>
+          <span style="color:var(--text-muted);">(Best <span id="inquisitorBestVal">0</span>)</span>
+        </div>
+        <button type="button" class="ribbon-action-pill daily-sprint-pill" id="btnRibbonDailySprint" onclick="launchDailyBelfastSprint()" title="Run today's seeded 3-round Daily Belfast Case Sprint">
+          <span aria-hidden="true">📅</span>
+          <span>Daily Sprint:</span>
+          <strong id="ribbonDailyBestVal">0 / 3</strong>
+        </button>
+        <button type="button" class="ribbon-action-pill" id="btnOpenGlossaryRibbon" aria-expanded="false" aria-controls="glossaryDrawer" onclick="toggleGlossaryDrawer()" title="Open Victorian Logic and Fallacy Glossary (Hotkey: G)">
+          <span aria-hidden="true">📚</span>
+          <span>Glossary</span>
+          <kbd class="keycap">G</kbd>
+        </button>
+        <div class="ribbon-keys-legend" aria-label="Keyboard controls">
+          <span><kbd class="keycap">1</kbd>-<kbd class="keycap">4</kbd> Spot Fallacy</span>
+          <span><kbd class="keycap">Enter</kbd> Next</span>
+          <span><kbd class="keycap">G</kbd> Glossary</span>
+          <span><kbd class="keycap">M</kbd> Mute SFX</span>
+        </div>
+      </div>
+    </section>
 
     <!-- LEFT COLUMN: Crime Scene + Suspects + Live Galvanometer -->
     <section class="left-column">
@@ -1584,6 +2696,7 @@
               <!-- Sworn Statement Parchment -->
               <div class="statement-parchment" id="statementParchment">
                 <div class="contradiction-stamp" id="contradictionStamp">CONTRADICTION EXPOSED</div>
+                <div class="contradiction-stamp slipped-stamp" id="slippedPastStamp">SLIPPED PAST</div>
                 <div>
                   <div class="stmt-meta-line">
                     <span id="stmtIndexLabel">SWORN TESTIMONY · STATEMENT 1 OF 4</span>
@@ -1595,7 +2708,7 @@
                 </div>
                 <div class="stmt-tell-box">
                   <span id="stmtTellText">👁️ <em>Physical Tell:</em> Fingers tighten around the brass clasp of his leather medical bag.</span>
-                  <button class="mini-btn" onclick="speakCurrentStatement()">🔊 Hear Testimony (Neural TTS)</button>
+                  <button type="button" class="mini-btn" onclick="speakCurrentStatement()">🔊 Hear Testimony (Neural TTS)</button>
                 </div>
               </div>
 
@@ -1603,18 +2716,20 @@
               <div class="confession-reveal" id="confessionBox">
                 <div class="confession-reveal-header">
                   <span>🔥 SWORN ALIBI SHATTERED · CONFESSION RECORDED</span>
-                  <button class="mini-btn" onclick="speakCurrentConfession()">🔊 Replay Confession</button>
+                  <button type="button" class="mini-btn" onclick="speakCurrentConfession()">🔊 Replay Confession</button>
                 </div>
                 <div class="confession-reveal-text" id="confessionText"></div>
+                <div class="confession-c1-breakdown" id="confessionC1Breakdown"></div>
               </div>
             </div>
 
             <div class="stmt-footer-controls">
-              <button class="brass-pill" onclick="prevStatement()">◀ Previous Statement</button>
+              <button type="button" class="brass-pill" onclick="prevStatement()">◀ Previous Statement</button>
               <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--text-muted);" id="stmtHintStatus">
                 Select an Exhibit on the right or use your Microphone to challenge this claim.
               </span>
-              <button class="brass-pill" onclick="nextStatement()">Next Statement ▶</button>
+              <button type="button" class="retry-missed-btn" id="btnRetryMissedAlibi" style="display:none;" onclick="jumpToMissedAlibi()">🔁 Retry Missed Claim</button>
+              <button type="button" class="brass-pill" onclick="nextStatement()">Next Statement ▶</button>
             </div>
           </div>
         </div>
@@ -1672,6 +2787,22 @@
         </div>
       </div>
 
+      <!-- CASE FILE III: FALLACY CROSS-EXAMINATION DOSSIER ("Spot the Trick -> Counter with C1 Precision") -->
+      <div class="victorian-panel" id="fallacyCrossExamPanel">
+        <div class="panel-header">
+          <div class="panel-title"><span>🎯</span> Fallacy Cross-Examination · Spot the Trick &rarr; Counter with C1 Precision</div>
+          <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+            <span class="panel-badge" id="fallacyProgressBadge">Round 1 / 12</span>
+            <button type="button" class="daily-sprint-btn" id="btnFallacyDailySprint" onclick="startDailyBelfastSprint()">📅 Daily Sprint (3)</button>
+            <button type="button" class="mini-btn" onclick="toggleGlossaryDrawer()">📚 Glossary [G]</button>
+            <button type="button" class="mini-btn" onclick="startFallacyCrossExam(false)">↺ Reset 12 Rounds</button>
+          </div>
+        </div>
+        <div class="fallacy-dossier-body" id="fallacyDossierStage">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
     </section>
 
     <!-- RIGHT COLUMN: Desk Drawer Exhibits + Master Deduction Ledger -->
@@ -1697,6 +2828,11 @@
         <div class="deduction-ledger" id="deductionLedger">
           <!-- Populated dynamically -->
         </div>
+        <div class="ledger-export-bar">
+          <button type="button" class="mini-btn" id="btnLedgerOpenGlossary" aria-expanded="false" aria-controls="glossaryDrawer" onclick="toggleGlossaryDrawer()">📚 Fallacy Glossary [G]</button>
+          <button type="button" class="copy-dossier-btn" id="btnLedgerCopyDossier" onclick="copyGaslightDossierNotes(this)">📋 Copy Case Dossier Notes</button>
+          <button type="button" class="copy-dossier-btn" id="btnLedgerShareResult" onclick="shareGaslightResultCard('dossier', this)">📤 Share Result</button>
+        </div>
       </div>
 
     </section>
@@ -1709,7 +2845,10 @@
         </div>
         <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
           <span class="panel-badge" id="cipherDossierBadge">0 / 8 Ciphers Decoded</span>
-          <button class="brass-pill" onclick="strikeAllCipherEchoes()">✂️ Strike All Echoes</button>
+          <button type="button" class="retry-missed-btn" id="btnRetryMissedCiphers" style="display:none;" onclick="toggleCipherMissedFilter()">🔁 Retry Missed Ciphers (0)</button>
+          <button type="button" class="brass-pill" onclick="strikeAllCipherEchoes()">✂️ Strike All Echoes</button>
+          <button type="button" class="copy-dossier-btn" id="btnCipherCopyDossier" onclick="copyGaslightDossierNotes(this)">📋 Copy Case Dossier Notes</button>
+          <button type="button" class="copy-dossier-btn" id="btnCipherShareResult" onclick="shareGaslightResultCard('cipher', this)">📤 Share Result</button>
         </div>
       </div>
 
@@ -1844,6 +2983,32 @@
     </div>
   </div>
 
+  <!-- DRAWER 4: Victorian Logic & Fallacy Glossary Drawer (Hotkey: G / Esc) -->
+  <div id="glossaryBackdrop" class="glossary-backdrop" aria-hidden="true" onclick="closeGlossaryDrawer()"></div>
+  <aside id="glossaryDrawer" class="glossary-drawer" role="dialog" aria-modal="true" aria-labelledby="glossaryDrawerTitle" aria-hidden="true">
+    <div class="glossary-header">
+      <div>
+        <h2 class="glossary-title" id="glossaryDrawerTitle">📚 Victorian Logic &amp; Fallacy Glossary · 1894 Belfast Assizes</h2>
+        <p class="glossary-sub">Reference all 12 rhetorical evasions and 9 forensic C1 courtroom patterns drawn from 14 Linen Hall Street.</p>
+      </div>
+      <button type="button" class="brass-pill" style="flex:0 0 auto;white-space:nowrap;" id="btnCloseGlossary" onclick="closeGlossaryDrawer()">
+        <span>✕ Close</span>
+        <kbd class="keycap">Esc</kbd>
+      </button>
+    </div>
+    <div class="glossary-toolbar">
+      <div class="glossary-filters" role="group" aria-label="Filter glossary sections">
+        <button type="button" class="glossary-filter-btn active" data-glossary-filter="all" onclick="setGlossaryFilter('all')">All Entries (21)</button>
+        <button type="button" class="glossary-filter-btn" data-glossary-filter="fallacies" onclick="setGlossaryFilter('fallacies')">12 Fallacies</button>
+        <button type="button" class="glossary-filter-btn" data-glossary-filter="syntax" onclick="setGlossaryFilter('syntax')">9 Forensic C1 Patterns</button>
+      </div>
+      <button type="button" class="copy-dossier-btn" id="btnCopyFallacyGlossary" onclick="copyFallacyGlossary(this)">📋 Copy Fallacy Glossary</button>
+    </div>
+    <div class="glossary-drawer-body" id="glossaryDrawerBody">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </aside>
+
   <script>
     /***********************************************************************
      * 1. GAME DATA: 6 EXHIBITS & 3 SUSPECTS (14 LINEN HALL STREET, 1894)
@@ -1965,7 +3130,7 @@
             timeClaim: 'Motive & Patronage',
             audioClip: 'blackwood_stmt_4',
             text: '“Lord Ravenscroft and I were lifelong colleagues. Why on earth would I harm the patron who funded my surgical wing?”',
-            tell: 'Abead of cold sweat trickles down his hollow cheek under the gaslight.',
+            tell: 'A bead of cold sweat trickles down his hollow cheek under the gaslight.',
             isLie: false,
             contradictsExhibit: null,
             voiceKeywords: [],
@@ -2113,13 +3278,670 @@
     ];
 
     /***********************************************************************
-     * 2. STATE MANAGEMENT
+     * 1B. FALLACY CROSS-EXAMINATION DOSSIER (12 VICTORIAN INTERROGATIONS)
      ***********************************************************************/
+    const FALLACY_INTERROGATIONS = [
+      {
+        id: 'fallacy-1',
+        suspectName: 'Dr. Alistair Blackwood',
+        suspectRole: 'Surgeon, Royal Victoria Infirmary',
+        portrait: 'assets/inquisitor/suspect_blackwood.webp',
+        timestamp: '11:58 PM · Dispensary Inquiry',
+        quote: '“I hold a Fellowship of the Royal College of Surgeons and sit on the hospital board. It is absurd for a police clerk to question what I signed out at nine fifteen.”',
+        correctId: 'authority',
+        options: [
+          { id: 'authority', name: 'Appeal to Authority', cue: 'Using rank or prestige instead of answering the evidence.' },
+          { id: 'slippery', name: 'Slippery Slope', cue: 'Claiming one small act will trigger a catastrophic chain.' },
+          { id: 'strawman', name: 'Straw Man', cue: 'Distorting an opponent’s point into an easier target.' },
+          { id: 'posthoc', name: 'False Cause', cue: 'Assuming earlier timing alone proves causation.' }
+        ],
+        trickDiagnosis: 'Blackwood hides behind his medical title rather than explaining why his signature appears on the 9:15 PM chloral hydrate register.',
+        c1Device: 'Concessive Inversion',
+        c1Counter: 'Distinguished though your surgical credentials may be, Doctor, they cannot erase your signature from the nine-fifteen dispensary ledger.'
+      },
+      {
+        id: 'fallacy-2',
+        suspectName: 'Lady Evelyn Ashford',
+        suspectRole: 'Aristocratic Niece · Heiress Presumptive',
+        portrait: 'assets/inquisitor/suspect_ashford.webp',
+        timestamp: '12:04 AM · Parlour Hearth Inquiry',
+        quote: '“Of course an underpaid provincial inspector from Belfast would suspect a lady of debt. Men of your modest upbringing simply resent aristocratic households.”',
+        correctId: 'adhominem',
+        options: [
+          { id: 'adhominem', name: 'Ad Hominem', cue: 'Attacking the speaker’s character or class instead of the claim.' },
+          { id: 'circular', name: 'Circular Reasoning', cue: 'Restating the conclusion as its own proof.' },
+          { id: 'dilemma', name: 'False Dilemma', cue: 'Forcing only two extreme options when others exist.' },
+          { id: 'redherring', name: 'Red Herring', cue: 'Changing the subject to an irrelevant side grievance.' }
+        ],
+        trickDiagnosis: 'Lady Ashford attacks the Inspector’s background and income to dodge the charred Liverpool creditors’ telegram salvaged from her grate.',
+        c1Device: 'It-Cleft Spotlight',
+        c1Counter: 'It is not your station in society that is under scrutiny, Your Ladyship, but the half-burned Liverpool telegram recovered from your hearth.'
+      },
+      {
+        id: 'fallacy-3',
+        suspectName: 'Dr. Alistair Blackwood',
+        suspectRole: 'Surgeon, Royal Victoria Infirmary',
+        portrait: 'assets/inquisitor/suspect_blackwood.webp',
+        timestamp: '12:09 AM · Cause of Death Inquiry',
+        quote: '“Either His Lordship suffered a natural apoplexy in his chair, or he accidentally over-poured his own sleeping draught. There is simply no other explanation.”',
+        correctId: 'dilemma',
+        options: [
+          { id: 'dilemma', name: 'False Dilemma', cue: 'Presenting only two innocent options while hiding a third.' },
+          { id: 'tuquoque', name: 'Tu Quoque', cue: 'Deflecting blame by accusing the questioner of hypocrisy.' },
+          { id: 'authority', name: 'Appeal to Authority', cue: 'Citing titles instead of forensic facts.' },
+          { id: 'adhominem', name: 'Ad Hominem', cue: 'Insulting the questioner personally.' }
+        ],
+        trickDiagnosis: 'Blackwood restricts the verdict to two non-criminal possibilities, neatly omitting deliberate poisoning combined with the 11:42 PM struggle.',
+        c1Device: 'Negative Inversion',
+        c1Counter: 'Not only does your narrow dichotomy ignore the belladonna traces in the decanter, but it also fails to account for your shattered watch on the rug.'
+      },
+      {
+        id: 'fallacy-4',
+        suspectName: 'Silas Corbin',
+        suspectRole: 'Linen Hall Night-Watchman',
+        portrait: 'assets/inquisitor/suspect_corbin.webp',
+        timestamp: '12:14 AM · East Vestibule Inquiry',
+        quote: '“Before you quiz me on the eleven-thirty ledger ink, Inspector, why does nobody ask about the freezing draft in my watch-box and my twelve-shilling weekly wage?”',
+        correctId: 'redherring',
+        options: [
+          { id: 'redherring', name: 'Red Herring', cue: 'Introducing an unrelated grievance to divert the inquiry.' },
+          { id: 'strawman', name: 'Straw Man', cue: 'Misrepresenting the Inspector’s actual accusation.' },
+          { id: 'circular', name: 'Circular Reasoning', cue: 'Assuming the truth of the claim being tested.' },
+          { id: 'dilemma', name: 'False Dilemma', cue: 'Offering only two artificial extremes.' }
+        ],
+        trickDiagnosis: 'Corbin steers attention toward his working conditions and wages to distract from the freshly scraped 11:30 PM forgery in the night-watch ledger.',
+        c1Device: 'Concessive Fronting',
+        c1Counter: 'Much as I sympathise with your modest wages, Corbin, they have no bearing on why the eleven-thirty entry was scraped out with a penknife.'
+      },
+      {
+        id: 'fallacy-5',
+        suspectName: 'Lady Evelyn Ashford',
+        suspectRole: 'Aristocratic Niece · Heiress Presumptive',
+        portrait: 'assets/inquisitor/suspect_ashford.webp',
+        timestamp: '12:19 AM · Bookshelf Safe Inquiry',
+        quote: '“So because a shred of green cloth was found in the study, you are accusing me of creeping about Belfast murdering elderly peers for household silverware!”',
+        correctId: 'strawman',
+        options: [
+          { id: 'strawman', name: 'Straw Man', cue: 'Exaggerating the actual charge into an absurd caricature.' },
+          { id: 'authority', name: 'Appeal to Authority', cue: 'Claiming rank makes one immune to questioning.' },
+          { id: 'slippery', name: 'Slippery Slope', cue: 'Predicting inevitable social collapse from one act.' },
+          { id: 'tuquoque', name: 'Tu Quoque', cue: 'Pointing out the Inspector’s past mistakes.' }
+        ],
+        trickDiagnosis: 'Lady Ashford inflates a specific charge (forcing the bookshelf safe to burn the disinheriting codicil) into an absurd cartoon about stealing silverware.',
+        c1Device: 'Wh-Cleft Pivot',
+        c1Counter: 'What the emerald velvet thread places you at is not a silver cabinet, Lady Ashford, but the brass latch of the hidden codicil safe at eleven thirty-five.'
+      },
+      {
+        id: 'fallacy-6',
+        suspectName: 'Dr. Alistair Blackwood',
+        suspectRole: 'Surgeon, Royal Victoria Infirmary',
+        portrait: 'assets/inquisitor/suspect_blackwood.webp',
+        timestamp: '12:24 AM · Endowment Audit Inquiry',
+        quote: '“My hospital surgical accounts must be spotless, Inspector, because a physician of unblemished honesty would never falsify an endowment ledger.”',
+        correctId: 'circular',
+        options: [
+          { id: 'circular', name: 'Circular Reasoning', cue: 'Using the unproven claim of honesty to prove honesty.' },
+          { id: 'redherring', name: 'Red Herring', cue: 'Changing the topic to an unrelated complaint.' },
+          { id: 'dilemma', name: 'False Dilemma', cue: 'Limiting choices to two false extremes.' },
+          { id: 'adhominem', name: 'Ad Hominem', cue: 'Attacking the questioner’s personal motives.' }
+        ],
+        trickDiagnosis: 'Blackwood assumes the very point in dispute (his unblemished honesty) as the proof that Lord Ravenscroft’s £4,000 audit found nothing.',
+        c1Device: 'Passive Reporting + Contrast',
+        c1Counter: 'Assertions of integrity cannot serve as their own audit, Doctor, especially when four thousand pounds is widely believed to have vanished under your stewardship.'
+      },
+      {
+        id: 'fallacy-7',
+        suspectName: 'Lady Evelyn Ashford',
+        suspectRole: 'Aristocratic Niece · Heiress Presumptive',
+        portrait: 'assets/inquisitor/suspect_ashford.webp',
+        timestamp: '12:29 AM · Corridor Key Inquiry',
+        quote: '“You dare lecture me on unlawful entry when the Belfast Constabulary itself failed to catch the smugglers who broke into the Lagan warehouses last month?”',
+        correctId: 'tuquoque',
+        options: [
+          { id: 'tuquoque', name: 'Whataboutism (Tu Quoque)', cue: 'Deflecting personal guilt by citing the accuser’s faults.' },
+          { id: 'strawman', name: 'Straw Man', cue: 'Distorting an argument into a ridiculous claim.' },
+          { id: 'slippery', name: 'Slippery Slope', cue: 'Asserting a chain of domino disasters.' },
+          { id: 'circular', name: 'Circular Reasoning', cue: 'Repeating the conclusion as its own evidence.' }
+        ],
+        trickDiagnosis: 'Lady Ashford pivots to an unrelated police failure at the docks as if Constabulary shortcomings somehow excuse bribing Corbin to unlock the corridor.',
+        c1Device: 'Participle Clause',
+        c1Counter: 'Pointing to unsolved dockside thefts does nothing to clear your name, thereby leaving your five-sovereign bribe to Silas Corbin entirely unanswered.'
+      },
+      {
+        id: 'fallacy-8',
+        suspectName: 'Silas Corbin',
+        suspectRole: 'Linen Hall Night-Watchman',
+        portrait: 'assets/inquisitor/suspect_corbin.webp',
+        timestamp: '12:34 AM · Towpath Bootprint Inquiry',
+        quote: '“If you start doubting one muddy bootprint and one smudged ledger line, soon nobody will trust any watchman in Ulster and the whole city will fall to lawless mobs!”',
+        correctId: 'slippery',
+        options: [
+          { id: 'slippery', name: 'Slippery Slope', cue: 'Claiming one modest check triggers inevitable civic collapse.' },
+          { id: 'authority', name: 'Appeal to Authority', cue: 'Leaning on status rather than physical clues.' },
+          { id: 'adhominem', name: 'Ad Hominem', cue: 'Insulting the Inspector personally.' },
+          { id: 'tuquoque', name: 'Whataboutism (Tu Quoque)', cue: 'Accusing the Inspector of identical wrongdoing.' }
+        ],
+        trickDiagnosis: 'Corbin leaps from a routine forensic check of his hobnailed bootprint to city-wide anarchy, avoiding the question of who he saw through the study window.',
+        c1Device: 'Unreal Past Counterfactual',
+        c1Counter: 'Had you truly remained beneath the dry portico all night, Corbin, no size-ten hobnailed print would have been left in Lagan clay outside the window.'
+      },
+      {
+        id: 'fallacy-9',
+        suspectName: 'Dr. Alistair Blackwood',
+        suspectRole: 'Surgeon, Royal Victoria Infirmary',
+        portrait: 'assets/inquisitor/suspect_blackwood.webp',
+        timestamp: '12:39 AM · Endowment Discretion Inquiry',
+        quote: '“Earlier I merely suggested that senior physicians should have reasonable leeway to order ward supplies. Why twist that modest remark into an allegation over four thousand pounds?”',
+        correctId: 'mottebailey',
+        options: [
+          { id: 'mottebailey', name: 'Motte-and-Bailey', cue: 'Retreating from an indefensible claim to a mild, uncontroversial one.' },
+          { id: 'strawman', name: 'Straw Man', cue: 'Exaggerating an opponent’s position into an absurd caricature.' },
+          { id: 'circular', name: 'Circular Reasoning', cue: 'Using the disputed conclusion as its own supporting proof.' },
+          { id: 'sunkcost', name: 'Sunk Cost Fallacy', cue: 'Justifying a reckless act solely because of past sacrifice.' }
+        ],
+        trickDiagnosis: 'Blackwood retreats from his bold earlier claim of unchecked personal discretion over the £4,000 hospital endowment to a harmless truism about ordering bandages.',
+        c1Device: 'Negative Inversion',
+        c1Counter: 'At no point did I question routine ward orders, Doctor; what demands explanation is your earlier claim of sole discretion over four thousand pounds in endowment funds.'
+      },
+      {
+        id: 'fallacy-10',
+        suspectName: 'Lady Evelyn Ashford',
+        suspectRole: 'Aristocratic Niece · Heiress Presumptive',
+        portrait: 'assets/inquisitor/suspect_ashford.webp',
+        timestamp: '12:44 AM · Estate Codicil Inquiry',
+        quote: '“I have poured twelve years of my youth and every shilling of my London credit into Ravenscroft House. After sacrificing so much already, letting that codicil stand would make all those years count for nothing!”',
+        correctId: 'sunkcost',
+        options: [
+          { id: 'sunkcost', name: 'Sunk Cost Fallacy', cue: 'Insisting past sacrifice justifies continuing an unwise or unlawful course.' },
+          { id: 'dilemma', name: 'False Dilemma', cue: 'Restricting a complex situation to only two extreme choices.' },
+          { id: 'redherring', name: 'Red Herring', cue: 'Steering the questioning towards an unrelated grievance.' },
+          { id: 'slippery', name: 'Slippery Slope', cue: 'Predicting catastrophic collapse from a single step.' }
+        ],
+        trickDiagnosis: 'Lady Ashford treats twelve past years and mounting debts as a licence to break into the safe, ignoring that unrecoverable costs cannot legitimise destroying a legal codicil.',
+        c1Device: 'Concessive Fronting',
+        c1Counter: 'Costly though those twelve years may have been, Your Ladyship, prior sacrifice cannot justify forcing a hidden safe to burn a lawful codicil.'
+      },
+      {
+        id: 'fallacy-11',
+        suspectName: 'Silas Corbin',
+        suspectRole: 'Linen Hall Night-Watchman',
+        portrait: 'assets/inquisitor/suspect_corbin.webp',
+        timestamp: '12:49 AM · Watchman’s Guild Inquiry',
+        quote: '“No true Linen Hall watchman would ever accept sovereigns to unlock a corridor on duty, Inspector. Whoever took gold tonight was clearly never a genuine watchman at all!”',
+        correctId: 'notruescotsman',
+        options: [
+          { id: 'notruescotsman', name: 'No True Scotsman', cue: 'Protecting a sweeping claim by arbitrarily redefining who counts as genuine.' },
+          { id: 'authority', name: 'Appeal to Authority', cue: 'Invoking rank or credentials instead of answering the facts.' },
+          { id: 'adhominem', name: 'Ad Hominem', cue: 'Attacking the questioner’s character rather than the evidence.' },
+          { id: 'mottebailey', name: 'Motte-and-Bailey', cue: 'Falling back from an extreme claim to a trivially safe statement.' }
+        ],
+        trickDiagnosis: 'Corbin defends the guild’s honour by redefining "true watchman" to exclude anyone who takes a bribe, dodging the five gold sovereigns and wet ledger ink right in front of him.',
+        c1Device: 'Wh-Cleft Pivot',
+        c1Counter: 'What undermines your defence, Corbin, is that redefining the title of watchman cannot erase your fresh iron-gall ink on the eleven-thirty ledger.'
+      },
+      {
+        id: 'fallacy-12',
+        suspectName: 'Silas Corbin',
+        suspectRole: 'Linen Hall Night-Watchman',
+        portrait: 'assets/inquisitor/suspect_corbin.webp',
+        timestamp: '12:54 AM · East Corridor Inquiry',
+        quote: '“Not a single servant in this house can swear they saw Lady Ashford press sovereigns into my hand at eleven thirty. Therefore, it is proven beyond question that no bribe ever occurred!”',
+        correctId: 'ignorance',
+        options: [
+          { id: 'ignorance', name: 'Appeal to Ignorance', cue: 'Treating the absence of direct proof as positive proof of the opposite.' },
+          { id: 'tuquoque', name: 'Whataboutism (Tu Quoque)', cue: 'Deflecting blame by accusing the questioner of hypocrisy.' },
+          { id: 'notruescotsman', name: 'No True Scotsman', cue: 'Redefining a group to exclude inconvenient counterexamples.' },
+          { id: 'sunkcost', name: 'Sunk Cost Fallacy', cue: 'Refusing to change course solely because of past effort.' }
+        ],
+        trickDiagnosis: 'Corbin claims that because no servant witnessed the handover in the dark corridor, the bribe is disproved, ignoring the physical forgery in Exhibit E and the sovereigns in his pocket.',
+        c1Device: 'Preparatory "It" + Passive Reporting',
+        c1Counter: 'It does not follow from the absence of an eyewitness that no bribe occurred, particularly when the eleven-thirty entry is widely judged to have been scraped and forged.'
+      }
+    ];
+
+    /***********************************************************************
+     * 1C. VICTORIAN LOGIC & FALLACY GLOSSARY DATA (1894 BELFAST COURTROOM)
+     ***********************************************************************/
+    const VICTORIAN_GLOSSARY_FALLACIES = [
+      {
+        id: 'authority',
+        name: 'Appeal to Authority',
+        latin: 'Argumentum ad Verecundiam',
+        definition: 'Leaning on social rank, credentials, or professional prestige instead of answering the documentary evidence.',
+        courtroomTrap: '“As a Fellow of the Royal College of Surgeons, I find it absurd for a police clerk to query my dispensary register.”',
+        belfastCounter: '“Distinguished though your surgical credentials may be, Doctor, they cannot erase your signature from the nine-fifteen ledger.”',
+        c1Device: 'Concessive Inversion'
+      },
+      {
+        id: 'adhominem',
+        name: 'Ad Hominem',
+        latin: 'Attack on the Speaker',
+        definition: 'Discrediting the questioner’s class, motives, or character rather than addressing the facts placed before the bench.',
+        courtroomTrap: '“An underpaid provincial inspector from Belfast simply resents aristocratic households.”',
+        belfastCounter: '“It is not your station in society that is under scrutiny, Your Ladyship, but the half-burned Liverpool telegram recovered from your hearth.”',
+        c1Device: 'It-Cleft Spotlight'
+      },
+      {
+        id: 'dilemma',
+        name: 'False Dilemma',
+        latin: 'False Dichotomy',
+        definition: 'Forcing the court to choose between only two convenient extremes while concealing a decisive third explanation.',
+        courtroomTrap: '“Either His Lordship suffered a natural apoplexy, or he accidentally over-poured his own sleeping draught.”',
+        belfastCounter: '“Not only does your narrow dichotomy ignore the belladonna traces in the decanter, but it also fails to account for your shattered watch on the rug.”',
+        c1Device: 'Negative Inversion'
+      },
+      {
+        id: 'redherring',
+        name: 'Red Herring',
+        latin: 'Irrelevant Diversion',
+        definition: 'Steering cross-examination onto an emotional side grievance to draw eyes away from the central exhibit.',
+        courtroomTrap: '“Before you quiz me on the eleven-thirty ledger ink, why does nobody ask about the freezing draft in my watch-box?”',
+        belfastCounter: '“Much as I sympathise with your modest wages, Corbin, they have no bearing on why the eleven-thirty entry was scraped out with a penknife.”',
+        c1Device: 'Concessive Fronting'
+      },
+      {
+        id: 'strawman',
+        name: 'Straw Man',
+        latin: 'Distorted Caricature',
+        definition: 'Twisting a focused charge into an exaggerated, absurd accusation that is far easier to knock down.',
+        courtroomTrap: '“So because a shred of green cloth was found, you accuse me of murdering elderly peers for household silverware!”',
+        belfastCounter: '“What the emerald velvet thread places you at is not a silver cabinet, Lady Ashford, but the brass latch of the hidden codicil safe.”',
+        c1Device: 'Wh-Cleft Pivot'
+      },
+      {
+        id: 'circular',
+        name: 'Circular Reasoning',
+        latin: 'Petitio Principii',
+        definition: 'Treating the disputed conclusion itself as the sole proof that the conclusion must be true.',
+        courtroomTrap: '“My surgical accounts must be spotless, because a physician of unblemished honesty would never falsify a ledger.”',
+        belfastCounter: '“Assertions of integrity cannot serve as their own audit, Doctor, especially when four thousand pounds is widely believed to have vanished under your stewardship.”',
+        c1Device: 'Passive Reporting + Contrast'
+      },
+      {
+        id: 'tuquoque',
+        name: 'Whataboutism (Tu Quoque)',
+        latin: 'Appeal to Hypocrisy',
+        definition: 'Deflecting personal culpability by pointing to unrelated failings by the prosecutor or constabulary.',
+        courtroomTrap: '“You dare lecture me on unlawful entry when the Belfast Constabulary failed to catch the Lagan dock smugglers?”',
+        belfastCounter: '“Pointing to unsolved dockside thefts does nothing to clear your name, thereby leaving your five-sovereign bribe entirely unanswered.”',
+        c1Device: 'Participle Clause'
+      },
+      {
+        id: 'slippery',
+        name: 'Slippery Slope',
+        latin: 'Domino Catastrophe',
+        definition: 'Claiming that one modest, sensible verification will inevitably unleash total civic collapse.',
+        courtroomTrap: '“If you doubt one muddy bootprint, soon nobody will trust any watchman in Ulster and Belfast will fall to mobs!”',
+        belfastCounter: '“Had you truly remained beneath the dry portico all night, Corbin, no size-ten hobnailed print would have been left in Lagan clay.”',
+        c1Device: 'Unreal Past Counterfactual'
+      },
+      {
+        id: 'mottebailey',
+        name: 'Motte-and-Bailey',
+        latin: 'Strategic Retreat',
+        definition: 'Retreating from an indefensible broad claim to a mild, uncontroversial statement once pressed under oath.',
+        courtroomTrap: '“I merely suggested senior physicians need leeway to order ward supplies. Why twist that into a four-thousand-pound allegation?”',
+        belfastCounter: '“At no point did I question routine ward orders, Doctor; what demands explanation is your claim of sole discretion over endowment funds.”',
+        c1Device: 'Negative Inversion'
+      },
+      {
+        id: 'sunkcost',
+        name: 'Sunk Cost Fallacy',
+        latin: 'Past-Sacrifice Trap',
+        definition: 'Arguing that unrecoverable past years or expenses justify an unlawful or destructive step in the present.',
+        courtroomTrap: '“After twelve years of devotion to Ravenscroft House, letting that codicil stand would make every sacrifice count for nothing!”',
+        belfastCounter: '“Costly though those twelve years may have been, Your Ladyship, prior sacrifice cannot justify forcing a hidden safe to burn a lawful codicil.”',
+        c1Device: 'Concessive Inversion'
+      },
+      {
+        id: 'notruescotsman',
+        name: 'No True Scotsman',
+        latin: 'Purity Redefinition',
+        definition: 'Protecting a sweeping generalisation by arbitrarily redefining a group to exclude inconvenient counterexamples.',
+        courtroomTrap: '“No true Linen Hall watchman would accept gold on duty; whoever took sovereigns was never a genuine watchman!”',
+        belfastCounter: '“What undermines your defence, Corbin, is that redefining the title of watchman cannot erase your fresh iron-gall ink on the ledger.”',
+        c1Device: 'Wh-Cleft Pivot'
+      },
+      {
+        id: 'ignorance',
+        name: 'Appeal to Ignorance',
+        latin: 'Argumentum ad Ignorantiam',
+        definition: 'Claiming that the absence of an eyewitness or direct confession proves an event never occurred.',
+        courtroomTrap: '“No servant saw sovereigns change hands at eleven thirty; therefore it is proven beyond question that no bribe happened!”',
+        belfastCounter: '“It does not follow from the absence of an eyewitness that no bribe occurred, particularly when the ledger entry is widely judged to have been forged.”',
+        c1Device: 'Preparatory "It" + Passive Reporting'
+      }
+    ];
+
+    const FORENSIC_C1_PATTERNS = [
+      {
+        name: 'Negative Inversion',
+        tag: 'Courtroom Emphasis',
+        blueprint: 'Not only / At no time / Little + Auxiliary + Subject + Bare Verb...',
+        example: '“At no time did Dr. Blackwood sign back into his University Square lodgings before midnight, nor could he explain the snapped watch chain.”'
+      },
+      {
+        name: 'Concessive Inversion',
+        tag: 'Measured Rebuttal',
+        blueprint: '[Adjective / Adverb] + though / as + Subject + may be, [Main Rebuttal]',
+        example: '“Impeccable though Lady Ashford’s society alibi may appear, emerald velvet fibres were recovered from the study safe latch.”'
+      },
+      {
+        name: 'It-Cleft Spotlight',
+        tag: 'Precision Narrowing',
+        blueprint: 'It is / was (not) [Focused Fact] + that / who + [Remainder Clause]',
+        example: '“It was not until eleven forty-two that the silver pocket watch struck the hearthstone and froze its hands.”'
+      },
+      {
+        name: 'Wh-Cleft Pivot',
+        tag: 'Frame Control',
+        blueprint: 'What + [Subject + Verb] + is / was + [Decisive Evidence]',
+        example: '“What dismantled Silas Corbin’s statement was the fresh iron-gall ink scraped over the eleven-thirty watch entry.”'
+      },
+      {
+        name: 'Passive Reporting Verbs',
+        tag: 'Objective Crown Brief',
+        blueprint: '[Subject] + is believed / alleged / rumoured + to have + Past Participle',
+        example: '“Four thousand pounds in infirmary endowment funds is widely believed to have been diverted prior to the November audit.”'
+      },
+      {
+        name: 'Preparatory "It" Construction',
+        tag: 'Formal Deduction',
+        blueprint: 'It does not follow from [X] that... / It is widely contended that...',
+        example: '“It does not follow from a latched sash window that Lord Ravenscroft perished alone in his Linen Hall Street study.”'
+      },
+      {
+        name: 'Participle Result & Sequence Clauses',
+        tag: 'Forensic Cohesion',
+        blueprint: '[Clause], thereby + -ing / Having + Past Participle, [Main Subject + Verb]',
+        example: '“Having forged the eleven-thirty patrol line, the night-watchman unlocked the east corridor, thereby granting clear passage to the study.”'
+      },
+      {
+        name: 'Unreal Past Counterfactual',
+        tag: 'Alibi Falsification',
+        blueprint: 'Had + Subject + (not) + Past Participle, Subject + would (not) have + Past Participle',
+        example: '“Had Dr. Blackwood genuinely remained in Donegall Place all evening, his engraved timepiece would never have lain shattered at 14 Linen Hall Street.”'
+      },
+      {
+        name: 'Concessive Fronting (Much as)',
+        tag: 'Polite Dismissal',
+        blueprint: 'Much as + Subject + Verb, [Decisive Legal Counterpoint]',
+        example: '“Much as the court notes the watchman’s modest wage, penury provides no lawful excuse for altering an official Linen Hall ledger.”'
+      }
+    ];
+
+    /***********************************************************************
+     * 2. STATE MANAGEMENT & PERSISTED PERSONAL BEST RANK / STREAK / DAILY
+     ***********************************************************************/
+    const GASLIGHT_BEST_KEY = 'gm_gaslight_best_v1';
+
+    function getBelfastDateKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function hashBelfastSeed(seedStr) {
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createBelfastRng(seedStr) {
+      let a = hashBelfastSeed(seedStr) || 1;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function seededShuffleList(arr, rng) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getDailyBelfastQueue(dateKey) {
+      const rng = createBelfastRng(`gaslight-belfast-daily-v1:${dateKey}`);
+      return seededShuffleList(FALLACY_INTERROGATIONS.map(item => item.id), rng).slice(0, 3);
+    }
+
+    function getDetectiveRank(proofsCount) {
+      if (proofsCount >= 24) return 'Grand Inquisitor';
+      if (proofsCount >= 18) return 'Chief Inspector';
+      if (proofsCount >= 12) return 'Inspector';
+      if (proofsCount >= 6) return 'Detective Sergeant';
+      return 'Constable';
+    }
+
+    function loadGaslightBest() {
+      const today = getBelfastDateKey();
+      const fallback = {
+        bestProofs: 0,
+        bestRank: 'Constable',
+        bestStreak: 0,
+        dailyDate: today,
+        dailyBestHits: 0,
+        dailyBestTotal: 3,
+        dailyCompleted: false
+      };
+      try {
+        const raw = localStorage.getItem(GASLIGHT_BEST_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        const bp = Number.isFinite(Number(parsed.bestProofs)) && Number(parsed.bestProofs) > 0 ? Math.floor(Number(parsed.bestProofs)) : 0;
+        const bs = Number.isFinite(Number(parsed.bestStreak)) && Number(parsed.bestStreak) > 0 ? Math.floor(Number(parsed.bestStreak)) : 0;
+        const isToday = parsed.dailyDate === today;
+        return {
+          bestProofs: bp,
+          bestRank: typeof parsed.bestRank === 'string' && parsed.bestRank.trim() ? parsed.bestRank.trim() : getDetectiveRank(bp),
+          bestStreak: bs,
+          dailyDate: today,
+          dailyBestHits: isToday && Number.isFinite(Number(parsed.dailyBestHits)) && Number(parsed.dailyBestHits) > 0 ? Math.min(3, Math.floor(Number(parsed.dailyBestHits))) : 0,
+          dailyBestTotal: 3,
+          dailyCompleted: isToday && Boolean(parsed.dailyCompleted)
+        };
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function saveGaslightBest(proofsVal, rankVal, streakVal, dailyOverride = null) {
+      try {
+        const today = getBelfastDateKey();
+        const dState = dailyOverride || {
+          dailyDate: dailySprintDate || today,
+          dailyBestHits: dailySprintBestHits,
+          dailyBestTotal: 3,
+          dailyCompleted: dailySprintCompleted
+        };
+        localStorage.setItem(
+          GASLIGHT_BEST_KEY,
+          JSON.stringify({
+            bestProofs: Math.max(0, Math.floor(proofsVal || 0)),
+            bestRank: rankVal || getDetectiveRank(proofsVal || 0),
+            bestStreak: Math.max(0, Math.floor(streakVal || 0)),
+            dailyDate: dState.dailyDate || today,
+            dailyBestHits: Math.max(0, Math.min(3, Math.floor(dState.dailyBestHits || 0))),
+            dailyBestTotal: 3,
+            dailyCompleted: Boolean(dState.dailyCompleted)
+          })
+        );
+      } catch (_) {
+        // Storage unavailable
+      }
+    }
+
+    const persistedGaslightBest = loadGaslightBest();
+    const STUDY_DAYS_KEY = 'gm_study_days_v1';
+    const SHARE_DAILY_URL = 'https://garethenglish.com/gaslight-inquisitor.html?daily=1';
+
+    function isGaslightSelfTestUrl() {
+      try {
+        return /[?&]selftest=1\b/.test(window.location.search);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function recordGaslightStudyDay(dateStr) {
+      if (isGaslightSelfTestUrl()) return;
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : getBelfastDateKey();
+      try {
+        const raw = localStorage.getItem(STUDY_DAYS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        const list = Array.isArray(parsed)
+          ? parsed.filter(item => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+          : [];
+        if (list.indexOf(day) === -1) list.push(day);
+        list.sort();
+        localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-30)));
+      } catch (_) {}
+    }
+
+    let gaslightToastTimer = null;
+    function showGaslightToast(message) {
+      const toast = document.getElementById('gaslightCopyToast');
+      if (!toast) return;
+      clearTimeout(gaslightToastTimer);
+      toast.textContent = String(message || 'Result copied!').replace(/\u2014/g, ': ');
+      toast.classList.add('is-visible');
+      gaslightToastTimer = window.setTimeout(() => {
+        toast.classList.remove('is-visible');
+      }, 2300);
+    }
     let currentSuspectIdx = 0;
     let currentStmtIdx = 0;
     let selectedExhibitId = 'A';
     const exposedContradictions = new Set(); // Stores Exhibit IDs: 'A','B','C','D','E','F'
+    const exposedFallacies = new Set();
+    const missedExhibitClaims = []; // [{ suspectIdx, stmtIdx }]
+    const missedCipherIds = new Set();
+    let cipherMissedOnly = false;
     let activeAudio = null;
+    let sfxMuted = false;
+    let streakCount = 0;
+    let bestProofs = persistedGaslightBest.bestProofs;
+    let bestRank = persistedGaslightBest.bestRank;
+    let bestStreak = persistedGaslightBest.bestStreak;
+    let dailySprintDate = persistedGaslightBest.dailyDate;
+    let dailySprintBestHits = persistedGaslightBest.dailyBestHits;
+    let dailySprintCompleted = persistedGaslightBest.dailyCompleted;
+    let glossaryDrawerOpen = false;
+    let glossaryFilter = 'all';
+    let glossaryPrevFocus = null;
+
+    const fallacyState = {
+      isDailySprint: false,
+      dailyDate: '',
+      dailySaved: false,
+      queue: [],
+      index: 0,
+      answered: false,
+      selectedOptionId: null,
+      lastCorrect: false,
+      roundHits: 0,
+      roundTotal: 0,
+      missedIds: [],
+      isRecoveryPass: false,
+      currentOptions: []
+    };
+
+    const prefersReducedMotion = () =>
+      Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    function announceInquisitorStatus(msg) {
+      const live = document.getElementById('inquisitorLiveStatus');
+      if (!live) return;
+      live.textContent = '';
+      window.setTimeout(() => {
+        live.textContent = msg;
+      }, 20);
+    }
+
+    function updateProgressRibbon() {
+      const alibiCount = exposedContradictions.size;
+      const fallacyCount = exposedFallacies.size;
+      const fallacyTotal = FALLACY_INTERROGATIONS.length;
+      const cipherCount = Object.keys(whitehallState.solved).filter(k => whitehallState.solved[k]).length;
+      const totalDone = alibiCount + fallacyCount + cipherCount;
+      const totalMax = 6 + fallacyTotal + 8;
+      const pct = Math.round((totalDone / totalMax) * 100);
+
+      let bestChanged = false;
+      if (totalDone > bestProofs) {
+        bestProofs = totalDone;
+        bestRank = getDetectiveRank(bestProofs);
+        bestChanged = true;
+      }
+      if (streakCount > bestStreak) {
+        bestStreak = streakCount;
+        bestChanged = true;
+      }
+      if (bestProofs > persistedGaslightBest.bestProofs || bestStreak > persistedGaslightBest.bestStreak) {
+        bestChanged = true;
+      }
+      if (bestChanged) {
+        persistedGaslightBest.bestProofs = bestProofs;
+        persistedGaslightBest.bestRank = bestRank;
+        persistedGaslightBest.bestStreak = bestStreak;
+        saveGaslightBest(bestProofs, bestRank, bestStreak);
+      }
+
+      const label = document.getElementById('ribbonProgressLabel');
+      const fill = document.getElementById('ribbonProgressFill');
+      const bar = document.getElementById('ribbonProgressBar');
+      const headerFallacy = document.getElementById('headerFallacyCount');
+      if (label) {
+        label.textContent = `${totalDone} / ${totalMax} Proofs (${pct}%) · Fallacies ${fallacyCount}/${fallacyTotal} · Alibis ${alibiCount}/6 · Ciphers ${cipherCount}/8`;
+      }
+      if (fill) fill.style.width = `${pct}%`;
+      if (bar) {
+        bar.setAttribute('aria-valuemax', String(totalMax));
+        bar.setAttribute('aria-valuenow', String(totalDone));
+      }
+      if (headerFallacy) headerFallacy.textContent = String(fallacyCount);
+
+      const rankVal = document.getElementById('inquisitorBestRankVal');
+      const streakVal = document.getElementById('inquisitorStreakVal');
+      const bestVal = document.getElementById('inquisitorBestVal');
+      const streakBadge = document.getElementById('inquisitorStreakBadge');
+      if (rankVal) rankVal.textContent = bestRank;
+      if (streakVal) streakVal.textContent = String(streakCount);
+      if (bestVal) bestVal.textContent = String(bestStreak);
+      if (streakBadge) streakBadge.classList.toggle('hot', streakCount >= 2);
+
+      const dailyVal = document.getElementById('ribbonDailyBestVal');
+      const dailyBtn = document.getElementById('btnRibbonDailySprint');
+      if (dailyVal) {
+        dailyVal.textContent = dailySprintCompleted ? `${dailySprintBestHits} / 3` : '0 / 3';
+      }
+      if (dailyBtn) {
+        dailyBtn.classList.toggle('is-complete', dailySprintCompleted && dailySprintBestHits === 3);
+      }
+    }
+
+    function recordStreakHit() {
+      streakCount++;
+      if (streakCount > bestStreak) bestStreak = streakCount;
+      updateProgressRibbon();
+    }
+
+    function recordStreakMiss() {
+      streakCount = 0;
+      updateProgressRibbon();
+    }
 
     // Galvanometer state
     let targetBpm = 74;
@@ -2128,7 +3950,7 @@
     let spikeTimer = 0;
 
     /***********************************************************************
-     * 3. PROCEDURAL WEB AUDIO SOUNDSCAPE (Rain, Clock, Thunder, Stingers)
+     * 3. PROCEDURAL WEB AUDIO SOUNDSCAPE & MUTEABLE MICRO-SFX
      ***********************************************************************/
     let audioCtx = null;
     let atmosphereActive = false;
@@ -2139,11 +3961,78 @@
     function ensureAudioCtx() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
+        if (AudioContextClass) audioCtx = new AudioContextClass();
       }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
       }
+      return audioCtx;
+    }
+
+    function toggleSfxMute() {
+      sfxMuted = !sfxMuted;
+      const btn = document.getElementById('btnSfxMute');
+      const icon = document.getElementById('sfxMuteIcon');
+      const label = document.getElementById('sfxMuteLabel');
+      if (btn) {
+        btn.classList.toggle('sfx-muted', sfxMuted);
+        btn.setAttribute('aria-pressed', String(sfxMuted));
+      }
+      if (icon) icon.textContent = sfxMuted ? '🔇' : '🔔';
+      if (label) label.textContent = sfxMuted ? 'SFX: OFF' : 'SFX: ON';
+      if (!sfxMuted) playMicroClick();
+      announceInquisitorStatus(sfxMuted ? 'Interrogation micro-SFX muted.' : 'Interrogation micro-SFX enabled.');
+    }
+
+    function playMicroClick() {
+      if (sfxMuted) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.exponentialRampToValueAtTime(240, now + 0.032);
+      g.gain.setValueAtTime(0.05, now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.036);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.04);
+    }
+
+    function playFallacyStampSound(isCorrect) {
+      if (sfxMuted) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      // Brass stamp thud
+      const thud = ctx.createOscillator();
+      const tg = ctx.createGain();
+      thud.type = 'sine';
+      thud.frequency.setValueAtTime(isCorrect ? 155 : 108, now);
+      thud.frequency.exponentialRampToValueAtTime(isCorrect ? 52 : 38, now + 0.12);
+      tg.gain.setValueAtTime(0.16, now);
+      tg.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      thud.connect(tg);
+      tg.connect(ctx.destination);
+      thud.start(now);
+      thud.stop(now + 0.14);
+
+      const tones = isCorrect ? [392.0, 523.25] : [185.0, 155.56];
+      tones.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = isCorrect ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(f, now + 0.035 + idx * 0.055);
+        g.gain.setValueAtTime(isCorrect ? 0.085 : 0.06, now + 0.035 + idx * 0.055);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.34 + idx * 0.06);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + 0.035 + idx * 0.055);
+        osc.stop(now + 0.38 + idx * 0.06);
+      });
     }
 
     function startAtmosphereEngine() {
@@ -2216,14 +4105,14 @@
       if (!atmosphereActive) {
         startAtmosphereEngine();
         btn.classList.add('active');
-        txt.textContent = 'Belfast Rain & Clock: ON';
+        txt.textContent = 'Rain: ON';
       } else {
         atmosphereActive = false;
         if (rainGainNode) rainGainNode.gain.value = 0;
         clearInterval(clockInterval);
         clearInterval(thunderInterval);
         btn.classList.remove('active');
-        txt.textContent = 'Belfast Rain & Clock: MUTED';
+        txt.textContent = 'Rain: OFF';
       }
     }
 
@@ -2255,13 +4144,15 @@
     }
 
     function playDeskSlamSound() {
+      if (sfxMuted) return;
       ensureAudioCtx();
+      if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(130, audioCtx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(32, audioCtx.currentTime + 0.22);
-      g.gain.setValueAtTime(0.55, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.32, audioCtx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
       osc.connect(g);
       g.connect(audioCtx.destination);
@@ -2270,7 +4161,9 @@
     }
 
     function playContradictionStinger() {
+      if (sfxMuted) return;
       ensureAudioCtx();
+      if (!audioCtx) return;
       // Dramatic Victorian Cello/Brass Dissonant Chord + Brass Alarm Bell
       const freqs = [110, 164.81, 233.08, 311.13, 880];
       freqs.forEach((f, idx) => {
@@ -2278,12 +4171,12 @@
         const g = audioCtx.createGain();
         osc.type = idx === 4 ? 'sine' : 'sawtooth';
         osc.frequency.setValueAtTime(f, audioCtx.currentTime);
-        g.gain.setValueAtTime(idx === 4 ? 0.25 : 0.14, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.65);
+        g.gain.setValueAtTime(idx === 4 ? 0.16 : 0.09, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.35);
         osc.connect(g);
         g.connect(audioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 1.7);
+        osc.stop(audioCtx.currentTime + 1.4);
       });
     }
 
@@ -2469,16 +4362,26 @@
 
       // Stamp & Confession visibility
       const stamp = document.getElementById('contradictionStamp');
+      const slippedStamp = document.getElementById('slippedPastStamp');
       const confBox = document.getElementById('confessionBox');
       const confText = document.getElementById('confessionText');
+      const confC1 = document.getElementById('confessionC1Breakdown');
+      if (slippedStamp) slippedStamp.classList.remove('visible');
       if (isCracked && stmt.crackText) {
         stamp.classList.add('visible');
         confBox.classList.add('visible');
         confText.textContent = stmt.crackText;
+        const matchedEx = EXHIBITS.find(e => e.id === stmt.contradictsExhibit);
+        if (confC1 && matchedEx) {
+          confC1.innerHTML = `<strong>Spot the Trick &rarr; Counter with C1 Precision:</strong> <em>Alibi flaw exposed (${stmt.ledgerTitle}).</em> C1 Counter: “${matchedEx.c1Formula}”`;
+        }
       } else {
         stamp.classList.remove('visible');
         confBox.classList.remove('visible');
+        if (confC1) confC1.textContent = '';
       }
+      updateMissedAlibiButton();
+      updateProgressRibbon();
 
       // Update Galvanometer baseline for this statement
       if (spikeTimer <= 0) {
@@ -2626,17 +4529,64 @@
       if (stmt.isLie && stmt.contradictsExhibit === ex.id) {
         triggerContradictionSuccess(suspect, stmt, ex);
       } else {
-        // Wrong exhibit for this suspect
+        // Wrong exhibit for this suspect: flash SLIPPED PAST stamp and record for retry
+        playFallacyStampSound(false);
+        recordStreakMiss();
+        const slippedStamp = document.getElementById('slippedPastStamp');
+        if (slippedStamp) {
+          slippedStamp.classList.remove('visible');
+          void slippedStamp.offsetWidth;
+          slippedStamp.classList.add('visible');
+        }
+        if (!missedExhibitClaims.some(m => m.suspectIdx === currentSuspectIdx && m.stmtIdx === currentStmtIdx)) {
+          missedExhibitClaims.push({ suspectIdx: currentSuspectIdx, stmtIdx: currentStmtIdx });
+        }
+        updateMissedAlibiButton();
         targetBpm = suspect.baseBpm + 12;
         galvTension = 0.32;
         const dismissLine = `“Exhibit ${ex.id} (${ex.name}) has nothing whatsoever to do with my testimony here, Inspector.”`;
         appendLog('suspect', suspect.name.toUpperCase(), dismissLine);
+        announceInquisitorStatus(`Slipped past! Exhibit ${ex.id} did not contradict ${suspect.name}'s current statement.`);
         speakLine(dismissLine);
       }
     }
 
+    function updateMissedAlibiButton() {
+      const btn = document.getElementById('btnRetryMissedAlibi');
+      if (!btn) return;
+      const remaining = missedExhibitClaims.filter(m => {
+        const st = SUSPECTS[m.suspectIdx] && SUSPECTS[m.suspectIdx].statements[m.stmtIdx];
+        return st && (!st.contradictsExhibit || !exposedContradictions.has(st.contradictsExhibit));
+      });
+      if (remaining.length > 0) {
+        btn.style.display = 'inline-flex';
+        btn.textContent = `🔁 Retry Missed Claim (${remaining.length})`;
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+    function jumpToMissedAlibi() {
+      playMicroClick();
+      const target = missedExhibitClaims.find(m => {
+        const st = SUSPECTS[m.suspectIdx] && SUSPECTS[m.suspectIdx].statements[m.stmtIdx];
+        return st && (!st.contradictsExhibit || !exposedContradictions.has(st.contradictsExhibit));
+      });
+      if (!target) {
+        updateMissedAlibiButton();
+        return;
+      }
+      currentSuspectIdx = target.suspectIdx;
+      currentStmtIdx = target.stmtIdx;
+      renderAll();
+      announceInquisitorStatus(`Returned to missed claim: ${SUSPECTS[currentSuspectIdx].name}, Statement ${currentStmtIdx + 1}.`);
+    }
+
     function triggerContradictionSuccess(suspect, stmt, ex) {
+      const wasNew = !exposedContradictions.has(ex.id);
       exposedContradictions.add(ex.id);
+      if (wasNew) recordStreakHit();
+      playFallacyStampSound(true);
       playContradictionStinger();
 
       // Portrait shake
@@ -2654,6 +4604,7 @@
       renderAll();
       appendLog('system', `⚡ CONTRADICTION EXPOSED [EXHIBIT ${ex.id}]`, `${suspect.name}'s sworn alibi has collapsed!`);
       appendLog('suspect', `${suspect.name.toUpperCase()} [CRACKED]`, stmt.crackText);
+      announceInquisitorStatus(`Contradiction exposed! ${suspect.name}'s alibi collapsed with Exhibit ${ex.id}. Streak ${streakCount}.`);
       speakLine(stmt.crackText, stmt.crackAudio);
     }
 
@@ -2706,33 +4657,39 @@
         }
       }
 
-      // Check if local Ollama is available for dynamic Victorian in-character response, else fallback
+      // Check if local Ollama is available ONLY on local studio hosts, else deterministic Victorian response
       const stmt = suspect.statements[currentStmtIdx];
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 2500);
-        const res = await fetch('http://localhost:11434/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: 'llama3.2:latest',
-            prompt: `You are ${suspect.name} (${suspect.role}) being interrogated in Belfast on 14 November 1894 for the murder of Lord Ravenscroft. Reply in 1 or 2 crisp Victorian sentences to the Inspector's question: "${query}". Stay defensive and atmospheric.`,
-            stream: false
-          }),
-          signal: controller.signal
-        });
-        clearTimeout(timeout);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.response) {
-            const cleanReply = data.response.trim();
-            appendLog('suspect', suspect.name.toUpperCase(), cleanReply);
-            speakLine(cleanReply);
-            return;
+      const isLocalStudioHost =
+        window.location.protocol === 'file:' ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1';
+      if (isLocalStudioHost) {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 2500);
+          const res = await fetch('http://localhost:11434/api/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: 'llama3.2:latest',
+              prompt: `You are ${suspect.name} (${suspect.role}) being interrogated in Belfast on 14 November 1894 for the murder of Lord Ravenscroft. Reply in 1 or 2 crisp Victorian sentences to the Inspector's question: "${query}". Stay defensive and atmospheric.`,
+              stream: false
+            }),
+            signal: controller.signal
+          });
+          clearTimeout(timeout);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.response) {
+              const cleanReply = data.response.trim();
+              appendLog('suspect', suspect.name.toUpperCase(), cleanReply);
+              speakLine(cleanReply);
+              return;
+            }
           }
+        } catch (_) {
+          // Fallback to deterministic Victorian response
         }
-      } catch (_) {
-        // Fallback to deterministic Victorian response
       }
 
       appendLog('suspect', suspect.name.toUpperCase(), stmt.pressResponse);
@@ -2826,6 +4783,10 @@
     }
 
     function animateGalvanometer() {
+      if (document.hidden) {
+        requestAnimationFrame(animateGalvanometer);
+        return;
+      }
       const w = galvCanvas.width;
       const h = galvCanvas.height;
 
@@ -2966,6 +4927,14 @@
     }
 
     function animateRain() {
+      if (prefersReducedMotion()) {
+        rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+        return;
+      }
+      if (document.hidden) {
+        requestAnimationFrame(animateRain);
+        return;
+      }
       rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
       rainCtx.strokeStyle = 'rgba(185, 210, 235, 0.28)';
       rainCtx.lineWidth = 1;
@@ -3057,6 +5026,7 @@
 
       if (cCorbin === 'bribery' && cAshford === 'burglary' && cBlackwood === 'murder') {
         playContradictionStinger();
+        recordGaslightStudyDay();
         const reconSpeech = "Case closed, Inspector. The Royal Irish Constabulary warrant is sealed. At nine fifteen P.M., Doctor Alistair Blackwood procured chloral hydrate and belladonna from the Royal Victoria Infirmary. At eleven fifteen, he poisoned Lord Ravenscroft's brandy decanter. At eleven thirty, Silas Corbin accepted five sovereigns and forged the watch ledger so Lady Evelyn Ashford could break into the bookshelf safe and burn the codicil, snagging her emerald velvet cuff on the latch. And at eleven forty-two, when Blackwood returned to remove the evidence, the dying peer lunged, shattering Blackwood's engraved pocket watch at the exact instant of his death.";
         speakLine(reconSpeech, 'warrant_reconstruction');
 
@@ -3064,7 +5034,11 @@
           <div style="background:linear-gradient(135deg, rgba(6,78,59,0.38) 0%, rgba(12,18,15,0.95) 100%);border:2px solid #10b981;border-radius:10px;padding:1.3rem;">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;margin-bottom:1rem;">
               <h3 style="font-family:'Playfair Display','Cormorant Garamond',Georgia,serif;color:#6ee7b7;font-size:1.2rem;">👑 CROWN WARRANT SEALED · FULL RECONSTRUCTION OF 14 NOVEMBER 1894</h3>
-              <button class="mini-btn" onclick="speakLine('Case closed, Inspector.', 'warrant_reconstruction')">🔊 Replay Neural TTS Reconstruction</button>
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                <button type="button" class="copy-dossier-btn" id="btnWarrantCopyDossier" onclick="copyGaslightDossierNotes(this)">📋 Copy Case Dossier Notes</button>
+                <button type="button" class="copy-dossier-btn" id="btnWarrantShareResult" onclick="shareGaslightResultCard('warrant', this)">📤 Share Result</button>
+                <button type="button" class="mini-btn" onclick="speakLine('Case closed, Inspector.', 'warrant_reconstruction')">🔊 Replay Neural TTS Reconstruction</button>
+              </div>
             </div>
             <div class="timeline-step">
               <div class="timeline-time">06:40 PM</div>
@@ -3322,11 +5296,17 @@
       const info = inspectCipherInput(raw, item.keyword);
 
       if (!info.hasKw) {
+        missedCipherIds.add(id);
+        playFallacyStampSound(false);
+        recordStreakMiss();
         whitehallState.feedback[id] = { ok: false, text: `⚠️ Unchanged Keyword Guard: You must include "${item.keyword}" without altering its spelling or tense.` };
         renderWhitehallCipher();
         return;
       }
       if (info.wc < 3 || info.wc > 6) {
+        missedCipherIds.add(id);
+        playFallacyStampSound(false);
+        recordStreakMiss();
         whitehallState.feedback[id] = { ok: false, text: `⚠️ Word Count Alert: Your phrase has ${info.wc} words (Cambridge rubric requires 3 to 6 words).` };
         renderWhitehallCipher();
         return;
@@ -3337,14 +5317,32 @@
         const firstSolve = !whitehallState.solved[id];
         whitehallState.solved[id] = true;
         whitehallState.revealed[id] = true;
+        missedCipherIds.delete(id);
         whitehallState.feedback[id] = { ok: true, text: '✅ Cipher Verified (2/2 Marks · 1 mark // 1 mark).' };
         if (firstSolve) {
+          recordStreakHit();
+          playFallacyStampSound(true);
           playContradictionStinger();
           appendLog('system', `🔐 WHITEHALL CIPHER #${id} DECODED`, `${item.stemBefore ? item.stemBefore + ' ' : ''}${item.mark1} ${item.mark2} ${item.stemAfter}`);
+          const decodedNow = Object.keys(whitehallState.solved).filter(k => whitehallState.solved[k]).length;
+          if (decodedNow >= WHITEHALL_CIPHER_DOSSIER.length) {
+            recordGaslightStudyDay();
+          }
+        } else {
+          playFallacyStampSound(true);
         }
       } else {
+        missedCipherIds.add(id);
+        playFallacyStampSound(false);
+        recordStreakMiss();
         whitehallState.feedback[id] = { ok: false, text: '🔎 Not quite. Check Step 2 (Tense Harmony) & Step 3 (Voice Shift) or click Reveal Cambridge Model.' };
       }
+      renderWhitehallCipher();
+    }
+
+    function toggleCipherMissedFilter() {
+      playMicroClick();
+      cipherMissedOnly = !cipherMissedOnly;
       renderWhitehallCipher();
     }
 
@@ -3352,15 +5350,31 @@
       const grid = document.getElementById('whitehallCipherGrid');
       const badge = document.getElementById('cipherDossierBadge');
       const headerCnt = document.getElementById('headerCipherCount');
+      const retryBtn = document.getElementById('btnRetryMissedCiphers');
       if (!grid) return;
 
       const solvedTotal = Object.keys(whitehallState.solved).filter(k => whitehallState.solved[k]).length;
       if (badge) badge.textContent = `${solvedTotal} / 8 Ciphers Decoded`;
       if (headerCnt) headerCnt.textContent = String(solvedTotal);
 
-      const visibleItems = WHITEHALL_CIPHER_DOSSIER.filter(item =>
-        whitehallState.filter === 'all' || item.cat === whitehallState.filter
-      );
+      if (retryBtn) {
+        if (missedCipherIds.size > 0) {
+          retryBtn.style.display = 'inline-flex';
+          retryBtn.textContent = cipherMissedOnly
+            ? `Show All Ciphers (${missedCipherIds.size} Missed)`
+            : `🔁 Retry Missed Ciphers (${missedCipherIds.size})`;
+        } else {
+          cipherMissedOnly = false;
+          retryBtn.style.display = 'none';
+        }
+      }
+
+      updateProgressRibbon();
+
+      const visibleItems = WHITEHALL_CIPHER_DOSSIER.filter(item => {
+        if (cipherMissedOnly && !missedCipherIds.has(item.id)) return false;
+        return whitehallState.filter === 'all' || item.cat === whitehallState.filter;
+      });
 
       grid.innerHTML = visibleItems.map(item => {
         const struck = Boolean(whitehallState.echoesStruck[item.id]);
@@ -3451,13 +5465,843 @@
     }
 
     /***********************************************************************
-     * 12. INITIALIZE ENGINE ON LOAD
+     * 11B. FALLACY CROSS-EXAMINATION ENGINE (1-4, ENTER, RETRY MISSED LOOP)
+     ***********************************************************************/
+    function shuffleList(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function focusFallacyCrossExam() {
+      playMicroClick();
+      const panel = document.getElementById('fallacyCrossExamPanel');
+      if (panel) {
+        try {
+          panel.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+        } catch (_) {}
+      }
+    }
+
+    function launchDailyBelfastSprint(opts = {}) {
+      startDailyBelfastSprint(opts);
+      focusFallacyCrossExam();
+    }
+
+    function startDailyBelfastSprint(opts = {}) {
+      const silent = Boolean(opts && opts.silent);
+      if (!silent) playMicroClick();
+      const today = getBelfastDateKey();
+      if (today !== dailySprintDate) {
+        dailySprintDate = today;
+        dailySprintBestHits = 0;
+        dailySprintCompleted = false;
+      }
+      fallacyState.isDailySprint = true;
+      fallacyState.dailyDate = today;
+      fallacyState.dailySaved = false;
+      fallacyState.queue = getDailyBelfastQueue(today);
+      fallacyState.missedIds = [];
+      fallacyState.roundOutcomes = [];
+      fallacyState.isRecoveryPass = false;
+      fallacyState.index = 0;
+      fallacyState.answered = false;
+      fallacyState.selectedOptionId = null;
+      fallacyState.lastCorrect = false;
+      fallacyState.roundHits = 0;
+      fallacyState.roundTotal = fallacyState.queue.length;
+      const sprintBtn = document.getElementById('btnFallacyDailySprint');
+      if (sprintBtn) sprintBtn.classList.add('active');
+      prepareFallacyOptions();
+      renderFallacyCrossExam();
+      updateProgressRibbon();
+      announceInquisitorStatus(`Daily Belfast Case Sprint for ${today} started: 3 seeded cross-examinations.`);
+    }
+
+    function startFallacyCrossExam(recoveryOnly = false, opts = {}) {
+      const silent = Boolean(opts && opts.silent);
+      if (!silent) playMicroClick();
+      fallacyState.isDailySprint = false;
+      fallacyState.dailySaved = false;
+      const sprintBtn = document.getElementById('btnFallacyDailySprint');
+      if (sprintBtn) sprintBtn.classList.remove('active');
+      if (recoveryOnly && fallacyState.missedIds.length > 0) {
+        fallacyState.queue = [...fallacyState.missedIds];
+        fallacyState.missedIds = [];
+        fallacyState.isRecoveryPass = true;
+      } else {
+        fallacyState.queue = FALLACY_INTERROGATIONS.map(item => item.id);
+        fallacyState.missedIds = [];
+        fallacyState.isRecoveryPass = false;
+      }
+      fallacyState.roundOutcomes = [];
+      fallacyState.index = 0;
+      fallacyState.answered = false;
+      fallacyState.selectedOptionId = null;
+      fallacyState.lastCorrect = false;
+      fallacyState.roundHits = 0;
+      fallacyState.roundTotal = fallacyState.queue.length;
+      prepareFallacyOptions();
+      renderFallacyCrossExam();
+      announceInquisitorStatus(
+        fallacyState.isRecoveryPass
+          ? `Retrying ${fallacyState.queue.length} missed interrogations.`
+          : `Fallacy cross-examination started: ${fallacyState.queue.length} interrogations.`
+      );
+    }
+
+    function prepareFallacyOptions() {
+      const id = fallacyState.queue[fallacyState.index];
+      const item = FALLACY_INTERROGATIONS.find(x => x.id === id);
+      if (!item) {
+        fallacyState.currentOptions = [];
+        return;
+      }
+      if (fallacyState.isDailySprint) {
+        const optRng = createBelfastRng(`gaslight-daily-opts-v1:${fallacyState.dailyDate}:${id}`);
+        fallacyState.currentOptions = seededShuffleList(item.options, optRng);
+      } else {
+        fallacyState.currentOptions = shuffleList(item.options);
+      }
+    }
+
+    function selectFallacyOption(choiceIdx) {
+      if (fallacyState.answered || fallacyState.index >= fallacyState.queue.length) return;
+      const item = FALLACY_INTERROGATIONS.find(x => x.id === fallacyState.queue[fallacyState.index]);
+      const chosen = fallacyState.currentOptions[choiceIdx];
+      if (!item || !chosen) return;
+
+      fallacyState.answered = true;
+      fallacyState.selectedOptionId = chosen.id;
+      fallacyState.lastCorrect = chosen.id === item.correctId;
+      if (!Array.isArray(fallacyState.roundOutcomes)) fallacyState.roundOutcomes = [];
+      fallacyState.roundOutcomes.push(fallacyState.lastCorrect ? 'hit' : 'miss');
+
+      if (fallacyState.lastCorrect) {
+        fallacyState.roundHits++;
+        exposedFallacies.add(item.id);
+        recordStreakHit();
+        playFallacyStampSound(true);
+        spikeTimer = 110;
+        targetBpm = 144;
+        galvTension = 0.92;
+        updateGalvBadge('🚨 FALLACY EXPOSED!', '#10b981');
+        appendLog('system', `🎯 FALLACY EXPOSED [${item.suspectName.toUpperCase()}]`, `${chosen.name} caught: “${item.c1Counter}”`);
+        announceInquisitorStatus(`Fallacy exposed: ${chosen.name}. Streak ${streakCount}. Press Enter for next interrogation.`);
+      } else {
+        if (!fallacyState.missedIds.includes(item.id)) fallacyState.missedIds.push(item.id);
+        recordStreakMiss();
+        playFallacyStampSound(false);
+        targetBpm = Math.max(76, targetBpm - 6);
+        galvTension = 0.28;
+        announceInquisitorStatus(`Slipped past! ${item.suspectName} used ${item.options.find(o => o.id === item.correctId).name}. Added to retry queue. Press Enter for next.`);
+      }
+
+      updateProgressRibbon();
+      renderFallacyCrossExam();
+    }
+
+    function advanceFallacyRound() {
+      if (!fallacyState.answered) return;
+      playMicroClick();
+      fallacyState.index++;
+      fallacyState.answered = false;
+      fallacyState.selectedOptionId = null;
+      if (fallacyState.index < fallacyState.queue.length) {
+        prepareFallacyOptions();
+      } else {
+        recordGaslightStudyDay(fallacyState.isDailySprint ? fallacyState.dailyDate : undefined);
+        if (fallacyState.isDailySprint && !fallacyState.dailySaved) {
+          fallacyState.dailySaved = true;
+          const today = fallacyState.dailyDate || getBelfastDateKey();
+          if (today !== dailySprintDate) {
+            dailySprintDate = today;
+            dailySprintBestHits = 0;
+          }
+          dailySprintCompleted = true;
+          if (fallacyState.roundHits > dailySprintBestHits) {
+            dailySprintBestHits = fallacyState.roundHits;
+          }
+          persistedGaslightBest.dailyDate = dailySprintDate;
+          persistedGaslightBest.dailyBestHits = dailySprintBestHits;
+          persistedGaslightBest.dailyCompleted = true;
+          saveGaslightBest(bestProofs, bestRank, bestStreak);
+          updateProgressRibbon();
+        }
+      }
+      renderFallacyCrossExam();
+    }
+
+    function retryMissedInterrogations() {
+      if (fallacyState.missedIds.length === 0) {
+        startFallacyCrossExam(false);
+        return;
+      }
+      startFallacyCrossExam(true);
+    }
+
+    function sendFallacyCounterToTranscript(itemId) {
+      playMicroClick();
+      const item = FALLACY_INTERROGATIONS.find(x => x.id === itemId);
+      if (!item) return;
+      const input = document.getElementById('inquisitorInput');
+      if (input) input.value = item.c1Counter;
+      appendLog('inspector', `INSPECTOR [${item.c1Device.toUpperCase()}]`, `“${item.c1Counter}”`);
+      announceInquisitorStatus('C1 counter-argument logged to interrogation transcript.');
+    }
+
+    function buildGaslightDossierNotes() {
+      const alibiSolved = exposedContradictions.size;
+      const fallacySolved = exposedFallacies.size;
+      const cipherSolvedIds = WHITEHALL_CIPHER_DOSSIER.filter(item => whitehallState.solved[item.id]);
+      const totalDone = alibiSolved + fallacySolved + cipherSolvedIds.length;
+      const totalMax = 6 + FALLACY_INTERROGATIONS.length + WHITEHALL_CIPHER_DOSSIER.length;
+      const currentRank = getDetectiveRank(totalDone);
+
+      const lines = [
+        'THE GASLIGHT INQUISITOR (14 LINEN HALL STREET, BELFAST 1894): CASE DOSSIER NOTES',
+        `Rank: ${currentRank} (Best: ${bestRank}) | Proofs Cleared: ${totalDone}/${totalMax} | Alibis: ${alibiSolved}/6 | Fallacies: ${fallacySolved}/${FALLACY_INTERROGATIONS.length} | Whitehall Ciphers: ${cipherSolvedIds.length}/${WHITEHALL_CIPHER_DOSSIER.length} | Best Streak: ${bestStreak}`,
+        '',
+        '1. FORENSIC ALIBIS & C1 INQUISITORIAL PATTERNS (6 EXHIBITS)'
+      ];
+
+      EXHIBITS.forEach(ex => {
+        const solved = exposedContradictions.has(ex.id);
+        const owner = SUSPECTS.find(s => s.statements.some(st => st.contradictsExhibit === ex.id));
+        const stmt = owner ? owner.statements.find(st => st.contradictsExhibit === ex.id) : null;
+        const missedHit = owner && stmt && missedExhibitClaims.some(m => SUSPECTS[m.suspectIdx] === owner && owner.statements[m.stmtIdx] === stmt);
+        const tag = solved ? '[SOLVED]' : (missedHit ? '[MISSED]' : '[PENDING]');
+        lines.push(`- ${tag} Exhibit ${ex.id} (${ex.name})${owner ? ' | ' + owner.name : ''}`);
+        if (solved || missedHit) {
+          if (stmt && stmt.ledgerTitle) lines.push(`  Case Fact: ${stmt.ledgerTitle}`);
+          lines.push(`  C1 Formulation: "${ex.c1Formula}"`);
+        }
+      });
+
+      const missedFallacySet = new Set(fallacyState.missedIds || []);
+      const trackedFallacies = FALLACY_INTERROGATIONS.filter(item => exposedFallacies.has(item.id) || missedFallacySet.has(item.id));
+      lines.push('', '2. FALLACY CROSS-EXAMINATION BREAKDOWNS (SOLVED & MISSED)');
+      if (trackedFallacies.length === 0) {
+        lines.push('- No fallacy rounds scored yet. Starter C1 counter-patterns:');
+        FALLACY_INTERROGATIONS.slice(0, 3).forEach(item => {
+          const correctOpt = item.options.find(o => o.id === item.correctId);
+          lines.push(`  * [PREVIEW] ${item.suspectName}: ${correctOpt ? correctOpt.name : ''} | Device: ${item.c1Device}`);
+          lines.push(`    C1 Counter: "${item.c1Counter}"`);
+        });
+      } else {
+        trackedFallacies.forEach(item => {
+          const isSolved = exposedFallacies.has(item.id);
+          const isMissed = missedFallacySet.has(item.id);
+          const tag = isMissed && !isSolved ? '[MISSED]' : (isMissed ? '[RECOVERED]' : '[EXPOSED]');
+          const correctOpt = item.options.find(o => o.id === item.correctId);
+          lines.push(`- ${tag} ${item.suspectName}: ${correctOpt ? correctOpt.name : ''} | C1 Device: ${item.c1Device}`);
+          lines.push(`  Trick: ${item.trickDiagnosis}`);
+          lines.push(`  C1 Counter: "${item.c1Counter}"`);
+        });
+      }
+
+      const trackedCiphers = WHITEHALL_CIPHER_DOSSIER.filter(item => whitehallState.solved[item.id] || missedCipherIds.has(item.id));
+      lines.push('', '3. WHITEHALL CIPHER PART 4 PROOFS (SOLVED & MISSED)');
+      if (trackedCiphers.length === 0) {
+        lines.push('- 0/8 Whitehall Cipher proofs attempted yet.');
+      } else {
+        trackedCiphers.forEach(item => {
+          const isSolved = Boolean(whitehallState.solved[item.id]);
+          const isMissed = missedCipherIds.has(item.id);
+          const tag = isSolved ? '[SOLVED]' : (isMissed ? '[MISSED]' : '[IN PROGRESS]');
+          const modelLine = `${item.stemBefore ? item.stemBefore + ' ' : ''}${item.mark1} ${item.mark2} ${item.stemAfter}`.trim();
+          lines.push(`- ${tag} Dossier #${item.id} (${item.typeLabel} | KEYWORD: ${item.keyword})`);
+          lines.push(`  Official Split: ${item.mark1} (1 mark) // ${item.mark2} (1 mark)`);
+          lines.push(`  Model: "${modelLine}"`);
+          lines.push(`  Note: ${item.note}`);
+        });
+      }
+
+      return lines.join('\n').replace(/\u2014/g, ': ');
+    }
+
+    function copyGaslightDossierNotes(btnEl) {
+      const notesText = buildGaslightDossierNotes();
+      const origLabel = btnEl ? (btnEl.dataset.origLabel || btnEl.textContent.trim()) : '';
+      if (btnEl && !btnEl.dataset.origLabel) btnEl.dataset.origLabel = origLabel;
+
+      const markCopied = () => {
+        playMicroClick();
+        if (btnEl) {
+          btnEl.classList.add('copied');
+          btnEl.textContent = '✓ Copied Case Dossier!';
+          window.setTimeout(() => {
+            btnEl.classList.remove('copied');
+            btnEl.textContent = btnEl.dataset.origLabel || '📋 Copy Case Dossier Notes';
+          }, 2000);
+        }
+        announceInquisitorStatus('Case Dossier Notes copied to clipboard.');
+      };
+
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = notesText;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {}
+        markCopied();
+      };
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(notesText).then(markCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function buildGaslightShareResultCard(scope) {
+      const today = getBelfastDateKey();
+      const modeScope = scope || 'fallacy';
+
+      if (modeScope === 'fallacy') {
+        const total = fallacyState.roundTotal || fallacyState.queue.length || 3;
+        const hits = fallacyState.roundHits || 0;
+        const pct = total ? Math.round((hits / total) * 100) : 0;
+        const squares = (Array.isArray(fallacyState.roundOutcomes) && fallacyState.roundOutcomes.length > 0
+          ? fallacyState.roundOutcomes.map(o => (o === 'hit' ? '🟩' : '🟥'))
+          : Array.from({ length: total }, (_, idx) => (idx < hits ? '🟩' : '🟥')));
+        const header = fallacyState.isDailySprint
+          ? `The Gaslight Inquisitor | Daily Belfast Sprint (${fallacyState.dailyDate || today})`
+          : `The Gaslight Inquisitor | Fallacy Cross-Exam (${today})`;
+        return [
+          header,
+          squares.join(''),
+          `${hits}/${total} Fallacies Exposed (${pct}%) · Best Streak: ${bestStreak}`,
+          SHARE_DAILY_URL
+        ].join('\n').replace(/\u2014/g, ': ');
+      }
+
+      if (modeScope === 'cipher') {
+        const solvedCount = WHITEHALL_CIPHER_DOSSIER.filter(item => whitehallState.solved[item.id]).length;
+        const squares = WHITEHALL_CIPHER_DOSSIER.map(item => {
+          if (whitehallState.solved[item.id]) return missedCipherIds.has(item.id) ? '🟨' : '🟩';
+          return missedCipherIds.has(item.id) ? '🟥' : '🟨';
+        });
+        return [
+          `The Gaslight Inquisitor | Whitehall Cipher (${today})`,
+          squares.join(''),
+          `${solvedCount}/${WHITEHALL_CIPHER_DOSSIER.length} Part 4 Proofs Decoded · Best Streak: ${bestStreak}`,
+          SHARE_DAILY_URL
+        ].join('\n').replace(/\u2014/g, ': ');
+      }
+
+      const alibiSolved = exposedContradictions.size;
+      const fallacySolved = exposedFallacies.size;
+      const cipherSolved = WHITEHALL_CIPHER_DOSSIER.filter(item => whitehallState.solved[item.id]).length;
+      const totalDone = alibiSolved + fallacySolved + cipherSolved;
+      const totalMax = 6 + FALLACY_INTERROGATIONS.length + WHITEHALL_CIPHER_DOSSIER.length;
+      const rank = getDetectiveRank(totalDone);
+      const squares = EXHIBITS.map(ex => (exposedContradictions.has(ex.id) ? '🟩' : '🟥'));
+      const header = modeScope === 'warrant'
+        ? `The Gaslight Inquisitor | Crown Warrant Sealed (${today})`
+        : `The Gaslight Inquisitor | Belfast Case Dossier (${today})`;
+      return [
+        header,
+        squares.join(''),
+        `Rank: ${rank} · ${totalDone}/${totalMax} Proofs · Alibis ${alibiSolved}/6 · Streak: ${bestStreak}`,
+        SHARE_DAILY_URL
+      ].join('\n').replace(/\u2014/g, ': ');
+    }
+
+    function shareGaslightResultCard(scope, btnEl) {
+      const shareText = buildGaslightShareResultCard(scope);
+      const origLabel = btnEl ? (btnEl.dataset.origLabel || btnEl.textContent.trim()) : '📤 Share Result';
+      if (btnEl && !btnEl.dataset.origLabel) btnEl.dataset.origLabel = origLabel;
+
+      const markCopied = () => {
+        playMicroClick();
+        if (btnEl) {
+          btnEl.classList.add('copied');
+          btnEl.textContent = '✓ Copied!';
+          window.setTimeout(() => {
+            btnEl.classList.remove('copied');
+            btnEl.textContent = btnEl.dataset.origLabel || '📤 Share Result';
+          }, 2200);
+        }
+        showGaslightToast('Result copied!');
+        announceInquisitorStatus('Result copied!');
+      };
+
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = shareText;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {}
+        markCopied();
+      };
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(shareText).then(markCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+      return shareText;
+    }
+
+    function renderFallacyCrossExam() {
+      const stage = document.getElementById('fallacyDossierStage');
+      const badge = document.getElementById('fallacyProgressBadge');
+      if (!stage) return;
+
+      if (fallacyState.queue.length === 0) {
+        startFallacyCrossExam(false);
+        return;
+      }
+
+      if (fallacyState.index >= fallacyState.queue.length) {
+        const totalFallacies = FALLACY_INTERROGATIONS.length;
+        const pct = fallacyState.roundTotal ? Math.round((fallacyState.roundHits / fallacyState.roundTotal) * 100) : 0;
+        const missedItems = fallacyState.missedIds
+          .map(id => FALLACY_INTERROGATIONS.find(x => x.id === id))
+          .filter(Boolean);
+        if (badge) {
+          badge.textContent = fallacyState.isDailySprint
+            ? `DAILY ${fallacyState.roundHits} / 3`
+            : missedItems.length === 0
+              ? `${totalFallacies} / ${totalFallacies} EXPOSED`
+              : `COMPLETE (${missedItems.length} MISSED)`;
+        }
+
+        stage.innerHTML = `
+          <div class="fallacy-summary-box">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--brass-bright);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.35rem;">
+              ${
+                fallacyState.isDailySprint
+                  ? `📅 DAILY BELFAST CASE SPRINT · ${fallacyState.dailyDate}`
+                  : missedItems.length === 0
+                    ? '👑 CLEAN CROSS-EXAMINATION RECORD'
+                    : '📋 INTERROGATION RECOVERY LEDGER'
+              }
+            </div>
+            <h3 style="font-family:'Playfair Display','Cormorant Garamond',Georgia,serif;font-size:1.35rem;color:var(--text-ivory);">
+              ${
+                fallacyState.isDailySprint
+                  ? missedItems.length === 0
+                    ? 'Daily Belfast Sprint Cleared: 3 of 3 Fallacies Exposed!'
+                    : `Daily Belfast Sprint Complete: ${fallacyState.roundHits} of 3 Exposed`
+                  : missedItems.length === 0
+                    ? 'Every Rhetorical Trick Exposed Under the Gaslight!'
+                    : `${fallacyState.roundHits} of ${fallacyState.roundTotal} Fallacies Exposed`
+              }
+            </h3>
+            <p style="font-size:0.94rem;color:var(--text-muted);max-width:600px;margin:0.35rem auto 0;">
+              ${
+                missedItems.length > 0
+                  ? `${missedItems.length} suspect deflection${missedItems.length === 1 ? '' : 's'} slipped past. Launch a targeted retry loop to nail only the missed interrogations.`
+                  : fallacyState.isDailySprint
+                    ? `Today's seeded 3-round Belfast cross-examination (${fallacyState.dailyDate}) is logged in your Case Ledger. Return tomorrow for a fresh trio or take on the full ${totalFallacies}-round dossier.`
+                    : `Not a single evasion slipped past your desk. You can replay the full ${totalFallacies}-round dossier anytime.`
+              }
+            </p>
+            <div class="fallacy-summary-stats">
+              <div class="fallacy-stat-tile">ACCURACY<strong>${pct}%</strong></div>
+              <div class="fallacy-stat-tile">EXPOSED<strong>${fallacyState.roundHits} / ${fallacyState.roundTotal}</strong></div>
+              ${
+                fallacyState.isDailySprint
+                  ? `<div class="fallacy-stat-tile">DAILY BEST<strong>📅 ${dailySprintBestHits} / 3</strong></div>`
+                  : ''
+              }
+              <div class="fallacy-stat-tile">BEST STREAK<strong>🔥 ${bestStreak}</strong></div>
+              <div class="fallacy-stat-tile">DOSSIER TOTAL<strong>${exposedFallacies.size} / ${totalFallacies}</strong></div>
+            </div>
+            ${
+              missedItems.length > 0
+                ? `<div style="text-align:left;background:rgba(10,7,5,0.82);border:1px solid rgba(239,68,68,0.45);border-radius:8px;padding:0.75rem 0.9rem;margin-bottom:1rem;">
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#fca5a5;margin-bottom:0.35rem;">INTERROGATIONS THAT SLIPPED PAST:</div>
+                    <ul style="list-style:none;display:flex;flex-direction:column;gap:0.28rem;font-size:0.88rem;color:var(--text-ivory);">
+                      ${missedItems
+                        .map(m => {
+                          const correctOpt = m.options.find(o => o.id === m.correctId);
+                          return `<li>⚡ <strong>${m.suspectName}:</strong> ${correctOpt ? correctOpt.name : ''} (${m.c1Device})</li>`;
+                        })
+                        .join('')}
+                    </ul>
+                  </div>`
+                : ''
+            }
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.65rem;">
+              ${
+                missedItems.length > 0
+                  ? `<button type="button" class="retry-missed-btn" id="btnRetryMissedFallacies" onclick="retryMissedInterrogations()">🔁 Retry Missed Interrogations (${missedItems.length}) <kbd class="keycap">Enter</kbd></button>`
+                  : ''
+              }
+              <button type="button" class="daily-sprint-btn" onclick="startDailyBelfastSprint()">📅 ${fallacyState.isDailySprint ? "Replay Today's Sprint (3)" : 'Daily Belfast Sprint (3)'}</button>
+              <button type="button" class="copy-dossier-btn" id="btnFallacyCopyDossier" onclick="copyGaslightDossierNotes(this)">📋 Copy Case Dossier Notes</button>
+              <button type="button" class="copy-dossier-btn" id="btnFallacyShareResult" onclick="shareGaslightResultCard('fallacy', this)">📤 Share Result</button>
+              <button type="button" class="brass-pill" onclick="startFallacyCrossExam(false)">↺ Replay All ${totalFallacies} Interrogations</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const item = FALLACY_INTERROGATIONS.find(x => x.id === fallacyState.queue[fallacyState.index]);
+      if (!item) return;
+      const correctOpt = item.options.find(o => o.id === item.correctId);
+
+      if (badge) {
+        badge.textContent = `${
+          fallacyState.isDailySprint ? 'DAILY ' : fallacyState.isRecoveryPass ? 'RETRY ' : 'Round '
+        }${fallacyState.index + 1} / ${fallacyState.roundTotal}`;
+      }
+
+      const stampHtml = fallacyState.answered
+        ? `<div class="fallacy-verdict-stamp ${fallacyState.lastCorrect ? 'stamp-exposed' : 'stamp-slipped'}">${
+            fallacyState.lastCorrect ? 'FALLACY EXPOSED' : 'SLIPPED PAST'
+          }</div>`
+        : '';
+
+      const dailySprintBannerHtml = fallacyState.isDailySprint
+        ? `<div class="daily-sprint-banner" id="dailySprintBanner">
+            <span>📅 DAILY BELFAST CASE SPRINT · <strong>${fallacyState.dailyDate}</strong> (3 SEEDED CROSS-EXAMINATIONS)</span>
+            <span>TODAY'S BEST: <strong>${dailySprintBestHits} / 3</strong></span>
+          </div>`
+        : '';
+
+      stage.innerHTML = `
+        ${dailySprintBannerHtml}
+        <div class="fallacy-parchment">
+          <div class="fallacy-suspect-row">
+            <img class="fallacy-suspect-avatar" src="${item.portrait}" alt="${item.suspectName}" width="896" height="1200" loading="lazy" decoding="async" />
+            <div class="fallacy-suspect-meta">
+              <div style="font-family:'Playfair Display','Cormorant Garamond',Georgia,serif;font-weight:700;font-size:1rem;color:#1a1109;">
+                ${item.suspectName}
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#5c4322;text-transform:uppercase;">
+                ${item.timestamp} · ${fallacyState.isRecoveryPass ? 'RECOVERY INTERROGATION' : 'SWORN CROSS-EXAMINATION'}
+              </div>
+            </div>
+            ${stampHtml}
+          </div>
+          <div class="fallacy-quote-text">${item.quote}</div>
+        </div>
+
+        <div class="fallacy-choices-grid" role="group" aria-label="Identify the suspect's rhetorical trick">
+          ${fallacyState.currentOptions
+            .map((opt, idx) => {
+              let cls = '';
+              if (fallacyState.answered) {
+                if (opt.id === item.correctId) cls = 'choice-correct';
+                else if (opt.id === fallacyState.selectedOptionId) cls = 'choice-wrong';
+                else cls = 'choice-dim';
+              }
+              return `
+                <button
+                  type="button"
+                  class="fallacy-choice-btn ${cls}"
+                  ${fallacyState.answered ? 'disabled' : ''}
+                  onclick="selectFallacyOption(${idx})"
+                >
+                  <kbd class="keycap">${idx + 1}</kbd>
+                  <span class="fallacy-choice-copy">
+                    <span class="fallacy-choice-name">${opt.name}</span>
+                    <span class="fallacy-choice-cue">${opt.cue}</span>
+                  </span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+
+        ${
+          fallacyState.answered
+            ? `
+          <div class="trick-counter-card">
+            <div class="trick-counter-header">
+              <span>⚖️ Spot the Trick &rarr; Counter with C1 Precision</span>
+              <span class="panel-badge">${item.c1Device}</span>
+            </div>
+            <div class="trick-counter-grid">
+              <div class="trick-pane">
+                <div class="trick-pane-label">
+                  <span>1. Spot the Trick</span>
+                  <span>${correctOpt ? correctOpt.name : ''}</span>
+                </div>
+                <div>${item.trickDiagnosis}</div>
+              </div>
+              <div class="trick-pane counter-pane">
+                <div class="trick-pane-label">
+                  <span>2. Counter with C1 Precision</span>
+                  <span>${item.c1Device}</span>
+                </div>
+                <div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:1.12rem;font-weight:600;color:#ecfdf5;">
+                  “${item.c1Counter}”
+                </div>
+              </div>
+            </div>
+            <div class="trick-counter-actions">
+              <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+                <button type="button" class="mini-btn" onclick="sendFallacyCounterToTranscript('${item.id}')">⚡ Log Counter in Transcript</button>
+                <button type="button" class="mini-btn" onclick="speakLine('${item.c1Counter.replace(/'/g, "\\'")}')">🔊 Hear C1 Counter</button>
+              </div>
+              <button type="button" class="brass-pill active" id="btnNextFallacy" onclick="advanceFallacyRound()">
+                <span>${fallacyState.index + 1 < fallacyState.roundTotal ? 'Next Interrogation ▶' : 'View Dossier Verdict ▶'}</span>
+                <kbd class="keycap">Enter</kbd>
+              </button>
+            </div>
+          </div>
+        `
+            : ''
+        }
+      `;
+    }
+
+    /***********************************************************************
+     * 11C. VICTORIAN LOGIC & FALLACY GLOSSARY DRAWER (G HOTKEY / ESC)
+     ***********************************************************************/
+    function setGlossaryFilter(filterKey) {
+      playMicroClick();
+      glossaryFilter = filterKey || 'all';
+      document.querySelectorAll('[data-glossary-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.glossaryFilter === glossaryFilter);
+      });
+      renderGlossaryDrawer();
+    }
+
+    function renderGlossaryDrawer() {
+      const body = document.getElementById('glossaryDrawerBody');
+      if (!body) return;
+      const parts = [];
+
+      if (glossaryFilter === 'all' || glossaryFilter === 'fallacies') {
+        parts.push('<div class="glossary-section-heading">I. 12 VICTORIAN COURTROOM FALLACIES (1894 BELFAST ASSIZES)</div>');
+        VICTORIAN_GLOSSARY_FALLACIES.forEach((f, idx) => {
+          parts.push(`
+            <article class="glossary-card" data-glossary-fallacy="${f.id}">
+              <div class="glossary-card-head">
+                <h3 class="glossary-card-name">${idx + 1}. ${f.name}</h3>
+                <span class="glossary-card-tag">${f.latin} · ${f.c1Device}</span>
+              </div>
+              <p class="glossary-card-def">${f.definition}</p>
+              <div class="glossary-example-grid">
+                <div class="glossary-ex-pane is-trap">
+                  <span class="glossary-ex-label">1894 Belfast Evasion</span>
+                  <div>${f.courtroomTrap}</div>
+                </div>
+                <div class="glossary-ex-pane is-counter">
+                  <span class="glossary-ex-label">Forensic C1 Counter (${f.c1Device})</span>
+                  <div>${f.belfastCounter}</div>
+                </div>
+              </div>
+            </article>
+          `);
+        });
+      }
+
+      if (glossaryFilter === 'all' || glossaryFilter === 'syntax') {
+        parts.push('<div class="glossary-section-heading">II. 9 FORENSIC C1/C2 SYNTAX PATTERNS (LINEN HALL STREET BENCH)</div>');
+        FORENSIC_C1_PATTERNS.forEach((p, idx) => {
+          parts.push(`
+            <article class="glossary-card is-syntax">
+              <div class="glossary-card-head">
+                <h3 class="glossary-card-name">${idx + 1}. ${p.name}</h3>
+                <span class="glossary-card-tag">${p.tag}</span>
+              </div>
+              <div class="glossary-formula-box">${p.blueprint}</div>
+              <div class="glossary-ex-pane is-counter">
+                <span class="glossary-ex-label">1894 Belfast Courtroom Example</span>
+                <div>${p.example}</div>
+              </div>
+            </article>
+          `);
+        });
+      }
+
+      body.innerHTML = parts.join('');
+    }
+
+    function openGlossaryDrawer() {
+      const drawer = document.getElementById('glossaryDrawer');
+      const backdrop = document.getElementById('glossaryBackdrop');
+      const closeBtn = document.getElementById('btnCloseGlossary');
+      if (!drawer || !backdrop) return;
+      glossaryPrevFocus = document.activeElement;
+      glossaryDrawerOpen = true;
+      renderGlossaryDrawer();
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
+      ['btnOpenGlossaryRibbon', 'btnLedgerOpenGlossary'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('aria-expanded', 'true');
+      });
+      playMicroClick();
+      if (closeBtn) closeBtn.focus();
+      announceInquisitorStatus('Victorian Logic and Fallacy Glossary opened. Press Escape to close.');
+    }
+
+    function closeGlossaryDrawer() {
+      const drawer = document.getElementById('glossaryDrawer');
+      const backdrop = document.getElementById('glossaryBackdrop');
+      if (!drawer || !backdrop || !glossaryDrawerOpen) return;
+      glossaryDrawerOpen = false;
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      ['btnOpenGlossaryRibbon', 'btnLedgerOpenGlossary'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('aria-expanded', 'false');
+      });
+      playMicroClick();
+      if (glossaryPrevFocus && document.contains(glossaryPrevFocus) && typeof glossaryPrevFocus.focus === 'function') {
+        glossaryPrevFocus.focus();
+      }
+      announceInquisitorStatus('Victorian Logic and Fallacy Glossary closed.');
+    }
+
+    function toggleGlossaryDrawer() {
+      if (glossaryDrawerOpen) closeGlossaryDrawer();
+      else openGlossaryDrawer();
+    }
+
+    function buildFallacyGlossaryText() {
+      const lines = [
+        'THE GASLIGHT INQUISITOR (14 LINEN HALL STREET, BELFAST 1894): VICTORIAN LOGIC & FALLACY GLOSSARY',
+        '',
+        '1. 12 VICTORIAN COURTROOM FALLACIES'
+      ];
+      VICTORIAN_GLOSSARY_FALLACIES.forEach((f, idx) => {
+        lines.push(`${idx + 1}. ${f.name} (${f.latin})`);
+        lines.push(`   Definition: ${f.definition}`);
+        lines.push(`   1894 Evasion: ${f.courtroomTrap}`);
+        lines.push(`   Forensic C1 Counter (${f.c1Device}): ${f.belfastCounter}`);
+      });
+      lines.push('', '2. 9 FORENSIC C1/C2 SYNTAX PATTERNS');
+      FORENSIC_C1_PATTERNS.forEach((p, idx) => {
+        lines.push(`${idx + 1}. ${p.name} (${p.tag})`);
+        lines.push(`   Blueprint: ${p.blueprint}`);
+        lines.push(`   1894 Belfast Courtroom Example: ${p.example}`);
+      });
+      return lines.join('\n').replace(/\u2014/g, ': ');
+    }
+
+    function copyFallacyGlossary(btnEl) {
+      const glossaryText = buildFallacyGlossaryText();
+      const origLabel = btnEl ? (btnEl.dataset.origLabel || btnEl.textContent.trim()) : '';
+      if (btnEl && !btnEl.dataset.origLabel) btnEl.dataset.origLabel = origLabel;
+
+      const markCopied = () => {
+        playMicroClick();
+        if (btnEl) {
+          btnEl.classList.add('copied');
+          btnEl.textContent = '✓ Copied Fallacy Glossary!';
+          window.setTimeout(() => {
+            btnEl.classList.remove('copied');
+            btnEl.textContent = btnEl.dataset.origLabel || '📋 Copy Fallacy Glossary';
+          }, 2000);
+        }
+        announceInquisitorStatus('Victorian Logic and Fallacy Glossary copied to clipboard.');
+      };
+
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = glossaryText;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {}
+        markCopied();
+      };
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(glossaryText).then(markCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+      return glossaryText;
+    }
+
+    /***********************************************************************
+     * 12. KEYBOARD SHORTCUTS & INITIALIZE ENGINE ON LOAD
      ***********************************************************************/
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (glossaryDrawerOpen) {
+          e.preventDefault();
+          closeGlossaryDrawer();
+          return;
+        }
+        closeCrimeSceneModal();
+        closeExhibitModal();
+        closeWarrantModal();
+        return;
+      }
+
       const t = e.target;
-      if (!t || !t.matches || !t.matches('[role="button"][tabindex="0"]')) return;
-      if (e.key === 'Enter') { e.preventDefault(); t.click(); }
-      else if (e.key === ' ') { e.preventDefault(); }
+      if (t && t.matches && t.matches('[role="button"][tabindex="0"]')) {
+        if (e.key === 'Enter') { e.preventDefault(); t.click(); return; }
+        if (e.key === ' ') { e.preventDefault(); return; }
+      }
+
+      const tag = (t && t.tagName) || '';
+      const isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(t && t.isContentEditable);
+      if (isEditable) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === 'g' || e.key === 'G') {
+        e.preventDefault();
+        toggleGlossaryDrawer();
+        return;
+      }
+
+      if (glossaryDrawerOpen) return;
+
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        toggleSfxMute();
+        return;
+      }
+
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        if (!fallacyState.answered && fallacyState.currentOptions[idx]) {
+          e.preventDefault();
+          selectFallacyOption(idx);
+        }
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        if (t && t.matches && t.matches('button, a')) return;
+        if (fallacyState.index >= fallacyState.queue.length) {
+          e.preventDefault();
+          if (fallacyState.missedIds.length > 0) retryMissedInterrogations();
+          else if (fallacyState.isDailySprint) startDailyBelfastSprint();
+          else startFallacyCrossExam(false);
+        } else if (fallacyState.answered) {
+          e.preventDefault();
+          advanceFallacyRound();
+        }
+      }
     });
     document.addEventListener('keyup', (e) => {
       const t = e.target;
@@ -3476,9 +6320,19 @@
       animateRain();
       renderAll();
       renderWhitehallCipher();
+      renderGlossaryDrawer();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('selftest') !== '1' && params.get('daily') === '1') {
+        startDailyBelfastSprint({ silent: true });
+        focusFallacyCrossExam();
+      } else {
+        startFallacyCrossExam(false, { silent: true });
+      }
+      updateProgressRibbon();
       animateGalvanometer();
     });
   </script>
+  <div id="gaslightCopyToast" class="gaslight-copy-toast" role="status" aria-live="polite" aria-atomic="true"></div>
   <!-- Cookieless Privacy Analytics (GoatCounter) -->
   <script src="analytics.min.js?v=14" defer></script>
 </body>

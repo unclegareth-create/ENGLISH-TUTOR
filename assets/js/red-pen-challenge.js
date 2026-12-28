@@ -22,7 +22,101 @@
     overallLiftPp: 53.5
   };
 
-  /* 15 verbatim records from assets/data/red-pen-corpus.json (12 faulty + 3 clean C1 decoys) */
+  /* +6 curated Band 6.5 -> Band 8.5 red-pen repair sentences (merged into both offline fallback and live corpus) */
+  const CURATED_BAND85_SENTENCES = [
+    {
+      id: 'RP-B85-01',
+      writer_label: 'C1 Desk Upgrade',
+      genre: 'IELTS Task 2 Essay',
+      l1_family: 'C1 Clinic',
+      is_timed: false,
+      has_c1_macro_frame: true,
+      macro_frame_type: 'Participle Clause',
+      has_micro_error: true,
+      micro_error_tags: ['dangling_modifier'],
+      style_only_upgrade: false,
+      band85_curated: true,
+      original: 'Having analysed twelve months of commute logs, the final report recommended two new express bus routes.',
+      corrected: 'Having analysed twelve months of commute logs, the transport planners recommended two new express bus routes.'
+    },
+    {
+      id: 'RP-B85-02',
+      writer_label: 'C1 Desk Upgrade',
+      genre: 'IELTS Task 2 Essay',
+      l1_family: 'C1 Clinic',
+      is_timed: true,
+      has_c1_macro_frame: true,
+      macro_frame_type: 'Concessive Contrast',
+      has_micro_error: true,
+      micro_error_tags: ['comma_splice_coordination'],
+      style_only_upgrade: false,
+      band85_curated: true,
+      original: 'Urban cycle lanes cut peak traffic emissions, however they require steady winter maintenance to remain safe.',
+      corrected: 'Urban cycle lanes cut peak traffic emissions; however, they require steady winter maintenance to remain safe.'
+    },
+    {
+      id: 'RP-B85-03',
+      writer_label: 'C1 Desk Upgrade',
+      genre: 'Cambridge C1 Essay',
+      l1_family: 'C1 Clinic',
+      is_timed: false,
+      has_c1_macro_frame: true,
+      macro_frame_type: 'Concessive Prepositional Frame',
+      has_micro_error: true,
+      micro_error_tags: ['preposition_calque'],
+      style_only_upgrade: false,
+      band85_curated: true,
+      original: 'Despite of rising urban congestion, municipal planners rarely discuss about expanding late-night rail links.',
+      corrected: 'Despite rising urban congestion, municipal planners rarely discuss expanding late-night rail links.'
+    },
+    {
+      id: 'RP-B85-04',
+      writer_label: 'C1 Desk Upgrade',
+      genre: 'Cambridge C1 Essay',
+      l1_family: 'C1 Clinic',
+      is_timed: false,
+      has_c1_macro_frame: true,
+      macro_frame_type: 'Preparatory It',
+      has_micro_error: true,
+      micro_error_tags: ['preparatory_it_structure'],
+      style_only_upgrade: false,
+      band85_curated: true,
+      original: 'Many economists consider essential that regional universities fund practical apprenticeships alongside traditional degrees.',
+      corrected: 'Many economists consider it essential that regional universities fund practical apprenticeships alongside traditional degrees.'
+    },
+    {
+      id: 'RP-B85-05',
+      writer_label: 'C1 Desk Upgrade',
+      genre: 'IELTS Task 2 Essay',
+      l1_family: 'C1 Clinic',
+      is_timed: false,
+      has_c1_macro_frame: true,
+      macro_frame_type: 'It-Cleft Emphasis',
+      has_micro_error: true,
+      micro_error_tags: ['cleft_emphasis_frame'],
+      style_only_upgrade: false,
+      band85_curated: true,
+      original: 'It is consistent weekly feedback, rather than occasional mock exams, what builds lasting writing accuracy.',
+      corrected: 'It is consistent weekly feedback, rather than occasional mock exams, that builds lasting writing accuracy.'
+    },
+    {
+      id: 'RP-B85-06',
+      writer_label: 'C1 Desk Upgrade',
+      genre: 'Cambridge C2 Proposal',
+      l1_family: 'C1 Clinic',
+      is_timed: true,
+      has_c1_macro_frame: true,
+      macro_frame_type: 'Negative Inversion',
+      has_micro_error: true,
+      micro_error_tags: ['negative_inversion_frame'],
+      style_only_upgrade: false,
+      band85_curated: true,
+      original: 'Not only does flexible scheduling lowers staff turnover, but it also strengthens long-term retention.',
+      corrected: 'Not only does flexible scheduling lower staff turnover, but it also strengthens long-term retention.'
+    }
+  ];
+
+  /* 15 verbatim records from assets/data/red-pen-corpus.json + 6 curated Band 6.5 -> 8.5 frames */
   const FALLBACK_SENTENCES = [
     {
       id: 'W3-A1-S01',
@@ -234,13 +328,14 @@
       original: 'It is not only an ethical preference, but also a mandate for our current generation to provide a habitable environment for our future generations.',
       corrected: 'It is not only an ethical preference, but also a mandate for our current generation to provide a habitable environment for our future generations.'
     }
-  ];
+  ].concat(CURATED_BAND85_SENTENCES);
 
   /* ------------------------------------------------------------------------
-     2. Clinic Categories & Pattern Explanations (All 45 Corpus Tags Mapped)
+     2. Clinic Categories & Pattern Explanations (All Corpus + Band 8.5 Tags Mapped)
      ------------------------------------------------------------------------ */
   const CLINIC_CATEGORIES = [
     { id: 'all', label: 'All Faults', shortLabel: 'All Faults' },
+    { id: 'band85_upgrades', label: 'Band 6.5 -> 8.5 Frames', shortLabel: 'Band 8.5 Frames' },
     { id: 'typos_mechanics', label: 'Typos & Mechanics', shortLabel: 'Typos & Mechanics' },
     { id: 'gerund_agreement', label: 'Gerund & Agreement', shortLabel: 'Gerund & Agreement' },
     { id: 'articles_prepositions', label: 'Articles & Prepositions', shortLabel: 'Articles & Prepositions' },
@@ -288,6 +383,9 @@
       'correlative_subject_drop',
       'parallel_comparison_syntax',
       'dangling_modifier',
+      'preparatory_it_structure',
+      'cleft_emphasis_frame',
+      'negative_inversion_frame',
       'word_order_adverb',
       'word_order_syntax',
       'german_syntactic_calque'
@@ -495,8 +593,26 @@
     },
     dangling_modifier: {
       label: 'Dangling Opening Modifier',
-      note: 'The subject immediately after an opening "-ing" or "Despite..." phrase must be the actual doer of that opening phrase.',
-      blueprint: 'Despite [Subject A] having..., [Subject A] showed...',
+      note: 'The grammatical subject placed straight after an opening participle clause ("Having analysed...") must be the actual human actor who performed that action, never an inanimate object like "the report".',
+      blueprint: 'Having [Past Participle]..., [Actual Actor Subject] + [Main Verb]...',
+      studyType: 'long_distance'
+    },
+    preparatory_it_structure: {
+      label: 'Missing Preparatory "It"',
+      note: 'Verbs like "consider", "find", and "make" require preparatory "it" before an adjective plus a "that"-clause or infinitive ("consider it essential that..."), never a bare adjective.',
+      blueprint: '[Verb: consider / find / make] + IT + [Adjective] + [that-clause / to-infinitive]',
+      studyType: 'long_distance'
+    },
+    cleft_emphasis_frame: {
+      label: 'It-Cleft Relative Pronouns ("that", not "what")',
+      note: 'An It-cleft highlights a focused noun phrase with "It is [X] that...", never "It is [X] what...". Reserve "what" for the opening of a Wh-cleft ("What builds accuracy is...").',
+      blueprint: 'It is [Focused Noun / Phrase] + THAT + [Verb]... (never "what")',
+      studyType: 'long_distance'
+    },
+    negative_inversion_frame: {
+      label: 'Negative Inversion Base Verb Control',
+      note: 'After fronting "Not only does [Subject]...", the inverted auxiliary "does" already carries the tense and third-person "-s", so the main verb must return to its bare infinitive ("lower", never "lowers").',
+      blueprint: 'Not only + [does / did / can] + [Subject] + [Base Verb], but [Subject] + also...',
       studyType: 'long_distance'
     },
     word_order_adverb: {
@@ -777,6 +893,7 @@
     const decoys = [];
     const byCategory = {
       all: [],
+      band85_upgrades: [],
       typos_mechanics: [],
       gerund_agreement: [],
       articles_prepositions: [],
@@ -825,6 +942,9 @@
         };
         faulty.push(entry);
         byCategory.all.push(entry);
+        if (s.band85_curated) {
+          byCategory.band85_upgrades.push(entry);
+        }
         for (let c = 0; c < entry.categories.length; c++) {
           const catKey = entry.categories[c];
           if (byCategory[catKey]) byCategory[catKey].push(entry);
@@ -1181,6 +1301,31 @@
     osc.stop(now + 0.16);
   }
 
+  function playPageTurn() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const bufLen = Math.floor(ctx.sampleRate * 0.065);
+    const buffer = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      const env = Math.sin((i / bufLen) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1100, now);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.055, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+  }
+
   function playRoundFinish() {
     const ctx = ensureAudio();
     if (!ctx) return;
@@ -1299,12 +1444,15 @@
      ------------------------------------------------------------------------ */
   const ROUND_SECONDS = 120;
   const DAILY_STORAGE_KEY = 'gm_redpen_daily_v1';
+  const BEST_STORAGE_KEY = 'gm_redpenchal_best_v1';
+  const STUDY_DAYS_KEY = 'gm_study_days_v1';
 
   const state = {
     corpusLoaded: false,
-    corpusSourceLabel: 'Offline Desk Sample (15 verified Study 07 sentences)',
+    corpusSourceLabel: 'Offline Desk Sample (21 Study 07 & Band 8.5 sentences)',
     pool: prepareCorpusPool(FALLBACK_SENTENCES),
-    mode: 'daily', // 'daily' | 'clinic'
+    mode: 'daily', // 'daily' | 'clinic' | 'missed'
+    returnMode: 'daily',
     clinicCategory: 'all',
     clinicSeenIds: new Set(),
     todayKey: getTodayKey(),
@@ -1314,6 +1462,9 @@
     markedClean: false,
     isGraded: false,
     results: [],
+    streak: 0,
+    bestStreak: 0,
+    lastMissedItems: [],
     timerEnabled: true,
     timerRunning: false,
     timerPaused: false,
@@ -1393,6 +1544,294 @@
     }
     return 'Study 07 evidence: routine micro-habits hide inside sound C1 structures. Scrubbing them lifts overall error-free sentences from ' +
       STUDY_07.overallRawEfsrPct + '% to ' + STUDY_07.overallPostScrubEfsrPct + '% (+' + STUDY_07.overallLiftPp + ' pp).';
+  }
+
+  function loadPersonalBest() {
+    try {
+      const raw = localStorage.getItem(BEST_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function savePersonalBest(rec) {
+    try {
+      localStorage.setItem(BEST_STORAGE_KEY, JSON.stringify(rec));
+    } catch (_) {}
+  }
+
+  function recordStudyDay(dateStr) {
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : getTodayKey();
+    try {
+      const raw = localStorage.getItem(STUDY_DAYS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const list = Array.isArray(parsed)
+        ? parsed.filter(function (item) { return typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item); })
+        : [];
+      if (list.indexOf(day) === -1) list.push(day);
+      list.sort();
+      localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-30)));
+    } catch (_) {}
+  }
+
+  function chunkEmojiGrid(squares, perRow) {
+    const size = perRow || 10;
+    const rows = [];
+    for (let i = 0; i < squares.length; i += size) {
+      rows.push(squares.slice(i, i + size).join(''));
+    }
+    return rows.join('\n');
+  }
+
+  function buildShareResultText() {
+    const totalItems = state.results.length || 5;
+    const totalScore = state.results.reduce(function (sum, r) { return sum + r.grade.points; }, 0);
+    const scorePct = totalItems > 0 ? Math.round((totalScore / totalItems) * 100) : 0;
+
+    let totalCaughtGroups = 0;
+    let totalFaultGroups = 0;
+    let totalFalseAlarms = 0;
+    let cleanDecoyRight = 0;
+    let cleanDecoyTotal = 0;
+
+    const squares = state.results.map(function (r) {
+      const g = r.grade;
+      totalCaughtGroups += g.caughtGroups;
+      totalFaultGroups += g.totalGroups;
+      totalFalseAlarms += g.falseAlarms.length;
+      if (r.item.isCleanDecoy) {
+        cleanDecoyTotal += 1;
+        if (g.outcome === 'hit') cleanDecoyRight += 1;
+      }
+      if (g.outcome === 'hit') return '\uD83D\uDFE9';
+      if (g.outcome === 'partial') return '\uD83D\uDFE8';
+      return '\uD83D\uDFE5';
+    });
+
+    const precisionDenom = totalFaultGroups + cleanDecoyTotal + totalFalseAlarms;
+    const precisionNum = totalCaughtGroups + cleanDecoyRight;
+    const precisionPct = precisionDenom > 0 ? Math.round((precisionNum / precisionDenom) * 100) : 0;
+    const timeDisplay = !state.timerEnabled
+      ? 'Untimed'
+      : (state.timeExpired ? '0:00' : formatTime(state.secondsLeft));
+
+    const modeLabel = state.mode === 'daily'
+      ? 'Daily Desk Edition'
+      : (state.mode === 'missed'
+          ? 'Missed Clauses Debrief'
+          : 'Clinic Filter: ' + (CLINIC_CATEGORIES.find(function (c) { return c.id === state.clinicCategory; }) || { label: 'All Faults' }).label);
+
+    const lines = [
+      'The 2-Minute Red-Pen Challenge | ' + modeLabel + ' (' + state.todayKey + ')',
+      chunkEmojiGrid(squares, 10),
+      'Score: ' + formatScore(totalScore) + '/' + totalItems + ' (' + scorePct + '%) | Precision: ' + precisionPct + '% | Best Streak: ' + state.bestStreak + ' | Clock: ' + timeDisplay,
+      'https://garethenglish.com/red-pen-challenge.html'
+    ];
+    return lines.join('\n').split(String.fromCharCode(8212)).join(' - ');
+  }
+
+  const shareTimers = new WeakMap();
+  async function copyShareResult(buttonEl, statusEl) {
+    if (state.results.length === 0) return;
+    const text = buildShareResultText();
+    if (buttonEl) buttonEl.dataset.lastShareText = text;
+
+    let ok = false;
+    try {
+      if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } else {
+        ok = legacyCopy(text);
+      }
+    } catch (_) {
+      try {
+        ok = legacyCopy(text);
+      } catch (_ignored) {
+        ok = false;
+      }
+    }
+
+    if (buttonEl) {
+      clearTimeout(shareTimers.get(buttonEl));
+      buttonEl.classList.toggle('is-copied', ok);
+    }
+    if (statusEl) {
+      statusEl.classList.toggle('is-error', !ok);
+      statusEl.textContent = ok ? 'Result copied!' : 'Copy blocked by browser.';
+    }
+    if (ok) {
+      playStampHit();
+      announce('Result copied!');
+    } else {
+      announce('Could not copy result automatically.');
+    }
+
+    if (buttonEl) {
+      shareTimers.set(buttonEl, setTimeout(function () {
+        buttonEl.classList.remove('is-copied');
+        if (statusEl && ok) statusEl.textContent = '';
+      }, 2400));
+    }
+  }
+
+  function recordPersonalBest(totalScore, totalItems, scorePct, bestStreak) {
+    const prev = loadPersonalBest();
+    const isMasteredNow = scorePct >= 85;
+    let isNewBest = false;
+
+    if (!prev) {
+      isNewBest = totalScore > 0;
+    } else if (
+      scorePct > (prev.bestAccuracy || 0) ||
+      (scorePct === (prev.bestAccuracy || 0) && totalScore > (prev.bestScore || 0)) ||
+      bestStreak > (prev.bestStreak || 0)
+    ) {
+      isNewBest = totalScore > 0;
+    }
+
+    const beatScore = !prev || scorePct > (prev.bestAccuracy || 0) || (scorePct === (prev.bestAccuracy || 0) && totalScore >= (prev.bestScore || 0));
+    const nextRec = {
+      bestScore: beatScore ? totalScore : (prev ? prev.bestScore : totalScore),
+      bestMax: beatScore ? totalItems : (prev ? prev.bestMax : totalItems),
+      bestAccuracy: Math.max(scorePct, prev ? (prev.bestAccuracy || 0) : 0),
+      bestStreak: Math.max(bestStreak, prev ? (prev.bestStreak || 0) : 0),
+      mastered: Boolean(isMasteredNow || (prev && prev.mastered)),
+      roundsCompleted: (prev ? (prev.roundsCompleted || 0) : 0) + 1,
+      updatedAt: state.todayKey
+    };
+    savePersonalBest(nextRec);
+    renderPersonalBestPill();
+    return { record: nextRec, isNewBest: isNewBest, isMasteredNow: isMasteredNow };
+  }
+
+  function renderPersonalBestPill() {
+    const pill = getEl('rp-best-pill');
+    if (!pill) return;
+    const rec = loadPersonalBest();
+    if (!rec) {
+      pill.classList.remove('is-mastered');
+      pill.textContent = 'Best: None yet';
+      pill.removeAttribute('title');
+      return;
+    }
+    pill.classList.toggle('is-mastered', Boolean(rec.mastered));
+    pill.textContent = 'Best: ' + rec.bestAccuracy + '% | S' + (rec.bestStreak || 0) + (rec.mastered ? ' \u2605' : '');
+    pill.title = 'Personal Best: ' + rec.bestAccuracy + '% (' + formatScore(rec.bestScore) + '/' + rec.bestMax + '), Best Streak ' + (rec.bestStreak || 0) + (rec.mastered ? ' - Press Standard Mastered' : '');
+  }
+
+  function buildStudyNotesText() {
+    const count = state.results.length;
+    const totalScore = state.results.reduce(function (sum, r) { return sum + r.grade.points; }, 0);
+    const scorePct = count > 0 ? Math.round((totalScore / count) * 100) : 0;
+    const rec = loadPersonalBest();
+
+    const editionLabel = state.mode === 'daily'
+      ? 'Daily Desk Edition (' + state.todayKey + ')'
+      : (state.mode === 'missed'
+          ? 'Missed Clauses Debrief Loop (' + count + ' clauses)'
+          : 'Clinic Filter: ' + (CLINIC_CATEGORIES.find(function (c) { return c.id === state.clinicCategory; }) || { label: 'All Faults' }).label);
+
+    const missed = state.results.filter(function (r) { return r.grade.outcome !== 'hit'; });
+    const lines = [
+      'GARETHENGLISH.COM | 2-MINUTE RED-PEN CHALLENGE: STUDY NOTES',
+      'Date: ' + state.todayKey + ' | Mode: ' + editionLabel,
+      'Session Score: ' + formatScore(totalScore) + ' / ' + count + ' (' + scorePct + '%) | Best Streak: ' + state.bestStreak,
+      rec
+        ? 'Personal Best: ' + rec.bestAccuracy + '% (' + formatScore(rec.bestScore) + '/' + rec.bestMax + ') | Best Streak: ' + (rec.bestStreak || 0) + (rec.mastered ? ' | Press Standard Mastered' : '')
+        : 'Personal Best: First recorded session',
+      ''
+    ];
+
+    lines.push('MISSED / TRICKY CLAUSES TO REVIEW (' + missed.length + '):');
+    if (missed.length === 0) {
+      lines.push('None. Clean red-pen sweep across every graded sentence.');
+    } else {
+      missed.forEach(function (r, idx) {
+        const tagInfo = getPrimaryTagInfo(r.item);
+        const statusWord = r.grade.outcome === 'partial' ? 'Partial catch' : 'Missed';
+        lines.push((idx + 1) + '. ' + r.item.id + ' [' + (r.item.raw.l1_family || 'Corpus') + ' L1 | ' + (r.item.raw.genre || 'Script') + '] (' + statusWord + ')');
+        lines.push('   Original: ' + r.item.raw.original);
+        lines.push('   Target Model: ' + r.item.raw.corrected);
+        lines.push('   Pattern: ' + tagInfo.label);
+        lines.push('   Rule Blueprint: ' + tagInfo.blueprint);
+        lines.push('   Desk Note: ' + tagInfo.note);
+      });
+    }
+
+    lines.push('');
+    lines.push('ALL TARGET MODELS FROM THIS SESSION (' + count + '):');
+    state.results.forEach(function (r, idx) {
+      const tagInfo = getPrimaryTagInfo(r.item);
+      lines.push((idx + 1) + '. [' + r.item.id + ' | ' + tagInfo.label + '] ' + r.item.raw.corrected);
+      lines.push('   Blueprint: ' + tagInfo.blueprint);
+    });
+
+    lines.push('');
+    lines.push('Practice desk: https://garethenglish.com/red-pen-challenge.html');
+    return lines.join('\n').split(String.fromCharCode(8212)).join(' - ');
+  }
+
+  function updateMidNotesBar() {
+    const bar = getEl('rp-mid-notes-bar');
+    const lbl = getEl('rp-mid-notes-label');
+    const pre = getEl('rp-study-notes-pre');
+    const count = state.results.length;
+    if (bar) bar.hidden = count === 0;
+    if (lbl) lbl.textContent = 'Study notes ready (' + count + (count === 1 ? ' clause graded)' : ' clauses graded)');
+    if (pre && count > 0) pre.textContent = buildStudyNotesText();
+  }
+
+  const notesTimers = new WeakMap();
+  async function copyStudyNotes(buttonEl, statusEl) {
+    if (state.results.length === 0) return;
+    const text = buildStudyNotesText();
+    const pre = getEl('rp-study-notes-pre');
+    if (pre) pre.textContent = text;
+
+    let ok = false;
+    try {
+      if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } else {
+        ok = legacyCopy(text);
+      }
+    } catch (_) {
+      try {
+        ok = legacyCopy(text);
+      } catch (_ignored) {
+        ok = false;
+      }
+    }
+
+    if (buttonEl) {
+      clearTimeout(notesTimers.get(buttonEl));
+      buttonEl.classList.toggle('is-copied', ok);
+    }
+    if (statusEl) {
+      statusEl.classList.toggle('is-error', !ok);
+      statusEl.textContent = ok ? 'Copied to clipboard!' : 'Preview opened below to copy manually.';
+    }
+    if (ok) {
+      playStampHit();
+      announce('Red-pen study notes copied to clipboard.');
+    } else {
+      const details = getEl('rp-notes-details');
+      if (details) details.open = true;
+      if (pre) pre.focus();
+      announce('Clipboard blocked. Study notes preview opened below.');
+    }
+
+    if (buttonEl) {
+      notesTimers.set(buttonEl, setTimeout(function () {
+        buttonEl.classList.remove('is-copied');
+        if (statusEl && ok) statusEl.textContent = '';
+      }, 2400));
+    }
   }
 
   function loadDailyRecord() {
@@ -1515,9 +1954,9 @@
     if (pauseBtn) {
       pauseBtn.hidden = !state.timerEnabled || state.timeExpired;
       if (!state.timerRunning && state.secondsLeft === ROUND_SECONDS) {
-        pauseBtn.textContent = 'Start Clock';
+        pauseBtn.textContent = 'Start Clock [4]';
       } else {
-        pauseBtn.textContent = state.timerPaused ? 'Resume Clock' : 'Pause Clock';
+        pauseBtn.textContent = state.timerPaused ? 'Resume Clock [4]' : 'Pause Clock [4]';
       }
     }
     if (clockToggleBtn) {
@@ -1533,12 +1972,17 @@
   function startNewRound(mode, categoryId) {
     stopTimer();
     state.mode = mode || state.mode;
+    if (state.mode === 'daily' || state.mode === 'clinic') {
+      state.returnMode = state.mode;
+    }
     if (categoryId) state.clinicCategory = categoryId;
     state.currentIndex = 0;
     state.selectedTokens = new Set();
     state.markedClean = false;
     state.isGraded = false;
     state.results = [];
+    state.streak = 0;
+    state.bestStreak = 0;
     state.timeExpired = false;
     state.timerPaused = false;
     state.secondsLeft = ROUND_SECONDS;
@@ -1558,7 +2002,9 @@
     renderModeControls();
     renderFilterBar();
     renderDailyStamp();
+    renderPersonalBestPill();
     renderTimerUi();
+    updateMidNotesBar();
     renderCurrentSentence();
 
     trackSafe('redpen_round_start', {
@@ -1567,16 +2013,63 @@
     });
   }
 
+  function startMissedReplayRound(missedItems) {
+    if (!Array.isArray(missedItems) || missedItems.length === 0) return;
+    stopTimer();
+    if (state.mode === 'daily' || state.mode === 'clinic') {
+      state.returnMode = state.mode;
+    }
+    state.mode = 'missed';
+    state.items = missedItems.slice();
+    state.currentIndex = 0;
+    state.selectedTokens = new Set();
+    state.markedClean = false;
+    state.isGraded = false;
+    state.results = [];
+    state.streak = 0;
+    state.bestStreak = 0;
+    state.timeExpired = false;
+    state.timerPaused = false;
+    state.timerEnabled = false;
+    state.secondsLeft = ROUND_SECONDS;
+
+    const arena = getEl('rp-arena-section');
+    const verdict = getEl('rp-verdict-section');
+    if (arena) arena.hidden = false;
+    if (verdict) verdict.hidden = true;
+
+    renderModeControls();
+    renderFilterBar();
+    renderDailyStamp();
+    renderPersonalBestPill();
+    renderTimerUi();
+    updateMidNotesBar();
+    renderCurrentSentence();
+
+    if (arena) {
+      arena.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    announce('Started Missed Clauses debrief loop with ' + state.items.length + ' ' + (state.items.length === 1 ? 'sentence.' : 'sentences.'));
+  }
+
   function renderModeControls() {
     const dailyBtn = getEl('rp-mode-daily');
     const clinicBtn = getEl('rp-mode-clinic');
     const filterBar = getEl('rp-filter-bar');
     const dailyDateEl = getEl('rp-daily-date');
+    const missedBanner = getEl('rp-missed-banner');
+    const missedBannerText = getEl('rp-missed-banner-text');
 
     if (dailyBtn) dailyBtn.setAttribute('aria-pressed', state.mode === 'daily' ? 'true' : 'false');
     if (clinicBtn) clinicBtn.setAttribute('aria-pressed', state.mode === 'clinic' ? 'true' : 'false');
     if (filterBar) filterBar.hidden = state.mode !== 'clinic';
     if (dailyDateEl) dailyDateEl.textContent = state.todayKey;
+    if (missedBanner) {
+      missedBanner.hidden = state.mode !== 'missed';
+      if (state.mode === 'missed' && missedBannerText) {
+        missedBannerText.textContent = 'Debrief Loop: Replaying ' + state.items.length + ' missed ' + (state.items.length === 1 ? 'clause' : 'clauses') + ' untimed until every slip is clean.';
+      }
+    }
 
     const corpusPill = getEl('rp-corpus-pill-text');
     if (corpusPill) {
@@ -1622,16 +2115,36 @@
 
   function renderPips() {
     const strip = getEl('rp-pip-strip');
-    if (!strip) return;
-    strip.innerHTML = state.items.map(function (_, idx) {
-      let cls = 'rp-pip';
-      if (idx < state.results.length) {
-        cls += ' is-' + state.results[idx].grade.outcome;
-      } else if (idx === state.currentIndex) {
-        cls += ' is-active';
-      }
-      return '<span class="' + cls + '" aria-hidden="true"></span>';
-    }).join('');
+    if (strip) {
+      strip.innerHTML = state.items.map(function (_, idx) {
+        let cls = 'rp-pip';
+        if (idx < state.results.length) {
+          cls += ' is-' + state.results[idx].grade.outcome;
+        } else if (idx === state.currentIndex) {
+          cls += ' is-active';
+        }
+        return '<span class="' + cls + '" aria-hidden="true"></span>';
+      }).join('');
+    }
+
+    const progressFill = getEl('rp-progress-fill');
+    if (progressFill) {
+      const total = state.items.length || 1;
+      const pct = Math.round((state.results.length / total) * 100);
+      progressFill.style.width = pct + '%';
+    }
+
+    const streakBadge = getEl('rp-streak-badge');
+    if (streakBadge) {
+      streakBadge.textContent = state.streak >= 2 ? ('Streak: ' + state.streak + ' clean') : ('Streak: ' + state.streak);
+      streakBadge.classList.toggle('is-hot', state.streak >= 2);
+    }
+
+    const liveScore = getEl('rp-live-score-pill');
+    if (liveScore) {
+      const pts = state.results.reduce(function (s, r) { return s + r.grade.points; }, 0);
+      liveScore.textContent = 'Score: ' + formatScore(pts) + ' / ' + state.items.length;
+    }
   }
 
   function renderCurrentSentence() {
@@ -1721,7 +2234,7 @@
     if (nextBtn) {
       nextBtn.hidden = !state.isGraded;
       const isLast = state.currentIndex >= state.items.length - 1;
-      nextBtn.textContent = isLast ? 'See Belfast-Desk Verdict \u2192' : 'Next Sentence \u2192';
+      nextBtn.textContent = isLast ? 'See Belfast-Desk Verdict (Enter) \u2192' : 'Next Sentence (Enter) \u2192';
     }
     if (counter) {
       if (state.markedClean) {
@@ -1816,6 +2329,12 @@
 
     state.isGraded = true;
     state.results.push({ item: item, grade: grade });
+    if (grade.outcome === 'hit') {
+      state.streak += 1;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    } else {
+      state.streak = 0;
+    }
 
     if (grade.outcome === 'hit') playStampHit();
     else if (grade.outcome === 'partial') playUnmark();
@@ -1845,6 +2364,7 @@
     renderPips();
     renderFeedbackPanel(item, grade);
     updateActionBarState();
+    updateMidNotesBar();
 
     announce(grade.headline + '. ' + grade.detail);
   }
@@ -1912,6 +2432,7 @@
       state.selectedTokens = new Set();
       state.markedClean = false;
       state.isGraded = false;
+      playPageTurn();
       renderCurrentSentence();
       const firstToken = document.querySelector('.rp-token');
       if (firstToken) firstToken.focus();
@@ -1948,6 +2469,7 @@
     }
 
     const catLabels = {
+      band85_upgrades: 'Band 6.5 -> 8.5 Frames',
       typos_mechanics: 'Typos & Mechanics',
       gerund_agreement: 'Gerund & Agreement',
       articles_prepositions: 'Articles & Prepositions',
@@ -2018,7 +2540,22 @@
     /* Populate Verdict DOM */
     const editionLabel = state.mode === 'daily'
       ? 'Daily Desk Edition (' + state.todayKey + ')'
-      : 'Clinic Filter: ' + (CLINIC_CATEGORIES.find(function (c) { return c.id === state.clinicCategory; }) || { label: 'All Faults' }).label;
+      : (state.mode === 'missed'
+          ? 'Missed Clauses Debrief Loop (' + totalItems + ' ' + (totalItems === 1 ? 'clause' : 'clauses') + ')'
+          : 'Clinic Filter: ' + (CLINIC_CATEGORIES.find(function (c) { return c.id === state.clinicCategory; }) || { label: 'All Faults' }).label);
+
+    state.lastMissedItems = state.results
+      .filter(function (r) { return r.grade.outcome !== 'hit'; })
+      .map(function (r) { return r.item; });
+
+    const replayMissedBtn = getEl('rp-replay-missed-btn');
+    if (replayMissedBtn) {
+      const mCount = state.lastMissedItems.length;
+      replayMissedBtn.hidden = mCount === 0;
+      if (mCount > 0) {
+        replayMissedBtn.textContent = 'Replay Missed Clauses (' + mCount + ')';
+      }
+    }
 
     const kickerEl = getEl('rp-verdict-kicker');
     const titleEl = getEl('rp-verdict-title');
@@ -2083,6 +2620,28 @@
       copyTarget.textContent = shareText;
     }
 
+    const scorePct = totalItems > 0 ? Math.round((totalScore / totalItems) * 100) : 0;
+    const bestOutcome = recordPersonalBest(totalScore, totalItems, scorePct, state.bestStreak);
+    recordStudyDay(state.todayKey);
+    const badgesEl = getEl('rp-verdict-badges');
+    if (badgesEl) {
+      const badges = [];
+      if (bestOutcome.isNewBest) {
+        badges.push('<span class="rp-mastery-badge is-new-best">New Personal Best!</span>');
+      }
+      if (bestOutcome.isMasteredNow) {
+        badges.push('<span class="rp-mastery-badge is-mastered">Press Standard Mastered</span>');
+      }
+      if (bestOutcome.record) {
+        badges.push('<span class="rp-mastery-badge is-record">Best: ' + bestOutcome.record.bestAccuracy + '% &middot; Streak ' + (bestOutcome.record.bestStreak || 0) + '</span>');
+      }
+      badgesEl.innerHTML = badges.join('');
+      badgesEl.hidden = badges.length === 0;
+    }
+
+    const notesPre = getEl('rp-study-notes-pre');
+    if (notesPre) notesPre.textContent = buildStudyNotesText();
+
     if (state.mode === 'daily') {
       saveDailyRecord({
         date: state.todayKey,
@@ -2118,13 +2677,17 @@
       const data = await res.json();
       if (!data || !Array.isArray(data.sentences) || data.sentences.length === 0) return;
 
-      const livePool = prepareCorpusPool(data.sentences);
+      const existingIds = new Set(data.sentences.map(function (s) { return s && s.id; }));
+      const mergedSentences = data.sentences.concat(
+        CURATED_BAND85_SENTENCES.filter(function (s) { return !existingIds.has(s.id); })
+      );
+      const livePool = prepareCorpusPool(mergedSentences);
       if (livePool.faulty.length < 10 || livePool.decoys.length < 3) return;
 
       state.pool = livePool;
       state.corpusLoaded = true;
       const totalReady = livePool.faulty.length + livePool.decoys.length;
-      state.corpusSourceLabel = 'Study 07 Live Corpus: ' + totalReady + ' game-ready sentences (from N = ' + data.sentences.length + ')';
+      state.corpusSourceLabel = 'Study 07 + Band 8.5 Desk: ' + totalReady + ' game-ready sentences (from N = ' + mergedSentences.length + ')';
 
       /* Refresh active round seamlessly only if player has not started interacting yet */
       if (state.currentIndex === 0 && !state.isGraded && state.selectedTokens.size === 0 && !state.markedClean && !state.timerRunning) {
@@ -2146,7 +2709,17 @@
     if (!btn) return;
     btn.setAttribute('aria-pressed', isMuted ? 'false' : 'true');
     const label = btn.querySelector('.rp-sound-label');
-    if (label) label.textContent = isMuted ? 'Desk SFX: Off' : 'Desk SFX: On';
+    if (label) label.textContent = isMuted ? 'Desk SFX: Off (M)' : 'Desk SFX: On (M)';
+  }
+
+  function toggleSoundMute() {
+    isMuted = !isMuted;
+    try {
+      localStorage.setItem(SFX_STORAGE_KEY, isMuted ? '1' : '0');
+    } catch (_) {}
+    renderSoundToggle();
+    if (!isMuted) playPenSlash();
+    announce(isMuted ? 'Desk sound effects muted.' : 'Desk sound effects enabled.');
   }
 
   function wireEvents() {
@@ -2200,13 +2773,20 @@
 
     const soundBtn = getEl('rp-sound-btn');
     if (soundBtn) {
-      soundBtn.addEventListener('click', function () {
-        isMuted = !isMuted;
-        try {
-          localStorage.setItem(SFX_STORAGE_KEY, isMuted ? '1' : '0');
-        } catch (_) {}
-        renderSoundToggle();
-        if (!isMuted) playPenSlash();
+      soundBtn.addEventListener('click', toggleSoundMute);
+    }
+
+    const exitMissedBtn = getEl('rp-exit-missed-btn');
+    if (exitMissedBtn) {
+      exitMissedBtn.addEventListener('click', function () {
+        startNewRound(state.returnMode || 'daily', state.clinicCategory);
+      });
+    }
+
+    const replayMissedBtn = getEl('rp-replay-missed-btn');
+    if (replayMissedBtn) {
+      replayMissedBtn.addEventListener('click', function () {
+        startMissedReplayRound(state.lastMissedItems);
       });
     }
 
@@ -2232,6 +2812,7 @@
           : Math.max(0, pos - 1);
         if (nextPos !== pos) {
           event.preventDefault();
+          event.stopPropagation();
           all[nextPos].focus();
         }
       });
@@ -2252,7 +2833,8 @@
     const replayBtn = getEl('rp-replay-btn');
     if (replayBtn) {
       replayBtn.addEventListener('click', function () {
-        startNewRound(state.mode, state.clinicCategory);
+        const nextMode = state.mode === 'missed' ? (state.returnMode || 'daily') : state.mode;
+        startNewRound(nextMode, state.clinicCategory);
       });
     }
 
@@ -2262,6 +2844,90 @@
         startNewRound('clinic', state.clinicCategory);
       });
     }
+
+    const copyNotesBtn = getEl('rp-copy-notes-btn');
+    if (copyNotesBtn) {
+      copyNotesBtn.addEventListener('click', function () {
+        copyStudyNotes(copyNotesBtn, getEl('rp-notes-status'));
+      });
+    }
+
+    const shareResultBtn = getEl('rp-share-result-btn');
+    if (shareResultBtn) {
+      shareResultBtn.addEventListener('click', function () {
+        copyShareResult(shareResultBtn, getEl('rp-share-status'));
+      });
+    }
+
+    const midCopyNotesBtn = getEl('rp-mid-copy-notes-btn');
+    if (midCopyNotesBtn) {
+      midCopyNotesBtn.addEventListener('click', function () {
+        copyStudyNotes(midCopyNotesBtn, getEl('rp-mid-notes-status'));
+      });
+    }
+
+    /* Keyboard Shortcuts: 1-4, Enter, N/ArrowRight, M */
+    document.addEventListener('keydown', function (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const active = document.activeElement;
+      const tag = active && active.tagName ? active.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (active && active.isContentEditable)) {
+        return;
+      }
+
+      const key = event.key;
+      if (key === 'm' || key === 'M') {
+        event.preventDefault();
+        toggleSoundMute();
+        return;
+      }
+
+      const arena = getEl('rp-arena-section');
+      if (!arena || arena.hidden) return;
+
+      if ((key === 'n' || key === 'N' || key === 'ArrowRight') && state.isGraded) {
+        event.preventDefault();
+        advanceSentence();
+        return;
+      }
+
+      if (key === '1' && !state.isGraded) {
+        event.preventDefault();
+        toggleCleanSentence();
+      } else if (key === '2' && !state.isGraded) {
+        event.preventDefault();
+        clearMarks();
+      } else if (key === '3') {
+        event.preventDefault();
+        if (!state.isGraded) {
+          submitRedPenCheck();
+        } else {
+          const ruleDetails = document.querySelector('#rp-feedback-panel details.rp-details');
+          if (ruleDetails) {
+            ruleDetails.open = !ruleDetails.open;
+            announce(ruleDetails.open ? 'Rule blueprint opened.' : 'Rule blueprint collapsed.');
+          }
+        }
+      } else if (key === '4') {
+        if (state.timerEnabled && !state.timeExpired) {
+          event.preventDefault();
+          togglePauseTimer();
+        }
+      } else if (key === 'Enter') {
+        const onOtherControl = Boolean(
+          active &&
+          active.closest &&
+          active.closest('a, summary, button:not(.rp-token)')
+        );
+        if (onOtherControl) return;
+        event.preventDefault();
+        if (state.isGraded) {
+          advanceSentence();
+        } else {
+          submitRedPenCheck();
+        }
+      }
+    });
   }
 
   /* Expose deterministic engine helpers for automated Node verification */
@@ -2271,7 +2937,12 @@
     buildDailySet: buildDailySet,
     gradeItem: gradeItem,
     CLINIC_CATEGORIES: CLINIC_CATEGORIES,
-    FALLBACK_SENTENCES: FALLBACK_SENTENCES
+    CURATED_BAND85_SENTENCES: CURATED_BAND85_SENTENCES,
+    FALLBACK_SENTENCES: FALLBACK_SENTENCES,
+    buildStudyNotesText: buildStudyNotesText,
+    buildShareResultText: buildShareResultText,
+    recordStudyDay: recordStudyDay,
+    loadPersonalBest: loadPersonalBest
   };
 
   document.addEventListener('DOMContentLoaded', function () {

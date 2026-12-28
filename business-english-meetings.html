@@ -89,14 +89,313 @@
     .mc-btn.wrong { background-color: #fef2f2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
     .vocab-select.correct { border-color: #10b981 !important; background-color: #ecfdf5 !important; color: #065f46 !important; font-weight: 700; }
     .vocab-select.wrong { border-color: #ef4444 !important; background-color: #fef2f2 !important; color: #991b1b !important; }
+    .gm-read-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; pointer-events: none; background: transparent; }
+    .gm-read-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #059669, #0284c7); transition: width 0.12s linear; }
+    .gm-mastery-track { width: 100%; height: 8px; border-radius: 9999px; background: #1e293b; overflow: hidden; }
+    .gm-mastery-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #38bdf8); transition: width 0.28s ease; }
+    .kwt-live-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.35rem 0 0.65rem; }
+    .kwt-live-pill { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 0.5rem; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; }
+    .kwt-live-pill.ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .kwt-live-pill.bad { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
+    .kwt-model-drawer { display: none; margin-top: 0.65rem; padding: 0.75rem 0.9rem; border-radius: 0.75rem; background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; font-size: 0.78rem; line-height: 1.5; }
+    .kwt-model-drawer.open { display: block; animation: bemFadeIn 0.22s ease-out; }
+    @keyframes bemFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .kwt-input { max-width: 100%; }
+    .gm-sfx-btn[aria-pressed="true"] { color: #94a3b8; border-color: #475569; }
+    .gm-filter-active { background: #f59e0b !important; color: #0f172a !important; border-color: #f59e0b !important; }
+    @media (max-width: 640px) {
+      .kwt-input { width: 100% !important; display: block; margin: 0.35rem 0; }
+      .mc-btn, .check-btn, .bem-reveal-btn, .vocab-select, #exec-filter-incomplete, #exec-retry-missed, #exec-reset-lab, #gm-sfx-toggle { min-height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
     @media print {
-      header, footer, #sticky-booking-bar, #gm-teacher-presenter-hud, #gm-wl-top-banner, .no-print { display: none !important; }
+      header, footer, #sticky-booking-bar, #gm-teacher-presenter-hud, #gm-wl-top-banner, .no-print, .gm-read-progress { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
+
+
+<style id="gm-module-companion-style">
+  [hidden] { display: none !important; }
+  .gm-mod-wrap { width: 100%; margin: 2.25rem 0 1.5rem; }
+  .gm-mod-bar, .gm-desks-panel {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 1.35rem;
+    box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.14);
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  }
+  .gm-mod-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #cbd5e1;
+  }
+  .gm-mod-kicker {
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #047857;
+    margin-bottom: 0.2rem;
+  }
+  .gm-mod-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    line-height: 1.3;
+  }
+  .gm-mod-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+  }
+  .gm-mod-pill {
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+    white-space: nowrap;
+  }
+  .gm-mod-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+    margin-bottom: 0.95rem;
+  }
+  .gm-mod-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: #047857;
+    transition: width 0.28s ease;
+  }
+  .gm-mod-checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .gm-mod-check {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .gm-mod-check:hover { border-color: #047857; }
+  .gm-mod-check.is-checked {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+  }
+  .gm-mod-check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #047857;
+    cursor: pointer;
+  }
+  .gm-mod-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .gm-mod-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+  .gm-mod-btn:hover { border-color: #047857; color: #047857; }
+  .gm-mod-btn.primary {
+    background: #047857;
+    border-color: #047857;
+    color: #ffffff;
+  }
+  .gm-mod-btn.primary:hover { filter: brightness(1.08); color: #ffffff; }
+  .gm-mod-btn.done-active {
+    background: #ecfdf5;
+    border-color: #047857;
+    color: #047857;
+  }
+  .gm-mod-status {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+    margin-left: auto;
+  }
+  .gm-desks-lead {
+    font-size: 0.88rem;
+    color: #475569;
+    margin: 0.25rem 0 1rem;
+  }
+  .gm-desks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+    gap: 0.75rem;
+  }
+  .gm-desk-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s, background-color 0.15s;
+  }
+  .gm-desk-card:hover {
+    border-color: #047857;
+    background: #ecfdf5;
+    transform: translateY(-1px);
+  }
+  .gm-desk-card.is-featured {
+    border-color: #047857;
+    background: #ecfdf5;
+  }
+  .gm-desk-tag {
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #047857;
+  }
+  .gm-desk-name {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.3;
+  }
+  .gm-desk-desc {
+    font-size: 0.78rem;
+    color: #475569;
+    line-height: 1.45;
+  }
+  @media (max-width: 768px) {
+    html, body { overflow-x: clip; }
+    .gm-mod-bar, .gm-desks-panel { padding: 1.05rem 1rem; }
+    .gm-mod-wrap { padding-left: 0; padding-right: 0; }
+    header a, header button, nav a, .top-hud a, .top-hud button, .topbar a, .topbar button,
+    .gm-mod-btn, .gm-mod-check, .gm-desk-card {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .gm-mod-check { display: flex; }
+    .gm-desk-card { display: flex; }
+  }
+  /* 60-Second Desk Check */
+  #gm-desk-check {
+    --dc-accent: #047857;
+    --dc-accent-dark: #065f46;
+    --dc-tint: #ecfdf5;
+    --dc-border: #a7f3d0;
+    --dc-card-bg: #faf8f4;
+    --dc-item-bg: #ffffff;
+    background: var(--dc-card-bg);
+    border: 1px solid #d6cfc3;
+    border-top: 4px solid var(--dc-accent);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin: 2.5rem 0 0;
+    box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  #gm-desk-check *, #gm-desk-check *::before, #gm-desk-check *::after { box-sizing: border-box; }
+  #gm-desk-check .gm-dc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.9rem; margin-bottom: 1.15rem; }
+  #gm-desk-check .gm-dc-kicker { display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dc-accent-dark); background: var(--dc-tint); border: 1px solid var(--dc-border); padding: 0.2rem 0.65rem; border-radius: 999px; margin: 0 0 0.45rem; }
+  #gm-desk-check .gm-dc-title { font-size: 1.35rem; font-weight: 800; line-height: 1.25; color: #0f172a; margin: 0 0 0.3rem; letter-spacing: -0.015em; }
+  #gm-desk-check .gm-dc-sub { font-size: 0.88rem; line-height: 1.5; color: #475569; margin: 0; max-width: 60ch; }
+  #gm-desk-check .gm-dc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; flex-shrink: 0; }
+  #gm-desk-check .gm-dc-score { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 0.85rem; border-radius: 10px; background: #0f172a; color: #f8fafc; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+  #gm-desk-check .gm-dc-reset { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.45rem 0.9rem; border-radius: 10px; background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+  #gm-desk-check .gm-dc-reset:hover { border-color: var(--dc-accent); background: var(--dc-tint); color: var(--dc-accent-dark); }
+  #gm-desk-check .gm-dc-list { display: flex; flex-direction: column; gap: 0.9rem; }
+  #gm-desk-check .gm-dc-item { background: var(--dc-item-bg); border: 1px solid #e2ddd4; border-radius: 12px; padding: 1.05rem; }
+  #gm-desk-check .gm-dc-tag { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dc-accent-dark); margin: 0 0 0.35rem; }
+  #gm-desk-check .gm-dc-q { font-size: 0.93rem; font-weight: 700; line-height: 1.45; color: #0f172a; margin: 0 0 0.75rem; }
+  #gm-desk-check .gm-dc-options { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+  #gm-desk-check .gm-dc-opt { display: flex; width: 100%; min-height: 44px; align-items: flex-start; justify-content: flex-start; gap: 0.65rem; padding: 0.68rem 0.85rem; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; font-size: 0.86rem; font-weight: 500; line-height: 1.42; text-align: left; cursor: pointer; overflow-wrap: anywhere; transition: border-color 0.15s ease, background-color 0.15s ease; }
+  #gm-desk-check .gm-dc-opt:hover:not(:disabled) { border-color: var(--dc-accent); background: var(--dc-tint); }
+  #gm-desk-check .gm-dc-opt:disabled { cursor: default; }
+  #gm-desk-check .gm-dc-opt.is-correct { border-color: #047857; background: #ecfdf5; color: #064e3b; }
+  #gm-desk-check .gm-dc-opt.is-wrong { border-color: #be123c; background: #fff1f2; color: #881337; }
+  #gm-desk-check .gm-dc-opt.is-muted { opacity: 0.62; }
+  #gm-desk-check .gm-dc-key { flex-shrink: 0; width: 1.45rem; height: 1.45rem; border-radius: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.72rem; font-weight: 800; color: #334155; display: inline-flex; align-items: center; justify-content: center; margin-top: 0.05rem; }
+  #gm-desk-check .gm-dc-opt.is-correct .gm-dc-key { background: #047857; border-color: #047857; color: #ffffff; }
+  #gm-desk-check .gm-dc-opt.is-wrong .gm-dc-key { background: #be123c; border-color: #be123c; color: #ffffff; }
+  #gm-desk-check .gm-dc-fb { margin: 0.7rem 0 0; padding: 0.65rem 0.85rem; border-radius: 9px; font-size: 0.83rem; line-height: 1.48; border: 1px solid #cbd5e1; }
+  #gm-desk-check .gm-dc-fb.is-correct { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
+  #gm-desk-check .gm-dc-fb.is-wrong { background: #fff1f2; border-color: #fda4af; color: #881337; }
+  #gm-desk-check .gm-dc-live-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  #gm-desk-check .gm-dc-summary { margin: 1rem 0 0; padding: 0.85rem 1rem; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #064e3b; font-size: 0.87rem; font-weight: 600; line-height: 1.48; }
+  #gm-desk-check .gm-dc-routes { margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid #e2ddd4; }
+  #gm-desk-check .gm-dc-routes-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #475569; margin: 0 0 0.6rem; }
+  #gm-desk-check .gm-dc-routes-grid { display: grid; grid-template-columns: 1fr; gap: 0.65rem; }
+  @media (min-width: 600px) {
+    #gm-desk-check .gm-dc-routes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  #gm-desk-check .gm-dc-route-link { display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; min-height: 44px; padding: 0.75rem 0.95rem; border-radius: 10px; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; text-decoration: none; transition: border-color 0.15s ease, background-color 0.15s ease; }
+  #gm-desk-check .gm-dc-route-link:hover { border-color: var(--dc-accent); background: var(--dc-tint); }
+  #gm-desk-check .gm-dc-routes.is-ready .gm-dc-route-link { border-color: var(--dc-accent); }
+  #gm-desk-check .gm-dc-route-title { font-size: 0.88rem; font-weight: 800; color: var(--dc-accent-dark); line-height: 1.3; }
+  #gm-desk-check .gm-dc-route-desc { font-size: 0.78rem; color: #475569; line-height: 1.4; }
+  @media (max-width: 639px) {
+    #gm-desk-check { padding: 1.05rem; }
+    #gm-desk-check .gm-dc-item { padding: 0.85rem; }
+  }
+</style>
 </head>
 <body class="ed-page font-sans text-slate-800 bg-slate-50 antialiased">
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="gm-read-progress" aria-hidden="true"><div id="gm-read-progress-fill" class="gm-read-progress-fill"></div></div>
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -189,6 +488,34 @@
     <!-- INTERACTIVE C1/C2 EXECUTIVE MEETINGS LAB (26 MARKS)                 -->
     <!-- =================================================================== -->
     <section id="interactive-lab" class="space-y-8 mb-14" aria-label="Interactive Business English Exercises">
+
+      <!-- Unified Executive Lab Mastery & Controls Bar -->
+      <div id="exec-lab-bar" class="no-print rounded-2xl bg-slate-900 text-white p-4 sm:p-5 border border-slate-800 shadow-md space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 font-mono text-xs font-bold">LAB MASTERY</span>
+            <span id="exec-mastery-score" class="text-sm font-extrabold text-white">0 / 26 Marks (0%)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="exec-filter-incomplete" aria-pressed="false" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition cursor-pointer">
+              Filter Incomplete
+            </button>
+            <button type="button" id="exec-retry-missed" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-xs font-bold text-amber-300 border border-amber-400/30 transition cursor-pointer">
+              Retry Missed
+            </button>
+            <button type="button" id="gm-sfx-toggle" aria-pressed="false" title="Toggle subtle sound effects (M)" class="gm-sfx-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-slate-700 transition cursor-pointer">
+              🔊 Sound (M)
+            </button>
+            <button type="button" id="exec-reset-lab" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 transition cursor-pointer">
+              Reset Lab
+            </button>
+          </div>
+        </div>
+        <div class="gm-mastery-track" role="progressbar" aria-label="Executive Meetings Lab mastery" aria-valuemin="0" aria-valuemax="26" aria-valuenow="0" id="exec-mastery-wrap">
+          <div id="exec-mastery-bar" class="gm-mastery-fill"></div>
+        </div>
+        <p id="exec-filter-status" class="hidden text-xs font-semibold text-emerald-300 m-0" role="status" aria-live="polite"></p>
+      </div>
 
       <!-- STAGE 0: Active Speaking Warm-Up (2-Minute Executive Long Turn + 60s/120s Timer) -->
       <div id="speaking-warmup" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
@@ -841,6 +1168,187 @@
       <p>In lessons, we go a step further by role-playing your real upcoming meetings, presentations or negotiations, so that the language is ready before you need it.</p>
     </article>
 
+    <section id="gm-desk-check" class="no-print" aria-labelledby="gm-desk-check-heading">
+      <div class="gm-dc-head">
+        <div>
+          <p class="gm-dc-kicker">60-Second Desk Check &middot; 3 Executive Diplomacy Calls</p>
+          <h2 id="gm-desk-check-heading" class="gm-dc-title">60-Second Desk Check: British Boardroom Diplomacy</h2>
+          <p class="gm-dc-sub">Test your executive register across three high-stakes meeting moments: softening pushback, hedging a budget caveat, and closing consensus cleanly.</p>
+        </div>
+        <div class="gm-dc-controls">
+          <span id="gm-dc-score" class="gm-dc-score">Score: 0 / 3</span>
+          <button type="button" id="gm-dc-reset" class="gm-dc-reset">Reset Check</button>
+        </div>
+      </div>
+
+      <div class="gm-dc-list">
+        <div class="gm-dc-item" data-dc-q="0" data-correct="1">
+          <p class="gm-dc-tag">1 &middot; Softening Pushback Without Losing Ground</p>
+          <p class="gm-dc-q">A senior stakeholder proposes launching two weeks early, leaving no margin for QA testing. Which pushback sounds calm, firm, and diplomatic in a British boardroom?</p>
+          <div class="gm-dc-options" role="group" aria-label="Question 1 choices">
+            <button type="button" class="gm-dc-opt" data-q="0" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>That deadline is completely unrealistic and we obviously cannot agree to it.</span></button>
+            <button type="button" class="gm-dc-opt" data-q="0" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>I take your point on the commercial timing; however, I wonder whether pulling launch forward leaves us enough margin for final QA.</span></button>
+            <button type="button" class="gm-dc-opt" data-q="0" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>Maybe we can try if you really insist, although it will probably go badly wrong.</span></button>
+          </div>
+          <p class="gm-dc-fb" id="gm-dc-fb-0" hidden></p>
+        </div>
+
+        <div class="gm-dc-item" data-dc-q="1" data-correct="0">
+          <p class="gm-dc-tag">2 &middot; Hedging a Budget Caveat</p>
+          <p class="gm-dc-q">You support a regional pilot in principle, provided Q3 vendor costs stay within budget. Which caveat sets that condition clearly and politely?</p>
+          <div class="gm-dc-options" role="group" aria-label="Question 2 choices">
+            <button type="button" class="gm-dc-opt" data-q="1" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>I&rsquo;m broadly in favour of the pilot, subject to confirming that vendor costs stay within our Q3 allocation.</span></button>
+            <button type="button" class="gm-dc-opt" data-q="1" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>You must prove the vendor isn&rsquo;t overcharging before I even consider signing this off.</span></button>
+            <button type="button" class="gm-dc-opt" data-q="1" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>I suppose the budget is fine for now, though we can worry about overspending next quarter.</span></button>
+          </div>
+          <p class="gm-dc-fb" id="gm-dc-fb-1" hidden></p>
+        </div>
+
+        <div class="gm-dc-item" data-dc-q="2" data-correct="1">
+          <p class="gm-dc-tag">3 &middot; Closing Consensus Politely</p>
+          <p class="gm-dc-q">With three minutes left, the room has roughly aligned on next steps, though one colleague looked hesitant. How should you close cleanly?</p>
+          <div class="gm-dc-options" role="group" aria-label="Question 3 choices">
+            <button type="button" class="gm-dc-opt" data-q="2" data-opt="0" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">A</span><span>Right, we&rsquo;ve run out of time so that&rsquo;s decided; everyone knows what to do.</span></button>
+            <button type="button" class="gm-dc-opt" data-q="2" data-opt="1" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">B</span><span>So if I&rsquo;ve captured that correctly, we&rsquo;ll run a four-week trial and review figures on the 14th. Before we wrap up, is there any major concern we haven&rsquo;t flagged?</span></button>
+            <button type="button" class="gm-dc-opt" data-q="2" data-opt="2" aria-pressed="false"><span class="gm-dc-key" aria-hidden="true">C</span><span>Let&rsquo;s just carry on talking next week since nobody really seems certain yet.</span></button>
+          </div>
+          <p class="gm-dc-fb" id="gm-dc-fb-2" hidden></p>
+        </div>
+      </div>
+
+      <p id="gm-dc-live" class="gm-dc-live-sr" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="gm-dc-summary" class="gm-dc-summary" hidden></div>
+
+      <div id="gm-dc-routes" class="gm-dc-routes">
+        <p class="gm-dc-routes-label">Next Step &middot; Matching Interactive Lab Desks</p>
+        <div class="gm-dc-routes-grid">
+          <a href="boardroom.html?daily=1" class="gm-dc-route-link">
+            <span class="gm-dc-route-title">Boardroom Diplomacy Lab (Daily) &rarr;</span>
+            <span class="gm-dc-route-desc">Practise stakeholder pushback, chairing, and hedging in today&rsquo;s seeded executive run.</span>
+          </a>
+          <a href="off-the-record.html" class="gm-dc-route-link">
+            <span class="gm-dc-route-title">Off the Record Studio &rarr;</span>
+            <span class="gm-dc-route-desc">Navigate sensitive senior briefings where tone, tact, and subtext decide the outcome.</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        var root = document.getElementById('gm-desk-check');
+        if (!root) return;
+        var FEEDBACK = [
+          'Acknowledge the commercial aim first ("I take your point"), then frame the operational risk as a measured question ("I wonder whether..."). You hold your ground cleanly without putting the room on the defensive.',
+          '"Broadly in favour, subject to confirming..." signals constructive support while anchoring a firm financial boundary. It sounds composed and accountable rather than combative or vague.',
+          'Recapping the exact action and date ("if I\'ve captured that correctly...") keeps momentum crisp, while one brief final check ("is there any major concern...") gives quiet reservations a safe opening before closing.'
+        ];
+        var items = Array.prototype.slice.call(root.querySelectorAll('.gm-dc-item'));
+        var scoreEl = document.getElementById('gm-dc-score');
+        var resetBtn = document.getElementById('gm-dc-reset');
+        var liveEl = document.getElementById('gm-dc-live');
+        var summaryEl = document.getElementById('gm-dc-summary');
+        var routesEl = document.getElementById('gm-dc-routes');
+        var answered = [false, false, false];
+        var score = 0;
+
+        function recordStudyDay() {
+          try {
+            var d = new Date();
+            var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            var raw = window.localStorage.getItem('gm_study_days_v1');
+            var arr = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(arr)) arr = [];
+            if (arr.indexOf(today) === -1) {
+              arr.push(today);
+              arr.sort();
+              if (arr.length > 90) arr = arr.slice(-90);
+              window.localStorage.setItem('gm_study_days_v1', JSON.stringify(arr));
+            }
+          } catch (_) {}
+        }
+
+        function handlePick(qIdx, optIdx) {
+          if (answered[qIdx]) return;
+          var card = items[qIdx];
+          if (!card) return;
+          var correctIdx = parseInt(card.getAttribute('data-correct'), 10);
+          var isCorrect = optIdx === correctIdx;
+          answered[qIdx] = true;
+          if (isCorrect) score += 1;
+
+          var btns = card.querySelectorAll('.gm-dc-opt');
+          btns.forEach(function (btn, idx) {
+            btn.disabled = true;
+            btn.setAttribute('aria-pressed', idx === optIdx ? 'true' : 'false');
+            if (idx === correctIdx) btn.classList.add('is-correct');
+            else if (idx === optIdx) btn.classList.add('is-wrong');
+            else btn.classList.add('is-muted');
+          });
+
+          var fb = document.getElementById('gm-dc-fb-' + qIdx);
+          if (fb) {
+            fb.hidden = false;
+            fb.className = 'gm-dc-fb ' + (isCorrect ? 'is-correct' : 'is-wrong');
+            fb.textContent = (isCorrect ? 'Spot on. ' : 'Not quite. ') + FEEDBACK[qIdx];
+          }
+
+          if (scoreEl) scoreEl.textContent = 'Score: ' + score + ' / 3';
+          var doneCount = answered.filter(Boolean).length;
+
+          if (doneCount === 3) {
+            recordStudyDay();
+            var verdict = score === 3
+              ? 'Spot on (3 / 3). Today\'s study check is logged. Put that diplomatic control to work in the two Lab desks below.'
+              : score === 2
+                ? 'Solid read (2 / 3). Today\'s study check is logged. Review the missed boardroom call above, then rehearse live in the Lab desks below.'
+                : 'Good warm-up (' + score + ' / 3). Today\'s study check is logged. Study the three Belfast-desk notes above, hit Reset Check for a clean 3 / 3, or jump into the Lab desks below.';
+            if (summaryEl) {
+              summaryEl.hidden = false;
+              summaryEl.textContent = verdict;
+            }
+            if (routesEl) routesEl.classList.add('is-ready');
+            if (liveEl) liveEl.textContent = verdict;
+          } else if (liveEl) {
+            liveEl.textContent = 'Question ' + (qIdx + 1) + ': ' + (isCorrect ? 'Correct. ' : 'Not quite. ') + FEEDBACK[qIdx];
+          }
+        }
+
+        root.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            handlePick(parseInt(btn.getAttribute('data-q'), 10), parseInt(btn.getAttribute('data-opt'), 10));
+          });
+        });
+
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
+            answered = [false, false, false];
+            score = 0;
+            items.forEach(function (card, idx) {
+              card.querySelectorAll('.gm-dc-opt').forEach(function (btn) {
+                btn.disabled = false;
+                btn.setAttribute('aria-pressed', 'false');
+                btn.classList.remove('is-correct', 'is-wrong', 'is-muted');
+              });
+              var fb = document.getElementById('gm-dc-fb-' + idx);
+              if (fb) {
+                fb.hidden = true;
+                fb.textContent = '';
+                fb.className = 'gm-dc-fb';
+              }
+            });
+            if (scoreEl) scoreEl.textContent = 'Score: 0 / 3';
+            if (summaryEl) {
+              summaryEl.hidden = true;
+              summaryEl.textContent = '';
+            }
+            if (routesEl) routesEl.classList.remove('is-ready');
+            if (liveEl) liveEl.textContent = 'Desk check reset. Ready for Question 1.';
+          });
+        }
+      })();
+    </script>
+
     <!-- Visible FAQ Matching FAQPage JSON-LD -->
     <section class="mt-10 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm" aria-labelledby="meetings-faq-heading">
       <h2 id="meetings-faq-heading" class="text-xl font-extrabold text-slate-900 mb-4">Frequently Asked Questions: Business Meetings in English</h2>
@@ -935,7 +1443,85 @@
         </div>
       </div>
     </section>
-  </main>
+  
+
+<!-- gm-module-companion:start -->
+<div class="gm-mod-wrap" id="gm-module-companion" data-gm-module="business-english-meetings">
+  <section class="gm-mod-bar" aria-labelledby="gm-mod-progress-heading">
+    <div class="gm-mod-head">
+      <div>
+        <div class="gm-mod-kicker">INTERACTIVE PRACTICE PROGRESS &amp; STUDY EXPORT</div>
+        <h2 class="gm-mod-title" id="gm-mod-progress-heading">Module Mastery Checklist &amp; Key Formulas</h2>
+      </div>
+      <div class="gm-mod-pills">
+        <span class="gm-mod-pill" id="gm-mod-check-pill">0 / 4 checked</span>
+        <span class="gm-mod-pill" id="gm-mod-desk-pill">Cambridge Desk: 0 / 11 completed</span>
+      </div>
+    </div>
+    <div class="gm-mod-track" role="progressbar" aria-label="Module checklist completion" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="gm-mod-bar-wrap">
+      <span class="gm-mod-fill" id="gm-mod-bar-fill"></span>
+    </div>
+    <div class="gm-mod-checks">
+      <label class="gm-mod-check" data-gm-check-wrap="phrases">
+        <input type="checkbox" data-gm-check="phrases" />
+        <span>Reviewed the 40 diplomatic meeting phrases</span>
+      </label>
+      <label class="gm-mod-check" data-gm-check-wrap="mc">
+        <input type="checkbox" data-gm-check="mc" />
+        <span>Completed the executive register nuance checks</span>
+      </label>
+      <label class="gm-mod-check" data-gm-check-wrap="vocab">
+        <input type="checkbox" data-gm-check="vocab" />
+        <span>Completed the boardroom phrase matching drills</span>
+      </label>
+      <label class="gm-mod-check" data-gm-check-wrap="kwt">
+        <input type="checkbox" data-gm-check="kwt" />
+        <span>Completed the 16 executive Key Word Transformations</span>
+      </label>
+    </div>
+    <div class="gm-mod-actions">
+      <button type="button" class="gm-mod-btn primary" id="gm-mod-copy-btn">&#128203; Copy Missed Items &amp; Key Formulas</button>
+      <button type="button" class="gm-mod-btn" id="gm-mod-complete-btn" aria-pressed="false">&#10004; Mark Module Complete</button>
+      <button type="button" class="gm-mod-btn" id="gm-mod-reset-btn">&#8634; Reset Checkmarks</button>
+      <span class="gm-mod-status" id="gm-mod-status" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="gm-desks-panel" aria-labelledby="gm-desks-heading">
+    <div class="gm-mod-kicker">THEORY TO LIVE PRACTICE</div>
+    <h2 class="gm-mod-title" id="gm-desks-heading">Related Practice Desks</h2>
+    <p class="gm-desks-lead">Move straight from these notes into interactive drills built at Gareth Montgomery's Belfast desk.</p>
+    <div class="gm-desks-grid">
+      <a class="gm-desk-card is-featured" href="boardroom.html">
+        <span class="gm-desk-tag">RECOMMENDED NEXT · EXECUTIVE REGISTER</span>
+        <span class="gm-desk-name">Boardroom Diplomacy Desk &rarr;</span>
+        <span class="gm-desk-desc">25 workplace scenarios for diplomatic disagreement, steering, and sign-off.</span>
+      </a>
+      <a class="gm-desk-card" href="belfast-sub-editor.html">
+        <span class="gm-desk-tag">RED-PEN WRITING CLINIC</span>
+        <span class="gm-desk-name">Belfast Sub-Editor Desk &rarr;</span>
+        <span class="gm-desk-desc">25-paragraph C1/C2 structural editing clinic for concise, Band 8+ prose.</span>
+      </a>
+      <a class="gm-desk-card" href="part4-elimination-workbench.html">
+        <span class="gm-desk-tag">USE OF ENGLISH PART 4</span>
+        <span class="gm-desk-name">Part 4 Elimination Workbench &rarr;</span>
+        <span class="gm-desk-desc">4-step echo strike, 3-6 word guard, and live 1+1 Cambridge split-mark checks.</span>
+      </a>
+      <a class="gm-desk-card" href="reactor.html">
+        <span class="gm-desk-tag">LEXICAL PRECISION</span>
+        <span class="gm-desk-name">Phrasal Verb Reactor &rarr;</span>
+        <span class="gm-desk-desc">50-verb particle and collocation lab for natural C1/C2 expression.</span>
+      </a>
+      <a class="gm-desk-card" href="factory.html">
+        <span class="gm-desk-tag">USE OF ENGLISH PART 3</span>
+        <span class="gm-desk-name">Word Formation Factory &rarr;</span>
+        <span class="gm-desk-desc">57-root morphology bench drilling prefixes, suffixes, and double-shift traps.</span>
+      </a>
+    </div>
+  </section>
+</div>
+<!-- gm-module-companion:end -->
+</main>
 
   <footer class="mb-14 sm:mb-12 border-t border-slate-200 text-slate-500 text-sm">
     <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -955,6 +1541,138 @@
     let score = 0;
     const totalPossible = 26;
     let execTimerRef = null;
+    let filterIncomplete = false;
+
+    // Subtle muteable Web Audio micro-clicks (M shortcut, input-guarded)
+    const SFX_KEY = 'gm_guides_sfx_muted_v1';
+    let sfxMuted = false;
+    let audioCtx = null;
+    try { sfxMuted = localStorage.getItem(SFX_KEY) === '1'; } catch (_) {}
+
+    function playTone(freq, dur, vol, type, delay) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime + (delay || 0);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol || 0.04, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch (_) {}
+    }
+
+    function playSfx(kind) {
+      if (sfxMuted) return;
+      if (kind === 'ok') {
+        playTone(587.33, 0.09, 0.045, 'triangle', 0);
+        playTone(880, 0.13, 0.045, 'triangle', 0.07);
+      } else if (kind === 'err') {
+        playTone(210, 0.12, 0.04, 'sine', 0);
+      } else {
+        playTone(520, 0.045, 0.03, 'sine', 0);
+      }
+    }
+
+    const sfxBtn = document.getElementById('gm-sfx-toggle');
+    function syncSfxBtn() {
+      if (!sfxBtn) return;
+      sfxBtn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
+      sfxBtn.textContent = sfxMuted ? '🔇 Muted (M)' : '🔊 Sound (M)';
+    }
+    function toggleSfxMute() {
+      sfxMuted = !sfxMuted;
+      try { localStorage.setItem(SFX_KEY, sfxMuted ? '1' : '0'); } catch (_) {}
+      syncSfxBtn();
+      if (!sfxMuted) playSfx('tick');
+    }
+    if (sfxBtn) {
+      syncSfxBtn();
+      sfxBtn.addEventListener('click', toggleSfxMute);
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        toggleSfxMute();
+      }
+    });
+
+    const readFill = document.getElementById('gm-read-progress-fill');
+    if (readFill) {
+      let rafPending = false;
+      function updateReadProgress() {
+        rafPending = false;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        readFill.style.width = pct.toFixed(1) + '%';
+      }
+      window.addEventListener('scroll', () => {
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(updateReadProgress);
+        }
+      }, { passive: true });
+      updateReadProgress();
+    }
+
+    const NON_POSSESSIVE_S = {
+      it: 1, he: 1, she: 1, that: 1, there: 1, here: 1, what: 1, who: 1,
+      where: 1, when: 1, why: 1, how: 1, let: 1, this: 1, someone: 1,
+      somebody: 1, everyone: 1, everybody: 1, nobody: 1, everything: 1
+    };
+
+    function countExamWords(str) {
+      const cleaned = (str || '').replace(/[\u2018\u2019\u02BC`]/g, "'").trim();
+      if (!cleaned) return 0;
+      let n = 0;
+      cleaned.split(/\s+/).forEach((rawTok) => {
+        const tok = rawTok.toLowerCase().replace(/^[^a-z0-9'-]+|[^a-z0-9'-]+$/g, '');
+        if (!tok) return;
+        if (tok === 'cannot') n += 1;
+        else if (/[a-z]n't$/i.test(tok) || /[a-z]'(?:m|re|ve|ll|d)$/i.test(tok)) n += 2;
+        else if (/'s$/i.test(tok) && NON_POSSESSIVE_S[tok.slice(0, -2)]) n += 2;
+        else n += 1;
+      });
+      return n;
+    }
+
+    function cleanKwToken(rawTok) {
+      let t = String(rawTok || '').replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+      if (!t) return '';
+      t = t.replace(/'+$/, '');
+      if (!/^'(?:d|m|re|ve|ll|s)$/.test(t)) t = t.replace(/^'+/, '');
+      return t;
+    }
+
+    function inspectKeyword(str, kw) {
+      const tokens = (str || '').replace(/[\u2018\u2019\u02BC`]/g, "'").toLowerCase().split(/\s+/).map(cleanKwToken).filter(Boolean);
+      const target = kw.toLowerCase();
+      if (tokens.includes(target)) return { status: 'intact', mutated: null };
+      const stem = target.replace(/(er|est|ed|ing|e|s)$/, '');
+      const last = target.slice(-1);
+      const yStem = target.endsWith('y') ? target.slice(0, -1) : null;
+      const inflections = ['s', 'es', 'ed', 'd', 'ing', 'er', 'est', "'s"];
+      const mutated = tokens.find((t) => {
+        if (t === target || t.length < 3) return false;
+        if (inflections.some((sx) => t === target + sx)) return true;
+        if (t === target + last + 'ed' || t === target + last + 'ing') return true;
+        if (yStem !== null && (t === yStem + 'ied' || t === yStem + 'ies')) return true;
+        if (stem.length >= 4 && (t === stem || t === stem + 'e' || inflections.some((sx) => t === stem + sx))) return true;
+        return false;
+      });
+      return mutated ? { status: 'mutated', mutated } : { status: 'missing', mutated: null };
+    }
 
     function formatExecSeconds(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -967,12 +1685,14 @@
       let rem = seconds;
       const disp = document.getElementById('exec-timer-display');
       if (disp) disp.textContent = formatExecSeconds(rem);
+      playSfx('tick');
       execTimerRef = setInterval(() => {
         rem--;
         if (rem <= 0) {
           clearInterval(execTimerRef);
           execTimerRef = null;
           if (disp) disp.textContent = '00:00';
+          playSfx('ok');
           return;
         }
         if (disp) disp.textContent = formatExecSeconds(rem);
@@ -984,11 +1704,45 @@
       execTimerRef = null;
       const disp = document.getElementById('exec-timer-display');
       if (disp) disp.textContent = '02:00';
+      playSfx('tick');
+    }
+
+    function applyExecFilter() {
+      const items = document.querySelectorAll('#interactive-lab .mc-block, #interactive-lab .vocab-row, #interactive-lab .kwt-card');
+      let shown = 0;
+      items.forEach((el) => {
+        const done = el.dataset.status === 'correct';
+        const hide = filterIncomplete && done;
+        el.classList.toggle('hidden', hide);
+        if (!hide) shown += 1;
+      });
+      const statusEl = document.getElementById('exec-filter-status');
+      if (statusEl) {
+        if (filterIncomplete && shown === 0) {
+          statusEl.textContent = 'All 26 executive drills mastered. Click Filter Incomplete to view every card.';
+          statusEl.classList.remove('hidden');
+        } else if (filterIncomplete) {
+          statusEl.textContent = `Showing ${shown} incomplete drill${shown === 1 ? '' : 's'} across Stages 1 to 4.`;
+          statusEl.classList.remove('hidden');
+        } else {
+          statusEl.classList.add('hidden');
+          statusEl.textContent = '';
+        }
+      }
     }
 
     function updateScore() {
+      score = document.querySelectorAll('#interactive-lab [data-status="correct"]').length;
+      const pct = Math.round((score / totalPossible) * 100);
       const el = document.getElementById('score-display');
       if (el) el.textContent = `${score} / ${totalPossible}`;
+      const barScore = document.getElementById('exec-mastery-score');
+      if (barScore) barScore.textContent = `${score} / ${totalPossible} Marks (${pct}%)`;
+      const barEl = document.getElementById('exec-mastery-bar');
+      const wrapEl = document.getElementById('exec-mastery-wrap');
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (wrapEl) wrapEl.setAttribute('aria-valuenow', String(score));
+      applyExecFilter();
     }
 
     function checkMC(btn, chosenIdx) {
@@ -1002,20 +1756,23 @@
 
       if (chosenIdx === correctIdx) {
         btn.classList.add('correct');
+        block.dataset.status = 'correct';
         if (fb) {
           fb.className = 'feedback mt-3 p-3 rounded-xl text-xs sm:text-sm font-medium bg-emerald-50 text-emerald-900 border border-emerald-200 block';
           fb.innerHTML = `<strong>✓ Executive C1 Calibration (+1 Mark):</strong> ${explanation}`;
         }
-        score++;
-        updateScore();
+        playSfx('ok');
       } else {
         btn.classList.add('wrong');
         if (allBtns[correctIdx]) allBtns[correctIdx].classList.add('correct');
+        block.dataset.status = 'missed';
         if (fb) {
           fb.className = 'feedback mt-3 p-3 rounded-xl text-xs sm:text-sm font-medium bg-red-50 text-red-900 border border-red-200 block';
           fb.innerHTML = `<strong>✗ Pragmatic Note:</strong> ${explanation}`;
         }
+        playSfx('err');
       }
+      updateScore();
     }
 
     const vocabQuestions = [
@@ -1061,65 +1818,177 @@
 
     function checkVocab(selectEl, correctAns) {
       if (!selectEl.value) return;
+      const row = selectEl.closest('.vocab-row');
       selectEl.disabled = true;
       if (selectEl.value === correctAns) {
         selectEl.classList.add('correct');
-        score++;
-        updateScore();
+        if (row) row.dataset.status = 'correct';
+        playSfx('ok');
       } else {
         selectEl.classList.add('wrong');
+        if (row) row.dataset.status = 'missed';
         const note = document.createElement('span');
         note.className = 'vocab-reveal-note text-xs font-bold text-red-700 mt-1 block';
         note.textContent = `✓ Expected: "${correctAns}"`;
         selectEl.parentElement.appendChild(note);
+        playSfx('err');
       }
+      updateScore();
     }
+
+    // Enhance all 16 KWT cards with live 3-6 word + unchanged-keyword detector pills and accessible reveal drawers
+    document.querySelectorAll('.kwt-card').forEach((card, idx) => {
+      const kwEl = card.querySelector('.kwt-key');
+      const kw = kwEl ? kwEl.textContent.trim().toUpperCase() : '';
+      const inp = card.querySelector('.kwt-input');
+      const checkBtn = card.querySelector('.check-btn');
+      const revealBtn = checkBtn ? checkBtn.nextElementSibling : null;
+
+      if (inp && kw) {
+        const pillWrap = document.createElement('div');
+        pillWrap.className = 'kwt-live-pills';
+        const wcPill = document.createElement('span');
+        wcPill.className = 'kwt-live-pill bem-wc-pill';
+        wcPill.textContent = '0 / 3–6 words';
+        const kwPill = document.createElement('span');
+        kwPill.className = 'kwt-live-pill bem-kw-pill';
+        kwPill.textContent = `${kw}: waiting`;
+        pillWrap.appendChild(wcPill);
+        pillWrap.appendChild(kwPill);
+        const btnRow = checkBtn ? checkBtn.parentElement : null;
+        if (btnRow && btnRow.parentElement) {
+          btnRow.parentElement.insertBefore(pillWrap, btnRow);
+        }
+
+        function updateLivePills() {
+          const val = inp.value || '';
+          const wc = countExamWords(val);
+          wcPill.textContent = `${wc} / 3–6 words`;
+          wcPill.className = 'kwt-live-pill bem-wc-pill' + (wc === 0 ? '' : (wc >= 3 && wc <= 6 ? ' ok' : ' bad'));
+          const info = inspectKeyword(val, kw);
+          if (!val.trim()) {
+            kwPill.textContent = `${kw}: waiting`;
+            kwPill.className = 'kwt-live-pill bem-kw-pill';
+          } else if (info.status === 'intact') {
+            kwPill.textContent = `✓ ${kw} intact`;
+            kwPill.className = 'kwt-live-pill bem-kw-pill ok';
+          } else if (info.status === 'mutated') {
+            kwPill.textContent = `✗ ${info.mutated} ≠ ${kw}`;
+            kwPill.className = 'kwt-live-pill bem-kw-pill bad';
+          } else {
+            kwPill.textContent = `✗ ${kw} missing`;
+            kwPill.className = 'kwt-live-pill bem-kw-pill bad';
+          }
+        }
+        inp.addEventListener('input', updateLivePills);
+        card._updateLivePills = updateLivePills;
+      }
+
+      if (revealBtn) {
+        const drawerId = `bem-model-drawer-${idx + 1}`;
+        revealBtn.classList.add('bem-reveal-btn');
+        revealBtn.setAttribute('aria-expanded', 'false');
+        revealBtn.setAttribute('aria-controls', drawerId);
+        const drawer = document.createElement('div');
+        drawer.id = drawerId;
+        drawer.className = 'kwt-model-drawer';
+        card.appendChild(drawer);
+      }
+    });
 
     function checkKWT(btn, modelAns) {
       const item = btn.closest('.kwt-card');
       if (!item) return;
       const input = item.querySelector('.kwt-input');
       const msg = item.querySelector('.feedback-msg');
+      const kwEl = item.querySelector('.kwt-key');
+      const kw = kwEl ? kwEl.textContent.trim().toUpperCase() : '';
       const rawValid = item.getAttribute('data-valid') || '';
-      const validList = rawValid.split('|').map(s => s.trim().toLowerCase());
-      const userText = (input.value || '').trim().toLowerCase().replace(/['’]/g, '').replace(/\s+/g, ' ');
+      const validList = rawValid.split('|').map(s => s.trim().toLowerCase().replace(/['’]/g, '').replace(/\s+/g, ' '));
+      const rawInput = (input.value || '').trim();
+      const userText = rawInput.toLowerCase().replace(/['’]/g, '').replace(/[.,!?;:]+$/g, '').replace(/\s+/g, ' ');
 
-      if (!userText) return;
-      input.disabled = true;
-      btn.disabled = true;
+      if (!userText) {
+        msg.style.background = '#fffbeb';
+        msg.style.color = '#92400e';
+        msg.textContent = `Type 3 to 6 words including ${kw} first, or click Reveal Cambridge Model.`;
+        msg.classList.remove('hidden');
+        msg.style.display = 'block';
+        playSfx('err');
+        return;
+      }
+
+      const wc = countExamWords(rawInput);
+      const kwInfo = kw ? inspectKeyword(rawInput, kw) : { status: 'intact' };
+
+      if (kwInfo.status !== 'intact') {
+        item.dataset.status = 'missed';
+        input.style.borderColor = '#dc2626';
+        msg.style.background = '#fee2e2';
+        msg.style.color = '#991b1b';
+        msg.textContent = kwInfo.status === 'mutated'
+          ? `✗ Keyword Guard: keep "${kw}" unchanged (you wrote "${kwInfo.mutated}").`
+          : `✗ Keyword Guard: include the exact unchanged keyword "${kw}".`;
+        msg.classList.remove('hidden');
+        msg.style.display = 'block';
+        playSfx('err');
+        updateScore();
+        return;
+      }
+
+      if (wc < 3 || wc > 6) {
+        item.dataset.status = 'missed';
+        input.style.borderColor = '#dc2626';
+        msg.style.background = '#fee2e2';
+        msg.style.color = '#991b1b';
+        msg.textContent = `✗ Word Count Guard: your answer has ${wc} words (strictly 3 to 6 words required).`;
+        msg.classList.remove('hidden');
+        msg.style.display = 'block';
+        playSfx('err');
+        updateScore();
+        return;
+      }
 
       if (validList.includes(userText)) {
+        item.dataset.status = 'correct';
+        input.disabled = true;
+        btn.disabled = true;
         input.style.borderColor = '#16a34a';
         msg.style.background = '#dcfce7';
         msg.style.color = '#065f46';
         msg.textContent = `✓ Spot on (+1 Mark)! "${modelAns}" is natural C1/C2 boardroom register.`;
-        score++;
-        updateScore();
+        playSfx('ok');
       } else {
+        item.dataset.status = 'missed';
         input.style.borderColor = '#dc2626';
         msg.style.background = '#fee2e2';
         msg.style.color = '#991b1b';
-        msg.textContent = `✗ Expected C1/C2 collocation: "${modelAns}"`;
+        msg.textContent = `✗ Not quite the target collocation yet. Try again or click Reveal Cambridge Model (expected: "${modelAns}").`;
+        playSfx('err');
       }
       msg.classList.remove('hidden');
       msg.style.display = 'block';
+      updateScore();
     }
 
     function revealKWT(btn, modelAns, noteText) {
       const item = btn.closest('.kwt-card');
       if (!item) return;
-      const input = item.querySelector('.kwt-input');
-      const msg = item.querySelector('.feedback-msg');
-      if (input && !input.value.trim()) {
-        input.value = modelAns;
+      const drawerId = btn.getAttribute('aria-controls');
+      const drawer = drawerId ? document.getElementById(drawerId) : item.querySelector('.kwt-model-drawer');
+      if (!drawer) return;
+      const isOpen = drawer.classList.contains('open');
+      if (isOpen) {
+        drawer.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = '👁️ Reveal Cambridge Model';
+      } else {
+        drawer.innerHTML = `<strong>Cambridge Model:</strong> <code>${modelAns}</code>: ${noteText || ''}`;
+        drawer.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.textContent = '🙈 Hide Cambridge Model';
       }
-      if (msg) {
-        msg.style.background = '#fef3c7';
-        msg.style.color = '#78350f';
-        msg.innerHTML = `<strong>Cambridge Model:</strong> <code>${modelAns}</code>: ${noteText || ''}`;
-        msg.classList.remove('hidden');
-        msg.style.display = 'block';
-      }
+      playSfx('tick');
     }
 
     document.querySelectorAll('.kwt-input').forEach(inp => {
@@ -1131,9 +2000,125 @@
         }
       });
     });
+
+    const filterIncBtn = document.getElementById('exec-filter-incomplete');
+    if (filterIncBtn) {
+      filterIncBtn.addEventListener('click', () => {
+        filterIncomplete = !filterIncomplete;
+        filterIncBtn.setAttribute('aria-pressed', filterIncomplete ? 'true' : 'false');
+        filterIncBtn.classList.toggle('gm-filter-active', filterIncomplete);
+        filterIncBtn.textContent = filterIncomplete ? 'Showing Incomplete Only' : 'Filter Incomplete';
+        applyExecFilter();
+        playSfx('tick');
+      });
+    }
+
+    const retryMissedBtn = document.getElementById('exec-retry-missed');
+    if (retryMissedBtn) {
+      retryMissedBtn.addEventListener('click', () => {
+        let firstTarget = null;
+        document.querySelectorAll('#interactive-lab .mc-block').forEach((block) => {
+          if (block.dataset.status === 'missed') {
+            delete block.dataset.status;
+            block.querySelectorAll('.mc-btn').forEach((b) => {
+              b.disabled = false;
+              b.classList.remove('correct', 'wrong');
+            });
+            const fb = block.querySelector('.feedback');
+            if (fb) { fb.className = 'feedback hidden mt-3 p-3 rounded-xl text-xs sm:text-sm font-medium'; fb.innerHTML = ''; }
+            if (!firstTarget) firstTarget = block;
+          } else if (block.dataset.status !== 'correct' && !firstTarget) {
+            firstTarget = block;
+          }
+        });
+        document.querySelectorAll('#interactive-lab .vocab-row').forEach((row) => {
+          if (row.dataset.status === 'missed') {
+            delete row.dataset.status;
+            const sel = row.querySelector('.vocab-select');
+            if (sel) { sel.disabled = false; sel.value = ''; sel.classList.remove('correct', 'wrong'); }
+            row.querySelectorAll('.vocab-reveal-note').forEach((n) => n.remove());
+            if (!firstTarget) firstTarget = row;
+          } else if (row.dataset.status !== 'correct' && !firstTarget) {
+            firstTarget = row;
+          }
+        });
+        document.querySelectorAll('#interactive-lab .kwt-card').forEach((card) => {
+          if (card.dataset.status === 'missed') {
+            delete card.dataset.status;
+            const inp = card.querySelector('.kwt-input');
+            const btn = card.querySelector('.check-btn');
+            const msg = card.querySelector('.feedback-msg');
+            if (inp) { inp.disabled = false; inp.value = ''; inp.style.borderColor = ''; }
+            if (btn) btn.disabled = false;
+            if (msg) { msg.classList.add('hidden'); msg.style.display = 'none'; msg.textContent = ''; }
+            if (typeof card._updateLivePills === 'function') card._updateLivePills();
+            if (!firstTarget) firstTarget = card;
+          } else if (card.dataset.status !== 'correct' && !firstTarget) {
+            firstTarget = card;
+          }
+        });
+        if (firstTarget) {
+          filterIncomplete = true;
+          if (filterIncBtn) {
+            filterIncBtn.setAttribute('aria-pressed', 'true');
+            filterIncBtn.classList.add('gm-filter-active');
+            filterIncBtn.textContent = 'Showing Incomplete Only';
+          }
+          updateScore();
+          firstTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const focusEl = firstTarget.querySelector('input, select, button');
+          if (focusEl) focusEl.focus();
+        } else {
+          updateScore();
+        }
+        playSfx('tick');
+      });
+    }
+
+    const resetLabBtn = document.getElementById('exec-reset-lab');
+    if (resetLabBtn) {
+      resetLabBtn.addEventListener('click', () => {
+        filterIncomplete = false;
+        if (filterIncBtn) {
+          filterIncBtn.setAttribute('aria-pressed', 'false');
+          filterIncBtn.classList.remove('gm-filter-active');
+          filterIncBtn.textContent = 'Filter Incomplete';
+        }
+        document.querySelectorAll('#interactive-lab .mc-block').forEach((block) => {
+          delete block.dataset.status;
+          block.querySelectorAll('.mc-btn').forEach((b) => { b.disabled = false; b.classList.remove('correct', 'wrong'); });
+          const fb = block.querySelector('.feedback');
+          if (fb) { fb.className = 'feedback hidden mt-3 p-3 rounded-xl text-xs sm:text-sm font-medium'; fb.innerHTML = ''; }
+        });
+        document.querySelectorAll('#interactive-lab .vocab-row').forEach((row) => {
+          delete row.dataset.status;
+          const sel = row.querySelector('.vocab-select');
+          if (sel) { sel.disabled = false; sel.value = ''; sel.classList.remove('correct', 'wrong'); }
+          row.querySelectorAll('.vocab-reveal-note').forEach((n) => n.remove());
+        });
+        document.querySelectorAll('#interactive-lab .kwt-card').forEach((card) => {
+          delete card.dataset.status;
+          const inp = card.querySelector('.kwt-input');
+          const btn = card.querySelector('.check-btn');
+          const msg = card.querySelector('.feedback-msg');
+          const revBtn = card.querySelector('.bem-reveal-btn');
+          const drawer = card.querySelector('.kwt-model-drawer');
+          if (inp) { inp.disabled = false; inp.value = ''; inp.style.borderColor = ''; }
+          if (btn) btn.disabled = false;
+          if (msg) { msg.classList.add('hidden'); msg.style.display = 'none'; msg.textContent = ''; }
+          if (drawer) drawer.classList.remove('open');
+          if (revBtn) { revBtn.setAttribute('aria-expanded', 'false'); revBtn.textContent = '👁️ Reveal Cambridge Model'; }
+          if (typeof card._updateLivePills === 'function') card._updateLivePills();
+        });
+        updateScore();
+        playSfx('tick');
+      });
+    }
+
+    updateScore();
   </script>
 
-  <script src="teacher-white-label.js" defer></script>
+  <script src="teacher-white-label.min.js?v=1" defer></script>
   <script src="analytics.min.js?v=14" defer></script>
 
   <!-- Sticky Bottom Quick Booking Bar -->
@@ -1148,5 +2133,276 @@
       </a>
     </div>
   </aside>
+
+
+<script id="gm-module-companion-script">
+(function () {
+  var CFG = {"slug":"business-english-meetings","title":"Business English for Meetings: 40 Phrases & Executive Lab","url":"https://garethenglish.com/business-english-meetings.html","checkIds":["phrases","mc","vocab","kwt"],"formulas":["Softening Disagreement: Replace blunt \"You are wrong\" with \"I see where you are coming from, though we also need to factor in...\"","Polite Interruption: \"Sorry to jump in here, but could we quickly clarify...\" / \"If I could just build on that point...\"","Steering Tangents: \"That is a valuable point; let us park it for now and pick it up offline so we keep to time.\"","Inviting Quiet Voices: \"Before we move on, I would love to get your take on this, [Name].\"","Action-Point Ownership: \"Just to recap before we wrap up: who is taking ownership of this deliverable, and what is our target date?\""]};
+  var STORE_KEY = 'gm_cambridge_modules_v1';
+  var TOTAL_MODULES = 11;
+
+  function readStore() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return { modules: {} };
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.modules && typeof parsed.modules === 'object') {
+        return parsed;
+      }
+    } catch (_) {}
+    return { modules: {} };
+  }
+
+  function writeStore(data) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    } catch (_) {}
+  }
+
+  function getModEntry(store) {
+    if (!store.modules[CFG.slug] || typeof store.modules[CFG.slug] !== 'object') {
+      store.modules[CFG.slug] = { completed: false, checks: {}, updatedAt: '' };
+    }
+    if (!store.modules[CFG.slug].checks || typeof store.modules[CFG.slug].checks !== 'object') {
+      store.modules[CFG.slug].checks = {};
+    }
+    return store.modules[CFG.slug];
+  }
+
+  function renderProgress() {
+    var store = readStore();
+    var entry = getModEntry(store);
+    var doneChecks = 0;
+    CFG.checkIds.forEach(function (id) {
+      var checked = Boolean(entry.checks[id]);
+      if (checked) doneChecks++;
+      var cb = document.querySelector('[data-gm-check="' + id + '"]');
+      var wrap = document.querySelector('[data-gm-check-wrap="' + id + '"]');
+      if (cb) cb.checked = checked;
+      if (wrap) wrap.classList.toggle('is-checked', checked);
+    });
+
+    var completedModules = Object.keys(store.modules).filter(function (k) {
+      return Boolean(store.modules[k] && store.modules[k].completed);
+    }).length;
+
+    var checkPill = document.getElementById('gm-mod-check-pill');
+    var deskPill = document.getElementById('gm-mod-desk-pill');
+    var barWrap = document.getElementById('gm-mod-bar-wrap');
+    var barFill = document.getElementById('gm-mod-bar-fill');
+    var completeBtn = document.getElementById('gm-mod-complete-btn');
+
+    if (checkPill) checkPill.textContent = doneChecks + ' / ' + CFG.checkIds.length + ' checked';
+    if (deskPill) deskPill.textContent = 'Cambridge Desk: ' + completedModules + ' / ' + TOTAL_MODULES + ' completed';
+    if (barWrap) barWrap.setAttribute('aria-valuenow', String(doneChecks));
+    if (barFill) barFill.style.width = Math.round((doneChecks / CFG.checkIds.length) * 100) + '%';
+    if (completeBtn) {
+      var isDone = Boolean(entry.completed);
+      completeBtn.setAttribute('aria-pressed', isDone ? 'true' : 'false');
+      completeBtn.classList.toggle('done-active', isDone);
+      completeBtn.textContent = isDone ? '\u2714 Module Completed' : '\u2714 Mark Module Complete';
+    }
+  }
+
+  function collectMissedItems() {
+    var lines = [];
+    var seen = {};
+    var EM_RE = new RegExp(String.fromCharCode(8212), 'g');
+    function pushUnique(str) {
+      var clean = String(str || '').replace(EM_RE, ':').replace(/\s+/g, ' ').trim();
+      if (!clean || clean.length < 4 || seen[clean]) return;
+      seen[clean] = true;
+      lines.push('- ' + clean.slice(0, 220));
+    }
+
+    // 1. Explicit data-status="missed" cards (business-english-meetings, etc.)
+    document.querySelectorAll('[data-status="missed"]').forEach(function (el) {
+      var kw = el.querySelector('.kwt-key');
+      var txt = (el.querySelector('.kwt-s1, .vocab-sentence, .mc-q') || el).textContent || '';
+      var inp = el.querySelector('input[type="text"], select');
+      var typed = inp && inp.value ? ' | Attempt: "' + inp.value.trim() + '"' : '';
+      pushUnique((kw ? '[' + kw.textContent.trim() + '] ' : '') + txt.trim() + typed);
+    });
+
+    // 2. Part 4 slides & mastery gauntlet (m0 / m1 grade-feedback)
+    document.querySelectorAll('.grade-feedback.m0, .grade-feedback.m1').forEach(function (fb) {
+      var card = fb.closest('.kwt, .mg-card, [data-inv-id], [data-trainer-id]');
+      if (!card) return;
+      var kw = card.getAttribute('data-key') || (card.querySelector('.kwt-key') ? card.querySelector('.kwt-key').textContent.trim() : '');
+      var inp = card.querySelector('input[type="text"]');
+      var typed = inp && inp.value ? ' | Attempt: "' + inp.value.trim() + '"' : '';
+      pushUnique((kw ? '[' + kw + '] ' : '') + fb.textContent.trim() + typed);
+    });
+
+    // 3. Tailwind inversion / trainer / word-formation rose/amber feedback
+    document.querySelectorAll('.inv-feedback:not(.hidden), .trainer-feedback:not(.hidden), [id^="wf-feedback-"]:not(.hidden)').forEach(function (fb) {
+      var cls = fb.className || '';
+      if (cls.indexOf('rose') === -1 && cls.indexOf('amber') === -1) return;
+      var card = fb.closest('[data-inv-id], [data-trainer-id], .wf-card');
+      if (!card) return;
+      var inp = card.querySelector('input[type="text"]');
+      var typed = inp && inp.value ? ' | Attempt: "' + inp.value.trim() + '"' : '';
+      pushUnique(fb.textContent.trim() + typed);
+    });
+
+    // 4. Open cloze / lexical precision / gapped text / writing clinics
+    document.querySelectorAll('.gap-card.is-missed, .cloze-card.is-solved-wrong, .surgery-card.is-solved-wrong, .clinic-card.answered-wrong, .gap-slot.is-wrong').forEach(function (card) {
+      var heading = card.querySelector('h3, .card-num, .gap-num, .card-meta, .case-id');
+      var body = card.querySelector('.gap-sentence, .sentence-text, .case-quote, .clinic-excerpt, p');
+      pushUnique((heading ? heading.textContent.trim() + ': ' : '') + (body ? body.textContent.trim() : card.textContent.trim()));
+    });
+
+    // 5. Psychometrics passives wrong/partial items
+    document.querySelectorAll('.kwt-card .feedback, .mc-block .feedback').forEach(function (fb) {
+      if (fb.style.display === 'none' || !fb.textContent.trim()) return;
+      if (fb.textContent.indexOf('Full 2 / 2') !== -1 || fb.style.color === 'rgb(134, 239, 172)') return;
+      var card = fb.closest('.kwt-card, .mc-block');
+      var kw = card && card.querySelector('.kwt-key') ? '[' + card.querySelector('.kwt-key').textContent.trim() + '] ' : '';
+      pushUnique(kw + fb.textContent.trim());
+    });
+
+    // 6. Gapped text boundary-bridge wrong drills
+    document.querySelectorAll('.drill-feedback.no').forEach(function (fb) {
+      if (!fb.textContent.trim()) return;
+      var card = fb.closest('.drill-card');
+      var hdr = card && card.querySelector('h3, .drill-head') ? card.querySelector('h3, .drill-head').textContent.trim() + ': ' : '';
+      pushUnique(hdr + fb.textContent.trim());
+    });
+
+    return lines.slice(0, 12);
+  }
+
+  function buildNotesText() {
+    var store = readStore();
+    var entry = getModEntry(store);
+    var doneChecks = CFG.checkIds.filter(function (id) { return Boolean(entry.checks[id]); }).length;
+    var missed = collectMissedItems();
+    var out = [
+      CFG.title.toUpperCase() + ': STUDY NOTES',
+      'Checklist Progress: ' + doneChecks + '/' + CFG.checkIds.length + (entry.completed ? ' (Module Completed)' : ''),
+      '',
+      'KEY FORMULAS & CORE RULES:'
+    ];
+    CFG.formulas.forEach(function (f) {
+      out.push('- ' + f);
+    });
+    if (missed.length) {
+      out.push('', 'MISSED OR PARTIAL ITEMS TO REVIEW:');
+      missed.forEach(function (m) { out.push(m); });
+    } else {
+      out.push('', 'MISSED ITEMS: None logged in this session yet.');
+    }
+    out.push('', 'Source: ' + CFG.url);
+    return out.join('\n').replace(new RegExp(String.fromCharCode(8212), 'g'), ':');
+  }
+
+  function copyWithFallback(text, onDone) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { onDone(true); }).catch(function () {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+        onDone(ok);
+      });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+      onDone(ok);
+    }
+  }
+
+  document.querySelectorAll('[data-gm-check]').forEach(function (cb) {
+    cb.addEventListener('change', function () {
+      var store = readStore();
+      var entry = getModEntry(store);
+      entry.checks[cb.getAttribute('data-gm-check')] = cb.checked;
+      var allChecked = CFG.checkIds.every(function (id) { return Boolean(entry.checks[id]); });
+      if (allChecked) entry.completed = true;
+      entry.updatedAt = new Date().toISOString();
+      writeStore(store);
+      renderProgress();
+    });
+  });
+
+  var completeBtn = document.getElementById('gm-mod-complete-btn');
+  if (completeBtn) {
+    completeBtn.addEventListener('click', function () {
+      var store = readStore();
+      var entry = getModEntry(store);
+      entry.completed = !entry.completed;
+      if (entry.completed) {
+        CFG.checkIds.forEach(function (id) { entry.checks[id] = true; });
+      }
+      entry.updatedAt = new Date().toISOString();
+      writeStore(store);
+      renderProgress();
+      var st = document.getElementById('gm-mod-status');
+      if (st) st.textContent = entry.completed ? 'Saved to your Cambridge Desk progress.' : 'Marked in progress.';
+    });
+  }
+
+  var resetBtn = document.getElementById('gm-mod-reset-btn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      var store = readStore();
+      store.modules[CFG.slug] = { completed: false, checks: {}, updatedAt: new Date().toISOString() };
+      writeStore(store);
+      renderProgress();
+      var st = document.getElementById('gm-mod-status');
+      if (st) st.textContent = 'Module checkmarks cleared.';
+    });
+  }
+
+  var copyBtn = document.getElementById('gm-mod-copy-btn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var notes = buildNotesText();
+      copyWithFallback(notes, function (ok) {
+        var st = document.getElementById('gm-mod-status');
+        if (ok) {
+          var prev = copyBtn.textContent;
+          copyBtn.textContent = '\u2714 Copied!';
+          if (st) st.textContent = 'Study notes copied to clipboard (plain text).';
+          setTimeout(function () { copyBtn.textContent = prev; }, 1800);
+        } else if (st) {
+          st.textContent = 'Copy blocked by browser permissions.';
+        }
+      });
+    });
+  }
+
+  // Fallback Enter-to-check on any practice text input outside forms that does not already handle Enter
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.defaultPrevented) return;
+    var el = e.target;
+    if (!el || el.tagName !== 'INPUT') return;
+    var type = (el.type || 'text').toLowerCase();
+    if (type !== 'text' && type !== 'search') return;
+    if (el.closest('form') || el.getAttribute('onkeydown')) return;
+    var card = el.closest('.kwt, .kwt-card, .mg-card, .gap-card, .wf-card, [data-inv-id], [data-trainer-id]');
+    if (!card) return;
+    var btn = card.querySelector('.check-btn:not(:disabled), [data-role="check"]:not(:disabled), button[onclick*="check"]:not(:disabled)');
+    if (btn) {
+      e.preventDefault();
+      btn.click();
+    }
+  });
+
+  renderProgress();
+})();
+</script>
 </body>
 </html>

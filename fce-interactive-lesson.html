@@ -40,7 +40,9 @@
   <link rel="stylesheet" href="assets/fonts/fontawesome-local.css">
 
   <style>
+    [hidden] { display: none !important; }
     :focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
+    .fce-deck-shell :focus-visible, .bg-slate-900 :focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
     .fce-deck-shell {
       background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
       border: 1px solid #334155;
@@ -93,10 +95,31 @@
       border-color: #fb7185;
       color: #fecdd3;
     }
+    .gm-read-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60; pointer-events: none; background: transparent; }
+    .gm-read-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #34d399); transition: width 0.12s linear; }
+    .fce-live-pill { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 0.5rem; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; }
+    .fce-live-pill.ok { background: rgba(16, 185, 129, 0.18); border-color: #34d399; color: #a7f3d0; }
+    .fce-live-pill.bad { background: rgba(244, 63, 94, 0.18); border-color: #fb7185; color: #fecdd3; }
+    .fce-model-drawer { display: none; }
+    .fce-model-drawer.open { display: block; animation: fceFadeIn 0.22s ease-out; }
+    @keyframes fceFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .gm-sfx-btn[aria-pressed="true"] { color: #94a3b8; border-color: #475569; }
+    @media (max-width: 768px) {
+      header a:not(.hidden), footer nav a:not(.hidden), main button:not(.hidden), .fce-slide-pill, .fce-opt-btn, .fce-action-btn, #fce-prev-btn, #fce-next-btn, #fce-retry-missed, #gm-sfx-toggle { min-height: 44px; }
+      header a:not(.hidden) { display: inline-flex; align-items: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body class="ed-page font-sans text-slate-800 bg-white antialiased">
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="gm-read-progress" aria-hidden="true"><div id="gm-read-progress-fill" class="gm-read-progress-fill"></div></div>
   <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
       <a href="index.html" class="font-bold tracking-tight text-slate-900 flex items-center gap-2">
@@ -181,11 +204,22 @@
     <!-- ================= NATIVE 5-SLIDE INTERACTIVE FCE DECK ================= -->
     <section aria-label="Interactive B2 First Presentation Deck" class="my-8 fce-deck-shell text-white not-prose">
       <!-- Top Deck Bar -->
-      <div class="px-5 sm:px-7 py-4 bg-slate-950/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          <span class="text-xs sm:text-sm font-extrabold tracking-tight text-white">B2 First (FCE) Review Deck</span>
-          <span id="fce-slide-counter" class="text-xs font-semibold px-2.5 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">Slide 1 of 5</span>
+      <div class="px-5 sm:px-7 py-4 bg-slate-950/80 border-b border-slate-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="text-xs sm:text-sm font-extrabold tracking-tight text-white">B2 First (FCE) Review Deck</span>
+            <span id="fce-slide-counter" class="text-xs font-semibold px-2.5 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">Slide 1 of 5</span>
+            <span id="fce-mastery-pill" class="text-xs font-extrabold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Mastery: 0 / 12</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="fce-retry-missed" onclick="retryFceMissed()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 text-xs font-bold transition cursor-pointer">
+              Retry Missed / Next Incomplete
+            </button>
+            <button type="button" id="gm-sfx-toggle" aria-pressed="false" title="Toggle subtle sound effects (M)" class="gm-sfx-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-bold transition cursor-pointer">
+              🔊 Sound (M)
+            </button>
+          </div>
         </div>
 
         <!-- Slide Switcher Pills -->
@@ -195,6 +229,11 @@
           <button type="button" role="tab" aria-selected="false" class="fce-slide-pill" data-slide-tab="2" onclick="selectFceSlide(2)">3. Used to / Would</button>
           <button type="button" role="tab" aria-selected="false" class="fce-slide-pill" data-slide-tab="3" onclick="selectFceSlide(3)">4. Phrasal Verbs</button>
           <button type="button" role="tab" aria-selected="false" class="fce-slide-pill" data-slide-tab="4" onclick="selectFceSlide(4)">5. Part 4 Workout</button>
+        </div>
+
+        <!-- Live Mastery Progress Track -->
+        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden" role="progressbar" aria-label="Deck mastery progress" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="fce-mastery-wrap">
+          <div id="fce-mastery-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%;"></div>
         </div>
       </div>
 
@@ -397,48 +436,63 @@
 
         <div class="space-y-4">
           <!-- KWT 1 -->
-          <div class="p-5 rounded-xl bg-slate-900/85 border border-slate-700/80 space-y-3">
-            <div class="flex items-center justify-between gap-2 text-xs">
+          <div class="p-5 rounded-xl bg-slate-900/85 border border-slate-700/80 space-y-3" data-kwt-idx="0">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="font-bold text-sky-400">Item 1 &bull; Present Perfect + SINCE</span>
               <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 font-mono font-bold">KEY WORD: SINCE</span>
             </div>
             <p class="text-sm sm:text-base text-slate-200">1. The last time I went surfing was six months ago.</p>
-            <p class="text-sm sm:text-base text-white font-semibold">I <input type="text" id="fce-kwt-0" aria-label="Part 4 Item 1 answer" placeholder="2 to 5 words using SINCE..." class="mx-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-white text-sm focus:border-sky-400 focus:outline-none w-60 sm:w-72"> six months ago.</p>
+            <p class="text-sm sm:text-base text-white font-semibold">I <input type="text" id="fce-kwt-0" oninput="liveFceKwt(0)" onkeydown="if(event.key==='Enter'){event.preventDefault();checkFceKwt(0,false);}" aria-label="Part 4 Item 1 answer" placeholder="2 to 5 words using SINCE..." class="mx-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-white text-sm focus:border-sky-400 focus:outline-none w-full sm:w-72 max-w-full"> six months ago.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="fce-kwt-wc-0" class="fce-live-pill">0 / 2–5 words</span>
+              <span id="fce-kwt-kw-0" class="fce-live-pill">SINCE: waiting</span>
+            </div>
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button type="button" onclick="checkFceKwt(0, false)" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs cursor-pointer transition">Check Answer</button>
-              <button type="button" onclick="checkFceKwt(0, true)" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-bold text-xs cursor-pointer transition">👁️ Reveal Cambridge Model</button>
+              <button type="button" onclick="checkFceKwt(0, false)" class="fce-action-btn px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs cursor-pointer transition">Check Answer</button>
+              <button type="button" id="fce-kwt-rev-btn-0" aria-expanded="false" aria-controls="fce-kwt-model-0" onclick="toggleFceKwtModel(0)" class="fce-action-btn px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-bold text-xs cursor-pointer transition">👁️ Reveal Cambridge Model</button>
             </div>
             <div id="fce-kwt-feedback-0" class="hidden text-xs sm:text-sm p-3 rounded-lg bg-slate-950 border border-slate-800"></div>
+            <div id="fce-kwt-model-0" class="fce-model-drawer text-xs sm:text-sm p-3 rounded-lg bg-slate-950 border border-amber-400/40"></div>
           </div>
 
           <!-- KWT 2 -->
-          <div class="p-5 rounded-xl bg-slate-900/85 border border-slate-700/80 space-y-3">
-            <div class="flex items-center justify-between gap-2 text-xs">
+          <div class="p-5 rounded-xl bg-slate-900/85 border border-slate-700/80 space-y-3" data-kwt-idx="1">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="font-bold text-sky-400">Item 2 &bull; Negative Past Habit + USED</span>
               <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 font-mono font-bold">KEY WORD: USED</span>
             </div>
             <p class="text-sm sm:text-base text-slate-200">2. When Liam was younger, he lived a long way from the beach, though he lives by the sea now.</p>
-            <p class="text-sm sm:text-base text-white font-semibold">Liam <input type="text" id="fce-kwt-1" aria-label="Part 4 Item 2 answer" placeholder="2 to 5 words using USED..." class="mx-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-white text-sm focus:border-sky-400 focus:outline-none w-60 sm:w-72"> a long way from the beach.</p>
+            <p class="text-sm sm:text-base text-white font-semibold">Liam <input type="text" id="fce-kwt-1" oninput="liveFceKwt(1)" onkeydown="if(event.key==='Enter'){event.preventDefault();checkFceKwt(1,false);}" aria-label="Part 4 Item 2 answer" placeholder="2 to 5 words using USED..." class="mx-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-white text-sm focus:border-sky-400 focus:outline-none w-full sm:w-72 max-w-full"> a long way from the beach.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="fce-kwt-wc-1" class="fce-live-pill">0 / 2–5 words</span>
+              <span id="fce-kwt-kw-1" class="fce-live-pill">USED: waiting</span>
+            </div>
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button type="button" onclick="checkFceKwt(1, false)" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs cursor-pointer transition">Check Answer</button>
-              <button type="button" onclick="checkFceKwt(1, true)" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-bold text-xs cursor-pointer transition">👁️ Reveal Cambridge Model</button>
+              <button type="button" onclick="checkFceKwt(1, false)" class="fce-action-btn px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs cursor-pointer transition">Check Answer</button>
+              <button type="button" id="fce-kwt-rev-btn-1" aria-expanded="false" aria-controls="fce-kwt-model-1" onclick="toggleFceKwtModel(1)" class="fce-action-btn px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-bold text-xs cursor-pointer transition">👁️ Reveal Cambridge Model</button>
             </div>
             <div id="fce-kwt-feedback-1" class="hidden text-xs sm:text-sm p-3 rounded-lg bg-slate-950 border border-slate-800"></div>
+            <div id="fce-kwt-model-1" class="fce-model-drawer text-xs sm:text-sm p-3 rounded-lg bg-slate-950 border border-amber-400/40"></div>
           </div>
 
           <!-- KWT 3 -->
-          <div class="p-5 rounded-xl bg-slate-900/85 border border-slate-700/80 space-y-3">
-            <div class="flex items-center justify-between gap-2 text-xs">
+          <div class="p-5 rounded-xl bg-slate-900/85 border border-slate-700/80 space-y-3" data-kwt-idx="2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="font-bold text-sky-400">Item 3 &bull; Three-Part Phrasal Verb + RID</span>
               <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 font-mono font-bold">KEY WORD: RID</span>
             </div>
             <p class="text-sm sm:text-base text-slate-200">3. You should throw away those old textbooks now that you have passed the exam.</p>
-            <p class="text-sm sm:text-base text-white font-semibold">You should <input type="text" id="fce-kwt-2" aria-label="Part 4 Item 3 answer" placeholder="2 to 5 words using RID..." class="mx-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-white text-sm focus:border-sky-400 focus:outline-none w-60 sm:w-72"> those old textbooks now that you have passed the exam.</p>
+            <p class="text-sm sm:text-base text-white font-semibold">You should <input type="text" id="fce-kwt-2" oninput="liveFceKwt(2)" onkeydown="if(event.key==='Enter'){event.preventDefault();checkFceKwt(2,false);}" aria-label="Part 4 Item 3 answer" placeholder="2 to 5 words using RID..." class="mx-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-white text-sm focus:border-sky-400 focus:outline-none w-full sm:w-72 max-w-full"> those old textbooks now that you have passed the exam.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="fce-kwt-wc-2" class="fce-live-pill">0 / 2–5 words</span>
+              <span id="fce-kwt-kw-2" class="fce-live-pill">RID: waiting</span>
+            </div>
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button type="button" onclick="checkFceKwt(2, false)" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs cursor-pointer transition">Check Answer</button>
-              <button type="button" onclick="checkFceKwt(2, true)" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-bold text-xs cursor-pointer transition">👁️ Reveal Cambridge Model</button>
+              <button type="button" onclick="checkFceKwt(2, false)" class="fce-action-btn px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs cursor-pointer transition">Check Answer</button>
+              <button type="button" id="fce-kwt-rev-btn-2" aria-expanded="false" aria-controls="fce-kwt-model-2" onclick="toggleFceKwtModel(2)" class="fce-action-btn px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-bold text-xs cursor-pointer transition">👁️ Reveal Cambridge Model</button>
             </div>
             <div id="fce-kwt-feedback-2" class="hidden text-xs sm:text-sm p-3 rounded-lg bg-slate-950 border border-slate-800"></div>
+            <div id="fce-kwt-model-2" class="fce-model-drawer text-xs sm:text-sm p-3 rounded-lg bg-slate-950 border border-amber-400/40"></div>
           </div>
         </div>
       </div>
@@ -499,6 +553,148 @@
     (function () {
       var currentSlide = 0;
       var totalSlides = 5;
+      var warmupTimerId = null;
+
+      // Subtle muteable Web Audio micro-clicks (M shortcut, input-guarded)
+      var SFX_KEY = 'gm_guides_sfx_muted_v1';
+      var sfxMuted = false;
+      var audioCtx = null;
+      try { sfxMuted = localStorage.getItem(SFX_KEY) === '1'; } catch (_) {}
+
+      function playTone(freq, dur, vol, type, delay) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var now = audioCtx.currentTime + (delay || 0);
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.04, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (_) {}
+      }
+
+      function playSfx(kind) {
+        if (sfxMuted) return;
+        if (kind === 'ok') {
+          playTone(587.33, 0.09, 0.045, 'triangle', 0);
+          playTone(880, 0.13, 0.045, 'triangle', 0.07);
+        } else if (kind === 'err') {
+          playTone(210, 0.12, 0.04, 'sine', 0);
+        } else {
+          playTone(520, 0.045, 0.03, 'sine', 0);
+        }
+      }
+
+      var sfxBtn = document.getElementById('gm-sfx-toggle');
+      function syncSfxBtn() {
+        if (!sfxBtn) return;
+        sfxBtn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
+        sfxBtn.textContent = sfxMuted ? '🔇 Muted (M)' : '🔊 Sound (M)';
+      }
+      function toggleSfxMute() {
+        sfxMuted = !sfxMuted;
+        try { localStorage.setItem(SFX_KEY, sfxMuted ? '1' : '0'); } catch (_) {}
+        syncSfxBtn();
+        if (!sfxMuted) playSfx('tick');
+      }
+      if (sfxBtn) {
+        syncSfxBtn();
+        sfxBtn.addEventListener('click', toggleSfxMute);
+      }
+
+      var readFill = document.getElementById('gm-read-progress-fill');
+      if (readFill) {
+        var rafPending = false;
+        function updateReadProgress() {
+          rafPending = false;
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+          readFill.style.width = pct.toFixed(1) + '%';
+        }
+        window.addEventListener('scroll', function () {
+          if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(updateReadProgress);
+          }
+        }, { passive: true });
+        updateReadProgress();
+      }
+
+      // Warm-up speaking timer (60s Prep / 120s Talk)
+      function formatTimer(sec) {
+        var m = String(Math.floor(sec / 60)).padStart(2, '0');
+        var s = String(sec % 60).padStart(2, '0');
+        return m + ':' + s;
+      }
+      window.startFceWarmupTimer = function (sec) {
+        if (warmupTimerId) clearInterval(warmupTimerId);
+        var rem = sec;
+        var el = document.getElementById('fce-warmup-timer');
+        if (el) el.textContent = formatTimer(rem);
+        playSfx('tick');
+        warmupTimerId = setInterval(function () {
+          rem -= 1;
+          if (el) el.textContent = formatTimer(Math.max(0, rem));
+          if (rem <= 0) {
+            clearInterval(warmupTimerId);
+            warmupTimerId = null;
+            playSfx('ok');
+          }
+        }, 1000);
+      };
+      window.resetFceWarmupTimer = function () {
+        if (warmupTimerId) clearInterval(warmupTimerId);
+        warmupTimerId = null;
+        var el = document.getElementById('fce-warmup-timer');
+        if (el) el.textContent = '02:00';
+        playSfx('tick');
+      };
+
+      var NON_POSSESSIVE_S = {
+        it: 1, he: 1, she: 1, that: 1, there: 1, here: 1, what: 1, who: 1,
+        where: 1, when: 1, why: 1, how: 1, let: 1, this: 1, someone: 1,
+        somebody: 1, everyone: 1, everybody: 1, nobody: 1, everything: 1
+      };
+
+      function countExamWords(str) {
+        var cleaned = (str || '').replace(/[\u2018\u2019\u02BC`]/g, "'").trim();
+        if (!cleaned) return 0;
+        var n = 0;
+        cleaned.split(/\s+/).forEach(function (rawTok) {
+          var tok = rawTok.toLowerCase().replace(/^[^a-z0-9'-]+|[^a-z0-9'-]+$/g, '');
+          if (!tok) return;
+          if (tok === 'cannot') n += 1;
+          else if (/[a-z]n't$/i.test(tok) || /[a-z]'(?:m|re|ve|ll|d)$/i.test(tok)) n += 2;
+          else if (/'s$/i.test(tok) && NON_POSSESSIVE_S[tok.slice(0, -2)]) n += 2;
+          else n += 1;
+        });
+        return n;
+      }
+
+      function inspectKeyword(str, kw) {
+        var tokens = (str || '').replace(/[\u2018\u2019\u02BC`]/g, "'").toLowerCase().split(/\s+/).map(function (t) {
+          return t.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+        }).filter(Boolean);
+        var target = kw.toLowerCase();
+        if (tokens.indexOf(target) !== -1) return { status: 'intact', mutated: null };
+        var stem = target.replace(/(ed|ing|e|s)$/, '');
+        var mutated = tokens.find(function (t) {
+          if (t === target || t.length < 3) return false;
+          if (['s', 'es', 'ed', 'd', 'ing'].some(function (sx) { return t === target + sx; })) return true;
+          if (stem.length >= 3 && (t === stem || t === stem + 'e' || t === stem + 'ing' || t === stem + 'ed' || t === stem + 's')) return true;
+          return false;
+        });
+        return mutated ? { status: 'mutated', mutated: mutated } : { status: 'missing', mutated: null };
+      }
 
       var KWT_ITEMS = [
         {
@@ -521,6 +717,23 @@
         }
       ];
 
+      function updateFceMastery() {
+        var totalChecks = document.querySelectorAll('[data-quiz-row]').length + KWT_ITEMS.length;
+        var masteredRows = document.querySelectorAll('[data-quiz-row][data-status="correct"]').length;
+        var masteredKwts = document.querySelectorAll('[data-kwt-idx][data-status="correct"]').length;
+        var done = masteredRows + masteredKwts;
+        var pct = totalChecks > 0 ? Math.round((done / totalChecks) * 100) : 0;
+        var pill = document.getElementById('fce-mastery-pill');
+        var bar = document.getElementById('fce-mastery-bar');
+        var wrap = document.getElementById('fce-mastery-wrap');
+        if (pill) pill.textContent = 'Mastery: ' + done + ' / ' + totalChecks;
+        if (bar) bar.style.width = pct + '%';
+        if (wrap) {
+          wrap.setAttribute('aria-valuemax', String(totalChecks));
+          wrap.setAttribute('aria-valuenow', String(done));
+        }
+      }
+
       window.selectFceSlide = function (idx) {
         currentSlide = Math.max(0, Math.min(totalSlides - 1, idx));
         var panels = document.querySelectorAll('[data-slide-panel]');
@@ -541,6 +754,7 @@
         if (nextBtn) {
           nextBtn.textContent = currentSlide === totalSlides - 1 ? 'Back to Slide 1 ↺' : 'Next Slide →';
         }
+        playSfx('tick');
       };
 
       window.stepFceSlide = function (delta) {
@@ -558,49 +772,149 @@
           b.classList.remove('is-correct', 'is-wrong');
         });
         btn.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+        row.setAttribute('data-status', isCorrect ? 'correct' : 'missed');
         var fb = row.querySelector('.fce-row-feedback');
         if (fb) {
           fb.classList.remove('hidden', 'text-emerald-300', 'text-rose-300');
           fb.classList.add(isCorrect ? 'text-emerald-300' : 'text-rose-300');
           fb.textContent = (isCorrect ? '✓ ' : '✗ ') + explanation;
         }
+        playSfx(isCorrect ? 'ok' : 'err');
+        updateFceMastery();
+      };
+
+      window.liveFceKwt = function (idx) {
+        var item = KWT_ITEMS[idx];
+        var input = document.getElementById('fce-kwt-' + idx);
+        var wcEl = document.getElementById('fce-kwt-wc-' + idx);
+        var kwEl = document.getElementById('fce-kwt-kw-' + idx);
+        if (!item || !input || !wcEl || !kwEl) return;
+        var val = input.value || '';
+        var wc = countExamWords(val);
+        wcEl.textContent = wc + ' / 2–5 words';
+        wcEl.className = 'fce-live-pill' + (wc === 0 ? '' : (wc >= 2 && wc <= 5 ? ' ok' : ' bad'));
+        var kwInfo = inspectKeyword(val, item.key);
+        var KW = item.key.toUpperCase();
+        if (!val.trim()) {
+          kwEl.textContent = KW + ': waiting';
+          kwEl.className = 'fce-live-pill';
+        } else if (kwInfo.status === 'intact') {
+          kwEl.textContent = '✓ ' + KW + ' intact';
+          kwEl.className = 'fce-live-pill ok';
+        } else if (kwInfo.status === 'mutated') {
+          kwEl.textContent = '✗ ' + kwInfo.mutated + ' ≠ ' + KW;
+          kwEl.className = 'fce-live-pill bad';
+        } else {
+          kwEl.textContent = '✗ ' + KW + ' missing';
+          kwEl.className = 'fce-live-pill bad';
+        }
+      };
+
+      window.toggleFceKwtModel = function (idx) {
+        var item = KWT_ITEMS[idx];
+        var drawer = document.getElementById('fce-kwt-model-' + idx);
+        var btn = document.getElementById('fce-kwt-rev-btn-' + idx);
+        if (!item || !drawer || !btn) return;
+        var isOpen = drawer.classList.contains('open');
+        if (isOpen) {
+          drawer.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
+          btn.textContent = '👁️ Reveal Cambridge Model';
+        } else {
+          drawer.innerHTML = '<strong class="text-amber-300">Cambridge Model:</strong> <code class="text-white font-bold">' + item.model + '</code><br><span class="text-slate-300">' + item.explain + '</span>';
+          drawer.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+          btn.textContent = '🙈 Hide Cambridge Model';
+        }
+        playSfx('tick');
       };
 
       window.checkFceKwt = function (idx, reveal) {
         var item = KWT_ITEMS[idx];
         var input = document.getElementById('fce-kwt-' + idx);
         var fb = document.getElementById('fce-kwt-feedback-' + idx);
+        var box = document.querySelector('[data-kwt-idx="' + idx + '"]');
         if (!item || !fb) return;
-        var raw = input ? String(input.value || '').trim().replace(/\s+/g, ' ') : '';
-        var norm = raw.toLowerCase().replace(/[’']/g, "'");
-        var words = norm ? norm.split(' ') : [];
-
-        fb.classList.remove('hidden');
         if (reveal) {
-          if (input && !raw) input.value = item.accepted[0];
-          fb.innerHTML = '<strong class="text-amber-300">Cambridge Model:</strong> <code class="text-white font-bold">' + item.model + '</code><br><span class="text-slate-300">' + item.explain + '</span>';
+          window.toggleFceKwtModel(idx);
           return;
         }
+        var raw = input ? String(input.value || '').trim().replace(/\s+/g, ' ') : '';
+        var norm = raw.toLowerCase().replace(/[’']/g, "'").replace(/[.,!?;:]+$/g, '');
+        var wc = countExamWords(raw);
+        var kwInfo = inspectKeyword(raw, item.key);
 
+        fb.classList.remove('hidden');
         var isMatch = item.accepted.indexOf(norm) !== -1;
-        if (isMatch) {
+        if (isMatch && kwInfo.status === 'intact' && wc >= 2 && wc <= 5) {
+          if (box) box.setAttribute('data-status', 'correct');
           fb.innerHTML = '<strong class="text-emerald-400">✓ 2/2 Marks! Spot on.</strong> <span class="text-slate-300">' + item.explain + '</span>';
+          playSfx('ok');
         } else if (!norm) {
           fb.innerHTML = '<span class="text-amber-300">Type 2 to 5 words including <strong>' + item.key.toUpperCase() + '</strong>, or click <em>Reveal Cambridge Model</em>.</span>';
-        } else if (norm.indexOf(item.key) === -1) {
-          fb.innerHTML = '<strong class="text-rose-400">Remember:</strong> You must include the unchanged key word <strong>' + item.key.toUpperCase() + '</strong>.';
-        } else if (words.length < 2 || words.length > 5) {
-          fb.innerHTML = '<strong class="text-amber-300">Word count check:</strong> B2 First Part 4 answers must be between 2 and 5 words.';
+          playSfx('err');
+        } else if (kwInfo.status !== 'intact') {
+          if (box) box.setAttribute('data-status', 'missed');
+          fb.innerHTML = '<strong class="text-rose-400">Keyword Guard:</strong> You must include the unchanged key word <strong>' + item.key.toUpperCase() + '</strong>.';
+          playSfx('err');
+        } else if (wc < 2 || wc > 5) {
+          if (box) box.setAttribute('data-status', 'missed');
+          fb.innerHTML = '<strong class="text-amber-300">Word count check:</strong> Your answer has ' + wc + ' Cambridge words (B2 First Part 4 requires 2 to 5 words; contractions count as 2).';
+          playSfx('err');
         } else {
+          if (box) box.setAttribute('data-status', 'missed');
           fb.innerHTML = '<strong class="text-amber-300">Close!</strong> Check the tense and preposition. <span class="text-slate-300">' + item.explain + '</span>';
+          playSfx('err');
+        }
+        updateFceMastery();
+      };
+
+      window.retryFceMissed = function () {
+        var targetSlide = -1;
+        document.querySelectorAll('[data-slide-panel]').forEach(function (panel, sIdx) {
+          panel.querySelectorAll('[data-quiz-row]').forEach(function (row) {
+            if (row.getAttribute('data-status') === 'missed') {
+              row.removeAttribute('data-status');
+              row.querySelectorAll('.fce-opt-btn').forEach(function (b) { b.classList.remove('is-correct', 'is-wrong'); });
+              var fb = row.querySelector('.fce-row-feedback');
+              if (fb) { fb.classList.add('hidden'); fb.textContent = ''; }
+              if (targetSlide === -1) targetSlide = sIdx;
+            } else if (row.getAttribute('data-status') !== 'correct' && targetSlide === -1) {
+              targetSlide = sIdx;
+            }
+          });
+          panel.querySelectorAll('[data-kwt-idx]').forEach(function (box) {
+            var kIdx = parseInt(box.getAttribute('data-kwt-idx'), 10);
+            if (box.getAttribute('data-status') === 'missed') {
+              box.removeAttribute('data-status');
+              var inp = document.getElementById('fce-kwt-' + kIdx);
+              var fb = document.getElementById('fce-kwt-feedback-' + kIdx);
+              if (inp) { inp.value = ''; window.liveFceKwt(kIdx); }
+              if (fb) { fb.classList.add('hidden'); fb.innerHTML = ''; }
+              if (targetSlide === -1) targetSlide = sIdx;
+            } else if (box.getAttribute('data-status') !== 'correct' && targetSlide === -1) {
+              targetSlide = sIdx;
+            }
+          });
+        });
+        updateFceMastery();
+        if (targetSlide !== -1) {
+          window.selectFceSlide(targetSlide);
         }
       };
 
       document.addEventListener('keydown', function (e) {
-        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable)) return;
         if (e.key === 'ArrowRight') window.stepFceSlide(1);
         if (e.key === 'ArrowLeft') window.stepFceSlide(-1);
+        if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleSfxMute();
+        }
       });
+
+      updateFceMastery();
     })();
   </script>
   <script src="analytics.min.js?v=14" defer></script>
