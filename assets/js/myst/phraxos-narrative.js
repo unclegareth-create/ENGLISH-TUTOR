@@ -1,5 +1,5 @@
 /**
- * Phraxos: The Bourani Godgame — Zero-HUD Myst Immersion & Act VI "Eleutheria" Narrative Engine
+ * Phraxos: The Bourani Godgame: Zero-HUD Myst Immersion & Act VI "Eleutheria" Narrative Engine
  * Classic browser script (100% compatible with file:// and https://, zero ES module imports).
  * Exposes window.PhraxosNarrative implementing the shared IsleGame phraxosCtx contract.
  */
@@ -7,7 +7,31 @@
   'use strict';
 
   const SAVE_KEY = 'phraxos-eleutheria-v1';
+  const STUDY_DAYS_KEY = 'gm_study_days_v1';
+  const CANONICAL_URL = 'https://garethenglish.com/myst-island.html';
   const EDGE_PEEK_PX = 48;
+  const COMPASS_PX_PER_DEG = 2.0;
+
+  // World coordinates for live Diegetic Aegean Compass pips
+  const ALTAR_NAV_TARGETS = [
+    { id: 0, roman: 'I', name: 'West Terrace', x: -5.5, z: 6.8 },
+    { id: 1, roman: 'II', name: 'East Colonnade', x: 5.5, z: 6.8 },
+    { id: 2, roman: 'III', name: '1943 Cove', x: 0.0, z: -25.2 },
+    { id: 3, roman: 'IV', name: 'Trial Court', x: 0.0, z: -59.2 },
+    { id: 4, roman: 'V', name: 'Parnassus Sanctuary', x: 0.0, z: -92.2 }
+  ];
+  const STELA_NAV_TARGET = {
+    id: 'stela',
+    roman: 'VI',
+    name: 'Eleutheria Stela',
+    x: 0.0,
+    z: -101.5
+  };
+  const CONTRAPTION_NAV_TARGETS = [
+    { id: 'armillary', name: 'Equinox Armillary', x: 0.0, z: 3.2 },
+    { id: 'harpsichord', name: 'Bourani Harpsichord', x: -3.8, z: 15.2 }
+  ];
+  const CARDINAL_LABELS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
   // The Five Etched Marble Seals of Eleutheria across the 5 Headlands of Phraxos
   const SEAL_DEFS = [
@@ -98,7 +122,7 @@
         },
         {
           text: 'Only when did the final mask fall I realised',
-          feedback: 'Watch the inversion placement: never invert inside the "Only when" time clause itself — save "did I realise" for the main clause.'
+          feedback: 'Watch the inversion placement: never invert inside the "Only when" time clause itself: save "did I realise" for the main clause.'
         },
         {
           text: 'Scarcely had the final mask fallen than I realised',
@@ -160,6 +184,7 @@
   const sealLit = [false, false, false, false, false];
   const prevSealLit = [false, false, false, false, false];
   const bonusLit = { armillary: false, harpsichord: false };
+  const prevBonusLit = { armillary: false, harpsichord: false };
   let eleutheriaAwakened = false;
   let synthesisChoices = [null, null, null];
   let synthesisSolved = false;
@@ -168,11 +193,27 @@
   let lastSynthesisStatus = 'neutral';
   let focusedSealIdx = -1;
 
-  // Timers for Pure Myst View edge-peek & toast-peek
+  // Timers for Pure Myst View edge-peek, toast-peek & share confirmation
   let topPeekTimer = null;
   let bottomPeekTimer = null;
   let toastPeekTimer = null;
+  let shareToastTimer = null;
   let lastEffectSignature = '';
+
+  // Diegetic Aegean Compass Strip DOM cache & change guard
+  const compassUI = {
+    root: null,
+    windowEl: null,
+    trackEl: null,
+    headingEl: null,
+    targetEl: null,
+    altarPipEl: null,
+    contraptionPipEl: null,
+    lastHeading: -999,
+    lastX: -9999,
+    lastZ: -9999,
+    lastSig: ''
+  };
 
   // 3D Scene References for the Classical Attic Sanctuary Stela & Seamless Aurora Crown
   const stela3D = {
@@ -237,6 +278,414 @@
       );
     } catch (e) {
       // Ignore storage restrictions
+    }
+  }
+
+  // ==========================================================================
+  // HABIT SYNC (gm_study_days_v1) & ELEUTHERIA SHARE SEAL CARD
+  // ==========================================================================
+  function getLocalDateKey() {
+    const d = new Date();
+    return (
+      d.getFullYear() +
+      '-' +
+      String(d.getMonth() + 1).padStart(2, '0') +
+      '-' +
+      String(d.getDate()).padStart(2, '0')
+    );
+  }
+
+  function recordStudyDay(dateStr) {
+    try {
+      if (typeof location !== 'undefined' && /[?&]selftest=1\b/.test(location.search)) return;
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))
+        ? String(dateStr)
+        : getLocalDateKey();
+      const raw = localStorage.getItem(STUDY_DAYS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const list = Array.isArray(parsed)
+        ? parsed.filter((item) => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))
+        : [];
+      if (list.indexOf(day) === -1) list.push(day);
+      list.sort();
+      localStorage.setItem(STUDY_DAYS_KEY, JSON.stringify(list.slice(-60)));
+    } catch (e) {
+      // Ignore storage restrictions
+    }
+  }
+
+  function buildEleutheriaShareText() {
+    computeSealsFromCtx(savedCtx);
+    const today = getLocalDateKey();
+    const litCount = getLitHeadlandCount();
+    const sealPips = sealLit.map((isLit) => (isLit ? '🟨' : '⬜')).join('');
+    const bonusFlags = BONUS_DEFS.map((b) => Boolean(bonusLit[b.machineId]));
+    const bonusCount = bonusFlags.filter(Boolean).length;
+    const bonusPips = bonusFlags.map((lit) => (lit ? '🔷' : '⚪')).join('');
+
+    let wondersCount = 0;
+    if (savedCtx && typeof savedCtx.getDiscoveredSet === 'function') {
+      const disc = savedCtx.getDiscoveredSet();
+      if (disc && typeof disc.size === 'number') wondersCount = disc.size;
+    }
+
+    const actStatus = synthesisSolved
+      ? 'Synthesis Mastered'
+      : eleutheriaAwakened
+      ? 'Eleutheria Awakened'
+      : 'In Progress';
+
+    const lines = [
+      'Phraxos: The Bourani Godgame | Eleutheria Seal Card (' + today + ')',
+      'Seals (I-V): ' + sealPips + ' (' + litCount + '/5)',
+      'Contraptions: ' + bonusPips + ' (' + bonusCount + '/' + BONUS_DEFS.length + ')',
+      'Act VI: ' + actStatus + ' | Wonders: ' + wondersCount + '/25',
+      CANONICAL_URL
+    ];
+    return lines.join('\n').replace(/\u2014/g, ' - ');
+  }
+
+  function showShareToast(message) {
+    let toast = document.getElementById('eleutheria-share-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'eleutheria-share-toast';
+      toast.className = 'eleutheria-share-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      toast.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('show');
+    if (shareToastTimer) clearTimeout(shareToastTimer);
+    shareToastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2400);
+  }
+
+  function copyViaTextareaFallback(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      ta.style.userSelect = 'text';
+      ta.style.webkitUserSelect = 'text';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = Boolean(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function shareEleutheriaCard(triggerBtn) {
+    const text = buildEleutheriaShareText();
+    const finish = (ok) => {
+      if (ok) {
+        showShareToast('Result copied!');
+        if (savedCtx && typeof savedCtx.playChord === 'function') {
+          const st =
+            typeof savedCtx.getAudioState === 'function' ? savedCtx.getAudioState() : false;
+          const audioOn =
+            typeof st === 'object' && st !== null
+              ? Boolean(st.audioEnabled !== undefined ? st.audioEnabled : st.enabled)
+              : Boolean(st);
+          if (audioOn) {
+            savedCtx.playChord([523.25, 659.25, 783.99], 0.36);
+          }
+        }
+        if (triggerBtn) {
+          const orig = triggerBtn.dataset.origLabel || triggerBtn.textContent;
+          triggerBtn.dataset.origLabel = orig;
+          triggerBtn.textContent = '✓ Copied!';
+          setTimeout(() => {
+            if (triggerBtn.isConnected) {
+              triggerBtn.textContent = orig;
+            }
+          }, 2200);
+        }
+      } else {
+        showShareToast('Copy unavailable in this browser.');
+      }
+    };
+
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === 'function' &&
+      (typeof window === 'undefined' || window.isSecureContext !== false)
+    ) {
+      navigator.clipboard
+        .writeText(text)
+        .then(() => finish(true))
+        .catch(() => finish(copyViaTextareaFallback(text)));
+    } else {
+      finish(copyViaTextareaFallback(text));
+    }
+    return text;
+  }
+
+  // ==========================================================================
+  // DIEGETIC AEGEAN COMPASS STRIP (LIVE YAW, CARDINALS & BRASS TARGET PIPS)
+  // ==========================================================================
+  function getCardinalLabel(deg) {
+    const idx = Math.round((((deg % 360) + 360) % 360) / 45) % 8;
+    return CARDINAL_LABELS[idx];
+  }
+
+  function formatBearingReadout(deg) {
+    const norm = Math.round(((deg % 360) + 360) % 360) % 360;
+    return String(norm).padStart(3, '0') + '° ' + getCardinalLabel(norm);
+  }
+
+  function findNearestUnsolvedAltar(px, pz, ctx) {
+    const activeCtx = ctx || savedCtx;
+    const discSet =
+      activeCtx && typeof activeCtx.getDiscoveredSet === 'function'
+        ? activeCtx.getDiscoveredSet()
+        : null;
+
+    let best = null;
+    let bestDist = Infinity;
+
+    for (let a = 0; a < ALTAR_NAV_TARGETS.length; a++) {
+      let solvedOnAltar = 0;
+      if (discSet && typeof discSet.has === 'function') {
+        for (let w = 0; w < 5; w++) {
+          if (discSet.has(a + '_' + w)) solvedOnAltar++;
+        }
+      }
+      if (solvedOnAltar < 5) {
+        const t = ALTAR_NAV_TARGETS[a];
+        const d = Math.hypot(t.x - px, t.z - pz);
+        if (d < bestDist) {
+          bestDist = d;
+          best = { target: t, dist: d, solvedOnAltar };
+        }
+      }
+    }
+
+    if (!best && !eleutheriaAwakened) {
+      const sd = Math.hypot(STELA_NAV_TARGET.x - px, STELA_NAV_TARGET.z - pz);
+      best = { target: STELA_NAV_TARGET, dist: sd, solvedOnAltar: 0 };
+    }
+    return best;
+  }
+
+  function findNearestUnsolvedContraption(px, pz) {
+    const solvedIds = new Set();
+    if (bonusLit.armillary) solvedIds.add('armillary');
+    if (bonusLit.harpsichord) solvedIds.add('harpsichord');
+    if (
+      window.PhraxosMachinery &&
+      typeof window.PhraxosMachinery.getSolvedMachines === 'function'
+    ) {
+      const list = window.PhraxosMachinery.getSolvedMachines() || [];
+      if (Array.isArray(list)) {
+        for (let i = 0; i < list.length; i++) solvedIds.add(list[i]);
+      }
+    }
+
+    let best = null;
+    let bestDist = Infinity;
+    for (let i = 0; i < CONTRAPTION_NAV_TARGETS.length; i++) {
+      const c = CONTRAPTION_NAV_TARGETS[i];
+      if (!solvedIds.has(c.id)) {
+        const d = Math.hypot(c.x - px, c.z - pz);
+        if (d < bestDist) {
+          bestDist = d;
+          best = { target: c, dist: d };
+        }
+      }
+    }
+    return best;
+  }
+
+  function injectCompassStrip() {
+    if (document.getElementById('aegean-compass-strip')) {
+      compassUI.root = document.getElementById('aegean-compass-strip');
+      compassUI.windowEl = document.getElementById('aegean-compass-window');
+      compassUI.trackEl = document.getElementById('aegean-compass-track');
+      compassUI.headingEl = document.getElementById('compass-heading-readout');
+      compassUI.targetEl = document.getElementById('compass-target-readout');
+      compassUI.altarPipEl = document.getElementById('compass-pip-altar');
+      compassUI.contraptionPipEl = document.getElementById('compass-pip-contraption');
+      return;
+    }
+
+    const topBar = document.querySelector('.hud-layer .top-bar');
+    if (!topBar || !topBar.parentNode) return;
+
+    const strip = document.createElement('div');
+    strip.id = 'aegean-compass-strip';
+    strip.className = 'aegean-compass-strip';
+    strip.setAttribute('aria-label', 'Diegetic Aegean Compass Bearing');
+    strip.setAttribute('data-heading', '0');
+    strip.setAttribute('data-cardinal', 'N');
+
+    let ticksHtml = '';
+    for (let deg = -180; deg <= 540; deg += 15) {
+      const leftPx = (deg + 180) * COMPASS_PX_PER_DEG;
+      const norm = ((deg % 360) + 360) % 360;
+      const isMajor = norm % 90 === 0;
+      const isInter = !isMajor && norm % 45 === 0;
+      if (isMajor || isInter) {
+        const lbl = CARDINAL_LABELS[(norm / 45) % 8];
+        ticksHtml +=
+          '<span class="compass-mark ' +
+          (isMajor ? 'is-major' : 'is-inter') +
+          '" style="left:' +
+          leftPx +
+          'px;">' +
+          '<span class="compass-mark-label">' +
+          lbl +
+          '</span>' +
+          '<span class="compass-mark-tick"></span>' +
+          '</span>';
+      } else {
+        ticksHtml +=
+          '<span class="compass-mark is-minor" style="left:' +
+          leftPx +
+          'px;"><span class="compass-mark-tick"></span></span>';
+      }
+    }
+
+    strip.innerHTML =
+      '<span class="compass-heading-readout" id="compass-heading-readout">000° N</span>' +
+      '<div class="compass-window" id="aegean-compass-window">' +
+      '<div class="compass-track" id="aegean-compass-track">' +
+      ticksHtml +
+      '</div>' +
+      '<div class="compass-pips-layer" aria-hidden="true">' +
+      '<span class="compass-pip compass-pip-altar" id="compass-pip-altar">✦</span>' +
+      '<span class="compass-pip compass-pip-contraption" id="compass-pip-contraption">⚙</span>' +
+      '</div>' +
+      '<span class="compass-center-needle" aria-hidden="true"></span>' +
+      '</div>' +
+      '<span class="compass-target-readout" id="compass-target-readout">✦ I · ⚙ Armillary</span>';
+
+    const effectStrip = document.getElementById('effect-strip');
+    if (effectStrip && effectStrip.parentNode === topBar.parentNode) {
+      topBar.parentNode.insertBefore(strip, effectStrip);
+    } else {
+      topBar.parentNode.appendChild(strip);
+    }
+
+    compassUI.root = strip;
+    compassUI.windowEl = document.getElementById('aegean-compass-window');
+    compassUI.trackEl = document.getElementById('aegean-compass-track');
+    compassUI.headingEl = document.getElementById('compass-heading-readout');
+    compassUI.targetEl = document.getElementById('compass-target-readout');
+    compassUI.altarPipEl = document.getElementById('compass-pip-altar');
+    compassUI.contraptionPipEl = document.getElementById('compass-pip-contraption');
+  }
+
+  function positionCompassPip(pipEl, bearingDeg, headingDeg, maxHalfPx) {
+    if (!pipEl) return;
+    const relDeg = ((bearingDeg - headingDeg + 540) % 360) - 180;
+    const rawPx = relDeg * COMPASS_PX_PER_DEG;
+    const clampedPx = Math.max(-maxHalfPx, Math.min(maxHalfPx, rawPx));
+    const offEdge = Math.abs(rawPx) > maxHalfPx - 2;
+    pipEl.style.transform = 'translate3d(' + clampedPx.toFixed(1) + 'px, -50%, 0)';
+    pipEl.classList.toggle('is-off-edge', offEdge);
+    pipEl.classList.toggle('is-aligned', Math.abs(relDeg) <= 10);
+  }
+
+  function updateCompassStrip(ctx, force) {
+    const activeCtx = ctx || savedCtx;
+    if (!compassUI.root || !compassUI.trackEl) return;
+    if (!activeCtx || !activeCtx.player) return;
+
+    const p = activeCtx.player;
+    const yaw = typeof p.yaw === 'number' && Number.isFinite(p.yaw) ? p.yaw : 0;
+    const px = typeof p.x === 'number' && Number.isFinite(p.x) ? p.x : 0;
+    const pz = typeof p.z === 'number' && Number.isFinite(p.z) ? p.z : 0;
+
+    const headingDeg = (((-yaw * 180) / Math.PI) % 360 + 360) % 360;
+    const discSize =
+      typeof activeCtx.getDiscoveredSet === 'function' && activeCtx.getDiscoveredSet()
+        ? activeCtx.getDiscoveredSet().size
+        : 0;
+    const stateSig =
+      discSize +
+      '|' +
+      (bonusLit.armillary ? '1' : '0') +
+      (bonusLit.harpsichord ? '1' : '0') +
+      (eleutheriaAwakened ? '1' : '0');
+
+    if (
+      !force &&
+      Math.abs(headingDeg - compassUI.lastHeading) < 0.08 &&
+      Math.abs(px - compassUI.lastX) < 0.08 &&
+      Math.abs(pz - compassUI.lastZ) < 0.08 &&
+      stateSig === compassUI.lastSig
+    ) {
+      return;
+    }
+
+    compassUI.lastHeading = headingDeg;
+    compassUI.lastX = px;
+    compassUI.lastZ = pz;
+    compassUI.lastSig = stateSig;
+
+    const centerPx = (headingDeg + 180) * COMPASS_PX_PER_DEG;
+    compassUI.trackEl.style.transform = 'translate3d(' + (-centerPx).toFixed(1) + 'px, 0, 0)';
+
+    const roundedDeg = Math.round(headingDeg) % 360;
+    const cardinal = getCardinalLabel(roundedDeg);
+    compassUI.root.setAttribute('data-heading', String(roundedDeg));
+    compassUI.root.setAttribute('data-cardinal', cardinal);
+    if (compassUI.headingEl) {
+      compassUI.headingEl.textContent = formatBearingReadout(headingDeg);
+    }
+
+    const winW = compassUI.windowEl ? compassUI.windowEl.clientWidth : 260;
+    const maxHalfPx = Math.max(48, winW * 0.5 - 12);
+
+    const altarInfo = findNearestUnsolvedAltar(px, pz, activeCtx);
+    const contraptionInfo = findNearestUnsolvedContraption(px, pz);
+    const readoutParts = [];
+
+    if (compassUI.altarPipEl) {
+      if (altarInfo && altarInfo.target) {
+        const dx = altarInfo.target.x - px;
+        const dz = altarInfo.target.z - pz;
+        const altarBear = ((Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360;
+        compassUI.altarPipEl.classList.remove('is-hidden');
+        positionCompassPip(compassUI.altarPipEl, altarBear, headingDeg, maxHalfPx);
+        readoutParts.push('✦ ' + altarInfo.target.roman);
+      } else {
+        compassUI.altarPipEl.classList.add('is-hidden');
+      }
+    }
+
+    if (compassUI.contraptionPipEl) {
+      if (contraptionInfo && contraptionInfo.target) {
+        const cdx = contraptionInfo.target.x - px;
+        const cdz = contraptionInfo.target.z - pz;
+        const cBear = ((Math.atan2(cdx, -cdz) * 180) / Math.PI + 360) % 360;
+        compassUI.contraptionPipEl.classList.remove('is-hidden');
+        positionCompassPip(compassUI.contraptionPipEl, cBear, headingDeg, maxHalfPx);
+        const shortName =
+          contraptionInfo.target.id === 'armillary' ? 'Armillary' : 'Harpsichord';
+        readoutParts.push('⚙ ' + shortName);
+      } else {
+        compassUI.contraptionPipEl.classList.add('is-hidden');
+      }
+    }
+
+    if (compassUI.targetEl) {
+      compassUI.targetEl.textContent =
+        readoutParts.length > 0 ? readoutParts.join(' · ') : '👑 Eleutheria';
     }
   }
 
@@ -418,6 +867,8 @@
       document.body.appendChild(wakePill);
     }
 
+    injectCompassStrip();
+
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Escape') {
         const stelaModal = document.getElementById('eleutheria-stela-modal');
@@ -448,11 +899,14 @@
         const nearBottom = e.clientY >= h - EDGE_PEEK_PX;
 
         const topBar = document.querySelector('.hud-layer .top-bar');
+        const compassStrip = document.getElementById('aegean-compass-strip');
         const effectStrip = document.getElementById('effect-strip');
         const altarDock = document.querySelector('.hud-layer .altar-dock');
 
         const overTopCluster =
-          (topBar && topBar.matches(':hover')) || (effectStrip && effectStrip.matches(':hover'));
+          (topBar && topBar.matches(':hover')) ||
+          (compassStrip && compassStrip.matches(':hover')) ||
+          (effectStrip && effectStrip.matches(':hover'));
         const overBottomCluster = altarDock && altarDock.matches(':hover');
 
         if (nearTop || overTopCluster) {
@@ -466,6 +920,7 @@
             topPeekTimer = null;
             const stillOver =
               (topBar && topBar.matches(':hover')) ||
+              (compassStrip && compassStrip.matches(':hover')) ||
               (effectStrip && effectStrip.matches(':hover'));
             if (!stillOver) document.body.classList.remove('myst-peek-top');
           }, 420);
@@ -624,8 +1079,8 @@
         idx +
         '" title="' +
         (isLit
-          ? 'Seal illuminated — click to visit ' + seal.headland
-          : 'Unsealed — solve at least 1 truth at ' + seal.headland + ' to illuminate') +
+          ? 'Seal illuminated: click to visit ' + seal.headland
+          : 'Unsealed: solve at least 1 truth at ' + seal.headland + ' to illuminate') +
         '">' +
         '<span class="cipher-seal-top">' +
         '<span class="cipher-seal-greek">' +
@@ -667,8 +1122,11 @@
 
     const epigraphHtml = eleutheriaAwakened
       ? '<div class="cipher-epigraph-banner">' +
-        '<span>👑 <strong>Act VI &middot; Grand Eleutheria Illumination Active:</strong> <em>“The masque is ended; the language is yours.”</em> &mdash; Maurice Conchis</span>' +
+        '<span>👑 <strong>Act VI &middot; Grand Eleutheria Illumination Active:</strong> <em>“The masque is ended; the language is yours.”</em> (Maurice Conchis)</span>' +
+        '<div style="display:flex; align-items:center; gap:0.42rem; flex-wrap:wrap;">' +
+        '<button type="button" class="eleutheria-share-btn" id="cipher-banner-share-seal-btn">📤 Share Seal Card</button>' +
         '<button type="button" class="hud-btn" id="cipher-open-stela-epigraph-btn">🏛️ View Sanctuary Stela</button>' +
+        '</div>' +
         '</div>'
       : '';
 
@@ -684,6 +1142,9 @@
       '">' +
       (litCount === 5 ? '✓ All 5 Headland Seals Lit' : litCount + ' / 5 Headland Seals Lit') +
       '</span>' +
+      '<button type="button" class="eleutheria-share-btn" id="cipher-share-seal-btn" title="Copy a spoiler-free Eleutheria Seal progress card to your clipboard">' +
+      '<span>📤 Share Seal Card</span>' +
+      '</button>' +
       '<button type="button" class="hud-btn" id="cipher-walk-stela-btn" title="Stand before the 3D Eleutheria Stela at the north brink of Parnassus">' +
       '<span>🧭 Stand at Parnassus Stela &rarr;</span>' +
       '</button>' +
@@ -712,6 +1173,16 @@
 
     const walkBtn = document.getElementById('cipher-walk-stela-btn');
     if (walkBtn) walkBtn.addEventListener('click', walkToParnassusStela);
+
+    const shareCipherBtn = document.getElementById('cipher-share-seal-btn');
+    if (shareCipherBtn) {
+      shareCipherBtn.addEventListener('click', () => shareEleutheriaCard(shareCipherBtn));
+    }
+
+    const shareBannerBtn = document.getElementById('cipher-banner-share-seal-btn');
+    if (shareBannerBtn) {
+      shareBannerBtn.addEventListener('click', () => shareEleutheriaCard(shareBannerBtn));
+    }
 
     const inspectBtn = document.getElementById('cipher-inspect-stela-btn');
     if (inspectBtn) {
@@ -775,6 +1246,7 @@
       lastSynthesisStatus = 'ok';
       lastSynthesisFeedback =
         '✓ Spot on! Delayed inversion after "Only when", a singular nominal "what"-cleft, and parallel contrastive "not so much X as Y" unite cleanly. The Sanctuary Stela awakens!';
+      recordStudyDay();
       saveFinaleState();
       triggerGrandIllumination(savedCtx, 'synthesis');
       renderStelaModal();
@@ -870,6 +1342,9 @@
         '<div style="font-size:0.75rem; color:#e2e8f0;">' +
         'Maurice Conchis’s final inscription shines from the northern brink of Parnassus. Step back onto the terrace to behold the golden aurora crown arching above the Aegean.' +
         '</div>' +
+        '<div style="margin-top:0.68rem; display:flex; justify-content:center;">' +
+        '<button type="button" class="eleutheria-share-btn" id="stela-crown-share-seal-btn">📤 Share Seal Card</button>' +
+        '</div>' +
         '</div>'
       : '';
 
@@ -877,7 +1352,7 @@
       litCount === 5 && !eleutheriaAwakened
         ? '<div style="margin-top:0.75rem; display:flex; justify-content:center;">' +
           '<button type="button" class="cta-primary" id="stela-ignite-seals-btn">' +
-          '<span>🌅 All 5 Headland Seals Lit &mdash; Ignite Grand Eleutheria Illumination</span>' +
+          '<span>🌅 All 5 Headland Seals Lit: Ignite Grand Eleutheria Illumination</span>' +
           '</button>' +
           '</div>'
         : '';
@@ -952,7 +1427,7 @@
       '</div>' +
       '</div>' +
       '<p style="margin-top:0.55rem; font-size:0.82rem; line-height:1.52; color:#cbd5e1;">' +
-      'Carved into Pentelic marble at the northern edge of Phraxos, this Classical Attic stela gathers the five syntactic seals of Maurice Conchis’s masque. Solving at least one truth on each of the five headlands &mdash; or completing the <strong>Final Unmasking Synthesis Challenge</strong> below &mdash; kindles the <strong>Grand Eleutheria Illumination</strong> across the island.' +
+      'Carved into Pentelic marble at the northern edge of Phraxos, this Classical Attic stela gathers the five syntactic seals of Maurice Conchis’s masque. Solving at least one truth on each of the five headlands (or completing the <strong>Final Unmasking Synthesis Challenge</strong> below) kindles the <strong>Grand Eleutheria Illumination</strong> across the island.' +
       '</p>' +
       '<div style="margin-top:0.5rem; display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">' +
       bonusBadgesHtml +
@@ -993,9 +1468,14 @@
       '<button type="button" class="cta-primary" id="stela-verify-synthesis-btn" style="padding:0.52rem 1.15rem; font-size:0.8rem;">' +
       '<span>⚡ Inscribe Keystone &amp; Unmask Eleutheria</span>' +
       '</button>' +
+      '<div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">' +
+      '<button type="button" class="eleutheria-share-btn" id="stela-share-seal-btn">' +
+      '<span>📤 Share Seal Card</span>' +
+      '</button>' +
       '<button type="button" class="reveal-cambridge-btn" id="stela-reveal-model-btn" style="width:auto; padding:0.46rem 0.88rem;">' +
       (synthesisModelVisible ? '🙈 Hide Cambridge Model' : '👁️ Reveal Cambridge Model') +
       '</button>' +
+      '</div>' +
       '</div>' +
       '<div class="cambridge-model-reveal ' +
       (synthesisModelVisible ? 'visible' : '') +
@@ -1047,6 +1527,16 @@
 
     const verifyBtn = document.getElementById('stela-verify-synthesis-btn');
     if (verifyBtn) verifyBtn.addEventListener('click', evaluateSynthesisChallenge);
+
+    const shareStelaBtn = document.getElementById('stela-share-seal-btn');
+    if (shareStelaBtn) {
+      shareStelaBtn.addEventListener('click', () => shareEleutheriaCard(shareStelaBtn));
+    }
+
+    const shareCrownBtn = document.getElementById('stela-crown-share-seal-btn');
+    if (shareCrownBtn) {
+      shareCrownBtn.addEventListener('click', () => shareEleutheriaCard(shareCrownBtn));
+    }
 
     const revealBtn = document.getElementById('stela-reveal-model-btn');
     if (revealBtn) {
@@ -2541,7 +3031,7 @@
       auroraGroup.add(curtain);
     });
 
-    // 5C. Feathered Celestial Solar Halo Crown (radial smoothstep shader — zero torus edges!)
+    // 5C. Feathered Celestial Solar Halo Crown (radial smoothstep shader, zero torus edges!)
     const haloRingUniforms = {
       uTime: { value: 0 }
     };
@@ -2752,8 +3242,10 @@
     const wasAlreadyAwakened = eleutheriaAwakened;
     eleutheriaAwakened = true;
     stela3D.celebrationBurst = 6.5;
+    recordStudyDay();
     saveFinaleState();
     syncStela3DMaterials(activeCtx);
+    updateCompassStrip(activeCtx, true);
 
     if (activeCtx) {
       if (typeof activeCtx.ensureAudio === 'function') {
@@ -2779,12 +3271,12 @@
             '<div style="font-size:1.06rem;font-weight:800;color:#fff;margin:0.16rem 0;font-family:Georgia,serif;font-style:italic;">“The masque is ended; the language is yours.”</div>' +
             '<div style="font-size:0.76rem;color:#7dd3fc;">' +
             subLine +
-            ' &mdash; Look skyward above Parnassus to see the Golden Aurora Crown!</div>'
+            ': Look skyward above Parnassus to see the Golden Aurora Crown!</div>'
         );
       }
       if (typeof activeCtx.showBanner === 'function') {
         activeCtx.showBanner(
-          '👑 [ ΕΛΕΥΘΕΡΙΑ · “The masque is ended; the language is yours.” ] — The Golden Aurora Crown arches across all five headlands of Phraxos!',
+          '👑 [ ΕΛΕΥΘΕΡΙΑ · “The masque is ended; the language is yours.” ]: The Golden Aurora Crown arches across all five headlands of Phraxos!',
           'solved'
         );
       }
@@ -2811,7 +3303,10 @@
     for (let i = 0; i < 5; i++) {
       prevSealLit[i] = sealLit[i];
     }
+    prevBonusLit.armillary = bonusLit.armillary;
+    prevBonusLit.harpsichord = bonusLit.harpsichord;
     hasCompletedInitialSync = true;
+    updateCompassStrip(savedCtx, true);
   }
 
   function onProgressUpdate(ctx) {
@@ -2819,6 +3314,7 @@
     computeSealsFromCtx(savedCtx);
     syncStela3DMaterials(savedCtx);
     renderCipherStrip();
+    updateCompassStrip(savedCtx, true);
 
     const stelaModal = document.getElementById('eleutheria-stela-modal');
     if (stelaModal && !stelaModal.classList.contains('hidden')) {
@@ -2832,6 +3328,16 @@
           newlyLitIdx = i;
         }
         prevSealLit[i] = sealLit[i];
+      }
+
+      const newlyKindledBonus =
+        (bonusLit.armillary && !prevBonusLit.armillary) ||
+        (bonusLit.harpsichord && !prevBonusLit.harpsichord);
+      prevBonusLit.armillary = bonusLit.armillary;
+      prevBonusLit.harpsichord = bonusLit.harpsichord;
+
+      if (newlyLitIdx !== -1 || newlyKindledBonus) {
+        recordStudyDay();
       }
 
       if (newlyLitIdx !== -1 && getLitHeadlandCount() === 5 && !eleutheriaAwakened) {
@@ -2861,7 +3367,7 @@
         s.greek +
         ' · ' +
         status +
-        ') — Click to inspect the Sanctuary Stela'
+        '): Click to inspect the Sanctuary Stela'
       );
     }
     if (userData && userData.part === 'bonus_signet' && userData.machineId) {
@@ -2872,20 +3378,20 @@
           b.greek +
           ' · ' +
           b.title +
-          ' Signet — Click to inspect the Sanctuary Stela'
+          ' Signet: Click to inspect the Sanctuary Stela'
         );
       }
     }
     if (eleutheriaAwakened) {
-      return '👑 Sanctuary Stela of Eleutheria (Illuminated) — Click to read Conchis’s Epigraph';
+      return '👑 Sanctuary Stela of Eleutheria (Illuminated): Click to read Conchis’s Epigraph';
     }
     if (litCount === 5) {
-      return '🌅 Sanctuary Stela of Eleutheria (5/5 Seals Lit!) — Click to ignite Act VI Finale';
+      return '🌅 Sanctuary Stela of Eleutheria (5/5 Seals Lit!): Click to ignite Act VI Finale';
     }
     return (
       '🏛️ Sanctuary Stela of Eleutheria (' +
       litCount +
-      '/5 Seals Lit) — Click to inspect Seals & Synthesis Challenge'
+      '/5 Seals Lit): Click to inspect Seals & Synthesis Challenge'
     );
   }
 
@@ -2911,6 +3417,7 @@
 
   function update(dt, now, ctx) {
     savedCtx = ctx || savedCtx;
+    updateCompassStrip(savedCtx, false);
     if (!stela3D.root) return;
 
     // Wave 3 Distance Culling: skip Stela/Aurora loops when player is south of z = -55 and Act VI is unawakened
@@ -3027,6 +3534,9 @@
     closeStelaModal,
     isImmersionMode,
     getSealStatus,
-    getRootGroups
+    getRootGroups,
+    buildEleutheriaShareText,
+    shareEleutheriaCard,
+    updateCompassStrip
   };
 })();

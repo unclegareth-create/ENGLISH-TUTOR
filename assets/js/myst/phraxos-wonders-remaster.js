@@ -1,5 +1,5 @@
 /**
- * Phraxos Island — Remastered 3D World Wonders & Diegetic Myst Solve Choreography
+ * Phraxos Island: Remastered 3D World Wonders & Diegetic Myst Solve Choreography
  * Classic dependency-free browser script (100% file:// & https:// compatible, zero ES imports).
  * Exposes window.PhraxosWonders:
  *   - init(ctx)
@@ -789,11 +789,13 @@
     return mat;
   }
 
-  function createSilkArcRibbonMaterial(THREE, shaderList) {
+  function createSilkArcRibbonMaterial(THREE, shaderList, tailHex, headHex) {
     var uniforms = {
-      uTime:    { value: 0.0 },
-      uHead:    { value: 0.0 },
-      uOpacity: { value: 0.0 }
+      uTime:      { value: 0.0 },
+      uHead:      { value: 0.0 },
+      uOpacity:   { value: 0.0 },
+      uColorTail: { value: new THREE.Color(tailHex !== undefined ? tailHex : 0xf59e0b) },
+      uColorHead: { value: new THREE.Color(headHex !== undefined ? headHex : 0xfffbeb) }
     };
     var mat = new THREE.ShaderMaterial({
       uniforms: uniforms,
@@ -817,18 +819,76 @@
         'uniform float uTime;',
         'uniform float uHead;',
         'uniform float uOpacity;',
+        'uniform vec3 uColorTail;',
+        'uniform vec3 uColorHead;',
         'varying vec2 vUv;',
         'varying vec3 vNormal;',
         'varying vec3 vViewPos;',
         'void main() {',
         '  float fresnel = pow(max(dot(normalize(vNormal), normalize(vViewPos)), 0.0), 1.85);',
         '  float endSoft = smoothstep(0.0, 0.08, vUv.x) * (1.0 - smoothstep(0.90, 1.0, vUv.x));',
-        '  float trail = smoothstep(uHead - 0.52, uHead - 0.06, vUv.x) * (1.0 - smoothstep(uHead - 0.03, uHead + 0.04, vUv.x));',
+        '  float trail = smoothstep(uHead - 0.56, uHead - 0.06, vUv.x) * (1.0 - smoothstep(uHead - 0.03, uHead + 0.05, vUv.x));',
         '  float pulse = 0.85 + 0.15 * sin(vUv.x * 24.0 - uTime * 9.0);',
         '  float a = fresnel * endSoft * trail * pulse * uOpacity;',
         '  if (a < 0.003) discard;',
-        '  vec3 col = mix(vec3(0.96, 0.62, 0.12), vec3(1.0, 0.96, 0.78), smoothstep(uHead - 0.25, uHead, vUv.x));',
+        '  vec3 col = mix(uColorTail, uColorHead, smoothstep(uHead - 0.28, uHead, vUv.x));',
         '  gl_FragColor = vec4(col * a, a);',
+        '}'
+      ].join('\n')
+    });
+    mat.userData = { noMerge: true };
+    shaderList.push(uniforms);
+    return mat;
+  }
+
+  function createRunicShockwaveMaterial(THREE, shaderList) {
+    var uniforms = {
+      uTime:      { value: 0.0 },
+      uProgress:  { value: 0.0 },
+      uOpacity:   { value: 0.0 },
+      uFullAct:   { value: 0.0 }
+    };
+    var mat = new THREE.ShaderMaterial({
+      uniforms: uniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      vertexShader: [
+        'varying vec2 vUv;',
+        'void main() {',
+        '  vUv = uv;',
+        '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+        '}'
+      ].join('\n'),
+      fragmentShader: [
+        'uniform float uTime;',
+        'uniform float uProgress;',
+        'uniform float uOpacity;',
+        'uniform float uFullAct;',
+        'varying vec2 vUv;',
+        'void main() {',
+        '  vec2 p = (vUv - 0.5) * 2.0;',
+        '  float r = length(p);',
+        '  if (r > 1.0) discard;',
+        '  float ang = atan(p.y, p.x);',
+        '  float edgeFade = pow(1.0 - smoothstep(0.68, 1.0, r), 2.2);',
+        '  float frontR = mix(0.06, 0.94, uProgress);',
+        '  float crest = exp(-pow((r - frontR) * 16.0, 2.0));',
+        '  float innerR = max(0.02, frontR - 0.14);',
+        '  float echoCrest = exp(-pow((r - innerR) * 13.0, 2.0)) * 0.65;',
+        '  float runicBand = smoothstep(0.075, 0.0, abs(r - (frontR - 0.065)));',
+        '  float runes = (0.45 + 0.55 * step(0.12, sin(ang * 24.0 + uTime * 2.4))) * (0.65 + 0.35 * cos(ang * 48.0 - uTime * 3.8));',
+        '  float ticks = exp(-pow(sin(ang * 12.0 + uTime * 0.8) * 6.0, 2.0)) * runicBand;',
+        '  float floorWash = smoothstep(frontR + 0.03, frontR - 0.24, r) * (1.0 - smoothstep(0.0, frontR * 0.7, r)) * 0.32;',
+        '  float alpha = (crest * 1.05 + echoCrest + runicBand * runes * 0.72 + ticks * 0.55 + floorWash) * edgeFade * uOpacity;',
+        '  if (alpha < 0.003) discard;',
+        '  vec3 goldCol = vec3(1.0, 0.84, 0.34);',
+        '  vec3 warmWhite = vec3(1.0, 0.98, 0.88);',
+        '  vec3 aquaCol = vec3(0.36, 0.84, 1.0);',
+        '  vec3 col = mix(goldCol, warmWhite, clamp(crest * 0.85, 0.0, 1.0));',
+        '  col = mix(col, aquaCol, clamp(echoCrest * (0.45 + 0.35 * uFullAct), 0.0, 0.72));',
+        '  gl_FragColor = vec4(col * alpha, alpha);',
         '}'
       ].join('\n')
     });
@@ -1563,15 +1623,27 @@
       twinCtrlPos: null,
       lecternHalo: null,
       lecternHaloUni: null,
+      shockwaveMesh: null,
+      shockwaveUni: null,
       socketPads: [],
       altarGlow: null,
       ribbonMesh: null,
       ribbonUni: null,
+      spiralBMesh: null,
+      spiralBUni: null,
       twinRibbonMesh: null,
       twinRibbonUni: null,
       motePoints: null,
       moteSeeds: [],
       cometSprite: null,
+      orbitCrystalGroup: null,
+      orbitCrystals: [],
+      beaconGroup: null,
+      beaconBeamUni: null,
+      beaconCrownRing: null,
+      beaconHaloMesh: null,
+      beaconHaloUni: null,
+      beaconFlareSprite: null,
       activeTabletRefs: []
     }
   };
@@ -1771,7 +1843,7 @@
     // ACT I (WEST TERRACE)
     // --------------------------------------------------------------------------
 
-    // 0_0: Solar Beacon — Grounded Fluted Helios Column + Geared Bronze Yoke + Concave Archimedes Mirror
+    // 0_0: Solar Beacon: Grounded Fluted Helios Column + Geared Bronze Yoke + Concave Archimedes Mirror
     registerWonder(THREE, scene, '0_0', 'solarBeacon', -7.8, 0.45, 0.6, -7.8, 4.9, 0.6, -5.8, function (g) {
       var step1 = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.52, 0.22, 8), mats.limestone);
       step1.position.y = 0.11;
@@ -1881,7 +1953,7 @@
       };
     });
 
-    // 0_1: Levitation Sight-Line — Grounded Brass Optical Sight-Posts on Parapet + 7 Marble Architrave Prisms over Western Cove
+    // 0_1: Levitation Sight-Line: Grounded Brass Optical Sight-Posts on Parapet + 7 Marble Architrave Prisms over Western Cove
     registerWonder(THREE, scene, '0_1', 'floatingStones', 0, 0.45, 0, -14.5, 3.1, 2.2, -3.5, function (g) {
       // Grounded brass optical sight-posts near the western terrace parapet (keeps terrace view clean!)
       var postCoords = [[-11.4, 0.0, 3.0], [-13.1, 0.0, 2.5]];
@@ -2105,7 +2177,7 @@
       return { fragments: fragments, excludeFromMerge: fragGroups };
     });
 
-    // 0_2: Hermes Gateways — 3 Classical Pentelic Marble Twin-Columned Portals with Winged Torches & Wind-Silk Ribbons
+    // 0_2: Hermes Gateways: 3 Classical Pentelic Marble Twin-Columned Portals with Winged Torches & Wind-Silk Ribbons
     registerWonder(THREE, scene, '0_2', 'hermesGateways', -5.5, 0.45, 0, -5.5, 2.8, 2.4, -4.8, function (g) {
       var zList = [2.4, -1.2, -4.6];
       var silkMat = createWindSilkMaterial(THREE, state.shaderUniforms);
@@ -2184,7 +2256,7 @@
       return {};
     });
 
-    // 0_3: Watchtower Obelisk — Grounded Stepped Plinth + Rose-Granite Obelisk with Gilt Glyphs & Electrum Pyramidion
+    // 0_3: Watchtower Obelisk: Grounded Stepped Plinth + Rose-Granite Obelisk with Gilt Glyphs & Electrum Pyramidion
     // Emerges from y = -6.5 UP TO flush y = 0.45 (NEVER hovering at y = 5.2!)
     registerWonder(THREE, scene, '0_3', 'centralObelisk', -9.5, 0.45, 3.8, -9.5, 4.4, 3.8, -7.2, function (g) {
       var step1 = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.22, 2.15), mats.limestone);
@@ -2305,7 +2377,7 @@
     // ACT II (EAST COLONNADE)
     // --------------------------------------------------------------------------
 
-    // 1_0: Hearth Lanterns — Ornate Bronze Brazier at (8.2, 0.45, 3.6) + 16 Hexagonal Wrought-Bronze Mediterranean Lanterns
+    // 1_0: Hearth Lanterns: Ornate Bronze Brazier at (8.2, 0.45, 3.6) + 16 Hexagonal Wrought-Bronze Mediterranean Lanterns
     registerWonder(THREE, scene, '1_0', 'hearthLanterns', 0, 0, 0, 8.2, 2.0, 3.6, -3.2, function (g) {
       // Ornate Tripod Bronze Terrace Brazier at (8.2, 0.45, 3.6)
       var brazier = new THREE.Group();
@@ -3508,7 +3580,7 @@
     // ACT IV (THE TRIAL COURT)
     // --------------------------------------------------------------------------
 
-    // 3_0: Clepsydra of Chronos — Grounded Hellenistic Bronze-and-Marble Water-Clock Monument at (0, 0.45, -65.2)
+    // 3_0: Clepsydra of Chronos: Grounded Hellenistic Bronze-and-Marble Water-Clock Monument at (0, 0.45, -65.2)
     registerWonder(THREE, scene, '3_0', 'timePrismGroup', 0, 0.45, -65.2, 0, 2.9, -65.2, -5.2, function (g) {
       // Compact octagonal stepped Pentelic marble base (leaving >2m walkable passage around to Causeway 3!)
       var base1 = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.24, 0.20, 8), mats.limestone);
@@ -3947,7 +4019,7 @@
       return { rotors: rotors, excludeFromMerge: rotorGroups };
     });
 
-    // 3_4: Sacred Olive Grove — 8 Gnarled Organic Mediterranean Olive Trees, Stone Wells & Warm Drifting Fireflies
+    // 3_4: Sacred Olive Grove: 8 Gnarled Organic Mediterranean Olive Trees, Stone Wells & Warm Drifting Fireflies
     registerWonder(THREE, scene, '3_4', 'goldenGrove', 0, 0.45, 0, -6.8, 2.8, -54.0, -4.4, function (g) {
       var treeCoords = [
         [-6.8, -53.8,  0.2], [ 6.8, -53.8, -0.4],
@@ -4086,7 +4158,7 @@
     });
 
     // --------------------------------------------------------------------------
-    // ACT V (PARNASSUS SANCTUARY — z = -97.5)
+    // ACT V (PARNASSUS SANCTUARY, z = -97.5)
     // --------------------------------------------------------------------------
 
     // 4_x: Monumental Antikythera Celestial Mechanism Grounded at (0, 0.45, -97.5)
@@ -4252,6 +4324,16 @@
     state.choreo.lecternHalo = haloMesh;
     state.choreo.lecternHaloUni = haloList[0];
 
+    // Stage 1B: Expanding Golden Runic Shockwave Ring sweeping outward across the marble terrace flagstones
+    var shockList = [];
+    var shockMat = createRunicShockwaveMaterial(THREE, shockList);
+    var shockMesh = new THREE.Mesh(new THREE.PlaneGeometry(24.0, 24.0), shockMat);
+    shockMesh.rotation.x = -Math.PI / 2;
+    shockMesh.visible = false;
+    cg.add(shockMesh);
+    state.choreo.shockwaveMesh = shockMesh;
+    state.choreo.shockwaveUni = shockList[0];
+
     // 3 Sequential Socket Resonance Glow Pads (Socket I -> II -> III)
     state.choreo.socketPads = [];
     for (var s = 0; s < 3; s++) {
@@ -4273,17 +4355,25 @@
     cg.add(altarGlow);
     state.choreo.altarGlow = altarGlow;
 
-    // Stage 2: Tapered Fresnel Silk Ribbon + Twin Pharos Companion Ribbon
+    // Stage 2: Spiraling Twin Fresnel Light Ribbons (Solar Gold + Aegean Cerulean-Gold) + Twin Pharos Companion Arc
     var ribList = [];
-    var ribMat = createSilkArcRibbonMaterial(THREE, ribList);
+    var ribMat = createSilkArcRibbonMaterial(THREE, ribList, 0xf59e0b, 0xfffbeb);
     var ribMesh = new THREE.Mesh(new THREE.BufferGeometry(), ribMat);
     ribMesh.frustumCulled = false;
     cg.add(ribMesh);
     state.choreo.ribbonMesh = ribMesh;
     state.choreo.ribbonUni = ribList[0];
 
+    var spiralBList = [];
+    var spiralBMat = createSilkArcRibbonMaterial(THREE, spiralBList, 0x38bdf8, 0xfef08a);
+    var spiralBMesh = new THREE.Mesh(new THREE.BufferGeometry(), spiralBMat);
+    spiralBMesh.frustumCulled = false;
+    cg.add(spiralBMesh);
+    state.choreo.spiralBMesh = spiralBMesh;
+    state.choreo.spiralBUni = spiralBList[0];
+
     var twinList = [];
-    var twinMat = createSilkArcRibbonMaterial(THREE, twinList);
+    var twinMat = createSilkArcRibbonMaterial(THREE, twinList, 0xf59e0b, 0xfffbeb);
     var twinMesh = new THREE.Mesh(new THREE.BufferGeometry(), twinMat);
     twinMesh.frustumCulled = false;
     twinMesh.visible = false;
@@ -4302,7 +4392,7 @@
       state.choreo.moteSeeds.push({
         lag: (i / moteCount) * 0.56,
         swirlPhase: rng() * Math.PI * 2,
-        swirlRad: 0.06 + rng() * 0.28,
+        swirlRad: 0.08 + rng() * 0.34,
         speed: 4.5 + rng() * 4.0
       });
     }
@@ -4332,25 +4422,146 @@
     comet.scale.set(2.1, 2.1, 1.0);
     cg.add(comet);
     state.choreo.cometSprite = comet;
+
+    // Stage 3: Orbiting Crystalline Harmonic Motes spiraling around the awakening Wonder
+    var orbitGroup = new THREE.Group();
+    orbitGroup.visible = false;
+    cg.add(orbitGroup);
+    state.choreo.orbitCrystalGroup = orbitGroup;
+    state.choreo.orbitCrystals = [];
+
+    var crystalGeo = new THREE.OctahedronGeometry(0.18, 0);
+    for (var c = 0; c < 12; c++) {
+      var isCyan = c % 3 === 1;
+      var cMat = new THREE.MeshBasicMaterial({
+        color: isCyan ? 0x7dd3fc : 0xfef08a,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      var cHolder = new THREE.Group();
+      var cShard = new THREE.Mesh(crystalGeo, cMat);
+      cShard.scale.set(0.75, 1.55, 0.75);
+      cHolder.add(cShard);
+
+      var cHaloMat = new THREE.SpriteMaterial({
+        map: isCyan ? mats.aquaSpriteTex : mats.starSpriteTex,
+        color: isCyan ? 0x7dd3fc : 0xfde68a,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      var cHalo = new THREE.Sprite(cHaloMat);
+      cHalo.scale.set(1.05, 1.05, 1.0);
+      cHolder.add(cHalo);
+
+      orbitGroup.add(cHolder);
+      state.choreo.orbitCrystals.push({
+        holder: cHolder,
+        shard: cShard,
+        shardMat: cMat,
+        halo: cHalo,
+        haloMat: cHaloMat,
+        baseAngle: (c / 12) * Math.PI * 2,
+        speed: 1.85 + (c % 4) * 0.32,
+        radius: 1.55 + (c % 3) * 0.62,
+        yOffset: -0.9 + (c % 4) * 0.65,
+        phase: c * 0.78
+      });
+    }
+
+    // Stage 4: Resonant Golden Beacon Flare for Full Act Completion (isFullAct === true)
+    var beaconGroup = new THREE.Group();
+    beaconGroup.visible = false;
+    cg.add(beaconGroup);
+    state.choreo.beaconGroup = beaconGroup;
+
+    var beaconBeamList = [];
+    var beaconBeamMat = createVolumetricBeamMaterial(THREE, beaconBeamList, {
+      colorBase: 0xfffbeb,
+      colorTip: 0xf59e0b,
+      opacity: 0.78,
+      speed: 2.2
+    });
+    var beaconPillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.15, 2.55, 38.0, 36, 1, true),
+      beaconBeamMat
+    );
+    beaconPillar.position.y = 19.0;
+    beaconGroup.add(beaconPillar);
+    state.choreo.beaconBeamUni = beaconBeamList[0];
+
+    var crownMat = new THREE.MeshBasicMaterial({
+      color: 0xfef08a,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    var beaconCrown = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.09, 12, 48), crownMat);
+    beaconCrown.rotation.x = Math.PI / 2;
+    beaconCrown.position.y = 3.2;
+    beaconGroup.add(beaconCrown);
+    state.choreo.beaconCrownRing = beaconCrown;
+
+    var beaconHaloList = [];
+    var beaconHaloMat = createRadialHaloMaterial(THREE, beaconHaloList, 0xfffbeb, 0xf59e0b);
+    var beaconHalo = new THREE.Mesh(new THREE.PlaneGeometry(16.0, 16.0), beaconHaloMat);
+    beaconHalo.rotation.x = -Math.PI / 2;
+    beaconHalo.position.y = 0.08;
+    beaconGroup.add(beaconHalo);
+    state.choreo.beaconHaloMesh = beaconHalo;
+    state.choreo.beaconHaloUni = beaconHaloList[0];
+
+    var beaconFlare = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: mats.starSpriteTex,
+      color: 0xfffbeb,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    }));
+    beaconFlare.position.y = 4.6;
+    beaconFlare.scale.set(6.5, 6.5, 1.0);
+    beaconGroup.add(beaconFlare);
+    state.choreo.beaconFlareSprite = beaconFlare;
   }
 
-  function rebuildTaperedArcGeometry(THREE, mesh, p0, p1, p2) {
+  function rebuildTaperedArcGeometry(THREE, mesh, p0, p1, p2, helixAmp, helixPhase, helixTurns) {
     var curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
-    var tubularSegs = 44;
+    var tubularSegs = 56;
     var radialSegs = 10;
     var frames = curve.computeFrenetFrames(tubularSegs, false);
     var positions = [];
     var normals = [];
     var uvs = [];
     var indices = [];
+    var amp = helixAmp || 0.0;
+    var phase = helixPhase || 0.0;
+    var turns = helixTurns || 2.8;
 
     for (var i = 0; i <= tubularSegs; i++) {
       var u = i / tubularSegs;
       var pt = curve.getPointAt(u);
       var N = frames.normals[i];
       var B = frames.binormals[i];
+      var env = Math.sin(u * Math.PI);
+      var cx = pt.x;
+      var cy = pt.y;
+      var cz = pt.z;
+      if (amp > 0.001) {
+        var hAng = u * Math.PI * 2.0 * turns + phase;
+        var hRad = amp * env;
+        var hCos = Math.cos(hAng);
+        var hSin = Math.sin(hAng);
+        cx += (hCos * N.x + hSin * B.x) * hRad;
+        cy += (hCos * N.y + hSin * B.y) * hRad;
+        cz += (hCos * N.z + hSin * B.z) * hRad;
+      }
       // Tapered silk profile: slender at altar & wonder tips, fuller in mid-arc
-      var radius = 0.03 + Math.sin(u * Math.PI) * 0.22;
+      var radius = 0.028 + env * (amp > 0.001 ? 0.16 : 0.21);
       for (var j = 0; j <= radialSegs; j++) {
         var v = j / radialSegs;
         var theta = v * Math.PI * 2;
@@ -4359,7 +4570,7 @@
         var nx = cosT * N.x + sinT * B.x;
         var ny = cosT * N.y + sinT * B.y;
         var nz = cosT * N.z + sinT * B.z;
-        positions.push(pt.x + radius * nx, pt.y + radius * ny, pt.z + radius * nz);
+        positions.push(cx + radius * nx, cy + radius * ny, cz + radius * nz);
         normals.push(nx, ny, nz);
         uvs.push(u, v);
       }
@@ -4437,12 +4648,12 @@
     var p0 = new THREE.Vector3(altar.x, altar.y + 0.16, altar.z + 0.08);
     var p2 = wonder ? wonder.focalPos.clone() : new THREE.Vector3(altar.x, altar.y + 3.5, altar.z - 6.0);
     var horizDist = Math.hypot(p2.x - p0.x, p2.z - p0.z);
-    var apexH = Math.max(p0.y, p2.y) + clamp(horizDist * 0.34, 3.0, 9.2);
+    var apexH = Math.max(p0.y, p2.y) + clamp(horizDist * 0.36, 3.2, 9.6);
     var p1 = new THREE.Vector3((p0.x + p2.x) * 0.5, apexH, (p0.z + p2.z) * 0.5);
 
     state.choreo.active = true;
     state.choreo.elapsed = 0.0;
-    state.choreo.duration = isFullAct ? 3.1 : 2.75;
+    state.choreo.duration = isFullAct ? 3.85 : 2.95;
     state.choreo.altarId = safeAltar;
     state.choreo.solvedIdx = safeIdx;
     state.choreo.isFullAct = !!isFullAct;
@@ -4450,15 +4661,26 @@
     state.choreo.ctrlPos = p1;
     state.choreo.endPos = p2;
 
-    // Position Stage 1 Altar Halo & 3 Socket Resonance Pads right on the true Altar Lectern!
+    // Position Stage 1 Altar Halo, Terrace Runic Shockwave & 3 Socket Resonance Pads
     state.choreo.lecternHalo.position.set(altar.x, altar.y + 0.12, altar.z + 0.08);
     state.choreo.lecternHalo.rotation.set(-Math.PI / 2 + 0.28, 0, 0);
+    if (state.choreo.shockwaveMesh) {
+      state.choreo.shockwaveMesh.position.set(altar.x, 0.508, altar.z);
+      var shockScale = isFullAct ? 1.38 : 1.0;
+      state.choreo.shockwaveMesh.scale.set(shockScale, shockScale, 1.0);
+      state.choreo.shockwaveMesh.visible = true;
+      state.choreo.shockwaveUni.uFullAct.value = isFullAct ? 1.0 : 0.0;
+    }
     for (var sp = 0; sp < 3; sp++) {
       state.choreo.socketPads[sp].position.set(altar.x + (sp - 1) * 1.84, altar.y + 0.22, altar.z + 0.08);
     }
     state.choreo.altarGlow.position.set(altar.x, altar.y + 0.88, altar.z + 0.24);
 
-    rebuildTaperedArcGeometry(THREE, state.choreo.ribbonMesh, p0, p1, p2);
+    // Build Spiraling Twin Light Ribbons ascending from Altar into unlocked 3D World Wonder
+    var spiralAmp = clamp(horizDist * 0.05, 0.28, 0.66);
+    var spiralTurns = isFullAct ? 3.4 : 2.8;
+    rebuildTaperedArcGeometry(THREE, state.choreo.ribbonMesh, p0, p1, p2, spiralAmp, 0.0, spiralTurns);
+    rebuildTaperedArcGeometry(THREE, state.choreo.spiralBMesh, p0, p1, p2, spiralAmp, Math.PI, spiralTurns);
 
     // Twin Pharos (3_3) gets a simultaneous twin symmetrical arc to the East Lighthouse!
     if (wKey === '3_3') {
@@ -4467,11 +4689,27 @@
       state.choreo.hasTwinArc = true;
       state.choreo.twinEndPos = tp2;
       state.choreo.twinCtrlPos = tp1;
-      rebuildTaperedArcGeometry(THREE, state.choreo.twinRibbonMesh, p0, tp1, tp2);
+      rebuildTaperedArcGeometry(THREE, state.choreo.twinRibbonMesh, p0, tp1, tp2, 0.38, Math.PI * 0.5, 2.6);
       state.choreo.twinRibbonMesh.visible = true;
     } else {
       state.choreo.hasTwinArc = false;
       state.choreo.twinRibbonMesh.visible = false;
+    }
+
+    // Position Orbiting Crystalline Harmonic Motes around the awakening Wonder
+    if (state.choreo.orbitCrystalGroup) {
+      state.choreo.orbitCrystalGroup.position.copy(p2);
+      state.choreo.orbitCrystalGroup.visible = true;
+    }
+
+    // Position Resonant Golden Beacon Flare on Full Act Completion
+    if (state.choreo.beaconGroup) {
+      if (isFullAct) {
+        state.choreo.beaconGroup.position.set(altar.x, 0.50, altar.z);
+        state.choreo.beaconGroup.visible = true;
+      } else {
+        state.choreo.beaconGroup.visible = false;
+      }
     }
 
     state.choreoGroup.visible = true;
@@ -4489,12 +4727,12 @@
         wonder.revealProgress = 0.76;
         wonder.revealDelay = 0.45;
       }
-      wonder.shimmerTimer = 2.45;
+      wonder.shimmerTimer = isFullAct ? 3.1 : 2.55;
       wonder.group.visible = true;
     }
 
     // Gentle camera look-elevation toward the awakening Wonder
-    state.cameraLiftTimer = isFullAct ? 2.8 : 2.1;
+    state.cameraLiftTimer = isFullAct ? 3.0 : 2.1;
     if (useCtx.wonderGroups) {
       useCtx.wonderGroups.solveTimer = 0;
       useCtx.wonderGroups.cameraRevealTimer = 0;
@@ -4511,18 +4749,29 @@
     ch.elapsed += dt;
     var e = ch.elapsed;
 
-    // 1) Stage 1 (0.0s - 0.55s sweep, decaying smoothly by 1.25s): Altar Tablet Resonance & Greek Key Halo
-    var haloFade = smoothstepJS(0.0, 0.14, e) * (1.0 - smoothstepJS(0.55, 1.25, e));
+    // 1) Stage 1: Altar Tablet Resonance, Greek-Key Halo & Expanding Terrace Runic Shockwave Ring
+    var haloFade = smoothstepJS(0.0, 0.14, e) * (1.0 - smoothstepJS(0.58, 1.32, e));
+    ch.lecternHaloUni.uTime.value = tSec;
     ch.lecternHaloUni.uProgress.value = clamp(e / 1.15, 0.0, 1.0);
-    ch.lecternHaloUni.uOpacity.value = haloFade * 0.92;
-    ch.altarGlow.material.opacity = haloFade * 0.68;
-    var agScale = 3.8 + haloFade * 1.4;
+    ch.lecternHaloUni.uOpacity.value = haloFade * 0.94;
+    ch.altarGlow.material.opacity = haloFade * 0.72;
+    var agScale = 3.8 + haloFade * 1.5;
     ch.altarGlow.scale.set(agScale, agScale * 0.65, 1.0);
+
+    if (ch.shockwaveMesh && ch.shockwaveUni) {
+      var swDur = ch.isFullAct ? 2.15 : 1.72;
+      var swRaw = clamp(e / swDur, 0.0, 1.0);
+      var swFade = smoothstepJS(0.0, 0.12, e) * (1.0 - smoothstepJS(swDur * 0.58, swDur, e));
+      ch.shockwaveUni.uTime.value = tSec;
+      ch.shockwaveUni.uProgress.value = easeOutCubic(swRaw);
+      ch.shockwaveUni.uOpacity.value = swFade * (ch.isFullAct ? 1.05 : 0.88);
+      ch.shockwaveMesh.visible = swFade > 0.003;
+    }
 
     for (var s = 0; s < 3; s++) {
       var sStart = s * 0.14;
       var sWave = smoothstepJS(sStart, sStart + 0.12, e) * (1.0 - smoothstepJS(sStart + 0.24, sStart + 0.78, e));
-      ch.socketPads[s].material.opacity = sWave * 0.85;
+      ch.socketPads[s].material.opacity = sWave * 0.88;
       var sc = 1.6 + sWave * 0.95;
       ch.socketPads[s].scale.set(sc, sc * 0.62, 1.0);
     }
@@ -4532,16 +4781,24 @@
       var tw = smoothstepJS(ref.slot * 0.14, ref.slot * 0.14 + 0.12, e) * (1.0 - smoothstepJS(0.52, 1.15, e));
       if (ref.mat && ref.mat.emissive) {
         ref.mat.emissive.setHex(0xd97706);
-        ref.mat.emissiveIntensity = ref.origIntensity + tw * 0.55;
+        ref.mat.emissiveIntensity = ref.origIntensity + tw * 0.58;
       }
     }
 
-    // 2) Stage 2 (0.20s - 1.35s): Parabolic Focusing Arc -> Target Wonder
-    var arcRaw = clamp((e - 0.18) / 1.18, 0.0, 1.35);
-    var arcFade = smoothstepJS(0.18, 0.30, e) * (1.0 - smoothstepJS(1.15, 1.58, e));
+    // 2) Stage 2: Spiraling Twin Light Ribbons ascending from Altar into unlocked 3D World Wonder
+    var arcRaw = clamp((e - 0.16) / 1.24, 0.0, 1.38);
+    var arcFade = smoothstepJS(0.16, 0.28, e) * (1.0 - smoothstepJS(1.22, 1.72, e));
+    ch.ribbonUni.uTime.value = tSec;
     ch.ribbonUni.uHead.value = arcRaw;
-    ch.ribbonUni.uOpacity.value = arcFade * 0.95;
+    ch.ribbonUni.uOpacity.value = arcFade * 0.96;
+
+    if (ch.spiralBUni) {
+      ch.spiralBUni.uTime.value = tSec * 1.15;
+      ch.spiralBUni.uHead.value = clamp(arcRaw - 0.04, 0.0, 1.38);
+      ch.spiralBUni.uOpacity.value = arcFade * 0.88;
+    }
     if (ch.hasTwinArc) {
+      ch.twinRibbonUni.uTime.value = tSec;
       ch.twinRibbonUni.uHead.value = arcRaw;
       ch.twinRibbonUni.uOpacity.value = arcFade * 0.95;
     }
@@ -4573,15 +4830,70 @@
     var headClamped = clamp(arcRaw, 0.0, 1.0);
     evalQuadraticBezier(tmp, ch.startPos, ch.ctrlPos, ch.endPos, headClamped);
     ch.cometSprite.position.set(tmp.x, tmp.y, tmp.z);
-    var cometVis = smoothstepJS(0.20, 0.28, e) * (1.0 - smoothstepJS(1.02, 1.38, e));
+    var cometVis = smoothstepJS(0.18, 0.28, e) * (1.0 - smoothstepJS(1.08, 1.48, e));
     ch.cometSprite.material.opacity = cometVis * 0.96;
-    var cScale = 1.6 + Math.sin(tSec * 16.0) * 0.28;
+    var cScale = 1.65 + Math.sin(tSec * 16.0) * 0.28;
     ch.cometSprite.scale.set(cScale, cScale, 1.0);
+
+    // 3) Stage 3: Orbiting Crystalline Harmonic Motes spiraling around the unlocked World Wonder
+    if (ch.orbitCrystalGroup && ch.orbitCrystals.length) {
+      var orbStart = 0.58;
+      var orbEnd = ch.duration - 0.12;
+      var orbFade = smoothstepJS(orbStart, orbStart + 0.34, e) * (1.0 - smoothstepJS(orbEnd - 0.72, orbEnd, e));
+      ch.orbitCrystalGroup.visible = orbFade > 0.004;
+      if (orbFade > 0.004) {
+        var orbProg = clamp((e - orbStart) / Math.max(orbEnd - orbStart, 0.1), 0.0, 1.0);
+        for (var c = 0; c < ch.orbitCrystals.length; c++) {
+          var cr = ch.orbitCrystals[c];
+          var cAng = cr.baseAngle + e * cr.speed;
+          var cRad = cr.radius * (0.72 + Math.sin(orbProg * Math.PI) * 0.58) * (ch.isFullAct ? 1.25 : 1.0);
+          var cY = cr.yOffset + orbProg * (ch.isFullAct ? 3.4 : 2.35) + Math.sin(tSec * 3.2 + cr.phase) * 0.24;
+          cr.holder.position.set(Math.cos(cAng) * cRad, cY, Math.sin(cAng) * cRad);
+          cr.shard.rotation.y = tSec * 2.8 + cr.phase;
+          cr.shard.rotation.x = Math.sin(tSec * 2.1 + cr.phase) * 0.55;
+          var pulseC = 0.82 + 0.24 * Math.sin(tSec * 5.2 + cr.phase);
+          cr.shardMat.opacity = orbFade * 0.90;
+          cr.haloMat.opacity = orbFade * 0.78 * pulseC;
+          cr.halo.scale.set(1.05 * pulseC, 1.05 * pulseC, 1.0);
+        }
+      }
+    }
+
+    // 4) Stage 4: Resonant Golden Beacon Flare on Full Act Completion
+    if (ch.isFullAct && ch.beaconGroup && ch.beaconGroup.visible) {
+      var bFade = smoothstepJS(0.22, 0.72, e) * (1.0 - smoothstepJS(2.45, ch.duration, e));
+      var bProg = clamp((e - 0.22) / (ch.duration - 0.22), 0.0, 1.0);
+      if (ch.beaconBeamUni) {
+        ch.beaconBeamUni.uTime.value = tSec;
+        ch.beaconBeamUni.uReveal.value = bFade;
+      }
+      if (ch.beaconHaloUni) {
+        ch.beaconHaloUni.uTime.value = tSec;
+        ch.beaconHaloUni.uProgress.value = easeOutCubic(bProg);
+        ch.beaconHaloUni.uOpacity.value = bFade * 0.96;
+      }
+      if (ch.beaconCrownRing) {
+        var crownScale = 0.75 + easeOutCubic(bProg) * 2.4;
+        ch.beaconCrownRing.scale.set(crownScale, crownScale, 1.0);
+        ch.beaconCrownRing.position.y = 1.6 + easeOutCubic(bProg) * 10.5;
+        ch.beaconCrownRing.rotation.z = tSec * 1.4;
+        ch.beaconCrownRing.material.opacity = bFade * 0.85;
+      }
+      if (ch.beaconFlareSprite) {
+        var fScale = (5.2 + Math.sin(tSec * 6.0) * 0.95) * (0.65 + bFade * 0.75);
+        ch.beaconFlareSprite.scale.set(fScale, fScale, 1.0);
+        ch.beaconFlareSprite.position.y = 3.8 + Math.sin(bProg * Math.PI) * 3.4;
+        ch.beaconFlareSprite.material.opacity = bFade * 0.94;
+      }
+    }
 
     // Finish choreography cleanly
     if (e >= ch.duration) {
       ch.active = false;
       state.choreoGroup.visible = false;
+      if (ch.shockwaveMesh) ch.shockwaveMesh.visible = false;
+      if (ch.orbitCrystalGroup) ch.orbitCrystalGroup.visible = false;
+      if (ch.beaconGroup) ch.beaconGroup.visible = false;
       restoreActiveTabletEmissive();
     }
   }
@@ -4774,7 +5086,7 @@
           fr.group.rotation.z = fr.baseRotZ + Math.cos(tSec * 0.55 + fr.phase) * 0.045;
         }
       } else if (w.key === '0_3' && an.pyramidion) {
-        // Grounded obelisk — never floats! Only a subtle gleam on its electrum pyramidion
+        // Grounded obelisk, never floats! Only a subtle gleam on its electrum pyramidion
         an.pyramidion.material.emissiveIntensity = 0.26 + 0.10 * Math.sin(tSec * 1.8);
       } else if (w.key === '1_0' && an.lanterns) {
         for (var l = 0; l < an.lanterns.length; l++) {

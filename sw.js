@@ -5,7 +5,7 @@
    ========================================================== */
 'use strict';
 
-const CACHE_NAME = 'grammar-crypt-v17';
+const CACHE_NAME = 'grammar-crypt-v18';
 const PRECACHE_ASSETS = [
     './grammar-crypt.html',
     './crypt.min.css',

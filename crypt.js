@@ -33,8 +33,380 @@
     const CRYPT_BEST_KEY = 'gm_crypt_best_v1';
     const RECORDS_KEY = 'gc_personal_records_v1';
     const STUDY_DAYS_KEY = 'gm_study_days_v1';
+    const ACTIVE_RELICS_KEY = 'gc_active_relics_v1';
+    const MAX_EQUIPPED_RELICS = 2;
     const TOPIC_SHARE_BASE_URL = 'https://garethenglish.com/grammar-crypt.html';
     const BOSS_RUSH_MAX_HEARTS = 3;
+
+    /* ---------------- 5 BESPOKE ILLUSTRATED ANIMATED GOTHIC SVG BOSS PORTRAITS ---------------- */
+    const BOSS_ACT_TITLES = {
+        1: 'The Goblin of Questions',
+        2: 'The Chrono-Wraith',
+        3: 'The Inverted Obsidian Sentinel',
+        4: 'The Paradox Archon',
+        5: 'The Cleft Sovereign Arch-Lich'
+    };
+
+    function getBossActNumber(floorIdx) {
+        if (floorIdx === 4) return 1;
+        if (floorIdx === 9) return 2;
+        if (floorIdx === 14) return 3;
+        if (floorIdx === 19) return 4;
+        if (floorIdx === 24) return 5;
+        return Math.min(5, Math.max(1, Math.floor((Number(floorIdx) || 0) / 5) + 1));
+    }
+
+    function buildBossPortraitSVG(floorIdx, idPrefix = 'arena') {
+        const act = getBossActNumber(floorIdx);
+        const p = `${idPrefix}-b${act}`;
+        const crackOverlay = `<g class="boss-crack-overlay" fill="none" stroke="#fef08a" stroke-width="2" stroke-linecap="round"><path d="M26 24 L48 46 L42 66 L60 88"/><path d="M94 26 L72 50 L82 70 L66 92"/><path d="M48 46 L72 50"/><path d="M42 66 L22 76"/><path d="M82 70 L98 78"/></g>`;
+
+        if (act === 1) {
+            // Act I: The Goblin of Questions (Torchlit Cellar, Brass-Amber & Emerald-Jade)
+            return `<svg class="boss-portrait-svg" data-boss-act="1" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <radialGradient id="${p}-bg" cx="50%" cy="42%" r="58%">
+                        <stop offset="0%" stop-color="#78350f"/>
+                        <stop offset="55%" stop-color="#2e150a"/>
+                        <stop offset="100%" stop-color="#0d0710"/>
+                    </radialGradient>
+                    <linearGradient id="${p}-skin" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#84cc16"/>
+                        <stop offset="55%" stop-color="#4d7c0f"/>
+                        <stop offset="100%" stop-color="#1a2e05"/>
+                    </linearGradient>
+                    <linearGradient id="${p}-hood" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#7c2d12"/>
+                        <stop offset="55%" stop-color="#451a03"/>
+                        <stop offset="100%" stop-color="#1c0a04"/>
+                    </linearGradient>
+                    <linearGradient id="${p}-gold" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#fef08a"/>
+                        <stop offset="55%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#92400e"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="56" fill="url(#${p}-bg)"/>
+                <g class="boss-halo-ring" fill="none">
+                    <circle cx="60" cy="60" r="52" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="10 5 3 5" opacity="0.72"/>
+                    <circle cx="60" cy="60" r="46" stroke="#fde047" stroke-width="0.9" stroke-dasharray="2 7" opacity="0.5"/>
+                    <path d="M60 4 L63 11 L57 11 Z M60 116 L63 109 L57 109 Z M4 60 L11 57 L11 63 Z M116 60 L109 57 L109 63 Z" fill="#facc15" opacity="0.82"/>
+                </g>
+                <g class="boss-halo-inner" fill="none" stroke="#d97706" stroke-width="1.1" opacity="0.52">
+                    <polygon points="60,16 98,38 98,82 60,104 22,82 22,38"/>
+                </g>
+                <g class="boss-figure">
+                    <path d="M22 108 C24 84 36 74 60 74 C84 74 96 84 98 108 Z" fill="url(#${p}-hood)" stroke="#09050c" stroke-width="2.2"/>
+                    <path d="M32 79 L60 94 L88 79 L80 105 L40 105 Z" fill="#291007" stroke="#b45309" stroke-width="1.3"/>
+                    <path d="M24 55 L11 43 L27 47 L22 62 Z" fill="url(#${p}-skin)" stroke="#09050c" stroke-width="2"/>
+                    <path d="M96 55 L109 43 L93 47 L98 62 Z" fill="url(#${p}-skin)" stroke="#09050c" stroke-width="2"/>
+                    <path d="M26 64 C24 34 38 20 60 18 C82 20 96 34 94 64 C88 46 78 37 60 36 C42 37 32 46 26 64 Z" fill="url(#${p}-hood)" stroke="#09050c" stroke-width="2.2"/>
+                    <path d="M35 48 C35 34 45 28 60 28 C75 28 85 34 85 48 C85 68 74 82 60 84 C46 82 35 68 35 48 Z" fill="url(#${p}-skin)" stroke="#09050c" stroke-width="2.2"/>
+                    <path d="M40 44 L54 48 L42 52 Z M80 44 L66 48 L78 52 Z" fill="#1a2e05" opacity="0.8"/>
+                    <path d="M56 54 L60 64 L64 54" fill="none" stroke="#1a2e05" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M46 69 Q60 77 74 69 Q60 73 46 69 Z" fill="#0d0710" stroke="#1a2e05" stroke-width="1.4"/>
+                    <polygon points="51,70 54,74 56,70" fill="#fef9c3"/>
+                    <polygon points="64,70 66,74 69,70" fill="#fef9c3"/>
+                    <circle cx="71" cy="52" r="9.5" fill="rgba(250,204,21,0.12)" stroke="url(#${p}-gold)" stroke-width="2"/>
+                    <path d="M80 57 L88 73" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="2 2"/>
+                    <g class="boss-eyes" color="#facc15">
+                        <ellipse cx="48" cy="52" rx="5.5" ry="3.8" fill="#fef08a"/>
+                        <ellipse cx="71" cy="52" rx="5.5" ry="3.8" fill="#fef08a"/>
+                        <ellipse cx="48" cy="52" rx="1.7" ry="3.5" fill="#7c2d12"/>
+                        <ellipse cx="71" cy="52" rx="1.7" ry="3.5" fill="#7c2d12"/>
+                    </g>
+                    <circle cx="60" cy="91" r="8.5" fill="#1c0a04" stroke="url(#${p}-gold)" stroke-width="2"/>
+                    <path d="M57.5 88.2 C57.5 86 62.6 86 62.6 88.6 C62.6 90.2 60 90.6 60 92.2 M60 94.6 L60 95.3" fill="none" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+                </g>
+                <g class="boss-aura-wisps" fill="#fde047">
+                    <circle cx="24" cy="30" r="2.2" opacity="0.85"/>
+                    <circle cx="96" cy="32" r="1.8" opacity="0.75"/>
+                    <circle cx="19" cy="76" r="1.7" opacity="0.65"/>
+                    <circle cx="101" cy="74" r="2.1" opacity="0.8"/>
+                </g>
+                ${crackOverlay}
+            </svg>`;
+        }
+
+        if (act === 2) {
+            // Act II: The Chrono-Wraith (Emerald Library, Spectral Jade & Silver-Gold Hourglass)
+            return `<svg class="boss-portrait-svg" data-boss-act="2" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <radialGradient id="${p}-bg" cx="50%" cy="44%" r="56%">
+                        <stop offset="0%" stop-color="#065f46"/>
+                        <stop offset="58%" stop-color="#092420"/>
+                        <stop offset="100%" stop-color="#040d0c"/>
+                    </radialGradient>
+                    <linearGradient id="${p}-cloak" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#34d399" stop-opacity="0.72"/>
+                        <stop offset="48%" stop-color="#0f3f3c"/>
+                        <stop offset="100%" stop-color="#061717"/>
+                    </linearGradient>
+                    <linearGradient id="${p}-gold" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#fef08a"/>
+                        <stop offset="55%" stop-color="#d4a644"/>
+                        <stop offset="100%" stop-color="#78350f"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="56" fill="url(#${p}-bg)"/>
+                <g class="boss-halo-ring" fill="none">
+                    <circle cx="60" cy="60" r="52" stroke="#34d399" stroke-width="1.5" stroke-dasharray="7 5" opacity="0.78"/>
+                    <circle cx="60" cy="60" r="45" stroke="#d4a644" stroke-width="1.1" opacity="0.58"/>
+                    <path d="M60 7 L60 15 M60 105 L60 113 M7 60 L15 60 M105 60 L113 60 M22 22 L28 28 M92 92 L98 98 M98 22 L92 28 M28 92 L22 98" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+                </g>
+                <g class="boss-halo-inner" fill="none" stroke="#6ee7b7" stroke-width="1.2" opacity="0.45">
+                    <circle cx="60" cy="60" r="36" stroke-dasharray="14 8"/>
+                    <path d="M60 26 L60 60 L82 48" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/>
+                </g>
+                <g class="boss-figure">
+                    <path d="M23 110 C25 76 32 28 60 16 C88 28 95 76 97 110 C84 100 74 106 60 100 C46 106 36 100 23 110 Z" fill="url(#${p}-cloak)" stroke="#051615" stroke-width="2.2"/>
+                    <path d="M36 62 C36 37 46 25 60 25 C74 25 84 37 84 62 C80 76 70 84 60 85 C50 84 40 76 36 62 Z" fill="#041010" stroke="#34d399" stroke-width="1.4"/>
+                    <path d="M44 52 C44 40 50 34 60 34 C70 34 76 40 76 52 C76 62 69 72 60 73 C51 72 44 62 44 52 Z" fill="#cbd5e1" opacity="0.22"/>
+                    <path d="M51 64 L54 68 L57 65 L60 69 L63 65 L66 68 L69 64" fill="none" stroke="#a7f3d0" stroke-width="1.4" opacity="0.72"/>
+                    <g class="boss-eyes" color="#34d399">
+                        <path d="M45 50 Q51 45 56 50 Q51 54 45 50 Z" fill="#6ee7b7"/>
+                        <path d="M64 50 Q69 45 75 50 Q69 54 64 50 Z" fill="#6ee7b7"/>
+                        <circle cx="51" cy="50" r="1.8" fill="#ffffff"/>
+                        <circle cx="69" cy="50" r="1.8" fill="#ffffff"/>
+                    </g>
+                    <g transform="translate(0, 2)">
+                        <line x1="50" y1="77" x2="70" y2="77" stroke="url(#${p}-gold)" stroke-width="2.4" stroke-linecap="round"/>
+                        <line x1="50" y1="99" x2="70" y2="99" stroke="url(#${p}-gold)" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M52 78 L68 78 L61.5 88 L68 98 L52 98 L58.5 88 Z" fill="rgba(16,185,129,0.28)" stroke="#fde047" stroke-width="1.5"/>
+                        <polygon points="55,80 65,80 60,86" fill="#fde047"/>
+                        <polygon points="56,96 64,96 60,91" fill="#6ee7b7"/>
+                    </g>
+                </g>
+                <g class="boss-aura-wisps" fill="#6ee7b7">
+                    <path d="M22 46 Q18 38 24 30 Q26 39 22 46 Z" opacity="0.82"/>
+                    <path d="M98 44 Q102 36 96 28 Q94 37 98 44 Z" opacity="0.82"/>
+                    <circle cx="30" cy="84" r="2" opacity="0.75"/>
+                    <circle cx="90" cy="84" r="2" opacity="0.75"/>
+                </g>
+                ${crackOverlay}
+            </svg>`;
+        }
+
+        if (act === 3) {
+            // Act III: The Inverted Obsidian Sentinel (Cobalt Vault, Obsidian-Sapphire & Crimson Crescent)
+            return `<svg class="boss-portrait-svg" data-boss-act="3" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <radialGradient id="${p}-bg" cx="50%" cy="42%" r="58%">
+                        <stop offset="0%" stop-color="#1e3a8a"/>
+                        <stop offset="56%" stop-color="#12102c"/>
+                        <stop offset="100%" stop-color="#050712"/>
+                    </radialGradient>
+                    <linearGradient id="${p}-armor" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#475569"/>
+                        <stop offset="48%" stop-color="#1e1b4b"/>
+                        <stop offset="100%" stop-color="#090a18"/>
+                    </linearGradient>
+                    <linearGradient id="${p}-crimson" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#fb7185"/>
+                        <stop offset="55%" stop-color="#be123c"/>
+                        <stop offset="100%" stop-color="#4c0519"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="56" fill="url(#${p}-bg)"/>
+                <g class="boss-halo-ring" fill="none">
+                    <circle cx="60" cy="60" r="52" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="14 6 4 6" opacity="0.75"/>
+                    <polygon points="60,11 104,86 16,86" stroke="#f43f5e" stroke-width="1.2" opacity="0.48"/>
+                </g>
+                <g class="boss-halo-inner" fill="none">
+                    <polygon points="60,108 102,34 18,34" stroke="#7dd3fc" stroke-width="1.1" opacity="0.52"/>
+                </g>
+                <g class="boss-figure">
+                    <path d="M16 108 L26 70 L44 64 L60 76 L76 64 L94 70 L104 108 Z" fill="url(#${p}-armor)" stroke="#07050f" stroke-width="2.2"/>
+                    <path d="M22 72 L12 52 L34 62 Z M98 72 L108 52 L86 62 Z" fill="url(#${p}-crimson)" stroke="#07050f" stroke-width="2"/>
+                    <path d="M36 56 L30 22 L46 38 L60 16 L74 38 L90 22 L84 56 Z" fill="url(#${p}-armor)" stroke="#38bdf8" stroke-width="1.4"/>
+                    <path d="M40 46 L60 36 L80 46 L76 74 L60 88 L44 74 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+                    <path d="M60 37 L60 86" stroke="#334155" stroke-width="1.4"/>
+                    <path d="M51 25 A10 10 0 1 0 69 25 A7 7 0 1 1 51 25 Z" fill="#f43f5e" stroke="#fecdd3" stroke-width="0.9"/>
+                    <g class="boss-eyes" color="#fb7185">
+                        <polygon points="45,54 56,57 47,61" fill="#fb7185"/>
+                        <polygon points="75,54 64,57 73,61" fill="#fb7185"/>
+                        <circle cx="51" cy="57" r="1.4" fill="#fff1f2"/>
+                        <circle cx="69" cy="57" r="1.4" fill="#fff1f2"/>
+                    </g>
+                    <path d="M51 74 L55 78 L60 73 L65 78 L69 74" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+                    <polygon points="60,88 67,98 60,106 53,98" fill="url(#${p}-crimson)" stroke="#fef08a" stroke-width="1.3"/>
+                </g>
+                <g class="boss-aura-wisps" fill="#7dd3fc">
+                    <polygon points="22,38 25,44 22,50 19,44" opacity="0.82"/>
+                    <polygon points="98,38 101,44 98,50 95,44" opacity="0.82"/>
+                </g>
+                ${crackOverlay}
+            </svg>`;
+        }
+
+        if (act === 4) {
+            // Act IV: The Paradox Archon (Crimson Scriptorium, Garnet-Gold & Split Arcane Mask)
+            return `<svg class="boss-portrait-svg" data-boss-act="4" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <radialGradient id="${p}-bg" cx="50%" cy="44%" r="58%">
+                        <stop offset="0%" stop-color="#881337"/>
+                        <stop offset="56%" stop-color="#2a0d24"/>
+                        <stop offset="100%" stop-color="#0d040a"/>
+                    </radialGradient>
+                    <linearGradient id="${p}-gold" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#fef08a"/>
+                        <stop offset="55%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#92400e"/>
+                    </linearGradient>
+                    <linearGradient id="${p}-robe" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#be123c"/>
+                        <stop offset="60%" stop-color="#581c87"/>
+                        <stop offset="100%" stop-color="#19081b"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="56" fill="url(#${p}-bg)"/>
+                <g class="boss-halo-ring" fill="none">
+                    <circle cx="60" cy="60" r="52" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="16 5" opacity="0.8"/>
+                    <ellipse cx="60" cy="60" rx="50" ry="20" stroke="#fb7185" stroke-width="1.2" opacity="0.58"/>
+                </g>
+                <g class="boss-halo-inner" fill="none">
+                    <ellipse cx="60" cy="60" rx="20" ry="50" stroke="#fde047" stroke-width="1.2" opacity="0.58"/>
+                    <rect x="33" y="33" width="54" height="54" transform="rotate(45 60 60)" stroke="#c084fc" stroke-width="1.1" opacity="0.48"/>
+                </g>
+                <g class="boss-figure">
+                    <path d="M22 108 C24 80 38 68 60 68 C82 68 96 80 98 108 Z" fill="url(#${p}-robe)" stroke="#09040b" stroke-width="2.2"/>
+                    <path d="M40 58 L60 12 L80 58 Z" fill="url(#${p}-robe)" stroke="url(#${p}-gold)" stroke-width="2"/>
+                    <path d="M41 48 C41 36 49 30 60 30 L60 82 C48 80 41 68 41 48 Z" fill="url(#${p}-gold)" stroke="#09040b" stroke-width="1.8"/>
+                    <path d="M60 30 C71 30 79 36 79 48 C79 68 72 80 60 82 Z" fill="#1e1033" stroke="#f43f5e" stroke-width="1.8"/>
+                    <g class="boss-eyes" color="#fef08a">
+                        <polygon points="60,34 65,41 60,46 55,41" fill="#fb7185" stroke="#fef08a" stroke-width="1.1"/>
+                        <circle cx="60" cy="40.5" r="1.8" fill="#ffffff"/>
+                        <ellipse cx="50" cy="56" rx="4.5" ry="2.8" fill="#1e1033"/>
+                        <circle cx="50" cy="56" r="1.8" fill="#fb7185"/>
+                        <ellipse cx="70" cy="56" rx="4.5" ry="2.8" fill="#fef08a"/>
+                        <circle cx="70" cy="56" r="1.8" fill="#ffffff"/>
+                    </g>
+                    <path d="M48 70 Q60 65 72 70" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round"/>
+                    <rect x="20" y="54" width="10" height="16" rx="2" fill="#1e1b4b" stroke="#facc15" stroke-width="1.5"/>
+                    <rect x="90" y="54" width="10" height="16" rx="2" fill="#1e1b4b" stroke="#facc15" stroke-width="1.5"/>
+                    <line x1="23" y1="60" x2="27" y2="60" stroke="#fb7185" stroke-width="1.5"/>
+                    <line x1="93" y1="60" x2="97" y2="60" stroke="#fb7185" stroke-width="1.5"/>
+                </g>
+                <g class="boss-aura-wisps" fill="#fde047">
+                    <circle cx="25" cy="36" r="2.1" opacity="0.88"/>
+                    <circle cx="95" cy="36" r="2.1" opacity="0.88"/>
+                    <circle cx="60" cy="8" r="2.4" opacity="0.9"/>
+                </g>
+                ${crackOverlay}
+            </svg>`;
+        }
+
+        // Act V: The Cleft Sovereign Arch-Lich (Obsidian Sanctum, Imperial Amethyst-Gold & Draconic Crown)
+        return `<svg class="boss-portrait-svg" data-boss-act="5" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <radialGradient id="${p}-bg" cx="50%" cy="42%" r="58%">
+                    <stop offset="0%" stop-color="#581c87"/>
+                    <stop offset="56%" stop-color="#1b0b38"/>
+                    <stop offset="100%" stop-color="#070312"/>
+                </radialGradient>
+                <linearGradient id="${p}-gold" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fef9c3"/>
+                    <stop offset="48%" stop-color="#facc15"/>
+                    <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <linearGradient id="${p}-bone" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f3e8ff"/>
+                    <stop offset="58%" stop-color="#a78bfa"/>
+                    <stop offset="100%" stop-color="#4c1d95"/>
+                </linearGradient>
+                <linearGradient id="${p}-mantle" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#7e22ce"/>
+                    <stop offset="65%" stop-color="#2e1065"/>
+                    <stop offset="100%" stop-color="#0c0618"/>
+                </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="56" fill="url(#${p}-bg)"/>
+            <g class="boss-halo-ring" fill="none">
+                <circle cx="60" cy="60" r="53" stroke="url(#${p}-gold)" stroke-width="1.8" stroke-dasharray="18 5 4 5" opacity="0.88"/>
+                <circle cx="60" cy="60" r="46" stroke="#c084fc" stroke-width="1.2" stroke-dasharray="6 6" opacity="0.7"/>
+            </g>
+            <g class="boss-halo-inner" fill="none">
+                <polygon points="60,12 73,42 106,45 80,66 89,98 60,81 31,98 40,66 14,45 47,42" stroke="#facc15" stroke-width="1.1" opacity="0.52"/>
+            </g>
+            <g class="boss-figure">
+                <path d="M16 108 L26 74 L46 66 L60 78 L74 66 L94 74 L104 108 Z" fill="url(#${p}-mantle)" stroke="#070312" stroke-width="2.2"/>
+                <path d="M26 74 L38 88 L60 82 L82 88 L94 74" fill="none" stroke="url(#${p}-gold)" stroke-width="2"/>
+                <path d="M35 42 C22 34 16 20 26 12 C28 24 36 28 45 34 Z" fill="url(#${p}-bone)" stroke="#090414" stroke-width="1.8"/>
+                <path d="M85 42 C98 34 104 20 94 12 C92 24 84 28 75 34 Z" fill="url(#${p}-bone)" stroke="#090414" stroke-width="1.8"/>
+                <path d="M38 36 L44 18 L52 31 L60 11 L68 31 L76 18 L82 36 Z" fill="url(#${p}-gold)" stroke="#090414" stroke-width="1.8"/>
+                <path d="M39 46 C39 36 48 31 60 31 C72 31 81 36 81 46 L78 68 L69 84 L60 87 L51 84 L42 68 Z" fill="url(#${p}-bone)" stroke="#090414" stroke-width="2"/>
+                <path d="M60 32 L57 49 L62 56 L58 68" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>
+                <path d="M47 68 L52 79 L60 81 L68 79 L73 68" fill="#1b0b38" stroke="#c084fc" stroke-width="1.3"/>
+                <path d="M51 74 L55 74 M58 75 L62 75 M65 74 L69 74" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/>
+                <g class="boss-eyes" color="#facc15">
+                    <polygon points="44,50 56,54 46,59" fill="#facc15"/>
+                    <polygon points="76,50 64,54 74,59" fill="#facc15"/>
+                    <circle cx="50" cy="54.5" r="1.9" fill="#ffffff"/>
+                    <circle cx="70" cy="54.5" r="1.9" fill="#ffffff"/>
+                </g>
+                <polygon points="60,89 67,98 60,107 53,98" fill="#c084fc" stroke="#fef08a" stroke-width="1.6"/>
+            </g>
+            <g class="boss-aura-wisps" fill="#fef08a">
+                <circle cx="24" cy="58" r="2.2" opacity="0.85"/>
+                <circle cx="96" cy="58" r="2.2" opacity="0.85"/>
+                <circle cx="60" cy="6" r="2.5" opacity="0.92"/>
+            </g>
+            ${crackOverlay}
+        </svg>`;
+    }
+
+    /* ---------------- ACTIVE EQUIPABLE RELICS SYSTEM ---------------- */
+    const ACTIVE_RELICS = [
+        {
+            id: 'lantern',
+            name: "Initiate's Lantern",
+            emoji: '🏮',
+            unlockLabel: 'Solve 1 spell',
+            perkShort: 'Marks the first empty slot cue on hover or focus',
+            isUnlocked: (st, store) => Boolean(
+                (store && store.unlocked.includes('lantern')) ||
+                (st && Array.isArray(st.solvedIds) && st.solvedIds.length >= 1) ||
+                (st && Array.isArray(st.completed) && st.completed.length >= 1)
+            )
+        },
+        {
+            id: 'mirror',
+            name: 'Mirror of Inversion',
+            emoji: '🪞',
+            unlockLabel: 'Defeat Act I or II Boss',
+            perkShort: 'Grants 1 free Purge Decoy button per floor',
+            isUnlocked: (st, store) => Boolean(
+                (store && store.unlocked.includes('mirror')) ||
+                (st && Array.isArray(st.completed) && (st.completed.includes(4) || st.completed.includes(9) || st.completed.length >= 5)) ||
+                (st && Array.isArray(st.relics) && (st.relics.includes('Goblet of Huel Stamina') || st.relics.includes('Trezor Vault of Souls')))
+            )
+        },
+        {
+            id: 'hourglass',
+            name: "Archivist's Hourglass",
+            emoji: '⏳',
+            unlockLabel: 'Defeat Act II or III Boss',
+            perkShort: '+25% Gold & XP bonus on clean clears',
+            isUnlocked: (st, store) => Boolean(
+                (store && store.unlocked.includes('hourglass')) ||
+                (st && Array.isArray(st.completed) && (st.completed.includes(9) || st.completed.includes(14) || st.completed.length >= 10)) ||
+                (st && Array.isArray(st.relics) && (st.relics.includes('Trezor Vault of Souls') || st.relics.includes('Obsidian Phantom Carriage')))
+            )
+        },
+        {
+            id: 'aegis',
+            name: 'Aegis of Belfast',
+            emoji: '🛡️',
+            unlockLabel: 'Defeat Act III, IV, or V Boss',
+            perkShort: 'Absorbs 1 wrong-order mistake per floor (keeps streak)',
+            isUnlocked: (st, store) => Boolean(
+                (store && store.unlocked.includes('aegis')) ||
+                (st && Array.isArray(st.completed) && (st.completed.includes(14) || st.completed.includes(19) || st.completed.includes(24) || st.completed.length >= 15)) ||
+                (st && Array.isArray(st.relics) && (st.relics.includes('Obsidian Phantom Carriage') || st.relics.includes('Pencil the Shadow Familiar') || st.relics.includes('The Crown of Fluency')))
+            )
+        }
+    ];
+    const VALID_RELIC_IDS = new Set(ACTIVE_RELICS.map(r => r.id));
 
     const TOPIC_CATALOG = [
         {
@@ -198,7 +570,11 @@
     ];
 
     const vibrate = (pattern) => {
-        try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(pattern); } catch (_) {}
+        try {
+            if (typeof navigator !== 'undefined' && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) {
+                navigator.vibrate(pattern);
+            }
+        } catch (_) {}
     };
 
     const isSoundEnabled = () => {
@@ -590,6 +966,11 @@
     let lastWrongAttempt = null;
     let activeWrongSlotIndex = -1;
     let lastBossCrackedCount = 0;
+    let lastPlacedZoneEl = null;
+    let bossHitTimer = null;
+    let decoyPurgedThisFloor = false;
+    let aegisUsedThisFloor = false;
+    let activeRelicState = { unlocked: [], equipped: [] };
     let firstMoveFired = false;
     let inSelfTest = false;
 
@@ -809,6 +1190,9 @@
         let reducedMotion = false;
         let embers = [];
         let sparks = [];
+        let bolts = [];
+        let rings = [];
+        let boltCounter = 0;
         let emberPalette = ACT_ATMOSPHERES[0].embers;
 
         const SOLVE_COLORS = ['#facc15', '#fde047', '#22c55e', '#10b981', '#a7f3d0'];
@@ -817,6 +1201,11 @@
         const SHARD_COLORS = ['#facc15', '#f87171', '#38bdf8', '#fef9c3', '#a855f7'];
         const SEAL_CRACK_COLORS = ['#facc15', '#fb923c', '#f87171', '#fef08a'];
         const SEAL_REPEL_COLORS = ['#ef4444', '#f87171', '#fca5a5', '#f59e0b'];
+        const BOLT_THEMES = {
+            seal:    { outer: 'rgba(249, 115, 22, 0.45)', mid: '#facc15', core: '#fef9c3', ring: '#fde047', sparks: SEAL_CRACK_COLORS },
+            shatter: { outer: 'rgba(192, 132, 252, 0.5)', mid: '#4ade80', core: '#ffffff', ring: '#fef08a', sparks: SHARD_COLORS },
+            clean:   { outer: 'rgba(16, 185, 129, 0.45)', mid: '#34d399', core: '#ecfdf5', ring: '#6ee7b7', sparks: CLEAN_ARCANE_COLORS }
+        };
 
         function setAct(actNum) {
             const idx = Math.min(ACT_ATMOSPHERES.length - 1, Math.max(0, (Number(actNum) || 1) - 1));
@@ -899,14 +1288,151 @@
                     continue;
                 }
                 const flicker = 0.72 + 0.28 * Math.sin(e.phase * 2.2);
-                ctx.globalAlpha = e.alpha * flicker;
+                ctx.globalAlpha = e.alpha * flicker * 0.78;
                 ctx.fillStyle = e.color;
                 ctx.beginPath();
                 ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
                 ctx.fill();
             }
 
-            // 2. Active burst sparks & crystalline shards
+            // 2. Curved Quadratic Bezier Arcane Spell-Bolts
+            for (let i = bolts.length - 1; i >= 0; i--) {
+                const b = bolts[i];
+                if (b.delay > 0) {
+                    b.delay -= dt;
+                    continue;
+                }
+                b.age += dt;
+                const rawU = Math.min(1, b.age / b.dur);
+                const u = 1 - Math.pow(1 - rawU, 2.1);
+                const tailU = Math.max(0, u - 0.44);
+                const theme = b.theme;
+
+                const ptAt = (t) => {
+                    const inv = 1 - t;
+                    return {
+                        x: inv * inv * b.sx + 2 * inv * t * b.cx + t * t * b.ex,
+                        y: inv * inv * b.sy + 2 * inv * t * b.cy + t * t * b.ey
+                    };
+                };
+
+                const steps = 14;
+                const drawArc = (lineW, strokeCol, alpha) => {
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.strokeStyle = strokeCol;
+                    ctx.lineWidth = lineW;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    for (let k = 0; k <= steps; k++) {
+                        const t = tailU + (u - tailU) * (k / steps);
+                        const pt = ptAt(t);
+                        if (k === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                };
+
+                drawArc(11, theme.outer, 0.55);
+                drawArc(5, theme.mid, 0.92);
+                drawArc(2.2, theme.core, 1);
+
+                const head = ptAt(u);
+                ctx.save();
+                ctx.globalAlpha = 0.96;
+                ctx.fillStyle = theme.mid;
+                ctx.beginPath();
+                ctx.arc(head.x, head.y, 6.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = theme.core;
+                ctx.beginPath();
+                ctx.arc(head.x, head.y, 3.1, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Emit luminous comet trail micro-sparks along the curve
+                if (sparks.length < 300) {
+                    sparks.push({
+                        x: head.x + (Math.random() - 0.5) * 6,
+                        y: head.y + (Math.random() - 0.5) * 6,
+                        vx: (Math.random() - 0.5) * 48,
+                        vy: (Math.random() - 0.5) * 48 - 18,
+                        gravity: 90,
+                        drag: 0.92,
+                        size: 1.8 + Math.random() * 2.1,
+                        rot: Math.random() * Math.PI,
+                        vrot: (Math.random() - 0.5) * 10,
+                        age: 0,
+                        life: 0.24 + Math.random() * 0.16,
+                        alpha: 0.9,
+                        kind: 'diamond',
+                        color: theme.sparks[Math.floor(Math.random() * theme.sparks.length)]
+                    });
+                }
+
+                if (rawU >= 1) {
+                    // Impact burst + shockwave ring right at target
+                    rings.push({
+                        x: b.ex,
+                        y: b.ey,
+                        r: 8,
+                        maxR: b.impactRingRadius || 54,
+                        age: 0,
+                        life: 0.34,
+                        color: theme.ring
+                    });
+                    const impactCount = b.impactSparks || 22;
+                    for (let s = 0; s < impactCount; s++) {
+                        const ang = (Math.PI * 2 * s) / impactCount + (Math.random() - 0.5) * 0.35;
+                        const spd = 110 + Math.random() * 220;
+                        sparks.push({
+                            x: b.ex + (Math.random() - 0.5) * 8,
+                            y: b.ey + (Math.random() - 0.5) * 8,
+                            vx: Math.cos(ang) * spd,
+                            vy: Math.sin(ang) * spd - 45,
+                            gravity: 240,
+                            drag: 0.94,
+                            size: 2.6 + Math.random() * 3.4,
+                            rot: Math.random() * Math.PI * 2,
+                            vrot: (Math.random() - 0.5) * 14,
+                            age: 0,
+                            life: 0.44 + Math.random() * 0.32,
+                            alpha: 1,
+                            kind: s % 3 === 0 ? 'shard' : 'diamond',
+                            color: theme.sparks[s % theme.sparks.length]
+                        });
+                    }
+                    if (sparks.length > 320) sparks.splice(0, sparks.length - 320);
+                    if (typeof b.onImpact === 'function') {
+                        try { b.onImpact(); } catch (_) {}
+                    }
+                    bolts.splice(i, 1);
+                }
+            }
+
+            // 3. Expanding impact shockwave rings
+            for (let i = rings.length - 1; i >= 0; i--) {
+                const rg = rings[i];
+                rg.age += dt;
+                if (rg.age >= rg.life) {
+                    rings.splice(i, 1);
+                    continue;
+                }
+                const prog = rg.age / rg.life;
+                const eased = 1 - Math.pow(1 - prog, 2.4);
+                const radius = rg.r + (rg.maxR - rg.r) * eased;
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, (1 - prog) * 0.88);
+                ctx.strokeStyle = rg.color;
+                ctx.lineWidth = Math.max(1.2, 4.2 * (1 - prog));
+                ctx.beginPath();
+                ctx.arc(rg.x, rg.y, radius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 4. Active burst sparks & crystalline shards
             for (let i = sparks.length - 1; i >= 0; i--) {
                 const p = sparks[i];
                 p.age += dt;
@@ -978,6 +1504,8 @@
                     reducedMotion = !!ev.matches;
                     if (reducedMotion) {
                         sparks = [];
+                        bolts = [];
+                        rings = [];
                         stop();
                         clear();
                     } else {
@@ -1182,7 +1710,72 @@
             if (sparks.length > 280) sparks.splice(0, sparks.length - 280);
         }
 
-        return { init, setAct, burstSnap, burstSealCrack, burstSealRepel, burstCleanClear, burstSolve, burstStreak, burstBossShatter };
+        function fireSpellBolt(fromEl, toEl, opts) {
+            if (inSelfTest) return false;
+            const cfg = opts || {};
+            boltCounter++;
+            if (canvas) {
+                canvas.dataset.boltCount = String(boltCounter);
+                canvas.dataset.lastBoltAt = String(Date.now());
+            }
+            if (reducedMotion || !ctx || document.hidden) {
+                if (typeof cfg.onImpact === 'function') {
+                    try { cfg.onImpact(); } catch (_) {}
+                }
+                return true;
+            }
+            const startPt = getOrigin(fromEl);
+            const endPt = getOrigin(toEl);
+            const dx = endPt.x - startPt.x;
+            const dy = endPt.y - startPt.y;
+            const dist = Math.hypot(dx, dy) || 120;
+            const side = typeof cfg.curveSide === 'number' ? cfg.curveSide : (boltCounter % 2 === 0 ? 1 : -1);
+            const bend = Math.min(140, Math.max(46, dist * 0.34)) * side;
+            const nx = -dy / dist;
+            const ny = dx / dist;
+            const cx = (startPt.x + endPt.x) * 0.5 + nx * bend;
+            const cy = (startPt.y + endPt.y) * 0.5 + ny * bend - 24;
+            const theme = BOLT_THEMES[cfg.palette] || BOLT_THEMES.seal;
+
+            bolts.push({
+                sx: startPt.x,
+                sy: startPt.y,
+                cx,
+                cy,
+                ex: endPt.x,
+                ey: endPt.y,
+                age: 0,
+                delay: Math.max(0, Number(cfg.delay) || 0),
+                dur: Math.max(0.22, Number(cfg.dur) || 0.32),
+                theme,
+                impactSparks: cfg.impactSparks || 22,
+                impactRingRadius: cfg.impactRingRadius || 54,
+                onImpact: cfg.onImpact || null
+            });
+            if (bolts.length > 16) bolts.splice(0, bolts.length - 16);
+            start();
+            return true;
+        }
+
+        function fireSpellVolley(fromEl, toEl, count = 3, opts) {
+            if (inSelfTest) return false;
+            const n = Math.min(5, Math.max(1, Number(count) || 3));
+            const base = opts || {};
+            const sides = [-1.15, 0.35, 1.15, -0.65, 0.85];
+            for (let i = 0; i < n; i++) {
+                fireSpellBolt(fromEl, toEl, Object.assign({}, base, {
+                    curveSide: sides[i % sides.length],
+                    delay: i * 0.065,
+                    dur: (base.dur || 0.34) + i * 0.02,
+                    impactSparks: i === n - 1 ? 34 : 18,
+                    impactRingRadius: i === n - 1 ? 76 : 48,
+                    onImpact: i === n - 1 ? base.onImpact : null
+                }));
+            }
+            return true;
+        }
+
+        return { init, setAct, burstSnap, burstSealCrack, burstSealRepel, burstCleanClear, burstSolve, burstStreak, burstBossShatter, fireSpellBolt, fireSpellVolley };
     })();
 
     /* ---------------- DOM ---------------- */
@@ -1195,7 +1788,263 @@
     const nextBtn = $('next-btn');
     const undoBtn = $('undo-btn');
     const hintBtn = $('hint-btn');
+    const purgeDecoyBtn = $('purge-decoy-btn');
     const blueprintBtn = $('blueprint-btn');
+
+    /* ---------------- BOSS PORTRAIT RENDERER & COMBAT RECOIL ---------------- */
+
+    function renderBossPortrait(floorIdx) {
+        const avatar = $('boss-avatar');
+        if (!avatar) return;
+        const act = getBossActNumber(floorIdx);
+        avatar.dataset.bossAct = String(act);
+        avatar.style.filter = '';
+        avatar.classList.remove('boss-hit', 'boss-enraged', 'boss-shattered');
+        avatar.innerHTML = buildBossPortraitSVG(floorIdx, 'arena');
+        avatar.title = BOSS_ACT_TITLES[act] || (bosses[floorIdx] && bosses[floorIdx].name) || 'Crypt Guardian';
+    }
+
+    function triggerMicroShake() {
+        if (inSelfTest) return;
+        const panel = board ? board.closest('.panel') : null;
+        if (!panel) return;
+        panel.classList.remove('micro-shake');
+        void panel.offsetWidth;
+        panel.classList.add('micro-shake');
+    }
+
+    function triggerBossHitRecoil() {
+        if (inSelfTest) return;
+        const avatar = $('boss-avatar');
+        if (!avatar) return;
+        avatar.classList.remove('boss-hit');
+        void avatar.offsetWidth;
+        avatar.classList.add('boss-hit');
+        if (bossHitTimer) clearTimeout(bossHitTimer);
+        bossHitTimer = setTimeout(() => {
+            if (avatar) avatar.classList.remove('boss-hit');
+            bossHitTimer = null;
+        }, 430);
+        triggerMicroShake();
+    }
+
+    /* ---------------- ACTIVE EQUIPABLE RELICS LOGIC ---------------- */
+
+    function sanitizeActiveRelicStore(raw) {
+        const out = { unlocked: [], equipped: [] };
+        if (!raw || typeof raw !== 'object') return out;
+        if (Array.isArray(raw.unlocked)) {
+            out.unlocked = [...new Set(raw.unlocked.filter(id => VALID_RELIC_IDS.has(id)))];
+        }
+        if (Array.isArray(raw.equipped)) {
+            out.equipped = [...new Set(raw.equipped.filter(id => VALID_RELIC_IDS.has(id) && out.unlocked.includes(id)))].slice(0, MAX_EQUIPPED_RELICS);
+        }
+        return out;
+    }
+
+    function loadActiveRelics() {
+        let parsed = null;
+        try {
+            const raw = localStorage.getItem(ACTIVE_RELICS_KEY);
+            if (raw) parsed = JSON.parse(raw);
+        } catch (_) {}
+        activeRelicState = sanitizeActiveRelicStore(parsed);
+        syncRelicUnlocks(false);
+    }
+
+    function saveActiveRelics() {
+        if (inSelfTest) return;
+        try {
+            localStorage.setItem(ACTIVE_RELICS_KEY, JSON.stringify(sanitizeActiveRelicStore(activeRelicState)));
+        } catch (_) {}
+    }
+
+    function isRelicUnlocked(relicId) {
+        const def = ACTIVE_RELICS.find(r => r.id === relicId);
+        if (!def) return false;
+        return activeRelicState.unlocked.includes(relicId) || def.isUnlocked(state, activeRelicState);
+    }
+
+    function isRelicEquipped(relicId) {
+        return activeRelicState.equipped.includes(relicId) && isRelicUnlocked(relicId);
+    }
+
+    function syncRelicUnlocks(notifyNew = false) {
+        let changed = false;
+        const newlyUnlocked = [];
+        ACTIVE_RELICS.forEach((def) => {
+            if (!activeRelicState.unlocked.includes(def.id) && def.isUnlocked(state, activeRelicState)) {
+                activeRelicState.unlocked.push(def.id);
+                newlyUnlocked.push(def);
+                changed = true;
+                // Auto-equip starter Initiate's Lantern on first unlock if a slot is open
+                if (def.id === 'lantern' && activeRelicState.equipped.length < MAX_EQUIPPED_RELICS && !activeRelicState.equipped.includes('lantern')) {
+                    activeRelicState.equipped.push('lantern');
+                }
+            }
+        });
+        activeRelicState.equipped = activeRelicState.equipped
+            .filter(id => activeRelicState.unlocked.includes(id))
+            .slice(0, MAX_EQUIPPED_RELICS);
+        if (changed) {
+            saveActiveRelics();
+            if (notifyNew && !inSelfTest && newlyUnlocked.length > 0) {
+                const first = newlyUnlocked[0];
+                const autoTag = activeRelicState.equipped.includes(first.id) ? ' & Equipped' : ' (Click Relics to Equip)';
+                showToast(`${first.emoji} Relic Unlocked${autoTag}: ${first.name}!`);
+            }
+        }
+        return newlyUnlocked;
+    }
+
+    function toggleEquipRelic(relicId) {
+        const def = ACTIVE_RELICS.find(r => r.id === relicId);
+        if (!def || !isRelicUnlocked(relicId)) return false;
+        if (!activeRelicState.unlocked.includes(relicId)) {
+            activeRelicState.unlocked.push(relicId);
+        }
+        const idx = activeRelicState.equipped.indexOf(relicId);
+        if (idx >= 0) {
+            activeRelicState.equipped.splice(idx, 1);
+            saveActiveRelics();
+            updateInventoryUI();
+            refreshActiveRelicControls();
+            if (!inSelfTest) {
+                showToast(`Unequipped ${def.name}`);
+                sfx('undo');
+            }
+            return true;
+        }
+        if (activeRelicState.equipped.length >= MAX_EQUIPPED_RELICS) {
+            if (!inSelfTest) {
+                showToast(`2/2 Relic slots full. Click an EQUIPPED relic to swap.`);
+                sfx('error');
+            }
+            return false;
+        }
+        activeRelicState.equipped.push(relicId);
+        saveActiveRelics();
+        updateInventoryUI();
+        refreshActiveRelicControls();
+        if (!inSelfTest) {
+            showToast(`${def.emoji} Equipped ${def.name}!`);
+            sfx('loot');
+        }
+        return true;
+    }
+
+    function getUnpurgedDecoyBlock() {
+        if (!item || !Array.isArray(item.decoys) || item.decoys.length === 0) return null;
+        const tokenTexts = new Set((item.tokens || []).map(t => t.text));
+        const pureDecoyTexts = new Set(item.decoys.map(d => d.text).filter(t => !tokenTexts.has(t)));
+        if (pureDecoyTexts.size === 0) return null;
+        const bankMatch = Array.from(bank.querySelectorAll('.block')).find(b => pureDecoyTexts.has(b.dataset.text));
+        if (bankMatch) return bankMatch;
+        return Array.from(board.querySelectorAll('.block')).find(b => pureDecoyTexts.has(b.dataset.text)) || null;
+    }
+
+    function refreshActiveRelicControls() {
+        const hasMirror = isRelicEquipped('mirror');
+        const hasAegis = isRelicEquipped('aegis');
+        const hasHourglass = isRelicEquipped('hourglass');
+        const hasLantern = isRelicEquipped('lantern');
+
+        if (purgeDecoyBtn) {
+            purgeDecoyBtn.classList.toggle('hidden', !hasMirror);
+            if (hasMirror) {
+                const decoyAvail = Boolean(getUnpurgedDecoyBlock());
+                purgeDecoyBtn.disabled = locked || decoyPurgedThisFloor || !decoyAvail;
+                purgeDecoyBtn.textContent = decoyPurgedThisFloor
+                    ? '✨ Decoy Purged ✓'
+                    : (decoyAvail ? '✨ Purge Decoy' : '✨ No Decoy');
+            }
+        }
+
+        const hudPill = $('active-relic-hud');
+        if (hudPill) {
+            const parts = [];
+            if (hasAegis) parts.push(aegisUsedThisFloor ? '🛡️ Aegis Spent' : '🛡️ Aegis Ready');
+            if (hasHourglass) parts.push('⏳ +25% Clean');
+            if (hasLantern) parts.push('🏮 Lantern');
+            if (parts.length > 0) {
+                hudPill.classList.remove('hidden');
+                hudPill.classList.toggle('is-spent', hasAegis && aegisUsedThisFloor && !hasHourglass && !hasLantern);
+                hudPill.textContent = parts.join(' · ');
+            } else {
+                hudPill.classList.add('hidden');
+                hudPill.textContent = '';
+            }
+        }
+
+        if (!hasLantern || locked) {
+            clearLanternCue();
+        }
+    }
+
+    function clearLanternCue() {
+        if (board) {
+            board.querySelectorAll('.drop-zone.lantern-cue-active').forEach(z => z.classList.remove('lantern-cue-active'));
+        }
+        if (bank) {
+            bank.querySelectorAll('.block.lantern-pos-match').forEach(b => b.classList.remove('lantern-pos-match'));
+        }
+        const cuePill = $('lantern-cue-pill');
+        if (cuePill) {
+            cuePill.classList.add('hidden');
+            cuePill.textContent = '';
+        }
+    }
+
+    function updateLanternCue(active, hoveredBlock) {
+        if (!active || locked || !item || !isRelicEquipped('lantern')) {
+            clearLanternCue();
+            return;
+        }
+        const slots = zones();
+        const nextIdx = slots.findIndex(z => !blockIn(z));
+        if (nextIdx < 0) {
+            clearLanternCue();
+            return;
+        }
+        const nextZone = slots[nextIdx];
+        slots.forEach(z => z.classList.toggle('lantern-cue-active', z === nextZone));
+        const slotInfo = item.slots && item.slots[nextIdx];
+        const nextPos = nextZone.dataset.pos || (slotInfo && slotInfo.pos) || 'any';
+        const nextLabel = (slotInfo && slotInfo.label) || nextPos;
+
+        bank.querySelectorAll('.block').forEach((blk) => {
+            const matches = nextPos !== 'any' && blk.dataset.pos === nextPos;
+            blk.classList.toggle('lantern-pos-match', matches && (!hoveredBlock || hoveredBlock === blk));
+        });
+
+        const cuePill = $('lantern-cue-pill');
+        if (cuePill) {
+            const hoveredMatches = Boolean(hoveredBlock && nextPos !== 'any' && hoveredBlock.dataset.pos === nextPos);
+            cuePill.textContent = hoveredMatches
+                ? `🏮 Slot ${nextIdx + 1} Match: ${nextLabel}`
+                : `🏮 Slot ${nextIdx + 1} Cue: ${nextLabel}`;
+            cuePill.classList.remove('hidden');
+        }
+    }
+
+    function purgeOneDecoy() {
+        if (locked || decoyPurgedThisFloor || !isRelicEquipped('mirror')) return false;
+        const decoyEl = getUnpurgedDecoyBlock();
+        if (!decoyEl) return false;
+        const decoyText = decoyEl.dataset.text || 'decoy';
+        decoyPurgedThisFloor = true;
+        if (!inSelfTest) {
+            CryptFX.burstSnap(decoyEl, true);
+            showFloatingText('✨ DECOY PURGED!', '#c084fc', decoyEl, 'float-crit');
+            sfx('shield');
+        }
+        decoyEl.remove();
+        refreshZones();
+        refreshActiveRelicControls();
+        setStatus(`✨ Mirror of Inversion banished decoy rune "${decoyText}"!`, '');
+        announceSR(`Purged decoy rune ${decoyText}.`);
+        return true;
+    }
     const autopsyCard = $('syntax-autopsy-card');
     const floorDrawer = $('floor-drawer');
     const codexDrawer = $('codex-map-drawer');
@@ -1370,6 +2219,7 @@
         if (milestoneTimer) { clearTimeout(milestoneTimer); milestoneTimer = null; }
         if (lootTimer) { clearTimeout(lootTimer); lootTimer = null; }
         if (hintGlowTimer) { clearTimeout(hintGlowTimer); hintGlowTimer = null; }
+        if (bossHitTimer) { clearTimeout(bossHitTimer); bossHitTimer = null; }
         if (gameOverTimer) { clearTimeout(gameOverTimer); gameOverTimer = null; }
         floatTimers.forEach(t => clearTimeout(t));
         floatTimers.clear();
@@ -1718,6 +2568,7 @@
         const phaseLabel = $('boss-phase-label');
         const sealCountEl = $('boss-seal-count');
         const pipsWrap = $('boss-seal-pips');
+        const avatar = $('boss-avatar');
         if (!arena || !bosses[state.level]) return;
 
         const slots = zones();
@@ -1737,7 +2588,11 @@
             labelText = 'Seals Shattered';
             sealText = `0 / ${total} Seals · Shattered!`;
             arena.classList.add('boss-defeated');
-            arena.classList.remove('ward-telegraph');
+            arena.classList.remove('ward-telegraph', 'boss-enraged');
+            if (avatar) {
+                avatar.classList.remove('boss-enraged', 'boss-hit');
+                avatar.classList.add('boss-shattered');
+            }
             pips.forEach((pip) => {
                 pip.classList.remove('is-intact', 'is-cracked', 'just-cracked', 'is-repelled');
                 pip.classList.add('is-shattered');
@@ -1751,6 +2606,11 @@
             labelText = 'Ward Repelled!';
             sealText = `${holding} / ${total} Seals Holding`;
             arena.classList.remove('boss-defeated', 'ward-telegraph');
+            arena.classList.toggle('boss-enraged', pct > 0 && pct <= 50);
+            if (avatar) {
+                avatar.classList.remove('boss-shattered');
+                avatar.classList.toggle('boss-enraged', pct > 0 && pct <= 50);
+            }
             void arena.offsetWidth;
             arena.classList.add('ward-telegraph');
             pips.forEach((pip) => {
@@ -1765,18 +2625,26 @@
             const crackedSlots = Math.min(filled, total);
             pct = filled === 0 ? 100 : Math.max(12, Math.round(((total - crackedSlots) / total) * 100));
             const remaining = Math.max(0, total - crackedSlots);
+            const enraged = pct > 0 && pct <= 50;
+
+            arena.classList.toggle('boss-enraged', enraged);
+            if (avatar) {
+                avatar.classList.remove('boss-shattered');
+                avatar.classList.toggle('boss-enraged', enraged);
+            }
 
             if (remaining === 0) {
                 labelText = 'Final Seal Exposed!';
                 sealText = `Final Seal Straining (${total}/${total})`;
             } else if (crackedSlots > 0) {
-                labelText = pct <= 38 ? 'Seals Failing!' : 'Seals Cracking';
+                labelText = enraged ? 'Guardian Enraged!' : 'Seals Cracking';
                 sealText = `${remaining} / ${total} Seals Intact`;
             } else {
                 labelText = 'Seals Intact';
                 sealText = `${total} / ${total} Seals Intact`;
             }
 
+            let newlyCrackedPip = null;
             pips.forEach((pip, idx) => {
                 pip.classList.remove('is-shattered', 'is-repelled');
                 if (idx < crackedSlots) {
@@ -1785,6 +2653,7 @@
                     pip.classList.add('is-cracked');
                     pip.textContent = '◈';
                     if (newlyCracked && !inSelfTest) {
+                        newlyCrackedPip = pip;
                         pip.classList.remove('just-cracked');
                         void pip.offsetWidth;
                         pip.classList.add('just-cracked');
@@ -1799,6 +2668,16 @@
 
             if (crackedSlots > prevCracked && !inSelfTest) {
                 sfx('sealCrack', crackedSlots / total);
+                const boltTarget = avatar || newlyCrackedPip || pipsWrap || arena;
+                CryptFX.fireSpellBolt(lastPlacedZoneEl || board, boltTarget, {
+                    palette: enraged ? 'shatter' : 'seal',
+                    dur: 0.28,
+                    onImpact: () => {
+                        triggerBossHitRecoil();
+                    }
+                });
+                triggerBossHitRecoil();
+                showFloatingText('-1 SEAL!', enraged ? '#fb7185' : '#facc15', avatar || newlyCrackedPip || arena, 'float-boss');
             }
             lastBossCrackedCount = crackedSlots;
         }
@@ -3104,9 +3983,8 @@
         const bossIntroBanner = $('boss-intro-banner');
         if (boss) {
             document.body.classList.add('boss-mode');
-            $('boss-arena').classList.remove('hidden', 'boss-defeated', 'ward-telegraph');
-            $('boss-avatar').textContent = boss.emoji;
-            $('boss-avatar').style.filter = 'drop-shadow(0 3px 0 #000)';
+            $('boss-arena').classList.remove('hidden', 'boss-defeated', 'ward-telegraph', 'boss-enraged');
+            renderBossPortrait(state.level);
             $('boss-name').textContent = boss.name;
             $('boss-taunt').textContent = `"${boss.taunt}"`;
             if (bossIntroBanner) {
@@ -3120,12 +3998,14 @@
         } else {
             document.body.classList.remove('boss-mode');
             $('boss-arena').classList.add('hidden');
+            $('boss-arena').classList.remove('boss-enraged', 'boss-defeated', 'ward-telegraph');
             if (bossIntroBanner) bossIntroBanner.classList.add('hidden');
             if (hintBtn) hintBtn.style.display = 'inline-block';
             stopBossVoice();
         }
 
         targetedZone = null;
+        lastPlacedZoneEl = null;
 
         if (dailySeedActive && dailyGauntletData && dailyGauntletData.steps[dailySeedStep]) {
             item = dailyGauntletData.steps[dailySeedStep].item;
@@ -3149,6 +4029,8 @@
             hintsUsed = 0;
             levelMistakes = 0;
             lastWrongAttempt = null;
+            decoyPurgedThisFloor = false;
+            aegisUsedThisFloor = false;
             hintItemKey = nextHintKey;
             hintLevel = state.level;
         }
@@ -3227,6 +4109,8 @@
             updateBossWard('active');
         }
         refreshZones();
+        refreshActiveRelicControls();
+        clearLanternCue();
         if (floorDrawer && !floorDrawer.classList.contains('hidden')) {
             renderDrawerTopicGrid();
             renderFloorDrawer();
@@ -3331,7 +4215,7 @@
                 const emoji = document.createElement('div');
                 emoji.className = 'codex-boss-emoji';
                 emoji.setAttribute('aria-hidden', 'true');
-                emoji.textContent = boss.emoji;
+                emoji.innerHTML = buildBossPortraitSVG(actDef.bossFloor, 'codex');
 
                 const details = document.createElement('div');
                 details.className = 'codex-boss-details';
@@ -3452,11 +4336,16 @@
     function refreshZones() {
         const currentZones = zones();
         let filledCount = 0;
+        let firstEmptyZone = null;
         currentZones.forEach(z => {
             const hasBlock = !!blockIn(z);
             if (hasBlock) filledCount++;
+            else if (!firstEmptyZone) firstEmptyZone = z;
             z.classList.toggle('filled', hasBlock);
             z.classList.remove('wrong');
+        });
+        currentZones.forEach(z => {
+            z.classList.toggle('is-next-slot', !locked && z === firstEmptyZone);
         });
         const anyPlaced = filledCount > 0;
         if (undoBtn) undoBtn.disabled = locked || !anyPlaced;
@@ -3553,8 +4442,11 @@
         container.appendChild(block);
         let slotIdx = 0;
         if (!returningToBank) {
+            lastPlacedZoneEl = container;
             const allZones = zones();
             slotIdx = Math.max(0, allZones.indexOf(container));
+        } else {
+            lastPlacedZoneEl = null;
         }
         if (!inSelfTest) {
             block.classList.remove('rune-snap', 'rune-return');
@@ -3637,6 +4529,30 @@
             if (block) { activateBlock(block); return; }
             const zone = e.target.closest('.drop-zone');
             if (zone && !locked && !blockIn(zone)) setTarget(zone === targetedZone ? null : zone);
+        });
+
+        // Starter Relic (Initiate's Lantern): mark first empty slot's syntactic cue on hover/focus
+        playArea.addEventListener('mouseover', (e) => {
+            if (!isRelicEquipped('lantern') || locked) return;
+            const blk = e.target.closest && e.target.closest('#bank .block');
+            const zone = e.target.closest && e.target.closest('.drop-zone');
+            if (blk) updateLanternCue(true, blk);
+            else if (zone && !blockIn(zone)) updateLanternCue(true, null);
+        });
+        playArea.addEventListener('mouseleave', () => {
+            clearLanternCue();
+        });
+        playArea.addEventListener('focusin', (e) => {
+            if (!isRelicEquipped('lantern') || locked) return;
+            const blk = e.target.closest && e.target.closest('#bank .block');
+            const zone = e.target.closest && e.target.closest('.drop-zone');
+            if (blk) updateLanternCue(true, blk);
+            else if (zone && !blockIn(zone)) updateLanternCue(true, null);
+        });
+        playArea.addEventListener('focusout', (e) => {
+            if (!e.relatedTarget || !playArea.contains(e.relatedTarget)) {
+                clearLanternCue();
+            }
         });
 
         playArea.addEventListener('keydown', (e) => {
@@ -3871,14 +4787,23 @@
 
             let shieldMsg = '';
             let shieldTriggered = false;
-            if (!bossRushActive && state.streak > 0 && (state.streakShields || 0) > 0) {
+            let aegisTriggered = false;
+            if (!bossRushActive && isRelicEquipped('aegis') && !aegisUsedThisFloor) {
+                aegisUsedThisFloor = true;
+                aegisTriggered = true;
+                shieldTriggered = true;
+                shieldMsg = '🛡️ Aegis of Belfast shimmered! Mistake absorbed (streak protected). ';
+                refreshActiveRelicControls();
+            } else if (!bossRushActive && state.streak > 0 && (state.streakShields || 0) > 0) {
                 state.streakShields -= 1;
                 shieldTriggered = true;
                 shieldMsg = `🛡️ Streak Shield protected your ${state.streak}-streak! `;
             } else if (!bossRushActive) {
                 state.streak = 0;
             }
-            levelMistakes++;
+            if (!aegisTriggered) {
+                levelMistakes++;
+            }
 
             if (bossRushActive) {
                 bossRushHearts = Math.max(0, bossRushHearts - 1);
@@ -3972,7 +4897,17 @@
             board.classList.add('shake', 'board-slip');
             if (shieldTriggered) {
                 sfx('shield');
-                showFloatingText('🛡️ SHIELD BLOCK!', '#38bdf8', $('streak-display'), 'float-shield');
+                if (aegisTriggered) {
+                    const panel = board ? board.closest('.panel') : null;
+                    if (panel && !inSelfTest) {
+                        panel.classList.remove('aegis-shimmer');
+                        void panel.offsetWidth;
+                        panel.classList.add('aegis-shimmer');
+                    }
+                    showFloatingText('🛡️ AEGIS ABSORBED!', '#38bdf8', $('active-relic-hud') || board, 'float-shield');
+                } else {
+                    showFloatingText('🛡️ SHIELD BLOCK!', '#38bdf8', $('streak-display'), 'float-shield');
+                }
             } else {
                 sfx('error');
             }
@@ -4050,9 +4985,16 @@
         const boss = bosses[solvedFloorIdx];
         if (boss) {
             $('boss-taunt').textContent = '"Impossible! My syntax is broken!"';
-            $('boss-avatar').style.filter = 'grayscale(100%) brightness(0.85)';
             updateBossWard('defeated');
+            if (!inSelfTest) {
+                CryptFX.fireSpellVolley(board, $('boss-avatar') || $('boss-seal-pips'), 3, { palette: 'shatter', dur: 0.34 });
+                triggerMicroShake();
+            }
         }
+
+        const hasHourglass = isRelicEquipped('hourglass');
+        let hourglassBonusGold = 0;
+        let hourglassBonusXp = 0;
 
         let newlyCompletedAct = false;
         if (firstClear) {
@@ -4068,40 +5010,67 @@
             updateBestStreakRecord(state.streak);
             if (isCleanClear) state.perfect++;
             const goldEarned = 15 + Math.min(state.streak - 1, 5) * 3;
-            state.gold += goldEarned;
-            state.xp += 20;
+            const xpEarned = 20;
+            if (isCleanClear && hasHourglass) {
+                hourglassBonusGold = Math.max(4, Math.round(goldEarned * 0.25));
+                hourglassBonusXp = Math.max(5, Math.round(xpEarned * 0.25));
+            }
+            state.gold += goldEarned + hourglassBonusGold;
+            state.xp += xpEarned + hourglassBonusXp;
 
             if (boss) {
                 state.gold += 50;
                 triggerPanelImpact('crit');
                 CryptFX.burstBossShatter($('boss-seal-pips') || $('boss-arena'));
-                showFloatingText('💥 BOSS SEAL SHATTERED! +50 🪙', '#facc15', $('boss-arena'), 'float-boss');
-                const xpT = setTimeout(() => {
-                    floatTimers.delete(xpT);
-                    showFloatingText('+20 🔮 XP', '#d8b4fe', $('xp-counter'), 'float-xp');
-                }, 480);
-                floatTimers.add(xpT);
-            } else {
-                if (isCleanClear) CryptFX.burstCleanClear(board);
-                else CryptFX.burstSolve(board);
-                if (stars === 3) {
-                    triggerPanelImpact('crit');
-                    showFloatingText(`⚡ FLAWLESS +${goldEarned} 🪙`, '#facc15', $('gold-counter'), 'float-crit');
-                } else {
-                    showFloatingText('+' + goldEarned + ' 🪙', '#facc15', $('gold-counter'), 'float-gold');
+                showFloatingText('WARD SHATTERED! +50 🪙', '#facc15', $('boss-avatar') || $('boss-arena'), 'float-boss');
+                if (state.streak >= 3) {
+                    const critT = setTimeout(() => {
+                        floatTimers.delete(critT);
+                        showFloatingText(`CRIT x${state.streak}!`, '#fb923c', $('streak-display') || board, 'float-crit');
+                    }, 340);
+                    floatTimers.add(critT);
                 }
                 const xpT = setTimeout(() => {
                     floatTimers.delete(xpT);
-                    showFloatingText('+20 🔮', '#d8b4fe', $('xp-counter'), 'float-xp');
+                    showFloatingText(`+${xpEarned + hourglassBonusXp} 🔮 XP`, '#d8b4fe', $('xp-counter'), 'float-xp');
+                }, 520);
+                floatTimers.add(xpT);
+            } else {
+                if (isCleanClear) {
+                    CryptFX.burstCleanClear(board);
+                    CryptFX.fireSpellBolt(board, $('gold-counter') || $('slot-progress-pill'), { palette: 'clean', dur: 0.36 });
+                } else {
+                    CryptFX.burstSolve(board);
+                }
+                if (stars === 3) {
+                    triggerPanelImpact('crit');
+                    const castLabel = state.streak >= 3
+                        ? `CRIT x${state.streak}! +${goldEarned + hourglassBonusGold} 🪙`
+                        : `CLEAN CAST! +${goldEarned + hourglassBonusGold} 🪙`;
+                    showFloatingText(castLabel, '#34d399', board, 'float-crit');
+                } else {
+                    showFloatingText('+' + (goldEarned + hourglassBonusGold) + ' 🪙', '#facc15', $('gold-counter'), 'float-gold');
+                }
+                const xpT = setTimeout(() => {
+                    floatTimers.delete(xpT);
+                    showFloatingText(`+${xpEarned + hourglassBonusXp} 🔮`, '#d8b4fe', $('xp-counter'), 'float-xp');
                 }, 260);
                 floatTimers.add(xpT);
+            }
+
+            if (hourglassBonusGold > 0 || hourglassBonusXp > 0) {
+                const hgT = setTimeout(() => {
+                    floatTimers.delete(hgT);
+                    showFloatingText(`⏳ +25% RELIC (+${hourglassBonusGold}🪙 +${hourglassBonusXp}🔮)`, '#fde047', $('active-relic-hud') || $('gold-counter'), 'float-crit');
+                }, 680);
+                floatTimers.add(hgT);
             }
 
             if (state.streak >= 5) {
                 CryptFX.burstStreak($('streak-display') || board, state.streak);
             }
 
-            if (state.streak >= 3) {
+            if (state.streak >= 3 && !boss) {
                 const comboT = setTimeout(() => {
                     floatTimers.delete(comboT);
                     showFloatingText(`🔥 ${state.streak}x COMBO!`, '#fb923c', $('streak-display'), 'float-combo');
@@ -4123,38 +5092,59 @@
                 state.streak++;
                 updateBestStreakRecord(state.streak);
             }
+            if (isCleanClear && hasHourglass) {
+                hourglassBonusGold = 4;
+                hourglassBonusXp = 5;
+                state.gold += hourglassBonusGold;
+                state.xp += hourglassBonusXp;
+            }
             triggerPanelImpact('crit');
             CryptFX.burstBossShatter($('boss-seal-pips') || $('boss-arena'));
-            showFloatingText('💥 SEALS SHATTERED!', '#4ade80', $('boss-arena'), 'float-boss');
-            if (topicDrillActive && state.streak >= 3) {
+            showFloatingText('WARD SHATTERED!', '#4ade80', $('boss-avatar') || $('boss-arena'), 'float-boss');
+            if (state.streak >= 3) {
                 const comboT = setTimeout(() => {
                     floatTimers.delete(comboT);
-                    showFloatingText(`🔥 ${state.streak}x COMBO!`, '#fb923c', $('streak-display'), 'float-combo');
-                }, 480);
+                    showFloatingText(`CRIT x${state.streak}!`, '#fb923c', $('streak-display') || board, 'float-crit');
+                }, 380);
                 floatTimers.add(comboT);
+            }
+            if (hourglassBonusGold > 0) {
+                const hgT = setTimeout(() => {
+                    floatTimers.delete(hgT);
+                    showFloatingText(`⏳ +25% RELIC (+${hourglassBonusGold}🪙 +${hourglassBonusXp}🔮)`, '#fde047', $('gold-counter'), 'float-crit');
+                }, 620);
+                floatTimers.add(hgT);
             }
         } else {
             if (topicDrillActive) {
                 state.streak++;
                 updateBestStreakRecord(state.streak);
             }
-            if (isCleanClear) CryptFX.burstCleanClear(board);
-            else CryptFX.burstSolve(board);
+            if (isCleanClear && hasHourglass) {
+                hourglassBonusGold = 4;
+                hourglassBonusXp = 5;
+                state.gold += hourglassBonusGold;
+                state.xp += hourglassBonusXp;
+            }
+            if (isCleanClear) {
+                CryptFX.burstCleanClear(board);
+                CryptFX.fireSpellBolt(board, $('slot-progress-pill') || $('gold-counter'), { palette: 'clean', dur: 0.34 });
+            } else {
+                CryptFX.burstSolve(board);
+            }
             if (state.streak >= 5) {
                 CryptFX.burstStreak($('streak-display') || board, state.streak);
             }
             if (stars === 3) {
                 triggerPanelImpact('crit');
-                if (topicDrillActive) {
-                    showFloatingText('⚡ FLAWLESS!', '#facc15', board, 'float-crit');
-                }
+                showFloatingText(state.streak >= 3 ? `CRIT x${state.streak}!` : 'CLEAN CAST!', '#34d399', board, 'float-crit');
             }
-            if (topicDrillActive && state.streak >= 3) {
-                const comboT = setTimeout(() => {
-                    floatTimers.delete(comboT);
-                    showFloatingText(`🔥 ${state.streak}x COMBO!`, '#fb923c', $('streak-display'), 'float-combo');
-                }, 460);
-                floatTimers.add(comboT);
+            if (hourglassBonusGold > 0) {
+                const hgT = setTimeout(() => {
+                    floatTimers.delete(hgT);
+                    showFloatingText(`⏳ +25% RELIC (+${hourglassBonusGold}🪙 +${hourglassBonusXp}🔮)`, '#fde047', $('gold-counter'), 'float-crit');
+                }, 480);
+                floatTimers.add(hgT);
             }
         }
 
@@ -4395,8 +5385,11 @@
             state.inventory.push(loot.name);
             announceLoot(loot);
             checkMilestone(solvedFloorIdx);
-            updateInventoryUI();
         }
+        syncRelicUnlocks(true);
+        updateInventoryUI();
+        refreshActiveRelicControls();
+        clearLanternCue();
 
         if (!bossRushActive && !dailySeedActive && !duelActive && !mistakeReplayActive && !topicDrillActive) {
             state.level = isLast ? state.level : state.level + 1;
@@ -4450,21 +5443,78 @@
         const list = $('inventory-list');
         if (!list) return;
         list.textContent = '';
+        syncRelicUnlocks(false);
+
         const relics = Array.isArray(state.relics) ? state.relics : [];
         const inventory = Array.isArray(state.inventory) ? state.inventory : [];
+        const equippedCountEl = $('relic-equipped-count');
+        if (equippedCountEl) {
+            equippedCountEl.textContent = `${activeRelicState.equipped.length} / ${MAX_EQUIPPED_RELICS} Equipped`;
+        }
         const summaryEl = $('vault-summary-count');
         if (summaryEl) {
-            summaryEl.textContent = relics.length > 0
-                ? `${relics.length}/5 Boss · ${inventory.length} Loot`
-                : `${inventory.length} Relic${inventory.length === 1 ? '' : 's'}`;
+            const unlockedCount = ACTIVE_RELICS.filter(r => isRelicUnlocked(r.id)).length;
+            summaryEl.textContent = `${unlockedCount}/${ACTIVE_RELICS.length} Perks · ${inventory.length} Loot`;
         }
 
-        if (relics.length === 0 && inventory.length === 0) {
-            const note = document.createElement('p');
-            note.className = 'empty-note';
-            note.textContent = 'No relics yet. Solve a floor to uncover one.';
-            list.appendChild(note);
-            return;
+        // 1. Active Equipable Relics (clickable cards with crisp gold EQUIPPED badge)
+        ACTIVE_RELICS.forEach((def) => {
+            const unlocked = isRelicUnlocked(def.id);
+            const equipped = isRelicEquipped(def.id);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'relic-slot-btn'
+                + (equipped ? ' is-equipped' : '')
+                + (!unlocked ? ' is-locked' : '');
+            btn.dataset.relicId = def.id;
+            btn.disabled = !unlocked;
+            btn.setAttribute('aria-pressed', equipped ? 'true' : 'false');
+            btn.title = unlocked
+                ? (equipped ? `${def.name} (Equipped: click to unequip)` : `${def.name} (Click to equip)`)
+                : `Locked: ${def.unlockLabel}`;
+
+            const icon = document.createElement('span');
+            icon.className = 'relic-slot-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = unlocked ? def.emoji : '🔒';
+
+            const body = document.createElement('span');
+            body.className = 'relic-slot-body';
+
+            const top = document.createElement('span');
+            top.className = 'relic-slot-top';
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'relic-slot-name';
+            nameEl.textContent = def.name;
+
+            const badge = document.createElement('span');
+            badge.className = 'relic-badge' + (equipped ? ' is-equipped' : (!unlocked ? ' is-locked' : ''));
+            badge.textContent = equipped ? 'EQUIPPED' : (unlocked ? 'EQUIP' : 'LOCKED');
+
+            top.append(nameEl, badge);
+
+            const desc = document.createElement('span');
+            desc.className = 'relic-slot-desc';
+            desc.textContent = unlocked ? def.perkShort : `Unlock: ${def.unlockLabel}`;
+
+            body.append(top, desc);
+            btn.append(icon, body);
+
+            if (unlocked) {
+                btn.addEventListener('click', () => {
+                    toggleEquipRelic(def.id);
+                });
+            }
+            list.appendChild(btn);
+        });
+
+        // 2. Boss Trophies & Uncovered Loot
+        if (relics.length > 0 || inventory.length > 0) {
+            const subHead = document.createElement('div');
+            subHead.className = 'relic-section-heading';
+            subHead.textContent = `Trophies & Loot (${relics.length + inventory.length})`;
+            list.appendChild(subHead);
         }
 
         const milestoneList = Object.values(milestonePrizes || {});
@@ -4481,7 +5531,7 @@
             text.textContent = relicName;
             const rarity = document.createElement('span');
             rarity.className = 'loot-rarity';
-            rarity.textContent = 'Boss Relic';
+            rarity.textContent = 'Boss Trophy';
             text.appendChild(rarity);
             row.append(icon, text);
             list.appendChild(row);
@@ -5370,9 +6420,11 @@
         const lsSnapshotBeforeSelfTest = (() => { try { return localStorage.getItem(L.store.KEY); } catch (_) { return null; } })();
         const lsBestBeforeSelfTest = (() => { try { return localStorage.getItem(CRYPT_BEST_KEY); } catch (_) { return null; } })();
         const lsLegacyBeforeSelfTest = (() => { try { return localStorage.getItem(RECORDS_KEY); } catch (_) { return null; } })();
+        const lsRelicsBeforeSelfTest = (() => { try { return localStorage.getItem(ACTIVE_RELICS_KEY); } catch (_) { return null; } })();
         let testedItems = 0;
 
         inSelfTest = true;
+        activeRelicState = { unlocked: [], equipped: [] };
         clearTransientTimers();
 
         try {
@@ -5765,6 +6817,107 @@
                 lines.push('FAIL wave20 self-test mutated gm_study_days_v1 during inSelfTest');
             }
             lines.push(`(2D-wave20) validated 6-family partition (${topicTotal}/262, 0 empty), ?topic= aliases, live counter, Share Card & Study Notes (0 em-dashes)`);
+
+            // Verify Wave 21: 5 Gothic SVG Boss Portraits, Combat States (.boss-enraged & .boss-shattered), and Active Equipable Relics (2-slot cap + 4 perks + localStorage isolation)
+            BOSS_FLOORS.forEach((bf, actIdx) => {
+                state.level = bf;
+                item = levels[bf].pool[0];
+                initLevel(true);
+                const svgEl = document.querySelector('#boss-avatar svg.boss-portrait-svg');
+                if (!svgEl || svgEl.getAttribute('data-boss-act') !== String(actIdx + 1)) {
+                    pass = false;
+                    lines.push(`FAIL wave21 boss floor ${bf + 1}: bespoke SVG portrait missing for Act ${actIdx + 1}`);
+                }
+                const targetAns = item.answers[0];
+                const half = Math.ceil(targetAns.length * 0.6);
+                const bBlocks = Array.from(bank.querySelectorAll('.block'));
+                for (let k = 0; k < half; k++) {
+                    const b = bBlocks.find(x => x.dataset.text === targetAns[k] && !x.closest('.drop-zone'));
+                    if (b) zones()[k].appendChild(b);
+                }
+                refreshZones();
+                if (!$('boss-avatar').classList.contains('boss-enraged')) {
+                    pass = false;
+                    lines.push(`FAIL wave21 boss floor ${bf + 1}: .boss-enraged did not activate at <=50% integrity`);
+                }
+                for (let k = half; k < targetAns.length; k++) {
+                    const b = bBlocks.find(x => x.dataset.text === targetAns[k] && !x.closest('.drop-zone'));
+                    if (b) zones()[k].appendChild(b);
+                }
+                validateBoard();
+                if (!$('boss-avatar').classList.contains('boss-shattered')) {
+                    pass = false;
+                    lines.push(`FAIL wave21 boss floor ${bf + 1}: .boss-shattered did not activate on boss defeat`);
+                }
+            });
+
+            // Test Active Equipable Relics cap (max 2) + 4 real perks
+            activeRelicState = { unlocked: ['lantern', 'mirror', 'hourglass', 'aegis'], equipped: [] };
+            if (!toggleEquipRelic('lantern') || !toggleEquipRelic('mirror') || toggleEquipRelic('aegis') !== false || activeRelicState.equipped.length !== 2) {
+                pass = false;
+                lines.push('FAIL wave21 active relics: 2-slot equip cap failed');
+            }
+            // Test Mirror of Inversion decoy purge
+            state.level = 0;
+            item = levels[0].pool[0];
+            initLevel(true);
+            const countBeforePurge = bank.querySelectorAll('.block').length;
+            if (!purgeOneDecoy() || bank.querySelectorAll('.block').length !== countBeforePurge - 1 || !decoyPurgedThisFloor || purgeOneDecoy() !== false) {
+                pass = false;
+                lines.push('FAIL wave21 Mirror of Inversion purgeOneDecoy() check failed');
+            }
+            // Test Initiate's Lantern syntactic cue
+            updateLanternCue(true, null);
+            const cueEl = $('lantern-cue-pill');
+            if (!cueEl || cueEl.classList.contains('hidden') || !cueEl.textContent.includes('Slot 1')) {
+                pass = false;
+                lines.push('FAIL wave21 Initiate Lantern syntactic cue did not appear');
+            }
+            clearLanternCue();
+            // Test Archivist's Hourglass +25% Gold & XP bonus + Aegis of Belfast 1-per-floor streak absorb
+            toggleEquipRelic('lantern');
+            toggleEquipRelic('mirror');
+            toggleEquipRelic('hourglass');
+            toggleEquipRelic('aegis');
+            state.level = 1;
+            state.completed = state.completed.filter(f => f !== 1);
+            state.streak = 4;
+            state.streakShields = 0;
+            item = levels[1].pool[0];
+            initLevel(true);
+            // Wrong attempt absorbed by Aegis without breaking streak
+            const badOrder = item.answers[0].slice().reverse();
+            const rBlocks = Array.from(bank.querySelectorAll('.block'));
+            zones().forEach((z, zi) => {
+                const b = rBlocks.find(x => x.dataset.text === badOrder[zi] && !x.closest('.drop-zone'));
+                if (b) z.appendChild(b);
+            });
+            validateBoard();
+            if (!aegisUsedThisFloor || state.streak !== 4) {
+                pass = false;
+                lines.push(`FAIL wave21 Aegis of Belfast did not protect streak (streak=${state.streak}, used=${aegisUsedThisFloor})`);
+            }
+            // Now solve cleanly and verify Hourglass +25% XP (20 + 5 = 25)
+            initLevel(true);
+            const xpBeforeHg = state.xp;
+            const goldBeforeHg = state.gold;
+            const goodOrder = item.answers[0];
+            const gBlocks = Array.from(bank.querySelectorAll('.block'));
+            zones().forEach((z, zi) => {
+                const b = gBlocks.find(x => x.dataset.text === goodOrder[zi] && !x.closest('.drop-zone'));
+                if (b) z.appendChild(b);
+            });
+            validateBoard();
+            if (state.xp - xpBeforeHg !== 25 || state.gold - goldBeforeHg <= 27) {
+                pass = false;
+                lines.push(`FAIL wave21 Archivist Hourglass +25% bonus mismatch (xpDelta=${state.xp - xpBeforeHg}, goldDelta=${state.gold - goldBeforeHg})`);
+            }
+            const lsRelicsAfterSelfTest = (() => { try { return localStorage.getItem(ACTIVE_RELICS_KEY); } catch (_) { return null; } })();
+            if (lsRelicsBeforeSelfTest !== lsRelicsAfterSelfTest) {
+                pass = false;
+                lines.push('FAIL wave21 self-test mutated gc_active_relics_v1 during inSelfTest');
+            }
+            lines.push('(2D-wave21) validated 5 Gothic SVG Bosses, enraged/shattered states, 4 Active Equipable Relics (2-slot cap) & localStorage isolation');
         } catch (e) {
             pass = false;
             lines.push('FAIL 2D board: ' + e.message);
@@ -5810,10 +6963,14 @@
         campaignLevel = savedCampaign;
         state = ensureStateShape(L.store.sanitize(JSON.parse(saved)));
         loadPersonalRecords();
+        loadActiveRelics();
+        decoyPurgedThisFloor = false;
+        aegisUsedThisFloor = false;
         justSetBestStreak = false;
         justSetFastestClear = false;
         if (lsSnapshotBeforeSelfTest !== null) saveState();
         updateInventoryUI();
+        refreshActiveRelicControls();
         item = null;
         initLevel();
 
@@ -5829,6 +6986,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         loadState();
         loadPersonalRecords();
+        loadActiveRelics();
         CryptFX.init();
         syncCleanModeUI();
 
@@ -5841,6 +6999,12 @@
                 loadState();
                 refreshHud();
                 updateInventoryUI();
+                refreshActiveRelicControls();
+            }
+            if (e.key === ACTIVE_RELICS_KEY && !inSelfTest) {
+                loadActiveRelics();
+                updateInventoryUI();
+                refreshActiveRelicControls();
             }
             if ((e.key === CRYPT_BEST_KEY || e.key === RECORDS_KEY) && !inSelfTest) {
                 loadPersonalRecords();
@@ -5875,6 +7039,7 @@
         }
         $('reset-btn').addEventListener('click', resetBoard);
         if (hintBtn) hintBtn.addEventListener('click', useHint);
+        if (purgeDecoyBtn) purgeDecoyBtn.addEventListener('click', purgeOneDecoy);
         nextBtn.addEventListener('click', nextLevel);
         $('claim-btn').addEventListener('click', closePrizeModal);
 

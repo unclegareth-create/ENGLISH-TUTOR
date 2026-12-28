@@ -15,18 +15,22 @@
 
   // --------------------------------------------------------------------------
   // Mode Presets: 0 = Aegean Noon, 1 = Firelit Bourani Dusk, 2 = Moonlit Masque
+  // Tuned for deeper shadow-to-highlight separation across all 3 lighting moods
   // --------------------------------------------------------------------------
   var MODE_PRESETS = [
     {
-      // 0: Crisp Sunlit Cycladic Limestone & Azure Sea
-      exposure: 0.78,
-      bloomStrength: 0.16,
-      bloomThreshold: 1.08,
-      shadowTint: [0.95, 0.98, 1.04],
-      midTint: [1.00, 1.00, 1.01],
-      highlightTint: [1.01, 0.99, 0.96],
-      saturation: 1.06,
-      contrast: 1.02,
+      // 0: Luminous Sunlit Cycladic Marble & Azure Sea (zero highlight blowout)
+      exposure: 0.80,
+      bloomStrength: 0.15,
+      bloomThreshold: 1.12,
+      shadowTint: [0.89, 0.96, 1.08],
+      midTint: [1.00, 1.01, 1.02],
+      highlightTint: [1.03, 1.00, 0.94],
+      saturation: 1.09,
+      contrast: 1.055,
+      shoulderKnee: 0.46,
+      shoulderSoft: 0.82,
+      shadowDepth: 0.045,
       sunDir: [-0.35, 0.75, -0.55],
       pmremSkyTop: 0x0a3d7a,
       pmremSkyMid: 0x3b95d4,
@@ -34,57 +38,75 @@
       pmremSeaBounce: 0x168aad,
       pmremStoneBounce: 0xe6d5b8,
       pmremSunCol: 0xfff8e1,
-      pmremDomeScale: 0.36,
-      pmremSunIntensity: 2.05,
-      pmremFireIntensity: 0.30,
-      lanternLightIntensity: 0.35,
-      lanternGlowOpacity: 0.46
+      pmremDomeScale: 0.37,
+      pmremSunIntensity: 2.15,
+      pmremFireIntensity: 0.28,
+      lanternLightIntensity: 0.38,
+      lanternGlowOpacity: 0.48,
+      reflectionIntensity: 0.34,
+      reflectionHex: 0xffe9b5,
+      sailEmissiveHex: 0x3a3428,
+      sailEmissiveIntensity: 0.15
     },
     {
-      // 1: Warm Golden-Amber Dusk & Deep Cobalt Shadows
-      exposure: 0.84,
-      bloomStrength: 0.20,
-      bloomThreshold: 1.04,
-      shadowTint: [0.93, 0.96, 1.06],
-      midTint: [1.02, 0.99, 0.97],
-      highlightTint: [1.04, 0.99, 0.92],
-      saturation: 1.07,
-      contrast: 1.03,
+      // 1: Rich Golden-Amber Bourani Dusk Rim Contrast vs Deep Cobalt Sea
+      exposure: 0.86,
+      bloomStrength: 0.23,
+      bloomThreshold: 1.00,
+      shadowTint: [0.85, 0.92, 1.12],
+      midTint: [1.03, 0.98, 0.94],
+      highlightTint: [1.09, 0.99, 0.86],
+      saturation: 1.11,
+      contrast: 1.065,
+      shoulderKnee: 0.48,
+      shoulderSoft: 0.74,
+      shadowDepth: 0.055,
       sunDir: [-0.38, 0.28, -0.88],
-      pmremSkyTop: 0x09152b,
+      pmremSkyTop: 0x081329,
       pmremSkyMid: 0x4c284e,
       pmremHorizon: 0xf97316,
-      pmremSeaBounce: 0x134e63,
-      pmremStoneBounce: 0xd99b56,
+      pmremSeaBounce: 0x10465c,
+      pmremStoneBounce: 0xd9964e,
       pmremSunCol: 0xfdba74,
       pmremDomeScale: 0.34,
-      pmremSunIntensity: 1.85,
-      pmremFireIntensity: 1.05,
-      lanternLightIntensity: 0.92,
-      lanternGlowOpacity: 0.86
+      pmremSunIntensity: 2.02,
+      pmremFireIntensity: 1.22,
+      lanternLightIntensity: 0.98,
+      lanternGlowOpacity: 0.88,
+      reflectionIntensity: 0.86,
+      reflectionHex: 0xffb347,
+      sailEmissiveHex: 0x6b3a16,
+      sailEmissiveIntensity: 0.20
     },
     {
-      // 2: Silvery Moonlit Marble & Warm Torch Contrast
-      exposure: 0.92,
-      bloomStrength: 0.24,
-      bloomThreshold: 0.96,
-      shadowTint: [0.91, 0.96, 1.09],
-      midTint: [0.96, 0.99, 1.05],
-      highlightTint: [1.03, 1.00, 0.95],
-      saturation: 1.05,
-      contrast: 1.04,
+      // 2: Silvery Indigo Moonlit Masque with Warm Lanterns & Solved Altars
+      exposure: 0.95,
+      bloomStrength: 0.28,
+      bloomThreshold: 0.90,
+      shadowTint: [0.82, 0.91, 1.16],
+      midTint: [0.93, 0.98, 1.09],
+      highlightTint: [1.10, 1.01, 0.88],
+      saturation: 1.08,
+      contrast: 1.07,
+      shoulderKnee: 0.50,
+      shoulderSoft: 0.68,
+      shadowDepth: 0.065,
       sunDir: [-0.25, 0.45, -0.85],
       pmremSkyTop: 0x030712,
       pmremSkyMid: 0x0f172a,
       pmremHorizon: 0x1e293b,
       pmremSeaBounce: 0x0a2740,
-      pmremStoneBounce: 0x5c4b3c,
+      pmremStoneBounce: 0x614f3d,
       pmremSunCol: 0xbfdbfe,
-      pmremDomeScale: 0.26,
-      pmremSunIntensity: 1.40,
-      pmremFireIntensity: 1.35,
-      lanternLightIntensity: 1.25,
-      lanternGlowOpacity: 0.98
+      pmremDomeScale: 0.25,
+      pmremSunIntensity: 1.48,
+      pmremFireIntensity: 1.52,
+      lanternLightIntensity: 1.38,
+      lanternGlowOpacity: 1.00,
+      reflectionIntensity: 1.08,
+      reflectionHex: 0xffa73b,
+      sailEmissiveHex: 0x1e304c,
+      sailEmissiveIntensity: 0.14
     }
   ];
 
@@ -124,7 +146,11 @@
     midTint: MODE_PRESETS[1].midTint.slice(),
     highlightTint: MODE_PRESETS[1].highlightTint.slice(),
     saturation: MODE_PRESETS[1].saturation,
-    contrast: MODE_PRESETS[1].contrast
+    contrast: MODE_PRESETS[1].contrast,
+    shoulderKnee: MODE_PRESETS[1].shoulderKnee,
+    shoulderSoft: MODE_PRESETS[1].shoulderSoft,
+    shadowDepth: MODE_PRESETS[1].shadowDepth,
+    reflectionIntensity: MODE_PRESETS[1].reflectionIntensity
   };
 
   // RenderTargets & Post-Processing Meshes/Materials
@@ -186,10 +212,22 @@
   var caiqueRoot = null;
   var caiqueVessel = null;
   var caiqueRippleMesh = null;
+  var caiqueReflectionMesh = null;
+  var caiqueReflUniforms = null;
+  var caiqueReflCurColor = null;
+  var caiqueReflTargetColor = null;
   var caiqueLanternHalo = null;
   var caiqueLanternCore = null;
   var caiqueLanternGlassMat = null;
+  var caiqueMastLanternPivot = null;
+  var caiqueMastLanternHalo = null;
+  var caiqueMastLanternCore = null;
+  var caiqueMastLanternGlassMat = null;
   var caiqueSailGroup = null;
+  var caiqueSailMesh = null;
+  var caiqueSailMat = null;
+  var caiqueSailSim = null;
+  var caiqueSailAccum = 1.0;
   var mooringMesh = null;
   var mooringGeo = null;
   var mooringBollardTip = null;
@@ -528,32 +566,51 @@
     var c = canvas.getContext('2d');
     var rand = mulberry32(8821);
 
-    c.fillStyle = '#ece2ca';
+    // Crisp sun-bleached Aegean flax linen base
+    var linenGrad = c.createLinearGradient(0, 0, 0, h);
+    linenGrad.addColorStop(0.0, '#f6efe0');
+    linenGrad.addColorStop(0.55, '#efe4cc');
+    linenGrad.addColorStop(1.0, '#e5d6b7');
+    c.fillStyle = linenGrad;
     c.fillRect(0, 0, w, h);
 
-    // Fine flax/cotton canvas weave & sun-bleached folds
+    // Fine woven linen warp & weft grain
     for (var i = 0; i < 1800; i++) {
-      c.fillStyle = i % 2 === 0 ? 'rgba(255,252,244,0.12)' : 'rgba(148,126,94,0.10)';
+      c.fillStyle = i % 2 === 0 ? 'rgba(255,253,246,0.14)' : 'rgba(148,126,94,0.09)';
       if (i % 3 === 0) {
-        c.fillRect(rand() * w, rand() * h, 14 + rand() * 32, 1.2);
+        c.fillRect(rand() * w, rand() * h, 14 + rand() * 34, 1.1);
       } else {
-        c.fillRect(rand() * w, rand() * h, 1.2, 14 + rand() * 32);
+        c.fillRect(rand() * w, rand() * h, 1.1, 14 + rand() * 34);
       }
     }
-    // Stitched panel seams
-    for (var x = 42; x < w; x += 42) {
-      c.strokeStyle = 'rgba(132, 108, 76, 0.34)';
-      c.lineWidth = 1.4;
+
+    // Crisp vertical stitched sailcloth batten seams
+    for (var x = 36; x < w; x += 36) {
+      c.strokeStyle = 'rgba(130, 108, 78, 0.30)';
+      c.lineWidth = 1.3;
       c.beginPath();
       c.moveTo(x, 0);
       c.lineTo(x, h);
       c.stroke();
+
+      c.strokeStyle = 'rgba(255, 252, 244, 0.25)';
+      c.lineWidth = 0.8;
+      c.beginPath();
+      c.moveTo(x + 1.5, 0);
+      c.lineTo(x + 1.5, h);
+      c.stroke();
     }
 
+    // Subtle Cycladic Aegean blue & ochre heritage reefing band along the foot edge
+    c.fillStyle = 'rgba(27, 94, 140, 0.72)';
+    c.fillRect(0, h - 24, w, 9);
+    c.fillStyle = 'rgba(217, 147, 38, 0.68)';
+    c.fillRect(0, h - 13, w, 4);
+
     var tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(2, 1);
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.anisotropy = 4;
     if (THREE.sRGBEncoding) {
       tex.encoding = THREE.sRGBEncoding;
     }
@@ -763,6 +820,9 @@
     'uniform float uVignette;',
     'uniform float uSaturation;',
     'uniform float uContrast;',
+    'uniform float uShoulderKnee;',
+    'uniform float uShoulderSoft;',
+    'uniform float uShadowDepth;',
     'uniform float uScenePacked;',
     'uniform float uFastBloom;',
     'uniform vec3 uShadowTint;',
@@ -847,16 +907,18 @@
     '',
     '  // Chromaticity-Preserving Filmic Highlight Shoulder so Pentelic marble & Cycladic plaster never clip to flat white',
     '  float preLum = dot(hdr, vec3(0.2126, 0.7152, 0.0722));',
-    '  if (preLum > 0.46) {',
-    '    float excess = preLum - 0.46;',
-    '    float shoulder = 0.46 + excess / (1.0 + excess * 0.72);',
+    '  if (preLum > uShoulderKnee) {',
+    '    float excess = preLum - uShoulderKnee;',
+    '    float shoulder = uShoulderKnee + excess / (1.0 + excess * uShoulderSoft);',
     '    hdr *= (shoulder / preLum);',
     '  }',
     '',
-    '  // Mediterranean 3-Zone Split-Tone Color Balance in Linear HDR',
+    '  // Mediterranean 3-Zone Split-Tone Color Balance & Filmic Shadow Toe Depth in Linear HDR',
     '  float lum = dot(hdr, vec3(0.2126, 0.7152, 0.0722));',
-    '  float wShadow = 1.0 - smoothstep(0.0, 0.32, lum);',
-    '  float wHigh = smoothstep(0.38, 1.15, lum);',
+    '  float toeMask = smoothstep(0.0, 0.28, lum);',
+    '  hdr *= (1.0 - uShadowDepth * (1.0 - toeMask));',
+    '  float wShadow = 1.0 - smoothstep(0.0, 0.30, lum);',
+    '  float wHigh = smoothstep(0.36, 1.12, lum);',
     '  float wMid = max(0.0, 1.0 - wShadow - wHigh);',
     '  vec3 zoneBalance = uShadowTint * wShadow + uMidTint * wMid + uHighlightTint * wHigh;',
     '  hdr *= zoneBalance;',
@@ -867,7 +929,7 @@
     '',
     '  // Soft Non-Clipping Toe Contrast & Saturation Polish (preserves 100% of upper marble highlight texture)',
     '  vec3 curved = srgb * srgb * (3.0 - 2.0 * srgb);',
-    '  srgb = mix(srgb, curved, clamp((uContrast - 1.0) * 3.5, 0.0, 0.35));',
+    '  srgb = mix(srgb, curved, clamp((uContrast - 1.0) * 3.8, 0.0, 0.42));',
     '  float sLum = dot(srgb, vec3(0.299, 0.587, 0.114));',
     '  srgb = clamp(mix(vec3(sLum), srgb, uSaturation), 0.0, 1.0);',
     '',
@@ -1231,6 +1293,9 @@
           uVignette: { value: 0.14 },
           uSaturation: { value: gradeState.saturation },
           uContrast: { value: gradeState.contrast },
+          uShoulderKnee: { value: gradeState.shoulderKnee },
+          uShoulderSoft: { value: gradeState.shoulderSoft },
+          uShadowDepth: { value: gradeState.shadowDepth },
           uScenePacked: { value: 1.0 },
           uFastBloom: { value: 1.0 },
           uShadowTint: { value: new THREE.Vector3().fromArray(gradeState.shadowTint) },
@@ -1316,21 +1381,39 @@
           changed = true;
         }
 
-        // 2. Aegean Sea Shader
+        // 2. Aegean Sea Shader (supports both baseline and Wave 21 enhanced waterMat)
         var waterTarget = 'gl_FragColor = vec4(mix(waterCol, glassCol, uFreeze * 0.78), 1.0);';
-        if (u.uDeepColor && u.uShallowColor && u.uFreeze && nextFrag.indexOf(waterTarget) !== -1) {
-          nextFrag = nextFrag.replace(
-            waterTarget,
-            [
-              'vec3 _wMix = mix(waterCol, glassCol, uFreeze * 0.78);',
-              'vec3 _wBase = clamp(_wMix, 0.0, 1.0);',
-              'vec3 _wHdr = max(_wMix - vec3(1.0), vec3(0.0));',
-              'vec3 _wOut = (uPhxOutMode > 1.5) ? (pow(_wBase, vec3(2.2)) + _wHdr * 1.50) : _wBase;',
-              'gl_FragColor = vec4(_wOut, 1.0);'
-            ].join('\n')
-          );
-          usesOutMode = true;
-          changed = true;
+        if (u.uDeepColor && u.uShallowColor && u.uFreeze) {
+          if (nextFrag.indexOf(waterTarget) !== -1) {
+            nextFrag = nextFrag.replace(
+              waterTarget,
+              [
+                'vec3 _wMix = mix(waterCol, glassCol, uFreeze * 0.78);',
+                'vec3 _wBase = clamp(_wMix, 0.0, 1.0);',
+                'vec3 _wHdr = max(_wMix - vec3(1.0), vec3(0.0));',
+                'vec3 _wOut = (uPhxOutMode > 1.5) ? (pow(_wBase, vec3(2.2)) + _wHdr * 1.50) : _wBase;',
+                'gl_FragColor = vec4(_wOut, 1.0);'
+              ].join('\n')
+            );
+            usesOutMode = true;
+            changed = true;
+          } else {
+            var waterLastMatch = nextFrag.match(/gl_FragColor\s*=\s*vec4\(\s*([^;]+),\s*1\.0\s*\)\s*;/);
+            if (waterLastMatch) {
+              nextFrag = nextFrag.replace(
+                waterLastMatch[0],
+                [
+                  'vec3 _wMix = (' + waterLastMatch[1] + ');',
+                  'vec3 _wBase = clamp(_wMix, 0.0, 1.0);',
+                  'vec3 _wHdr = max(_wMix - vec3(1.0), vec3(0.0));',
+                  'vec3 _wOut = (uPhxOutMode > 1.5) ? (pow(_wBase, vec3(2.2)) + _wHdr * 1.50) : _wBase;',
+                  'gl_FragColor = vec4(_wOut, 1.0);'
+                ].join('\n')
+              );
+              usesOutMode = true;
+              changed = true;
+            }
+          }
         }
 
         // 2b. Base Terrace Brazier 4-Plane Additive Flame Shader
@@ -2395,13 +2478,18 @@
       envMapIntensity: 0.80
     });
 
+    var initPresetSail = MODE_PRESETS[currentMode] || MODE_PRESETS[1];
     var matCanvasSail = new THREE.MeshStandardMaterial({
       map: sailTex,
       roughnessMap: sharedTextures.organicRoughness,
-      roughness: 0.84,
+      roughness: 0.76,
       metalness: 0.01,
-      envMapIntensity: 0.42
+      envMapIntensity: 0.48,
+      emissive: new THREE.Color(initPresetSail.sailEmissiveHex),
+      emissiveIntensity: initPresetSail.sailEmissiveIntensity,
+      side: THREE.DoubleSide
     });
+    caiqueSailMat = matCanvasSail;
 
     var matHempRope = new THREE.MeshStandardMaterial({
       color: 0xb99c6b,
@@ -2465,7 +2553,7 @@
     mooringBollardTip = new THREE.Vector3(BOLLARD_POS.x, BOLLARD_POS.y + 0.42, BOLLARD_POS.z);
 
     // ------------------------------------------------------------------------
-    // B. Waterline Elliptical Sea-Ripple Collar (hugs water plane at y = -0.365)
+    // B. Waterline Elliptical Sea-Ripple Collar & Shimmering Lantern Water Reflection Path
     // ------------------------------------------------------------------------
     var rippleGeo = new THREE.PlaneGeometry(6.8, 6.8);
     rippleGeo.rotateX(-Math.PI * 0.5);
@@ -2479,6 +2567,80 @@
     caiqueRippleMesh.position.set(CAIQUE_ANCHOR.x, -0.365, CAIQUE_ANCHOR.z);
     caiqueRippleMesh.rotation.y = CAIQUE_ANCHOR.yaw;
     caiqueRoot.add(caiqueRippleMesh);
+
+    var reflInitPreset = MODE_PRESETS[currentMode] || MODE_PRESETS[1];
+    caiqueReflCurColor = new THREE.Color(reflInitPreset.reflectionHex);
+    caiqueReflTargetColor = caiqueReflCurColor.clone();
+    caiqueReflUniforms = {
+      uTime: { value: 0 },
+      uWaveTime: { value: 0 },
+      uFreeze: { value: 0 },
+      uColor: { value: caiqueReflCurColor.clone() },
+      uIntensity: { value: reflInitPreset.reflectionIntensity },
+      uFlicker: { value: 1.0 }
+    };
+
+    // Plane stretches from z = 0 (under hull) to z = +20.0 (toward viewer along cove surface)
+    var reflGeo = new THREE.PlaneGeometry(6.2, 20.0, 1, 1);
+    reflGeo.rotateX(-Math.PI * 0.5);
+    reflGeo.translate(0, 0, 9.2);
+    var reflMat = new THREE.ShaderMaterial({
+      uniforms: caiqueReflUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      vertexShader: [
+        'varying vec2 vUv;',
+        'varying vec3 vWorldPos;',
+        'void main() {',
+        '  vUv = uv;',
+        '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+        '  vWorldPos = wp.xyz;',
+        '  gl_Position = projectionMatrix * viewMatrix * wp;',
+        '}'
+      ].join('\n'),
+      fragmentShader: [
+        'uniform float uTime;',
+        'uniform float uWaveTime;',
+        'uniform float uFreeze;',
+        'uniform vec3 uColor;',
+        'uniform float uIntensity;',
+        'uniform float uFlicker;',
+        'varying vec2 vUv;',
+        'varying vec3 vWorldPos;',
+        'void main() {',
+        '  // vUv.y = 1 near hull (z=-0.8), vUv.y = 0 at far edge (z=+19.2) after PlaneGeometry rotateX(-PI/2)',
+        '  float along = clamp(1.0 - vUv.y, 0.0, 1.0);',
+        '  float lat = (vUv.x - 0.5) * 2.0;',
+        '  float sway = sin(along * 16.0 - uWaveTime * 2.6) * 0.085 * (0.25 + along * 0.85) * (1.0 - uFreeze * 0.85);',
+        '  float spread = 0.24 + along * 0.42;',
+        '  float xNorm = (lat + sway) / spread;',
+        '  float coreMask = exp(-xNorm * xNorm * 3.4);',
+        '  float hullPool = exp(-((along - 0.14) * (along - 0.14)) * 28.0) * exp(-lat * lat * 4.5);',
+        '  float mastTrail = smoothstep(0.02, 0.15, along) * (1.0 - smoothstep(0.32, 0.98, along)) * coreMask;',
+        '  float warp = sin(lat * 9.5 + uWaveTime * 1.9 + along * 11.0) * 0.65;',
+        '  float band1 = 0.5 + 0.5 * sin(along * 62.0 - uWaveTime * 4.2 + warp);',
+        '  float band2 = 0.5 + 0.5 * cos(along * 108.0 + uWaveTime * 5.6 - warp * 1.4);',
+        '  float shimmer = mix(0.28 + 0.72 * (band1 * band1 * 0.72 + band2 * band2 * 0.42), 0.78, uFreeze * 0.85);',
+        '  float energy = (hullPool * 0.72 + mastTrail * 0.96) * shimmer * uFlicker;',
+        '  float camDist = length(cameraPosition - vWorldPos);',
+        '  float distFade = 1.0 - smoothstep(68.0, 96.0, camDist);',
+        '  vec3 hotCore = mix(uColor, vec3(1.0, 0.95, 0.80), clamp(energy * 0.58, 0.0, 0.72));',
+        '  float alpha = clamp(energy * uIntensity * 0.54 * distFade, 0.0, 0.92);',
+        '  if (alpha < 0.003) discard;',
+        '  gl_FragColor = vec4(hotCore, alpha);',
+        '}'
+      ].join('\n')
+    });
+    caiqueReflectionMesh = new THREE.Mesh(reflGeo, reflMat);
+    caiqueReflectionMesh.name = 'PhraxosCaiqueReflection';
+    caiqueReflectionMesh.position.set(CAIQUE_ANCHOR.x, -0.352, CAIQUE_ANCHOR.z);
+    caiqueReflectionMesh.rotation.y = CAIQUE_ANCHOR.yaw;
+    caiqueReflectionMesh.frustumCulled = false;
+    caiqueReflectionMesh.renderOrder = 2;
+    caiqueReflectionMesh.raycast = function () {};
+    caiqueRoot.add(caiqueReflectionMesh);
 
     // ------------------------------------------------------------------------
     // C. Main Sculpted Caïque Vessel Group (Moored at y = -0.34)
@@ -2681,61 +2843,193 @@
     mastTruck.position.set(0, 3.92, mastZ - 0.16);
     caiqueVessel.add(mastTruck);
 
-    // Slung Lateen Yard & Sculpted Furled Canvas Sail Bundle
+    // Slanted Lateen Yard, Crisp Taut Billowing Linen Sail & Authentic Rigging
+    var yardTack = new THREE.Vector3(0.06, 1.38, 2.22);
+    var yardPeak = new THREE.Vector3(0.06, 4.18, -1.52);
+    var sailClew = new THREE.Vector3(0.46, 1.18, -1.78);
+    var yardMid = new THREE.Vector3().addVectors(yardTack, yardPeak).multiplyScalar(0.5);
+    var yardVec = new THREE.Vector3().subVectors(yardPeak, yardTack);
+    var yardLen = yardVec.length();
+
     caiqueSailGroup = new THREE.Group();
-    caiqueSailGroup.position.set(0.05, 2.48, mastZ - 0.08);
-    caiqueSailGroup.rotation.x = -0.36; // Angled low forward, high aft
-    caiqueSailGroup.rotation.z = 0.07;
+    caiqueSailGroup.position.copy(yardMid);
+    caiqueSailGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), yardVec.clone().normalize());
     caiqueVessel.add(caiqueSailGroup);
 
-    var yardLen = 4.35;
-    var yardSpar = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.042, yardLen, 12), matSpruceSpar);
-    yardSpar.rotation.x = Math.PI * 0.5;
+    var yardSpar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.042, yardLen + 0.24, 12), matSpruceSpar);
     yardSpar.castShadow = true;
     caiqueSailGroup.add(yardSpar);
 
-    // Organic Lathe-profiled Furled Canvas Sail (swells between 7 rope gasket ties)
-    var sailPts = [];
-    var sailSteps = 42;
-    for (var spIdx = 0; spIdx <= sailSteps; spIdx++) {
-      var uSail = spIdx / sailSteps;
-      var yLathe = (uSail - 0.5) * (yardLen * 0.92);
-      var env = Math.sin(uSail * Math.PI);
-      // Cinch inward at 7 gasket tie stations for gathered cloth realism
-      var cinch = 0.78 + 0.22 * Math.abs(Math.sin(uSail * Math.PI * 7.0));
-      var rSail = Math.max(0.018, (0.032 + 0.088 * Math.pow(env, 0.72)) * cinch);
-      sailPts.push(new THREE.Vector2(rSail, yLathe));
-    }
-    var furledGeo = new THREE.LatheGeometry(sailPts, 14);
-    furledGeo.rotateX(Math.PI * 0.5);
-    var furledSail = new THREE.Mesh(furledGeo, matCanvasSail);
-    furledSail.position.set(0, -0.075, 0);
-    furledSail.castShadow = true;
-    furledSail.receiveShadow = true;
-    caiqueSailGroup.add(furledSail);
-
-    // Rope Gasket Ties lashed around Yard + Furled Sail
-    for (var gIdx = 1; gIdx <= 6; gIdx++) {
-      var gz = ((gIdx / 7.0) - 0.5) * (yardLen * 0.92);
-      var gEnv = Math.sin((gIdx / 7.0) * Math.PI);
-      var gRad = 0.042 + 0.068 * Math.pow(gEnv, 0.72);
-      var gasket = new THREE.Mesh(new THREE.TorusGeometry(gRad, 0.012, 6, 14), matHempRope);
-      gasket.position.set(0, -0.045, gz);
+    // Rope lacing rings tying the linen luff along the slanted wooden lateen yard
+    for (var gIdx = 1; gIdx <= 7; gIdx++) {
+      var gy = ((gIdx / 8.0) - 0.5) * (yardLen * 0.90);
+      var gasket = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.011, 6, 14), matHempRope);
+      gasket.rotation.x = Math.PI * 0.5;
+      gasket.position.set(0, gy, 0);
       caiqueSailGroup.add(gasket);
     }
 
-    // Standing Rigging Shrouds (Port, Starboard & Forestay)
+    // Crisp Taut Lateen Linen Sail Mesh (animated smoothly in Aegean breeze!)
+    var segU = 14;
+    var segV = 10;
+    var sailVertsCount = (segU + 1) * (segV + 1);
+    var sailPosArr = new Float32Array(sailVertsCount * 3);
+    var sailUvArr = new Float32Array(sailVertsCount * 2);
+    var sailIdxArr = [];
+    var sailBasePts = new Float32Array(sailVertsCount * 3);
+    var sailUvMeta = new Float32Array(sailVertsCount * 2);
+
+    // Outward windward normal perpendicular to the sail plane (pointing toward +X starboard breeze)
+    var edgeYard = new THREE.Vector3().subVectors(yardPeak, yardTack);
+    var edgeFoot = new THREE.Vector3().subVectors(sailClew, yardTack);
+    var sailNorm = new THREE.Vector3().crossVectors(edgeFoot, edgeYard).normalize();
+    if (sailNorm.x < 0) sailNorm.negate();
+
+    for (var iu = 0; iu <= segU; iu++) {
+      var uS = iu / segU;
+      var yx = yardTack.x + (yardPeak.x - yardTack.x) * uS;
+      var yy = yardTack.y + (yardPeak.y - yardTack.y) * uS;
+      var yz = yardTack.z + (yardPeak.z - yardTack.z) * uS;
+
+      for (var iv = 0; iv <= segV; iv++) {
+        var vS = iv / segV;
+        var vi = iu * (segV + 1) + iv;
+
+        // Smooth tailored foot/leech roach pull toward clew
+        var roach = Math.sin(uS * Math.PI) * vS * (1.0 - vS) * 0.16;
+        var px = yx + (sailClew.x - yx) * vS;
+        var py = yy + (sailClew.y - yy) * vS - roach;
+        var pz = yz + (sailClew.z - yz) * vS;
+
+        sailBasePts[vi * 3] = px;
+        sailBasePts[vi * 3 + 1] = py;
+        sailBasePts[vi * 3 + 2] = pz;
+        sailUvMeta[vi * 2] = uS;
+        sailUvMeta[vi * 2 + 1] = vS;
+
+        var initBelly = Math.sin(uS * Math.PI) * Math.sin(vS * Math.PI) * (0.34 - 0.06 * vS);
+        sailPosArr[vi * 3] = px + sailNorm.x * initBelly;
+        sailPosArr[vi * 3 + 1] = py + sailNorm.y * initBelly;
+        sailPosArr[vi * 3 + 2] = pz + sailNorm.z * initBelly;
+
+        sailUvArr[vi * 2] = uS;
+        sailUvArr[vi * 2 + 1] = 1.0 - vS;
+      }
+    }
+
+    for (var qu = 0; qu < segU; qu++) {
+      for (var qv = 0; qv < segV; qv++) {
+        var aS = qu * (segV + 1) + qv;
+        var bS = aS + 1;
+        var cS = (qu + 1) * (segV + 1) + qv;
+        var dS = cS + 1;
+        sailIdxArr.push(aS, cS, bS, bS, cS, dS);
+      }
+    }
+
+    var billowSailGeo = new THREE.BufferGeometry();
+    billowSailGeo.setAttribute('position', new THREE.Float32BufferAttribute(sailPosArr, 3));
+    billowSailGeo.setAttribute('uv', new THREE.Float32BufferAttribute(sailUvArr, 2));
+    billowSailGeo.setIndex(sailIdxArr);
+    billowSailGeo.computeVertexNormals();
+
+    caiqueSailMesh = new THREE.Mesh(billowSailGeo, matCanvasSail);
+    caiqueSailMesh.name = 'PhraxosCaiqueBillowSail';
+    caiqueSailMesh.castShadow = true;
+    caiqueSailMesh.receiveShadow = true;
+    caiqueVessel.add(caiqueSailMesh);
+
+    caiqueSailSim = {
+      geo: billowSailGeo,
+      basePts: sailBasePts,
+      uvMeta: sailUvMeta,
+      nx: sailNorm.x,
+      ny: sailNorm.y,
+      nz: sailNorm.z,
+      count: sailVertsCount
+    };
+
+    // Standing Rigging Shrouds, Yard Halyard, Bow Tack Downhaul & Stern Mainsheet
     var houndPos = new THREE.Vector3(0, 3.54, mastZ - 0.14);
     var shroudTargets = [
-      new THREE.Vector3(-0.78, 0.44, mastZ - 0.22),
-      new THREE.Vector3(0.78, 0.44, mastZ - 0.22),
-      new THREE.Vector3(0.0, 0.92, 2.72)
+      [houndPos, new THREE.Vector3(-0.78, 0.44, mastZ - 0.22)],
+      [houndPos, new THREE.Vector3(0.78, 0.44, mastZ - 0.22)],
+      [houndPos, new THREE.Vector3(0.0, 0.92, 2.72)],
+      [houndPos, yardMid],
+      [yardTack, new THREE.Vector3(0.0, bittY + 0.14, bittZ)],
+      [sailClew, new THREE.Vector3(0.42, 0.56, -2.05)]
     ];
     for (var st = 0; st < shroudTargets.length; st++) {
-      var stCurve = new THREE.LineCurve3(houndPos, shroudTargets[st]);
+      var stCurve = new THREE.LineCurve3(shroudTargets[st][0], shroudTargets[st][1]);
       var stMesh = new THREE.Mesh(new THREE.TubeGeometry(stCurve, 4, 0.011, 6, false), matHempRope);
       caiqueVessel.add(stMesh);
     }
+
+    // 7B. Gently Bobbing Warm Masthead Brass Lantern on Masthead Crane Arm
+    var mastArmCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 3.74, mastZ - 0.15),
+      new THREE.Vector3(0, 3.92, mastZ + 0.06),
+      new THREE.Vector3(0, 3.84, mastZ + 0.18)
+    ]);
+    var mastArmMesh = new THREE.Mesh(new THREE.TubeGeometry(mastArmCurve, 10, 0.014, 6, false), matNauticalBrass);
+    caiqueVessel.add(mastArmMesh);
+
+    caiqueMastLanternPivot = new THREE.Group();
+    caiqueMastLanternPivot.name = 'PhraxosCaiqueMastLantern';
+    caiqueMastLanternPivot.position.set(0, 3.82, mastZ + 0.18);
+    caiqueVessel.add(caiqueMastLanternPivot);
+
+    var mLanCap = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.08, 12), matNauticalBrass);
+    mLanCap.position.y = -0.06;
+    caiqueMastLanternPivot.add(mLanCap);
+
+    var mLanBase = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.084, 0.05, 12), matNauticalBrass);
+    mLanBase.position.y = -0.25;
+    caiqueMastLanternPivot.add(mLanBase);
+
+    caiqueMastLanternGlassMat = new THREE.MeshStandardMaterial({
+      color: 0xffe6ad,
+      emissive: 0xff9b28,
+      emissiveIntensity: 2.65,
+      roughness: 0.14,
+      metalness: 0.04
+    });
+    var mLanGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.14, 12), caiqueMastLanternGlassMat);
+    mLanGlass.position.y = -0.16;
+    caiqueMastLanternPivot.add(mLanGlass);
+
+    for (var mgb = 0; mgb < 4; mgb++) {
+      var mAng = (mgb / 4) * Math.PI * 2 + 0.4;
+      var mbar = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.15, 6), matNauticalBrass);
+      mbar.position.set(Math.cos(mAng) * 0.072, -0.16, Math.sin(mAng) * 0.072);
+      caiqueMastLanternPivot.add(mbar);
+    }
+
+    var mastHaloMat = new THREE.SpriteMaterial({
+      map: sharedTextures.emberSprite,
+      color: 0xffb84d,
+      transparent: true,
+      opacity: MODE_PRESETS[currentMode].lanternGlowOpacity,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    caiqueMastLanternHalo = new THREE.Sprite(mastHaloMat);
+    caiqueMastLanternHalo.position.set(0, -0.16, 0);
+    caiqueMastLanternHalo.scale.set(1.18, 1.18, 1.0);
+    caiqueMastLanternPivot.add(caiqueMastLanternHalo);
+
+    var mastCoreMat = new THREE.SpriteMaterial({
+      map: sharedTextures.moteSprite,
+      color: 0xfff5d6,
+      transparent: true,
+      opacity: Math.min(1.0, MODE_PRESETS[currentMode].lanternGlowOpacity * 1.15),
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    caiqueMastLanternCore = new THREE.Sprite(mastCoreMat);
+    caiqueMastLanternCore.position.set(0, -0.16, 0);
+    caiqueMastLanternCore.scale.set(0.42, 0.42, 1.0);
+    caiqueMastLanternPivot.add(caiqueMastLanternCore);
 
     // 8. Warm Brass Bow Anchor Lantern on Swan-Neck Bracket
     var bracketCurve = new THREE.CatmullRomCurve3([
@@ -2824,8 +3118,15 @@
     updateDynamicMooringGeometry(THREE, mooringBollardTip, tmpVecA);
 
     // Merge static sub-meshes inside bollardGroup & caiqueVessel in local space (~56 parts -> ~12 draws)
+    // Keep animated sail & swinging masthead lantern excluded from static local batching
     var vesselExclude = new Set();
     vesselExclude.add(lanGlass);
+    vesselExclude.add(caiqueSailMesh);
+    if (caiqueMastLanternPivot) {
+      caiqueMastLanternPivot.traverse(function (node) {
+        vesselExclude.add(node);
+      });
+    }
     mergeStaticChildrenInLocalSpace(THREE, bollardGroup, null);
     mergeStaticChildrenInLocalSpace(THREE, caiqueVessel, vesselExclude);
   }
@@ -3449,10 +3750,10 @@
 
     if (announce && activeCtx && typeof activeCtx.showBanner === 'function') {
       var msg = (next === 'lite')
-        ? '🪶 Graphics: Lite — Direct fast rendering for maximum frame rate.'
+        ? '🪶 Graphics: Lite (direct fast rendering for maximum frame rate).'
         : ((next === 'ultra')
-          ? '✨ Graphics: Ultra — Full 16-bit HDR multi-pass bloom & high-resolution shadows.'
-          : '⚡ Graphics: Auto 60fps — Balanced soft Kawase bloom & crisp cached shadows.');
+          ? '✨ Graphics: Ultra (full 16-bit HDR multi-pass bloom & high-resolution shadows).'
+          : '⚡ Graphics: Auto 60fps (balanced soft Kawase bloom & crisp cached shadows).');
       activeCtx.showBanner(msg, 'clue');
     }
     return qualityMode;
@@ -3498,6 +3799,10 @@
     gradeState.highlightTint = initPreset.highlightTint.slice();
     gradeState.saturation = initPreset.saturation;
     gradeState.contrast = initPreset.contrast;
+    gradeState.shoulderKnee = initPreset.shoulderKnee;
+    gradeState.shoulderSoft = initPreset.shoulderSoft;
+    gradeState.shadowDepth = initPreset.shadowDepth;
+    gradeState.reflectionIntensity = initPreset.reflectionIntensity;
 
     // 1. Multi-Tier Post-Processing Pipeline + Unified Sky/Water/Flame Shader Patching
     initPostProcessing(ctx);
@@ -3538,6 +3843,19 @@
     }
     if (caiqueLanternCore && caiqueLanternCore.material) {
       caiqueLanternCore.material.opacity = Math.min(1.0, preset.lanternGlowOpacity * 1.12);
+    }
+    if (caiqueMastLanternHalo && caiqueMastLanternHalo.material) {
+      caiqueMastLanternHalo.material.opacity = preset.lanternGlowOpacity;
+    }
+    if (caiqueMastLanternCore && caiqueMastLanternCore.material) {
+      caiqueMastLanternCore.material.opacity = Math.min(1.0, preset.lanternGlowOpacity * 1.15);
+    }
+    if (caiqueReflTargetColor) {
+      caiqueReflTargetColor.setHex(preset.reflectionHex);
+    }
+    if (caiqueSailMat) {
+      caiqueSailMat.emissive.setHex(preset.sailEmissiveHex);
+      caiqueSailMat.emissiveIntensity = preset.sailEmissiveIntensity;
     }
   }
 
@@ -3616,6 +3934,10 @@
     gradeState.bloomThreshold += (target.bloomThreshold - gradeState.bloomThreshold) * blend;
     gradeState.saturation += (target.saturation - gradeState.saturation) * blend;
     gradeState.contrast += (target.contrast - gradeState.contrast) * blend;
+    gradeState.shoulderKnee += (target.shoulderKnee - gradeState.shoulderKnee) * blend;
+    gradeState.shoulderSoft += (target.shoulderSoft - gradeState.shoulderSoft) * blend;
+    gradeState.shadowDepth += (target.shadowDepth - gradeState.shadowDepth) * blend;
+    gradeState.reflectionIntensity += (target.reflectionIntensity - gradeState.reflectionIntensity) * blend;
     for (var c = 0; c < 3; c++) {
       gradeState.shadowTint[c] += (target.shadowTint[c] - gradeState.shadowTint[c]) * blend;
       gradeState.midTint[c] += (target.midTint[c] - gradeState.midTint[c]) * blend;
@@ -3688,8 +4010,9 @@
         caiqueRippleMesh.material.opacity = 0.62 * (1.0 - freezeAmt * 0.75);
       }
 
-      // Subtle warm bow lantern candle flicker (sprite halo + core + emissive glass)
+      // Subtle warm bow & swinging masthead lantern candle flicker (sprite halo + core + emissive glass)
       var flicker = 1.0 + 0.11 * Math.sin(tSec * 8.4) + 0.06 * Math.cos(tSec * 14.7);
+      var mastFlicker = 1.0 + 0.12 * Math.sin(tSec * 7.6 + 1.3) + 0.07 * Math.cos(tSec * 13.1 + 0.7);
       if (caiqueLanternGlassMat) {
         caiqueLanternGlassMat.emissiveIntensity = (currentMode === 0 ? 1.45 : 2.35) * flicker;
       }
@@ -3700,6 +4023,80 @@
       if (caiqueLanternCore) {
         var cScale = 0.30 + 0.04 * flicker;
         caiqueLanternCore.scale.set(cScale, cScale, 1.0);
+      }
+
+      if (caiqueMastLanternPivot) {
+        var swingCalm = 1.0 - freezeAmt * 0.85;
+        caiqueMastLanternPivot.rotation.z = -roll * 0.72 + Math.sin(tSec * 1.85) * 0.075 * swingCalm;
+        caiqueMastLanternPivot.rotation.x = -pitch * 0.58 + Math.cos(tSec * 1.42) * 0.045 * swingCalm;
+      }
+      if (caiqueMastLanternGlassMat) {
+        caiqueMastLanternGlassMat.emissiveIntensity = (currentMode === 0 ? 1.55 : (currentMode === 2 ? 3.05 : 2.65)) * mastFlicker;
+      }
+      if (caiqueMastLanternHalo) {
+        var mhScale = (currentMode === 2 ? 1.32 : 1.14) + 0.12 * mastFlicker;
+        caiqueMastLanternHalo.scale.set(mhScale, mhScale, 1.0);
+      }
+      if (caiqueMastLanternCore) {
+        var mcScale = 0.38 + 0.05 * mastFlicker;
+        caiqueMastLanternCore.scale.set(mcScale, mcScale, 1.0);
+      }
+
+      // Elongated shimmering golden water reflection path aligned beneath hull toward viewer
+      if (caiqueReflectionMesh && caiqueReflUniforms) {
+        caiqueReflectionMesh.position.set(
+          caiqueVessel.position.x,
+          -0.352 + hCenter * 0.72,
+          caiqueVessel.position.z
+        );
+        var camPos = ctx.camera && ctx.camera.position ? ctx.camera.position : null;
+        if (camPos) {
+          var toCamX = camPos.x - caiqueVessel.position.x;
+          var toCamZ = camPos.z - caiqueVessel.position.z;
+          caiqueReflectionMesh.rotation.y = Math.atan2(toCamX, toCamZ);
+        }
+        caiqueReflUniforms.uTime.value = tSec;
+        caiqueReflUniforms.uWaveTime.value = tSec * (1.0 - freezeAmt * 0.95);
+        caiqueReflUniforms.uFreeze.value = freezeAmt;
+        caiqueReflUniforms.uIntensity.value = gradeState.reflectionIntensity;
+        caiqueReflUniforms.uFlicker.value = 0.85 + 0.15 * mastFlicker;
+        if (caiqueReflCurColor && caiqueReflTargetColor) {
+          caiqueReflCurColor.lerp(caiqueReflTargetColor, blend);
+          caiqueReflUniforms.uColor.value.copy(caiqueReflCurColor);
+        }
+      }
+
+      // Crisp taut linen lateen sail billowing smoothly in the Aegean breeze (throttled ~30Hz)
+      if (caiqueSailSim) {
+        caiqueSailAccum += safeDt;
+        if (caiqueSailAccum >= 0.032) {
+          caiqueSailAccum = 0.0;
+          var sGeo = caiqueSailSim.geo;
+          var sPosAttr = sGeo.attributes.position;
+          var sArr = sPosAttr.array;
+          var sBase = caiqueSailSim.basePts;
+          var sUv = caiqueSailSim.uvMeta;
+          var snx = caiqueSailSim.nx;
+          var sny = caiqueSailSim.ny;
+          var snz = caiqueSailSim.nz;
+          var breezeScale = 1.0 - freezeAmt * 0.65;
+          var gust = 1.0 + 0.16 * Math.sin(tSec * 0.95) + 0.08 * Math.cos(tSec * 1.73);
+          for (var sv = 0; sv < caiqueSailSim.count; sv++) {
+            var uV = sUv[sv * 2];
+            var vV = sUv[sv * 2 + 1];
+            var envU = Math.sin(uV * Math.PI);
+            var envV = Math.sin(vV * Math.PI);
+            var billowBase = envU * envV * (0.34 - 0.05 * vV) * gust;
+            var ripple = envV * (0.045 * Math.sin(tSec * 2.45 - uV * 4.4 + vV * 2.1) + 0.022 * Math.cos(tSec * 3.8 + uV * 6.2)) * breezeScale;
+            var luffTrim = envU * (0.30 + 0.70 * envV);
+            var disp = billowBase + ripple * (0.35 + 0.65 * luffTrim);
+            sArr[sv * 3] = sBase[sv * 3] + snx * disp;
+            sArr[sv * 3 + 1] = sBase[sv * 3 + 1] + sny * disp;
+            sArr[sv * 3 + 2] = sBase[sv * 3 + 2] + snz * disp;
+          }
+          sPosAttr.needsUpdate = true;
+          sGeo.computeVertexNormals();
+        }
       }
 
       // Keep mooring rope physically attached to bobbing bow bitt
@@ -3948,6 +4345,9 @@
       compositeMat.uniforms.uExposure.value = gradeState.exposure;
       compositeMat.uniforms.uSaturation.value = gradeState.saturation;
       compositeMat.uniforms.uContrast.value = gradeState.contrast;
+      compositeMat.uniforms.uShoulderKnee.value = gradeState.shoulderKnee;
+      compositeMat.uniforms.uShoulderSoft.value = gradeState.shoulderSoft;
+      compositeMat.uniforms.uShadowDepth.value = gradeState.shadowDepth;
       compositeMat.uniforms.uShadowTint.value.fromArray(gradeState.shadowTint);
       compositeMat.uniforms.uMidTint.value.fromArray(gradeState.midTint);
       compositeMat.uniforms.uHighlightTint.value.fromArray(gradeState.highlightTint);

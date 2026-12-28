@@ -1,5 +1,5 @@
 // ============================================================================
-// PHRAXOS ATMOSPHERE & ARCHITECTURAL GRANDEUR ENGINE (WAVE 2 REMASTER)
+// PHRAXOS ATMOSPHERE & ARCHITECTURAL GRANDEUR ENGINE (WAVE 21 REMASTER)
 // Classic Browser Script (file:// & https:// compatible, zero ES module syntax)
 // Exposes window.PhraxosAtmosphere:
 //   - init(ctx)
@@ -21,6 +21,43 @@
 
   var CAUSEWAY_Z = [-7.5, -41.0, -75.0];
 
+  // Exact world landmarks for camera-proximity reactive pollen, fireflies & brazier ember wisps
+  var BRAZIER_ANCHORS = [
+    { x: -9.2, y: 2.08, z: 8.8 },
+    { x: -1.8, y: 2.08, z: 8.8 },
+    { x: 1.8, y: 2.08, z: 8.8 },
+    { x: 9.2, y: 2.08, z: 8.8 },
+    { x: -3.6, y: 2.08, z: 15.6 },
+    { x: 3.6, y: 2.08, z: 15.6 },
+    { x: -3.5, y: 2.08, z: -22.5 },
+    { x: 3.5, y: 2.08, z: -22.5 },
+    { x: -3.5, y: 2.08, z: -56.5 },
+    { x: 3.5, y: 2.08, z: -56.5 },
+    { x: -3.5, y: 2.08, z: -89.5 },
+    { x: 3.5, y: 2.08, z: -89.5 }
+  ];
+
+  var ALTAR_ANCHORS = [
+    { x: -5.5, y: 1.75, z: 6.8 },
+    { x: 5.5, y: 1.75, z: 6.8 },
+    { x: 0.0, y: 1.75, z: -25.2 },
+    { x: 0.0, y: 1.75, z: -59.2 },
+    { x: 0.0, y: 1.75, z: -92.2 }
+  ];
+
+  var GROVE_ANCHORS = [
+    { x: -6.7, y: 2.3, z: -1.1 },
+    { x: 10.6, y: 2.3, z: 13.4 },
+    { x: -10.4, y: 2.3, z: 10.5 },
+    { x: 8.4, y: 2.3, z: 0.4 },
+    { x: -7.4, y: 2.3, z: -31.4 },
+    { x: 10.2, y: 2.3, z: -25.8 },
+    { x: -5.2, y: 2.3, z: -67.0 },
+    { x: 8.5, y: 2.3, z: -64.0 },
+    { x: -4.6, y: 2.3, z: -101.8 },
+    { x: 8.3, y: 2.3, z: -99.0 }
+  ];
+
   // Lighting presets: 0 = Aegean Noon, 1 = Firelit Bourani Dusk, 2 = Moonlit Masque
   // Tuned to harmonise cleanly with HDR bloom (threshold > 0.88) without washout
   var ATMOS_LIGHT_MODES = [
@@ -32,9 +69,20 @@
       mistColorB: 0xf8fafc,
       mistOpacity: 0.14,
       moteHex: 0xfef08a,
-      moteOpacity: 0.56,
+      moteAccentHex: 0xfffbeb,
+      moteOpacity: 0.58,
+      fireflyMix: 0.0,
+      emberOpacity: 0.46,
       foamHex: 0xf0f9ff,
-      foamOpacity: 0.68
+      foamOpacity: 0.68,
+      causticHex: 0x67e8f9,
+      causticGlowHex: 0xfff8dc,
+      causticOpacity: 0.58,
+      shoreFoamOpacity: 0.64,
+      birdSunHex: 0xfffdf7,
+      birdShadeHex: 0xbcd7eb,
+      swiftHex: 0x4b5563,
+      birdOpacity: 0.96
     },
     {
       beamDir: [-0.38, 0.46, -0.80],
@@ -44,9 +92,20 @@
       mistColorB: 0xc084fc,
       mistOpacity: 0.21,
       moteHex: 0xfbbf24,
-      moteOpacity: 0.74,
+      moteAccentHex: 0xfd8b2c,
+      moteOpacity: 0.78,
+      fireflyMix: 0.32,
+      emberOpacity: 0.80,
       foamHex: 0xffedd5,
-      foamOpacity: 0.60
+      foamOpacity: 0.60,
+      causticHex: 0x38bdf8,
+      causticGlowHex: 0xfdba74,
+      causticOpacity: 0.50,
+      shoreFoamOpacity: 0.54,
+      birdSunHex: 0xffdcb0,
+      birdShadeHex: 0x674b78,
+      swiftHex: 0x36283f,
+      birdOpacity: 0.94
     },
     {
       beamDir: [-0.25, 0.54, -0.80],
@@ -56,9 +115,20 @@
       mistColorB: 0x1e3a5f,
       mistOpacity: 0.26,
       moteHex: 0x6ee7b7,
-      moteOpacity: 0.84,
+      moteAccentHex: 0xd9f99d,
+      moteOpacity: 0.90,
+      fireflyMix: 1.0,
+      emberOpacity: 0.92,
       foamHex: 0xbae6fd,
-      foamOpacity: 0.52
+      foamOpacity: 0.52,
+      causticHex: 0x2dd4bf,
+      causticGlowHex: 0x99f6e4,
+      causticOpacity: 0.60,
+      shoreFoamOpacity: 0.44,
+      birdSunHex: 0xcbe4ff,
+      birdShadeHex: 0x1e3454,
+      swiftHex: 0x152238,
+      birdOpacity: 0.78
     }
   ];
 
@@ -75,6 +145,30 @@
   var viaductGroup = null;
   var foamBatches = [];
   var foamSharedUniforms = null;
+
+  var causticBatches = [];
+  var causticUniforms = null;
+  var currentCausticCol = null;
+  var targetCausticCol = null;
+  var currentCausticGlow = null;
+  var targetCausticGlow = null;
+  var currentCausticOpacity = 0.50;
+  var targetCausticOpacity = 0.50;
+  var currentShoreFoamOpacity = 0.54;
+  var targetShoreFoamOpacity = 0.54;
+
+  var birdMesh = null;
+  var birdUniforms = null;
+  var currentBirdSunCol = null;
+  var targetBirdSunCol = null;
+  var currentBirdShadeCol = null;
+  var targetBirdShadeCol = null;
+  var currentSwiftCol = null;
+  var targetSwiftCol = null;
+  var currentBirdOpacity = 0.94;
+  var targetBirdOpacity = 0.94;
+  var currentSunDirVec = null;
+  var targetSunDirVec = null;
 
   var shaftBatches = [];
   var shaftUniforms = null;
@@ -100,8 +194,18 @@
   var moteUpdateAccum = 1.0;
   var currentMoteColor = null;
   var targetMoteColor = null;
-  var currentMoteOpacity = 0.74;
-  var targetMoteOpacity = 0.74;
+  var currentMoteAccent = null;
+  var targetMoteAccent = null;
+  var currentMoteOpacity = 0.78;
+  var targetMoteOpacity = 0.78;
+  var currentFireflyMix = 0.32;
+  var targetFireflyMix = 0.32;
+  var smoothedLandmarkProx = 0.0;
+
+  var emberWispPoints = null;
+  var emberWispUniforms = null;
+  var currentEmberOpacity = 0.80;
+  var targetEmberOpacity = 0.80;
 
   var currentFoamColor = null;
   var targetFoamColor = null;
@@ -1203,46 +1307,94 @@
 
     disableRaycastRecursive(mistGroup);
 
-    // Per-particle glowing radial Gaussian ShaderMaterial for Pollen & Nocturnal Firefly Motes (throttled to 30Hz)
-    var moteCount = 105;
+    // Camera-proximity reactive Pollen & Nocturnal Bioluminescent Firefly Motes (throttled to 30Hz)
+    var moteCount = 168;
     var positions = new Float32Array(moteCount * 3);
     var phases = new Float32Array(moteCount);
     var scales = new Float32Array(moteCount);
+    var zoneKinds = new Float32Array(moteCount);
     moteData = [];
 
     for (var i = 0; i < moteCount; i++) {
-      var zone = i % 7;
-      var anchorZ = 8.5;
-      var spreadR = 13.5;
-      var baseY = 1.1;
+      var mx = 0;
+      var my = 1.2;
+      var mz = 8.5;
+      var driftR = 0.38 + (i % 5) * 0.14;
+      var speed = 0.36 + (i % 7) * 0.08;
+      var zoneKind = 0.0;
+      var sc = 0.78 + (i % 5) * 0.16;
 
-      if (zone === 0) { anchorZ = 8.5; spreadR = 14.2; baseY = 1.35; }
-      else if (zone === 1) { anchorZ = -8.2; spreadR = 11.5; baseY = 0.65; }
-      else if (zone === 2) { anchorZ = -24.0; spreadR = 12.8; baseY = 1.25; }
-      else if (zone === 3) { anchorZ = -41.0; spreadR = 11.2; baseY = 0.65; }
-      else if (zone === 4) { anchorZ = -58.0; spreadR = 12.8; baseY = 1.25; }
-      else if (zone === 5) { anchorZ = -75.0; spreadR = 11.2; baseY = 0.65; }
-      else { anchorZ = -92.0; spreadR = 13.2; baseY = 1.35; }
+      if (i < 48) {
+        // Olive groves & cypress canopy pollen / fireflies
+        var ga = GROVE_ANCHORS[i % GROVE_ANCHORS.length];
+        var gAng = i * 2.39996;
+        var gRad = 0.7 + ((i * 29) % 100) * 0.026;
+        mx = ga.x + Math.cos(gAng) * gRad;
+        mz = ga.z + Math.sin(gAng) * gRad;
+        my = ga.y - 0.55 + ((i * 17) % 24) * 0.11;
+        zoneKind = 1.0;
+        sc = 0.92 + (i % 4) * 0.18;
+      } else if (i < 88) {
+        // Marble altar sacred sanctuary halo motes
+        var aa = ALTAR_ANCHORS[(i - 48) % ALTAR_ANCHORS.length];
+        var aAng = i * 2.13;
+        var aRad = 1.1 + ((i * 31) % 100) * 0.028;
+        mx = aa.x + Math.cos(aAng) * aRad;
+        mz = aa.z + Math.sin(aAng) * aRad;
+        my = aa.y - 0.35 + ((i * 19) % 22) * 0.10;
+        zoneKind = 2.0;
+        sc = 0.88 + (i % 5) * 0.15;
+      } else if (i < 124) {
+        // Warm terrace brazier aura motes
+        var ba = BRAZIER_ANCHORS[(i - 88) % BRAZIER_ANCHORS.length];
+        var bAng = i * 2.71;
+        var bRad = 0.55 + ((i * 23) % 100) * 0.018;
+        mx = ba.x + Math.cos(bAng) * bRad;
+        mz = ba.z + Math.sin(bAng) * bRad;
+        my = ba.y + 0.15 + ((i * 13) % 18) * 0.11;
+        zoneKind = 3.0;
+        driftR = 0.28 + (i % 4) * 0.09;
+        speed = 0.48 + (i % 5) * 0.09;
+        sc = 0.82 + (i % 4) * 0.14;
+      } else {
+        // Broad Aegean headland & cove air motes
+        var kGeneral = i - 124;
+        var zone = kGeneral % 7;
+        var anchorZ = 8.5;
+        var spreadR = 13.5;
+        var baseY = 1.1;
 
-      var ang = i * 2.39996;
-      var rad = (0.28 + 0.72 * (((i * 37) % 100) / 100.0)) * spreadR;
-      var mx = Math.cos(ang) * rad;
-      var mz = anchorZ + Math.sin(ang) * rad * 0.85;
-      var my = baseY + ((i * 19) % 26) * 0.11;
+        if (zone === 0) { anchorZ = 8.5; spreadR = 14.2; baseY = 1.35; }
+        else if (zone === 1) { anchorZ = -8.2; spreadR = 11.5; baseY = 0.65; }
+        else if (zone === 2) { anchorZ = -24.0; spreadR = 12.8; baseY = 1.25; }
+        else if (zone === 3) { anchorZ = -41.0; spreadR = 11.2; baseY = 0.65; }
+        else if (zone === 4) { anchorZ = -58.0; spreadR = 12.8; baseY = 1.25; }
+        else if (zone === 5) { anchorZ = -75.0; spreadR = 11.2; baseY = 0.65; }
+        else { anchorZ = -92.0; spreadR = 13.2; baseY = 1.35; }
+
+        var ang = i * 2.39996;
+        var rad = (0.28 + 0.72 * (((i * 37) % 100) / 100.0)) * spreadR;
+        mx = Math.cos(ang) * rad;
+        mz = anchorZ + Math.sin(ang) * rad * 0.85;
+        my = baseY + ((i * 19) % 26) * 0.11;
+        zoneKind = 0.0;
+      }
 
       positions[i * 3] = mx;
       positions[i * 3 + 1] = my;
       positions[i * 3 + 2] = mz;
       phases[i] = i * 1.17;
-      scales[i] = 0.75 + (i % 5) * 0.16;
+      scales[i] = sc;
+      zoneKinds[i] = zoneKind;
 
       moteData.push({
         ox: mx,
         oy: my,
         oz: mz,
-        driftR: 0.36 + (i % 5) * 0.14,
-        speed: 0.36 + (i % 7) * 0.08,
-        phase: i * 0.73
+        driftR: driftR,
+        speed: speed,
+        phase: i * 0.73,
+        zoneKind: zoneKind
       });
     }
 
@@ -1250,18 +1402,27 @@
     moteGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     moteGeo.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
     moteGeo.setAttribute('aScale', new THREE.Float32BufferAttribute(scales, 1));
+    moteGeo.setAttribute('aZoneKind', new THREE.Float32BufferAttribute(zoneKinds, 1));
 
     currentMoteColor = new THREE.Color(preset.moteHex);
     targetMoteColor = currentMoteColor.clone();
+    currentMoteAccent = new THREE.Color(preset.moteAccentHex);
+    targetMoteAccent = currentMoteAccent.clone();
     currentMoteOpacity = preset.moteOpacity;
     targetMoteOpacity = preset.moteOpacity;
+    currentFireflyMix = preset.fireflyMix;
+    targetFireflyMix = preset.fireflyMix;
 
     var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(window.devicePixelRatio, 2.0) : 1.0;
     moteUniforms = {
       uTime: { value: 0 },
       uColor: { value: currentMoteColor.clone() },
+      uAccentColor: { value: currentMoteAccent.clone() },
       uOpacity: { value: currentMoteOpacity },
-      uPixelRatio: { value: dpr }
+      uPixelRatio: { value: dpr },
+      uPlayerPos: { value: new THREE.Vector3(-5.5, 2.75, 13.6) },
+      uFireflyMix: { value: currentFireflyMix },
+      uLandmarkProx: { value: 0.0 }
     };
 
     var moteShaderMat = new THREE.ShaderMaterial({
@@ -1272,28 +1433,54 @@
       vertexShader: [
         'attribute float aPhase;',
         'attribute float aScale;',
+        'attribute float aZoneKind;',
         'uniform float uTime;',
         'uniform float uPixelRatio;',
+        'uniform vec3 uPlayerPos;',
+        'uniform float uFireflyMix;',
+        'uniform float uLandmarkProx;',
         'varying float vTwinkle;',
+        'varying float vAccentMix;',
         'void main() {',
-        '  vTwinkle = 0.45 + 0.55 * (0.5 + 0.5 * sin(uTime * 2.1 + aPhase));',
-        '  vec4 mvPos = modelViewMatrix * vec4(position, 1.0);',
+        '  vec3 pos = position;',
+        '  vec3 toP = pos - uPlayerPos;',
+        '  float pDist = length(toP);',
+        '  float nearBoost = 1.0 - smoothstep(1.8, 12.5, pDist);',
+        '  float wakeLift = nearBoost * (0.14 + 0.10 * sin(uTime * 2.2 + aPhase));',
+        '  pos.y += wakeLift;',
+        '  float softWave = 0.45 + 0.55 * (0.5 + 0.5 * sin(uTime * 2.0 + aPhase));',
+        '  float ffRaw = 0.5 + 0.5 * sin(uTime * (1.75 + fract(aPhase * 0.37) * 1.45) + aPhase * 3.1);',
+        '  float ffPulse = 0.24 + 0.76 * (ffRaw * ffRaw * ffRaw);',
+        '  float isGroveOrAltar = step(0.5, aZoneKind) * (1.0 - step(2.5, aZoneKind));',
+        '  float isBrazier = step(2.5, aZoneKind);',
+        '  float ffWeight = clamp(uFireflyMix * (0.55 + 0.45 * isGroveOrAltar), 0.0, 1.0);',
+        '  float baseTwinkle = mix(softWave, ffPulse, ffWeight);',
+        '  float proxGlow = 1.0 + nearBoost * (0.48 + 0.34 * uFireflyMix) + uLandmarkProx * 0.22 * step(0.5, aZoneKind);',
+        '  vTwinkle = clamp(baseTwinkle * proxGlow, 0.0, 1.85);',
+        '  vAccentMix = clamp(isBrazier * 0.78 + isGroveOrAltar * (0.28 + 0.48 * uFireflyMix) + nearBoost * 0.28, 0.0, 1.0);',
+        '  vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);',
         '  float dist = max(-mvPos.z, 1.2);',
-        '  gl_PointSize = clamp((88.0 * aScale * uPixelRatio) / dist, 1.5, 20.0);',
+        '  float sizeBoost = 1.0 + nearBoost * 0.36 + ffPulse * uFireflyMix * 0.24;',
+        '  gl_PointSize = clamp((88.0 * aScale * sizeBoost * uPixelRatio) / dist, 1.5, 24.0);',
         '  gl_Position = projectionMatrix * mvPos;',
         '}'
       ].join('\n'),
       fragmentShader: [
         'uniform vec3 uColor;',
+        'uniform vec3 uAccentColor;',
         'uniform float uOpacity;',
         'varying float vTwinkle;',
+        'varying float vAccentMix;',
         'void main() {',
         '  vec2 c = (gl_PointCoord - 0.5) * 2.0;',
         '  float r2 = dot(c, c);',
         '  if (r2 > 1.0) discard;',
-        '  float halo = exp(-r2 * 4.2) * (1.0 - r2);',
-        '  float finalA = clamp(halo * vTwinkle * uOpacity, 0.0, 1.0);',
-        '  gl_FragColor = vec4(uColor, finalA);',
+        '  float core = exp(-r2 * 10.5);',
+        '  float halo = exp(-r2 * 4.0) * (1.0 - r2);',
+        '  vec3 col = mix(uColor, uAccentColor, clamp(vAccentMix + core * 0.42, 0.0, 1.0));',
+        '  float finalA = clamp((halo * 0.85 + core * 0.35) * vTwinkle * uOpacity, 0.0, 1.0);',
+        '  if (finalA < 0.002) discard;',
+        '  gl_FragColor = vec4(col, finalA);',
         '}'
       ].join('\n')
     });
@@ -1304,6 +1491,578 @@
     motePoints.renderOrder = 5;
     motePoints.raycast = function () {};
     parent.add(motePoints);
+
+    // Subtle Wind-Driven Ember Wisps Rising from Terrace & Sanctuary Fire Braziers (100% GPU animated)
+    buildBrazierEmberWisps(THREE, parent, preset, dpr);
+  }
+
+  function buildBrazierEmberWisps(THREE, parent, preset, dpr) {
+    var wispsPerBrazier = 13;
+    var totalWisps = BRAZIER_ANCHORS.length * wispsPerBrazier;
+    var origins = new Float32Array(totalWisps * 3);
+    var params = new Float32Array(totalWisps * 4);
+
+    for (var i = 0; i < totalWisps; i++) {
+      var b = BRAZIER_ANCHORS[i % BRAZIER_ANCHORS.length];
+      var idxInB = Math.floor(i / BRAZIER_ANCHORS.length);
+      var jAng = (idxInB * 2.39996) + (i * 0.41);
+      var jRad = 0.06 + ((i * 19) % 100) * 0.0032;
+
+      origins[i * 3] = b.x + Math.cos(jAng) * jRad;
+      origins[i * 3 + 1] = b.y + 0.08;
+      origins[i * 3 + 2] = b.z + Math.sin(jAng) * jRad;
+
+      // x = phase [0..1], y = rise speed, z = height span, w = swirl seed
+      params[i * 4] = (idxInB / wispsPerBrazier) + ((i * 37) % 100) * 0.004;
+      params[i * 4 + 1] = 0.14 + (idxInB % 5) * 0.032;
+      params[i * 4 + 2] = 2.6 + (idxInB % 4) * 0.72;
+      params[i * 4 + 3] = jAng;
+    }
+
+    var wispGeo = new THREE.BufferGeometry();
+    wispGeo.setAttribute('position', new THREE.Float32BufferAttribute(origins, 3));
+    wispGeo.setAttribute('aWispParam', new THREE.Float32BufferAttribute(params, 4));
+
+    currentEmberOpacity = preset.emberOpacity;
+    targetEmberOpacity = preset.emberOpacity;
+
+    emberWispUniforms = {
+      uTime: { value: 0 },
+      uOpacity: { value: currentEmberOpacity },
+      uPixelRatio: { value: dpr || 1.0 },
+      uPlayerPos: { value: new THREE.Vector3(-5.5, 2.75, 13.6) }
+    };
+
+    var wispMat = new THREE.ShaderMaterial({
+      uniforms: emberWispUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: [
+        'attribute vec4 aWispParam;',
+        'uniform float uTime;',
+        'uniform float uPixelRatio;',
+        'uniform vec3 uPlayerPos;',
+        'varying float vLife;',
+        'varying float vHeat;',
+        'varying float vDistFade;',
+        'void main() {',
+        '  float prog = fract(uTime * aWispParam.y + aWispParam.x);',
+        '  float swirl = aWispParam.w + prog * 7.2 + uTime * 1.15;',
+        '  float gust = 0.65 + 0.35 * sin(uTime * 0.42 + position.z * 0.08);',
+        '  vec2 windDir = vec2(0.58 + 0.24 * sin(uTime * 0.23), -0.44 + 0.20 * cos(uTime * 0.19));',
+        '  float bend = prog * prog * 1.65 * gust;',
+        '  float curlR = (0.14 + prog * 0.42);',
+        '  vec3 wp = position;',
+        '  wp.x += windDir.x * bend + cos(swirl) * curlR;',
+        '  wp.y += prog * aWispParam.z + sin(prog * 6.2831 + aWispParam.w) * 0.08;',
+        '  wp.z += windDir.y * bend + sin(swirl) * curlR;',
+        '  float pNear = 1.0 - smoothstep(2.0, 14.0, length(wp - uPlayerPos));',
+        '  float camDist = length(cameraPosition - wp);',
+        '  vDistFade = 1.0 - smoothstep(48.0, 68.0, camDist);',
+        '  vLife = smoothstep(0.0, 0.14, prog) * (1.0 - smoothstep(0.58, 1.0, prog));',
+        '  vHeat = clamp((1.0 - prog * 0.85) + pNear * 0.22, 0.0, 1.15);',
+        '  vec4 mvPos = modelViewMatrix * vec4(wp, 1.0);',
+        '  float dist = max(-mvPos.z, 1.0);',
+        '  float ptSz = (52.0 * (1.15 - prog * 0.55) * (1.0 + pNear * 0.25) * uPixelRatio) / dist;',
+        '  gl_PointSize = clamp(ptSz, 1.4, 15.0);',
+        '  gl_Position = projectionMatrix * mvPos;',
+        '}'
+      ].join('\n'),
+      fragmentShader: [
+        'uniform float uOpacity;',
+        'varying float vLife;',
+        'varying float vHeat;',
+        'varying float vDistFade;',
+        'void main() {',
+        '  if (vDistFade < 0.01 || vLife < 0.01) discard;',
+        '  vec2 c = (gl_PointCoord - 0.5) * 2.0;',
+        '  c.y *= 0.82;',
+        '  float r2 = dot(c, c);',
+        '  if (r2 > 1.0) discard;',
+        '  float glow = exp(-r2 * 4.8) * (1.0 - r2);',
+        '  vec3 hotCol = vec3(1.00, 0.90, 0.55);',
+        '  vec3 midCol = vec3(1.00, 0.48, 0.10);',
+        '  vec3 coolCol = vec3(0.76, 0.16, 0.04);',
+        '  vec3 col = mix(coolCol, midCol, smoothstep(0.12, 0.60, vHeat));',
+        '  col = mix(col, hotCol, smoothstep(0.62, 1.05, vHeat));',
+        '  float alpha = clamp(glow * vLife * vDistFade * uOpacity, 0.0, 1.0);',
+        '  if (alpha < 0.002) discard;',
+        '  gl_FragColor = vec4(col, alpha);',
+        '}'
+      ].join('\n')
+    });
+
+    emberWispPoints = new THREE.Points(wispGeo, wispMat);
+    emberWispPoints.name = 'PhraxosBrazierEmberWisps';
+    emberWispPoints.frustumCulled = false;
+    emberWispPoints.renderOrder = 6;
+    emberWispPoints.raycast = function () {};
+    parent.add(emberWispPoints);
+  }
+
+  // ==========================================================================
+  // 4B. SHIMMERING SHORELINE UNDERWATER CAUSTIC RINGS & COASTAL FOAM LACE
+  // ==========================================================================
+  function buildShorelineCaustics(THREE, parent) {
+    var causticGroup = new THREE.Group();
+    causticGroup.name = 'PhraxosShorelineCaustics';
+    parent.add(causticGroup);
+
+    var preset = ATMOS_LIGHT_MODES[currentLightingMode] || ATMOS_LIGHT_MODES[1];
+    currentCausticCol = new THREE.Color(preset.causticHex);
+    targetCausticCol = currentCausticCol.clone();
+    currentCausticGlow = new THREE.Color(preset.causticGlowHex);
+    targetCausticGlow = currentCausticGlow.clone();
+    currentCausticOpacity = preset.causticOpacity;
+    targetCausticOpacity = preset.causticOpacity;
+    currentShoreFoamOpacity = preset.shoreFoamOpacity;
+    targetShoreFoamOpacity = preset.shoreFoamOpacity;
+
+    causticUniforms = {
+      uTime: { value: 0 },
+      uWaveTime: { value: 0 },
+      uWaveScale: { value: 1.0 },
+      uCausticColor: { value: currentCausticCol.clone() },
+      uGlowColor: { value: currentCausticGlow.clone() },
+      uFoamColor: { value: currentFoamColor ? currentFoamColor.clone() : new THREE.Color(preset.foamHex) },
+      uCausticOpacity: { value: currentCausticOpacity },
+      uFoamOpacity: { value: currentShoreFoamOpacity }
+    };
+
+    var causticMat = new THREE.ShaderMaterial({
+      uniforms: causticUniforms,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+      side: THREE.DoubleSide,
+      vertexShader: [
+        'attribute float aEdgeFade;',
+        'uniform float uWaveTime;',
+        'uniform float uWaveScale;',
+        'varying vec2 vUv;',
+        'varying vec3 vWorldPos;',
+        'varying float vEdgeFade;',
+        'void main() {',
+        '  vUv = uv;',
+        '  vEdgeFade = aEdgeFade;',
+        '  vec4 wp0 = modelMatrix * vec4(position, 1.0);',
+        '  float wx = wp0.x;',
+        '  float wz = wp0.z + 26.0;',
+        '  float w1 = sin(wx * 0.18 + wz * 0.12 + uWaveTime * 1.25) * 0.18;',
+        '  float w2 = cos(wx * 0.42 - wz * 0.35 + uWaveTime * 1.7) * 0.08;',
+        '  float w3 = sin(wx * 0.95 + wz * 0.82 + uWaveTime * 2.5) * 0.035;',
+        '  float waveElev = (w1 + w2 + w3) * uWaveScale;',
+        '  wp0.y = -0.348 + waveElev * 0.96;',
+        '  vWorldPos = wp0.xyz;',
+        '  gl_Position = projectionMatrix * viewMatrix * wp0;',
+        '}'
+      ].join('\n'),
+      fragmentShader: [
+        'uniform float uTime;',
+        'uniform float uWaveTime;',
+        'uniform float uWaveScale;',
+        'uniform vec3 uCausticColor;',
+        'uniform vec3 uGlowColor;',
+        'uniform vec3 uFoamColor;',
+        'uniform float uCausticOpacity;',
+        'uniform float uFoamOpacity;',
+        'varying vec2 vUv;',
+        'varying vec3 vWorldPos;',
+        'varying float vEdgeFade;',
+        'float hash(vec2 p) {',
+        '  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);',
+        '}',
+        'float vnoise(vec2 p) {',
+        '  vec2 i = floor(p);',
+        '  vec2 f = fract(p);',
+        '  f = f * f * (3.0 - 2.0 * f);',
+        '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),',
+        '             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);',
+        '}',
+        'float fbm2(vec2 p) {',
+        '  float v = 0.6667 * vnoise(p);',
+        '  p = p * 2.09 + vec2(2.3, 7.1);',
+        '  return v + 0.3333 * vnoise(p);',
+        '}',
+        'float causticWeb(vec2 p, float t) {',
+        '  vec2 q = p + 0.38 * vec2(sin(p.y * 1.7 + t * 0.9), cos(p.x * 1.5 - t * 0.75));',
+        '  float a = abs(sin(q.x * 2.3 + q.y * 1.6 + t * 0.65));',
+        '  float b = abs(sin(q.x * 1.4 - q.y * 2.5 - t * 0.52));',
+        '  float ridge = 1.0 - min(a, b);',
+        '  float r2 = ridge * ridge;',
+        '  return r2 * r2;',
+        '}',
+        'void main() {',
+        '  if (vEdgeFade < 0.01) discard;',
+        '  float uRad = clamp(vUv.y, 0.0, 1.0);',
+        '  float theta = vUv.x * 6.2831853;',
+        '  float camDist = length(cameraPosition - vWorldPos);',
+        '  float distFade = 1.0 - smoothstep(56.0, 74.0, camDist);',
+        '  if (distFade < 0.01) discard;',
+        '  float breath = 0.055 * sin(uWaveTime * 1.42 + theta * 3.0 + vWorldPos.z * 0.14);',
+        '  float rShifted = uRad + breath;',
+        '  // Shimmering underwater caustic lattice across limestone shallows',
+        '  vec2 wp = vWorldPos.xz * 0.42;',
+        '  float c1 = causticWeb(wp, uTime * 0.85);',
+        '  float c2 = causticWeb(wp * 1.38 + vec2(4.2, -3.1), -uTime * 0.72);',
+        '  float causticBand = smoothstep(0.04, 0.24, uRad) * (1.0 - smoothstep(0.45, 0.98, uRad));',
+        '  float causticVal = clamp((c1 * 0.62 + c2 * 0.56) * causticBand, 0.0, 1.0);',
+        '  // Softly pulsing coastal foam lace hugging the cliff waterline',
+        '  float foamBand = smoothstep(0.01, 0.12, rShifted) * (1.0 - smoothstep(0.20, 0.54, rShifted));',
+        '  float laceNoise = fbm2(vWorldPos.xz * 0.68 + vec2(uTime * 0.14, -uTime * 0.11));',
+        '  float surfRing = 0.5 + 0.5 * sin((uRad * 18.0 - uWaveTime * 1.95) + laceNoise * 4.5);',
+        '  float foamVal = foamBand * smoothstep(0.32, 0.78, laceNoise * 0.72 + surfRing * 0.36) * (0.25 + 0.75 * uWaveScale);',
+        '  vec3 cCol = mix(uCausticColor, uGlowColor, smoothstep(0.35, 0.88, causticVal));',
+        '  float cAlpha = causticVal * uCausticOpacity;',
+        '  float fAlpha = foamVal * uFoamOpacity;',
+        '  float sumA = cAlpha + fAlpha;',
+        '  if (sumA < 0.004) discard;',
+        '  vec3 outCol = (cCol * cAlpha + uFoamColor * fAlpha) / max(sumA, 0.001);',
+        '  float finalA = clamp(sumA * vEdgeFade * distFade, 0.0, 0.88);',
+        '  if (finalA < 0.003) discard;',
+        '  gl_FragColor = vec4(outCol, finalA);',
+        '}'
+      ].join('\n')
+    });
+
+    causticBatches = [];
+    var thetaSegs = 72;
+    var radialSegs = 4;
+
+    for (var h = 0; h < HEADLANDS.length; h++) {
+      var hl = HEADLANDS[h];
+      var vPerRing = thetaSegs + 1;
+      var totalVerts = vPerRing * (radialSegs + 1);
+      var posArr = new Float32Array(totalVerts * 3);
+      var uvArr = new Float32Array(totalVerts * 2);
+      var fadeArr = new Float32Array(totalVerts);
+      var indices = [];
+
+      for (var ri = 0; ri <= radialSegs; ri++) {
+        var vFrac = ri / radialSegs;
+        for (var ti = 0; ti <= thetaSegs; ti++) {
+          var uFrac = ti / thetaSegs;
+          var ang = uFrac * Math.PI * 2.0;
+          var sinA = Math.sin(ang);
+          var cosA = Math.cos(ang);
+
+          // Mirror buildAegeanHeadland strait tuck so caustics hug cliff contours without crossing viaduct arches
+          var tuck = 0.0;
+          if (hl.straitSouth && cosA > 0.44) {
+            tuck = Math.max(tuck, smoothstepJS(0.44, 0.82, cosA));
+          }
+          if (hl.straitNorth && cosA < -0.44) {
+            tuck = Math.max(tuck, smoothstepJS(0.44, 0.82, -cosA));
+          }
+
+          var coastalInner = hl.baseR + 0.55;
+          var straitInner = hl.baseR - 1.15;
+          var rInner = coastalInner + (straitInner - coastalInner) * tuck;
+          var bandW = 6.2 * (1.0 - tuck * 0.45);
+          var rCur = rInner + vFrac * bandW;
+
+          var wx = hl.cx + sinA * rCur;
+          var wz = hl.cz + cosA * rCur;
+
+          // Smoothly fade out directly beneath the viaduct deck opening (handled by dedicated pier foam collars)
+          var edgeFade = 1.0;
+          if ((hl.straitNorth && cosA < -0.78) || (hl.straitSouth && cosA > 0.78)) {
+            edgeFade = smoothstepJS(2.0, 4.4, Math.abs(wx));
+          }
+
+          var vIdx = ri * vPerRing + ti;
+          posArr[vIdx * 3] = wx;
+          posArr[vIdx * 3 + 1] = -0.35;
+          posArr[vIdx * 3 + 2] = wz;
+          uvArr[vIdx * 2] = uFrac;
+          uvArr[vIdx * 2 + 1] = vFrac;
+          fadeArr[vIdx] = edgeFade;
+        }
+      }
+
+      for (var r0 = 0; r0 < radialSegs; r0++) {
+        for (var t0 = 0; t0 < thetaSegs; t0++) {
+          var a = r0 * vPerRing + t0;
+          var b = a + 1;
+          var c = (r0 + 1) * vPerRing + t0;
+          var d = c + 1;
+          indices.push(a, c, b, b, c, d);
+        }
+      }
+
+      var cGeo = new THREE.BufferGeometry();
+      cGeo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+      cGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvArr, 2));
+      cGeo.setAttribute('aEdgeFade', new THREE.Float32BufferAttribute(fadeArr, 1));
+      cGeo.setIndex(indices);
+
+      var cMesh = new THREE.Mesh(cGeo, causticMat);
+      cMesh.name = 'PhraxosShorelineCaustics_' + h;
+      cMesh.frustumCulled = false;
+      cMesh.renderOrder = 1;
+      cMesh.raycast = function () {};
+      causticGroup.add(cMesh);
+      causticBatches.push({ mesh: cMesh, anchorZ: hl.cz });
+    }
+
+    disableRaycastRecursive(causticGroup);
+  }
+
+  // ==========================================================================
+  // 4C. SOARING AEGEAN SEAGULLS & MEDITERRANEAN SWIFTS (SINGLE-DRAW GPU FLOCK)
+  // ==========================================================================
+  function buildAegeanWildlife(THREE, parent) {
+    var preset = ATMOS_LIGHT_MODES[currentLightingMode] || ATMOS_LIGHT_MODES[1];
+    currentBirdSunCol = new THREE.Color(preset.birdSunHex);
+    targetBirdSunCol = currentBirdSunCol.clone();
+    currentBirdShadeCol = new THREE.Color(preset.birdShadeHex);
+    targetBirdShadeCol = currentBirdShadeCol.clone();
+    currentSwiftCol = new THREE.Color(preset.swiftHex);
+    targetSwiftCol = currentSwiftCol.clone();
+    currentBirdOpacity = preset.birdOpacity;
+    targetBirdOpacity = preset.birdOpacity;
+
+    currentSunDirVec = new THREE.Vector3(preset.beamDir[0], preset.beamDir[1], preset.beamDir[2]).normalize();
+    targetSunDirVec = currentSunDirVec.clone();
+
+    // 26 soaring birds: 14 Aegean Yellow-Legged Seagulls + 12 swift Mediterranean Swifts
+    var FLOCK = [
+      // Seagulls soaring high over Bourani Bay, Cove Caïque & Headland Straits
+      { cx: 16.5, cy: 13.8, cz: -7.5, rx: 14.5, rz: 11.5, spd: 0.27, ph: 0.4, swift: 0, sc: 1.08, freq: 5.4, amp: 0.34, glide: 0.26, bank: 1.15 },
+      { cx: 19.0, cy: 16.4, cz: -10.0, rx: 16.5, rz: 13.0, spd: 0.24, ph: 2.3, swift: 0, sc: 1.14, freq: 5.0, amp: 0.32, glide: 0.32, bank: 1.10 },
+      { cx: -15.5, cy: 14.5, cz: -6.0, rx: 13.8, rz: 11.2, spd: -0.26, ph: 1.1, swift: 0, sc: 1.04, freq: 5.2, amp: 0.34, glide: 0.28, bank: 1.15 },
+      { cx: -18.5, cy: 17.8, cz: -12.0, rx: 17.0, rz: 14.2, spd: -0.22, ph: 4.0, swift: 0, sc: 1.18, freq: 4.8, amp: 0.30, glide: 0.35, bank: 1.05 },
+      { cx: 1.5, cy: 19.2, cz: -18.5, rx: 20.5, rz: 15.5, spd: 0.21, ph: 5.1, swift: 0, sc: 1.22, freq: 4.7, amp: 0.30, glide: 0.38, bank: 1.00 },
+      { cx: 14.0, cy: 15.6, cz: -38.0, rx: 15.5, rz: 12.8, spd: -0.25, ph: 0.9, swift: 0, sc: 1.06, freq: 5.3, amp: 0.33, glide: 0.28, bank: 1.15 },
+      { cx: -14.5, cy: 14.2, cz: -41.5, rx: 14.2, rz: 12.2, spd: 0.26, ph: 3.1, swift: 0, sc: 1.02, freq: 5.5, amp: 0.35, glide: 0.24, bank: 1.18 },
+      { cx: 2.5, cy: 20.5, cz: -43.0, rx: 21.0, rz: 16.5, spd: 0.19, ph: 1.7, swift: 0, sc: 1.20, freq: 4.6, amp: 0.29, glide: 0.40, bank: 0.98 },
+      { cx: 16.0, cy: 15.0, cz: -73.0, rx: 15.2, rz: 12.6, spd: 0.24, ph: 2.8, swift: 0, sc: 1.10, freq: 5.1, amp: 0.33, glide: 0.30, bank: 1.12 },
+      { cx: -16.0, cy: 16.8, cz: -75.5, rx: 16.4, rz: 13.4, spd: -0.23, ph: 4.7, swift: 0, sc: 1.12, freq: 4.9, amp: 0.31, glide: 0.34, bank: 1.08 },
+      { cx: 0.0, cy: 18.6, cz: -96.0, rx: 18.5, rz: 14.8, spd: 0.22, ph: 0.2, swift: 0, sc: 1.16, freq: 5.0, amp: 0.32, glide: 0.32, bank: 1.10 },
+      { cx: 24.5, cy: 12.6, cz: 4.5, rx: 12.5, rz: 10.5, spd: -0.28, ph: 3.6, swift: 0, sc: 1.00, freq: 5.6, amp: 0.36, glide: 0.22, bank: 1.20 },
+      { cx: -22.5, cy: 13.4, cz: 7.5, rx: 12.8, rz: 10.4, spd: 0.27, ph: 5.4, swift: 0, sc: 1.05, freq: 5.3, amp: 0.34, glide: 0.25, bank: 1.18 },
+      { cx: 4.0, cy: 22.4, cz: 2.0, rx: 23.0, rz: 17.0, spd: -0.18, ph: 1.9, swift: 0, sc: 1.24, freq: 4.5, amp: 0.28, glide: 0.42, bank: 0.95 },
+
+      // Mediterranean Swifts wheeling briskly in agile arcs above Bourani cliffs & colonnades
+      { cx: 5.5, cy: 9.8, cz: 4.5, rx: 11.2, rz: 8.8, spd: 0.52, ph: 0.6, swift: 1, sc: 0.62, freq: 11.8, amp: 0.36, glide: 0.14, bank: 1.55 },
+      { cx: -6.5, cy: 10.4, cz: 3.5, rx: 10.8, rz: 9.2, spd: -0.54, ph: 2.1, swift: 1, sc: 0.58, freq: 12.4, amp: 0.38, glide: 0.12, bank: 1.60 },
+      { cx: 11.5, cy: 8.9, cz: -5.5, rx: 9.6, rz: 8.2, spd: 0.56, ph: 3.8, swift: 1, sc: 0.60, freq: 12.1, amp: 0.36, glide: 0.15, bank: 1.55 },
+      { cx: -9.5, cy: 9.4, cz: -9.0, rx: 10.2, rz: 8.6, spd: -0.51, ph: 5.0, swift: 1, sc: 0.64, freq: 11.5, amp: 0.35, glide: 0.16, bank: 1.50 },
+      { cx: 0.0, cy: 11.6, cz: 14.5, rx: 12.4, rz: 7.4, spd: 0.48, ph: 1.4, swift: 1, sc: 0.60, freq: 12.0, amp: 0.36, glide: 0.14, bank: 1.52 },
+      { cx: 6.0, cy: 9.6, cz: -25.0, rx: 11.4, rz: 9.0, spd: -0.53, ph: 2.9, swift: 1, sc: 0.62, freq: 11.9, amp: 0.36, glide: 0.14, bank: 1.55 },
+      { cx: -7.5, cy: 10.8, cz: -27.5, rx: 11.0, rz: 8.8, spd: 0.50, ph: 4.3, swift: 1, sc: 0.58, freq: 12.6, amp: 0.38, glide: 0.12, bank: 1.60 },
+      { cx: 8.0, cy: 9.5, cz: -57.0, rx: 11.2, rz: 9.2, spd: 0.54, ph: 0.3, swift: 1, sc: 0.60, freq: 12.2, amp: 0.37, glide: 0.13, bank: 1.58 },
+      { cx: -8.0, cy: 10.4, cz: -60.5, rx: 10.6, rz: 8.6, spd: -0.52, ph: 3.4, swift: 1, sc: 0.62, freq: 11.7, amp: 0.35, glide: 0.15, bank: 1.52 },
+      { cx: 5.0, cy: 10.0, cz: -90.0, rx: 11.6, rz: 9.0, spd: 0.51, ph: 1.8, swift: 1, sc: 0.60, freq: 12.3, amp: 0.37, glide: 0.13, bank: 1.55 },
+      { cx: -6.5, cy: 11.2, cz: -93.5, rx: 11.2, rz: 8.8, spd: -0.53, ph: 4.9, swift: 1, sc: 0.58, freq: 12.5, amp: 0.38, glide: 0.12, bank: 1.58 },
+      { cx: 14.5, cy: 10.2, cz: -14.0, rx: 10.5, rz: 8.4, spd: -0.55, ph: 5.7, swift: 1, sc: 0.60, freq: 12.0, amp: 0.36, glide: 0.14, bank: 1.55 }
+    ];
+
+    // Sculpted low-poly V-wing & articulated primary silhouette per bird (14 triangles per bird = 364 triangles total!)
+    var vertsPerBird = 42;
+    var totalVerts = FLOCK.length * vertsPerBird;
+
+    var posArr = new Float32Array(totalVerts * 3);
+    var shadeArr = new Float32Array(totalVerts * 3);
+    var wingArr = new Float32Array(totalVerts * 3);
+    var orbit0Arr = new Float32Array(totalVerts * 4);
+    var orbit1Arr = new Float32Array(totalVerts * 4);
+    var flapArr = new Float32Array(totalVerts * 4);
+
+    var writeV = 0;
+
+    for (var b = 0; b < FLOCK.length; b++) {
+      var fd = FLOCK[b];
+      var sc = fd.sc;
+      var isSwift = fd.swift > 0.5;
+      var tipSweep = isSwift ? -0.34 : -0.18;
+      var midSpan = isSwift ? 0.44 : 0.36;
+      var outerSpan = isSwift ? 0.88 : 0.72;
+      var chordRoot = isSwift ? 0.16 : 0.20;
+      var chordMid = isSwift ? 0.11 : 0.16;
+
+      var emitBirdVert = function (x, y, z, dorsal, darkTip, wDist, tBend) {
+        var i3 = writeV * 3;
+        var i4 = writeV * 4;
+        posArr[i3] = x * sc;
+        posArr[i3 + 1] = y * sc;
+        posArr[i3 + 2] = z * sc;
+
+        shadeArr[i3] = dorsal;
+        shadeArr[i3 + 1] = darkTip;
+        shadeArr[i3 + 2] = fd.swift;
+
+        wingArr[i3] = wDist;
+        wingArr[i3 + 1] = tBend;
+        wingArr[i3 + 2] = (x >= 0 ? 1.0 : -1.0);
+
+        orbit0Arr[i4] = fd.cx;
+        orbit0Arr[i4 + 1] = fd.cy;
+        orbit0Arr[i4 + 2] = fd.cz;
+        orbit0Arr[i4 + 3] = fd.rx;
+
+        orbit1Arr[i4] = fd.rz;
+        orbit1Arr[i4 + 1] = fd.spd;
+        orbit1Arr[i4 + 2] = fd.ph;
+        orbit1Arr[i4 + 3] = fd.sc;
+
+        flapArr[i4] = fd.freq;
+        flapArr[i4 + 1] = fd.amp;
+        flapArr[i4 + 2] = fd.glide;
+        flapArr[i4 + 3] = fd.bank;
+        writeV++;
+      };
+
+      var emitTri = function (p0, p1, p2) {
+        emitBirdVert(p0[0], p0[1], p0[2], p0[3], p0[4], p0[5], p0[6]);
+        emitBirdVert(p1[0], p1[1], p1[2], p1[3], p1[4], p1[5], p1[6]);
+        emitBirdVert(p2[0], p2[1], p2[2], p2[3], p2[4], p2[5], p2[6]);
+      };
+
+      // Key local points: [x, y, z, dorsalShade, darkWingtip, wingDist, outerBend]
+      var beak = [0.0, 0.01, 0.34, 0.92, 0.0, 0.0, 0.0];
+      var crest = [0.0, 0.055, 0.08, 1.0, 0.0, 0.0, 0.0];
+      var keel = [0.0, -0.05, 0.06, 0.36, 0.0, 0.0, 0.0];
+      var rump = [0.0, 0.015, -0.22, 0.88, 0.0, 0.0, 0.0];
+      var tailL = [-0.11, 0.01, isSwift ? -0.44 : -0.38, 0.72, isSwift ? 0.3 : 0.15, 0.06, 0.0];
+      var tailR = [0.11, 0.01, isSwift ? -0.44 : -0.38, 0.72, isSwift ? 0.3 : 0.15, 0.06, 0.0];
+      var tailMid = [0.0, 0.01, isSwift ? -0.30 : -0.39, 0.78, 0.0, 0.0, 0.0];
+
+      // Sculpted aerodynamic fuselage (4 triangles) + forked/fanned tail (2 triangles)
+      emitTri(beak, crest, [-0.06, 0.0, 0.06, 0.72, 0.0, 0.04, 0.0]);
+      emitTri(beak, [0.06, 0.0, 0.06, 0.72, 0.0, 0.04, 0.0], crest);
+      emitTri(beak, [-0.06, 0.0, 0.06, 0.42, 0.0, 0.04, 0.0], keel);
+      emitTri(beak, keel, [0.06, 0.0, 0.06, 0.42, 0.0, 0.04, 0.0]);
+
+      emitTri(rump, tailL, tailMid);
+      emitTri(rump, tailMid, tailR);
+
+      // Left & Right articulated 2-segment wings (4 triangles per wing = 8 triangles)
+      for (var side = -1; side <= 1; side += 2) {
+        var rLead = [side * 0.055, 0.02, chordRoot * 0.65, 0.94, 0.0, 0.06, 0.0];
+        var rTrail = [side * 0.055, 0.005, -chordRoot * 0.75, 0.62, 0.0, 0.06, 0.0];
+        var mLead = [side * midSpan, 0.06, 0.04, 0.96, 0.12, 0.54, 0.08];
+        var mTrail = [side * midSpan, 0.025, -chordMid, 0.58, 0.25, 0.54, 0.08];
+        var wTipLead = [side * outerSpan, 0.03, tipSweep + 0.04, 0.90, 1.0, 1.0, 1.0];
+        var wTipTrail = [side * (outerSpan * 0.92), 0.015, tipSweep - 0.09, 0.52, 1.0, 0.94, 0.88];
+
+        // Inner wing (shoulder -> wrist)
+        emitTri(rLead, mLead, mTrail);
+        emitTri(rLead, mTrail, rTrail);
+        // Outer swept primary wing (wrist -> wingtip)
+        emitTri(mLead, wTipLead, wTipTrail);
+        emitTri(mLead, wTipTrail, mTrail);
+      }
+    }
+
+    var birdGeo = new THREE.BufferGeometry();
+    birdGeo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+    birdGeo.setAttribute('aShade', new THREE.Float32BufferAttribute(shadeArr, 3));
+    birdGeo.setAttribute('aWingMeta', new THREE.Float32BufferAttribute(wingArr, 3));
+    birdGeo.setAttribute('aOrbit0', new THREE.Float32BufferAttribute(orbit0Arr, 4));
+    birdGeo.setAttribute('aOrbit1', new THREE.Float32BufferAttribute(orbit1Arr, 4));
+    birdGeo.setAttribute('aFlap', new THREE.Float32BufferAttribute(flapArr, 4));
+
+    birdUniforms = {
+      uTime: { value: 0 },
+      uSunColor: { value: currentBirdSunCol.clone() },
+      uShadeColor: { value: currentBirdShadeCol.clone() },
+      uSwiftColor: { value: currentSwiftCol.clone() },
+      uSunDir: { value: currentSunDirVec.clone() },
+      uOpacity: { value: currentBirdOpacity }
+    };
+
+    var birdMat = new THREE.ShaderMaterial({
+      uniforms: birdUniforms,
+      transparent: true,
+      depthWrite: true,
+      side: THREE.DoubleSide,
+      vertexShader: [
+        'attribute vec3 aShade;',
+        'attribute vec3 aWingMeta;',
+        'attribute vec4 aOrbit0;',
+        'attribute vec4 aOrbit1;',
+        'attribute vec4 aFlap;',
+        'uniform float uTime;',
+        'uniform vec3 uSunDir;',
+        'varying vec3 vShade;',
+        'varying float vSunCatch;',
+        'varying float vDistFade;',
+        'vec3 evalPath(vec4 o0, vec4 o1, float t) {',
+        '  float ang = t * o1.y + o1.z;',
+        '  float x = o0.x + cos(ang) * o0.w + sin(ang * 2.0 + o1.z) * (o0.w * 0.14);',
+        '  float z = o0.z + sin(ang) * o1.x + cos(ang * 2.0 - o1.z) * (o1.x * 0.12);',
+        '  float y = o0.y + sin(ang * 1.5 + o1.z * 0.7) * 1.45 + cos(ang * 0.75 + o1.z) * 0.55;',
+        '  return vec3(x, y, z);',
+        '}',
+        'void main() {',
+        '  vec3 pPrev = evalPath(aOrbit0, aOrbit1, uTime - 0.06);',
+        '  vec3 pCur = evalPath(aOrbit0, aOrbit1, uTime);',
+        '  vec3 pNext = evalPath(aOrbit0, aOrbit1, uTime + 0.06);',
+        '  vec3 vel = pNext - pPrev;',
+        '  float vLen = max(length(vel), 0.0001);',
+        '  vec3 fwd = vel / vLen;',
+        '  vec3 acc = pNext - 2.0 * pCur + pPrev;',
+        '  float turn = (fwd.z * acc.x - fwd.x * acc.z) * 34.0;',
+        '  float bank = clamp(turn * aFlap.w, -0.64, 0.64);',
+        '  vec3 rawSide = cross(vec3(0.0, 1.0, 0.0), fwd);',
+        '  float sLen = max(length(rawSide), 0.0001);',
+        '  vec3 side0 = rawSide / sLen;',
+        '  vec3 up0 = cross(fwd, side0);',
+        '  float cb = cos(bank);',
+        '  float sb = sin(bank);',
+        '  vec3 rightB = side0 * cb + up0 * sb;',
+        '  vec3 upB = -side0 * sb + up0 * cb;',
+        '  float glideWave = sin(uTime * (0.36 + aShade.z * 0.30) + aOrbit1.z * 1.9);',
+        '  float flapActive = smoothstep(aFlap.z - 0.18, aFlap.z + 0.24, glideWave);',
+        '  float fPhase = uTime * aFlap.x + aOrbit1.z * 3.7;',
+        '  float innerBeat = sin(fPhase);',
+        '  float outerBeat = sin(fPhase - 0.58);',
+        '  float glideArch = (0.14 * aWingMeta.x - 0.09 * aWingMeta.y) * (1.0 - flapActive);',
+        '  float beatY = (innerBeat * aWingMeta.x * 0.62 + outerBeat * aWingMeta.y * 0.58) * aFlap.y * flapActive;',
+        '  vec3 lp = position;',
+        '  lp.y += (glideArch + beatY) * aOrbit1.w;',
+        '  lp.x *= 1.0 - 0.11 * abs(beatY) * aWingMeta.x;',
+        '  lp.y -= innerBeat * 0.04 * aFlap.y * flapActive * (1.0 - aWingMeta.x) * aOrbit1.w;',
+        '  vec3 wp = pCur + rightB * lp.x + upB * lp.y + fwd * lp.z;',
+        '  vShade = aShade;',
+        '  vSunCatch = clamp(dot(upB, uSunDir) * 0.5 + 0.5, 0.0, 1.0);',
+        '  float camDist = length(cameraPosition - wp);',
+        '  vDistFade = smoothstep(3.5, 8.0, camDist) * (1.0 - smoothstep(108.0, 155.0, camDist));',
+        '  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);',
+        '}'
+      ].join('\n'),
+      fragmentShader: [
+        'uniform vec3 uSunColor;',
+        'uniform vec3 uShadeColor;',
+        'uniform vec3 uSwiftColor;',
+        'uniform float uOpacity;',
+        'varying vec3 vShade;',
+        'varying float vSunCatch;',
+        'varying float vDistFade;',
+        'void main() {',
+        '  float alpha = clamp(uOpacity * vDistFade, 0.0, 1.0);',
+        '  if (alpha < 0.06) discard;',
+        '  float lit = clamp(vShade.x * 0.65 + vSunCatch * 0.35, 0.0, 1.0);',
+        '  vec3 gullCol = mix(uShadeColor, uSunColor, lit);',
+        '  vec3 tipSlate = uShadeColor * 0.34;',
+        '  gullCol = mix(gullCol, tipSlate, vShade.y * 0.78);',
+        '  vec3 swiftCol = mix(uSwiftColor, uSunColor * 0.56, lit * 0.55);',
+        '  vec3 finalCol = mix(gullCol, swiftCol, vShade.z);',
+        '  gl_FragColor = vec4(finalCol, alpha);',
+        '}'
+      ].join('\n')
+    });
+
+    birdMesh = new THREE.Mesh(birdGeo, birdMat);
+    birdMesh.name = 'PhraxosAegeanWildlife';
+    birdMesh.frustumCulled = false;
+    birdMesh.renderOrder = 3;
+    birdMesh.raycast = function () {};
+    parent.add(birdMesh);
   }
 
   // ==========================================================================
@@ -1815,8 +2574,10 @@
       c.scene.add(rootGroup);
 
       buildCausewayViaducts(THREE, rootGroup);
+      buildShorelineCaustics(THREE, rootGroup);
       buildVolumetricLightShafts(THREE, rootGroup);
       buildCoveMistAndMotes(THREE, rootGroup);
+      buildAegeanWildlife(THREE, rootGroup);
       tryLoadOptionalPhotogrammetryProps(THREE, rootGroup);
     }
 
@@ -1853,10 +2614,24 @@
       targetMistOpacity = preset.mistOpacity;
 
       if (targetMoteColor) targetMoteColor.setHex(preset.moteHex);
+      if (targetMoteAccent) targetMoteAccent.setHex(preset.moteAccentHex);
       targetMoteOpacity = preset.moteOpacity;
+      targetFireflyMix = preset.fireflyMix;
+      targetEmberOpacity = preset.emberOpacity;
 
       if (targetFoamColor) targetFoamColor.setHex(preset.foamHex);
       targetFoamOpacity = preset.foamOpacity;
+
+      if (targetCausticCol) targetCausticCol.setHex(preset.causticHex);
+      if (targetCausticGlow) targetCausticGlow.setHex(preset.causticGlowHex);
+      targetCausticOpacity = preset.causticOpacity;
+      targetShoreFoamOpacity = preset.shoreFoamOpacity;
+
+      if (targetBirdSunCol) targetBirdSunCol.setHex(preset.birdSunHex);
+      if (targetBirdShadeCol) targetBirdShadeCol.setHex(preset.birdShadeHex);
+      if (targetSwiftCol) targetSwiftCol.setHex(preset.swiftHex);
+      targetBirdOpacity = preset.birdOpacity;
+      if (targetSunDirVec) targetSunDirVec.set(preset.beamDir[0], preset.beamDir[1], preset.beamDir[2]).normalize();
     }
 
     if (m === 2 && prevMode !== 2) {
@@ -2014,10 +2789,37 @@
     }
 
     var lerpAmt = Math.min(1.0, safeDt * 3.2);
-    var hasPlayerZ = !!(c && c.player && typeof c.player.z === 'number');
-    var playerZ = hasPlayerZ ? c.player.z : ((c && c.camera && c.camera.position && typeof c.camera.position.z === 'number') ? c.camera.position.z : 8.5);
+    var hasPlayerPos = !!(c && c.player && typeof c.player.x === 'number' && typeof c.player.z === 'number');
+    var playerX = hasPlayerPos ? c.player.x : ((c && c.camera && c.camera.position && typeof c.camera.position.x === 'number') ? c.camera.position.x : -5.5);
+    var playerY = hasPlayerPos && typeof c.player.y === 'number' ? c.player.y : ((c && c.camera && c.camera.position && typeof c.camera.position.y === 'number') ? c.camera.position.y : 2.75);
+    var playerZ = hasPlayerPos ? c.player.z : ((c && c.camera && c.camera.position && typeof c.camera.position.z === 'number') ? c.camera.position.z : 8.5);
     var camZ = (c && c.camera && c.camera.position && typeof c.camera.position.z === 'number') ? c.camera.position.z : playerZ;
     var cullDistZ = 65.0;
+    var freezeVal = (c && c.waterUniforms && c.waterUniforms.uFreeze) ? Number(c.waterUniforms.uFreeze.value) || 0 : 0;
+
+    // Compute smooth camera/player proximity to nearest brazier, olive grove, or marble altar
+    var bestLandmarkDistSq = 9999.0;
+    var li, dxL, dzL, dSqL;
+    for (li = 0; li < BRAZIER_ANCHORS.length; li++) {
+      dxL = playerX - BRAZIER_ANCHORS[li].x;
+      dzL = playerZ - BRAZIER_ANCHORS[li].z;
+      dSqL = dxL * dxL + dzL * dzL;
+      if (dSqL < bestLandmarkDistSq) bestLandmarkDistSq = dSqL;
+    }
+    for (li = 0; li < ALTAR_ANCHORS.length; li++) {
+      dxL = playerX - ALTAR_ANCHORS[li].x;
+      dzL = playerZ - ALTAR_ANCHORS[li].z;
+      dSqL = dxL * dxL + dzL * dzL;
+      if (dSqL < bestLandmarkDistSq) bestLandmarkDistSq = dSqL;
+    }
+    for (li = 0; li < GROVE_ANCHORS.length; li++) {
+      dxL = playerX - GROVE_ANCHORS[li].x;
+      dzL = playerZ - GROVE_ANCHORS[li].z;
+      dSqL = dxL * dxL + dzL * dzL;
+      if (dSqL < bestLandmarkDistSq) bestLandmarkDistSq = dSqL;
+    }
+    var rawLandmarkProx = 1.0 - smoothstepJS(2.0, 11.5, Math.sqrt(bestLandmarkDistSq));
+    smoothedLandmarkProx += (rawLandmarkProx - smoothedLandmarkProx) * Math.min(1.0, safeDt * 3.8);
 
     // 1) Smoothly transition volumetric light-shaft angles, colours & cull batches > 65m from player.z
     if (shaftUniforms) {
@@ -2075,7 +2877,7 @@
       }
     }
 
-    // 3) Update GPU-driven 2-octave cove sea-foam collars & cull viaduct foam > 65m from player.z
+    // 3) Update GPU-driven 2-octave cove sea-foam collars & shoreline underwater caustics
     if (foamSharedUniforms) {
       foamSharedUniforms.uTime.value = tSec;
       if (currentFoamColor && targetFoamColor) {
@@ -2085,7 +2887,6 @@
       currentFoamOpacity += (targetFoamOpacity - currentFoamOpacity) * lerpAmt;
       foamSharedUniforms.uOpacity.value = currentFoamOpacity;
 
-      var freezeVal = (c && c.waterUniforms && c.waterUniforms.uFreeze) ? Number(c.waterUniforms.uFreeze.value) || 0 : 0;
       foamSharedUniforms.uWaveScale.value = 1.0 - freezeVal * 0.9;
       foamSharedUniforms.uWaveTime.value = tSec * (1.0 - freezeVal * 0.95);
 
@@ -2096,15 +2897,73 @@
       }
     }
 
-    // 4) Meander soft Gaussian pollen / nocturnal firefly motes (CPU buffer upload throttled to 30Hz)
+    if (causticUniforms) {
+      causticUniforms.uTime.value = tSec;
+      causticUniforms.uWaveScale.value = 1.0 - freezeVal * 0.9;
+      causticUniforms.uWaveTime.value = tSec * (1.0 - freezeVal * 0.95);
+      if (currentCausticCol && targetCausticCol) {
+        currentCausticCol.lerp(targetCausticCol, lerpAmt);
+        causticUniforms.uCausticColor.value.copy(currentCausticCol);
+      }
+      if (currentCausticGlow && targetCausticGlow) {
+        currentCausticGlow.lerp(targetCausticGlow, lerpAmt);
+        causticUniforms.uGlowColor.value.copy(currentCausticGlow);
+      }
+      if (currentFoamColor) {
+        causticUniforms.uFoamColor.value.copy(currentFoamColor);
+      }
+      currentCausticOpacity += (targetCausticOpacity - currentCausticOpacity) * lerpAmt;
+      causticUniforms.uCausticOpacity.value = currentCausticOpacity;
+      currentShoreFoamOpacity += (targetShoreFoamOpacity - currentShoreFoamOpacity) * lerpAmt;
+      causticUniforms.uFoamOpacity.value = currentShoreFoamOpacity;
+
+      for (var cb = 0; cb < causticBatches.length; cb++) {
+        var cBatch = causticBatches[cb];
+        var dCaust = Math.min(Math.abs(cBatch.anchorZ - playerZ), Math.abs(cBatch.anchorZ - camZ));
+        cBatch.mesh.visible = (dCaust <= 76.0);
+      }
+    }
+
+    // 3B) Update soaring Aegean seagulls & Mediterranean swifts
+    if (birdUniforms) {
+      birdUniforms.uTime.value = tSec;
+      if (currentBirdSunCol && targetBirdSunCol) {
+        currentBirdSunCol.lerp(targetBirdSunCol, lerpAmt);
+        birdUniforms.uSunColor.value.copy(currentBirdSunCol);
+      }
+      if (currentBirdShadeCol && targetBirdShadeCol) {
+        currentBirdShadeCol.lerp(targetBirdShadeCol, lerpAmt);
+        birdUniforms.uShadeColor.value.copy(currentBirdShadeCol);
+      }
+      if (currentSwiftCol && targetSwiftCol) {
+        currentSwiftCol.lerp(targetSwiftCol, lerpAmt);
+        birdUniforms.uSwiftColor.value.copy(currentSwiftCol);
+      }
+      if (currentSunDirVec && targetSunDirVec) {
+        currentSunDirVec.lerp(targetSunDirVec, lerpAmt).normalize();
+        birdUniforms.uSunDir.value.copy(currentSunDirVec);
+      }
+      currentBirdOpacity += (targetBirdOpacity - currentBirdOpacity) * lerpAmt;
+      birdUniforms.uOpacity.value = currentBirdOpacity;
+    }
+
+    // 4) Meander camera-proximity reactive pollen / nocturnal firefly motes (30Hz) & GPU brazier ember wisps
     if (motePoints && moteUniforms && moteData.length > 0) {
       moteUniforms.uTime.value = tSec;
+      moteUniforms.uPlayerPos.value.set(playerX, playerY, playerZ);
+      moteUniforms.uLandmarkProx.value = smoothedLandmarkProx;
       if (currentMoteColor && targetMoteColor) {
         currentMoteColor.lerp(targetMoteColor, lerpAmt);
         moteUniforms.uColor.value.copy(currentMoteColor);
       }
+      if (currentMoteAccent && targetMoteAccent) {
+        currentMoteAccent.lerp(targetMoteAccent, lerpAmt);
+        moteUniforms.uAccentColor.value.copy(currentMoteAccent);
+      }
       currentMoteOpacity += (targetMoteOpacity - currentMoteOpacity) * lerpAmt;
       moteUniforms.uOpacity.value = currentMoteOpacity;
+      currentFireflyMix += (targetFireflyMix - currentFireflyMix) * lerpAmt;
+      moteUniforms.uFireflyMix.value = currentFireflyMix;
 
       moteUpdateAccum += safeDt;
       if (moteUpdateAccum >= 0.0333) {
@@ -2120,6 +2979,13 @@
         }
         attr.needsUpdate = true;
       }
+    }
+
+    if (emberWispUniforms) {
+      emberWispUniforms.uTime.value = tSec;
+      emberWispUniforms.uPlayerPos.value.set(playerX, playerY, playerZ);
+      currentEmberOpacity += (targetEmberOpacity - currentEmberOpacity) * lerpAmt;
+      emberWispUniforms.uOpacity.value = currentEmberOpacity;
     }
 
     // 5) Update procedural stereo Aegean soundscape proximity & nocturnal Scops owl calls

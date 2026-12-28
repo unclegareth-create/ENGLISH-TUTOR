@@ -1,5 +1,5 @@
 /**
- * Phraxos Island — True Myst Navigation, Collision & Terrain Physics
+ * Phraxos Island: True Myst Navigation, Collision & Terrain Physics
  * Classic dependency-free browser script (compatible with file:// and https://).
  * Exposes window.PhraxosNav.
  */
@@ -8,8 +8,34 @@
 
   var BASE_TERRACE_Y = 0.48;
   var BASE_EYE_HEIGHT = 2.75;
-  var GLIDE_SPEED = 7.5;
+  var GLIDE_SPEED = 7.6;
   var DRAG_THRESHOLD_PX = 6;
+  var TOUCH_DRAG_THRESHOLD_PX = 12;
+
+  // Surface-tuned subtle footstep head-bob profiles (disabled under prefers-reduced-motion)
+  var SURFACE_BOB_PROFILES = {
+    marble: { verticalAmp: 0.024, cadenceScale: 0.82, springStiff: 145.0, springDamp: 18.5 },
+    causeway: { verticalAmp: 0.034, cadenceScale: 0.90, springStiff: 132.0, springDamp: 17.0 },
+    earth: { verticalAmp: 0.039, cadenceScale: 0.78, springStiff: 118.0, springDamp: 16.0 }
+  };
+
+  var reducedMotionQuery =
+    typeof global !== 'undefined' && typeof global.matchMedia === 'function'
+      ? global.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+  var prefersReducedMotion = !!(reducedMotionQuery && reducedMotionQuery.matches);
+  if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
+    reducedMotionQuery.addEventListener('change', function (ev) {
+      prefersReducedMotion = !!ev.matches;
+    });
+  }
+
+  function isReducedMotion() {
+    if (reducedMotionQuery) {
+      prefersReducedMotion = !!reducedMotionQuery.matches;
+    }
+    return prefersReducedMotion;
+  }
 
   // Four circular Aegean promontories (centres & walkable radii inside stone parapets)
   var PROMONTORIES = [
@@ -164,20 +190,42 @@
     hoveredNodeIdx: -1,
 
     // Active Myst waypoint glide state
-    waypoint: null, // { queue: [{x,z}], idx, finalX, finalZ, targetYaw, targetPitch, scenicNode, stallTimer, lastProgDist }
+    waypoint: null, // { queue: [{x,z}], idx, finalX, finalZ, targetYaw, targetPitch, scenicNode, currentSpeed, bearingRad, stallTimer, lastCheckX, lastCheckZ }
     markerGroup: null,
     markerInnerRing: null,
+    markerBrassRing: null,
     markerRipples: [],
+    markerChevronPivot: null,
+    markerChevrons: [],
+    markerBurstRing: null,
     markerPip: null,
     markerFade: 0.0,
+    clickPulse: 0.0,
 
-    // Physics, head-bob, footsteps & landing spring
+    // Luminous ground hover brass-and-gold Myst ring state
+    hoverGroup: null,
+    hoverOuterRing: null,
+    hoverInnerRing: null,
+    hoverActive: false,
+    hoverFade: 0.0,
+    hoverX: 0.0,
+    hoverZ: 0.0,
+    hoverTargetX: 0.0,
+    hoverTargetZ: 0.0,
+    hoverIsScenic: false,
+
+    // Physics, velocity smoothing, surface-tuned head-bob, footsteps & landing spring
     elapsedSec: 0.0,
     lastPlayerX: null,
     lastPlayerZ: null,
+    moveVelX: 0.0,
+    moveVelZ: 0.0,
+    wasdInertiaActive: false,
     wasOnGround: true,
     bobPhase: 0.0,
     bobWeight: 0.0,
+    curBobAmp: 0.024,
+    curCadenceScale: 0.82,
     lastStepIndex: 0,
     stepCooldown: 0.0,
     landingOffset: 0.0,
@@ -185,6 +233,7 @@
 
     // Built-in pointer drag guard state
     pointerDown: false,
+    lastPointerType: 'mouse',
     pointerStartX: 0,
     pointerStartY: 0,
     pointerLastX: 0,
@@ -489,6 +538,76 @@
     }
 
     return h;
+  }
+
+  function getGroundSlopePitch(x, z) {
+    var hAhead = getGroundHeight(x, z + 0.25);
+    var hBehind = getGroundHeight(x, z - 0.25);
+    return Math.atan2(hAhead - hBehind, 0.5);
+  }
+
+  function makeMystRingTexture(THREE) {
+    var canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    var c = canvas.getContext('2d');
+    var cx = 128;
+    var cy = 128;
+    if (c) {
+      c.clearRect(0, 0, 256, 256);
+
+      // Soft warm brass-and-gold radial halo
+      var glow = c.createRadialGradient(cx, cy, 36, cx, cy, 122);
+      glow.addColorStop(0.0, 'rgba(254, 240, 138, 0.0)');
+      glow.addColorStop(0.42, 'rgba(251, 191, 36, 0.14)');
+      glow.addColorStop(0.68, 'rgba(217, 155, 67, 0.42)');
+      glow.addColorStop(0.76, 'rgba(254, 243, 199, 0.92)');
+      glow.addColorStop(0.84, 'rgba(217, 155, 67, 0.36)');
+      glow.addColorStop(1.0, 'rgba(217, 155, 67, 0.0)');
+      c.fillStyle = glow;
+      c.beginPath();
+      c.arc(cx, cy, 122, 0, Math.PI * 2);
+      c.fill();
+
+      // Delicate engraved compass filigree ticks
+      c.strokeStyle = 'rgba(254, 243, 199, 0.85)';
+      for (var i = 0; i < 16; i++) {
+        var ang = (i / 16) * Math.PI * 2;
+        var major = i % 4 === 0;
+        var r0 = major ? 66 : 80;
+        var r1 = major ? 106 : 94;
+        c.lineWidth = major ? 2.6 : 1.2;
+        c.beginPath();
+        c.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+        c.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        c.stroke();
+      }
+    }
+    var tex = new THREE.CanvasTexture(canvas);
+    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function createChevronGeometry(THREE, width, depth, thickness) {
+    if (typeof THREE.Shape === 'function' && typeof THREE.ShapeGeometry === 'function') {
+      var hw = width * 0.5;
+      var sh = new THREE.Shape();
+      // Pointing toward +Y in 2D shape space (becomes +Z after rotateX(PI/2))
+      sh.moveTo(0, depth);
+      sh.lineTo(hw, 0);
+      sh.lineTo(hw - thickness, -thickness * 0.45);
+      sh.lineTo(0, depth - thickness * 1.45);
+      sh.lineTo(-(hw - thickness), -thickness * 0.45);
+      sh.lineTo(-hw, 0);
+      sh.closePath();
+      var geo = new THREE.ShapeGeometry(sh);
+      if (typeof geo.rotateX === 'function') {
+        geo.rotateX(Math.PI * 0.5);
+      }
+      return geo;
+    }
+    return new THREE.RingGeometry(0.08, 0.16, 3);
   }
 
   // ---------------------------------------------------------------------------
@@ -862,48 +981,138 @@
       state.medallionHalos.push(halo);
     }
 
-    // 4. Animated Golden Concentric Waypoint Ripple Marker
+    // 4. Luminous Concentric Brass-and-Gold Hover Ring & Click-to-Glide Waypoint Marker
+    var mystRingTex = makeMystRingTexture(THREE);
+
+    var hoverGroup = new THREE.Group();
+    hoverGroup.visible = false;
+    group.add(hoverGroup);
+    state.hoverGroup = hoverGroup;
+
+    var hoverOuterMat = new THREE.MeshBasicMaterial({
+      map: mystRingTex,
+      color: 0xf3cd82,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    var hoverOuterRing = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.96), hoverOuterMat);
+    hoverOuterRing.rotation.x = -Math.PI * 0.5;
+    hoverGroup.add(hoverOuterRing);
+    state.hoverOuterRing = hoverOuterRing;
+
+    var hoverInnerMat = new THREE.MeshBasicMaterial({
+      color: 0xfef08a,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    var hoverInnerRing = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.19, 36), hoverInnerMat);
+    hoverInnerRing.rotation.x = -Math.PI * 0.5;
+    hoverInnerRing.position.y = 0.003;
+    hoverGroup.add(hoverInnerRing);
+    state.hoverInnerRing = hoverInnerRing;
+
     var markerGroup = new THREE.Group();
     markerGroup.visible = false;
     group.add(markerGroup);
     state.markerGroup = markerGroup;
 
-    var innerMat = new THREE.MeshBasicMaterial({
-      color: 0xfef08a,
+    var brassBaseMat = new THREE.MeshBasicMaterial({
+      map: mystRingTex,
+      color: 0xfbbf24,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.85,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
       depthWrite: false
     });
-    var innerRing = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.26, 36), innerMat);
+    var markerBrassRing = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 1.12), brassBaseMat);
+    markerBrassRing.rotation.x = -Math.PI * 0.5;
+    markerGroup.add(markerBrassRing);
+    state.markerBrassRing = markerBrassRing;
+
+    var innerMat = new THREE.MeshBasicMaterial({
+      color: 0xfef08a,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    var innerRing = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.24, 40), innerMat);
     innerRing.rotation.x = -Math.PI * 0.5;
+    innerRing.position.y = 0.004;
     markerGroup.add(innerRing);
     state.markerInnerRing = innerRing;
 
+    var rippleColors = [0xfbbf24, 0xfef3c7, 0xd99b43];
     state.markerRipples = [];
-    for (var r = 0; r < 2; r++) {
+    for (var r = 0; r < 3; r++) {
       var ripMat = new THREE.MeshBasicMaterial({
-        color: r === 0 ? 0xfbbf24 : 0x38bdf8,
+        color: rippleColors[r],
         transparent: true,
-        opacity: 0.65,
+        opacity: 0.72,
         blending: THREE.AdditiveBlending,
         side: THREE.DoubleSide,
         depthWrite: false
       });
-      var ripMesh = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.35, 40), ripMat);
+      var ripMesh = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.30, 44), ripMat);
       ripMesh.rotation.x = -Math.PI * 0.5;
+      ripMesh.position.y = 0.005 + r * 0.001;
       markerGroup.add(ripMesh);
       state.markerRipples.push(ripMesh);
+    }
+
+    // Crisp burst shockwave ring triggered on click/tap
+    var burstMat = new THREE.MeshBasicMaterial({
+      color: 0xfef9c3,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    var burstRing = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.36, 44), burstMat);
+    burstRing.rotation.x = -Math.PI * 0.5;
+    burstRing.position.y = 0.008;
+    markerGroup.add(burstRing);
+    state.markerBurstRing = burstRing;
+
+    // Subtle directional brass-and-gold chevron pulse pointing along travel bearing
+    var chevronPivot = new THREE.Group();
+    chevronPivot.position.y = 0.014;
+    markerGroup.add(chevronPivot);
+    state.markerChevronPivot = chevronPivot;
+    state.markerChevrons = [];
+
+    var chevGeo = createChevronGeometry(THREE, 0.42, 0.25, 0.075);
+    for (var ch = 0; ch < 2; ch++) {
+      var chevMat = new THREE.MeshBasicMaterial({
+        color: ch === 0 ? 0xfef08a : 0xd99b43,
+        transparent: true,
+        opacity: ch === 0 ? 0.88 : 0.55,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      var chevMesh = new THREE.Mesh(chevGeo, chevMat);
+      chevMesh.position.z = 0.26 - ch * 0.22;
+      chevronPivot.add(chevMesh);
+      state.markerChevrons.push(chevMesh);
     }
 
     var pipMat = new THREE.MeshBasicMaterial({
       color: 0xfef08a,
       transparent: true,
-      opacity: 0.85
+      opacity: 0.88
     });
-    var pip = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), pipMat);
-    pip.position.y = 0.28;
+    var pip = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), pipMat);
+    pip.position.y = 0.26;
     markerGroup.add(pip);
     state.markerPip = pip;
   }
@@ -1002,7 +1211,8 @@
   }
 
   function wasDragGesture(thresholdPx) {
-    var thr = typeof thresholdPx === 'number' ? thresholdPx : DRAG_THRESHOLD_PX;
+    var defaultThr = state.lastPointerType === 'touch' ? TOUCH_DRAG_THRESHOLD_PX : DRAG_THRESHOLD_PX;
+    var thr = typeof thresholdPx === 'number' ? thresholdPx : defaultThr;
     if (state.pointerDown && state.pointerMovedDist > thr) return true;
     if (Date.now() - state.lastDragEndTime < 450 && state.lastCompletedDragDist > thr) return true;
     return false;
@@ -1024,6 +1234,10 @@
 
     state.lastPlayerX = player.x;
     state.lastPlayerZ = player.z;
+    state.wasdInertiaActive = false;
+
+    var carriedSpeed = Math.hypot(state.moveVelX, state.moveVelZ);
+    var bearingRad = totalDist > 1e-4 ? Math.atan2(tx - player.x, tz - player.z) : 0.0;
 
     var queue = buildIslandPath(player.x, player.z, tx, tz);
     state.waypoint = {
@@ -1034,16 +1248,24 @@
       targetYaw: scenicNode && typeof scenicNode.yaw === 'number' ? scenicNode.yaw : null,
       targetPitch: scenicNode && typeof scenicNode.pitch === 'number' ? scenicNode.pitch : null,
       scenicNode: scenicNode || null,
+      currentSpeed: isReducedMotion() ? GLIDE_SPEED : clampNum(Math.max(1.1, carriedSpeed), 1.1, GLIDE_SPEED),
+      bearingRad: bearingRad,
       stallTimer: 0.0,
       lastCheckX: player.x,
       lastCheckZ: player.z
     };
 
+    state.clickPulse = 1.0;
+
     if (state.markerGroup) {
       var gy = getGroundHeight(tx, tz);
-      state.markerGroup.position.set(tx, gy + 0.022, tz);
+      state.markerGroup.position.set(tx, gy + 0.024, tz);
+      state.markerGroup.rotation.x = -getGroundSlopePitch(tx, tz);
       state.markerGroup.visible = true;
       state.markerFade = 1.0;
+    }
+    if (state.markerChevronPivot) {
+      state.markerChevronPivot.rotation.y = bearingRad;
     }
 
     return true;
@@ -1104,14 +1326,24 @@
   function onGroundHover(raycaster, ctx) {
     if (isIntroActive(ctx) || !raycaster) {
       state.hoveredNodeIdx = -1;
+      state.hoverActive = false;
       return { hit: false, isScenicNode: false, node: null, label: null };
     }
     var res = resolveGroundHit(raycaster);
     if (!res) {
       state.hoveredNodeIdx = -1;
+      state.hoverActive = false;
       return { hit: false, isScenicNode: false, node: null, label: null };
     }
     state.hoveredNodeIdx = res.nodeIndex;
+    state.hoverActive = true;
+    state.hoverTargetX = res.x;
+    state.hoverTargetZ = res.z;
+    state.hoverIsScenic = !!res.scenicNode;
+    if (state.hoverFade < 0.05) {
+      state.hoverX = res.x;
+      state.hoverZ = res.z;
+    }
     if (res.scenicNode) {
       return {
         hit: true,
@@ -1131,7 +1363,7 @@
   function onGroundClick(raycaster, ctx) {
     var activeCtx = ctx || state.ctx;
     if (isIntroActive(activeCtx)) return false;
-    if (wasDragGesture(DRAG_THRESHOLD_PX)) return false;
+    if (wasDragGesture()) return false;
 
     var res = resolveGroundHit(raycaster);
     if (!res) return false;
@@ -1142,7 +1374,7 @@
   function onCanvasClick(event, raycaster, ctx) {
     var activeCtx = ctx || state.ctx;
     if (isIntroActive(activeCtx)) return false;
-    if (wasDragGesture(DRAG_THRESHOLD_PX)) return false;
+    if (wasDragGesture()) return false;
 
     var THREE = (activeCtx && activeCtx.THREE) || global.THREE;
     var cam = activeCtx && activeCtx.camera;
@@ -1217,11 +1449,18 @@
 
       canvas.addEventListener('mousedown', function (e) {
         state.pointerDown = true;
+        state.lastPointerType = 'mouse';
         state.pointerMovedDist = 0;
         state.pointerStartX = e.clientX;
         state.pointerStartY = e.clientY;
         state.pointerLastX = e.clientX;
         state.pointerLastY = e.clientY;
+        state.hoverActive = false;
+      }, { passive: true });
+
+      canvas.addEventListener('mouseleave', function () {
+        state.hoverActive = false;
+        state.hoveredNodeIdx = -1;
       }, { passive: true });
 
       if (typeof global.addEventListener === 'function') {
@@ -1235,6 +1474,11 @@
           // Subtle passive compass-medallion hover highlight
           var THREE = ctx.THREE || global.THREE;
           if (THREE && ctx.camera && state.medallionMeshes.length > 0 && !isIntroActive(ctx)) {
+            if (e.target !== canvas) {
+              state.hoverActive = false;
+              state.hoveredNodeIdx = -1;
+              return;
+            }
             var rect = canvas.getBoundingClientRect();
             if (rect.width > 0 && rect.height > 0) {
               var hoverRay = new THREE.Raycaster();
@@ -1263,9 +1507,11 @@
       canvas.addEventListener('touchstart', function (e) {
         if (e.touches && e.touches.length === 1) {
           state.pointerDown = true;
+          state.lastPointerType = 'touch';
           state.pointerMovedDist = 0;
           state.pointerLastX = e.touches[0].clientX;
           state.pointerLastY = e.touches[0].clientY;
+          state.hoverActive = false;
         }
       }, { passive: true });
 
@@ -1376,29 +1622,67 @@
     }
 
     var remFinalDist = Math.hypot(wp.finalX - player.x, wp.finalZ - player.z);
-    var easeFactor = isFinalLeg ? clampNum(0.35 + (remFinalDist / 1.35) * 0.65, 0.35, 1.0) : 1.0;
     var speedMult = Number(player.speedMultiplier) || 1.0;
-    var stepSpeed = GLIDE_SPEED * speedMult * easeFactor;
+    var maxCruiseSpeed = GLIDE_SPEED * speedMult;
+
+    // Silky smooth S-curve acceleration & cubic deceleration approaching arrival or turns
+    var arrivalEase = isFinalLeg
+      ? 0.22 + 0.78 * smoothstep(0.0, 2.75, remFinalDist)
+      : (dist < 1.35 ? 0.80 + 0.20 * smoothstep(0.0, 1.35, dist) : 1.0);
+    var desiredSpeed = maxCruiseSpeed * arrivalEase;
+
+    if (isReducedMotion()) {
+      wp.currentSpeed = desiredSpeed;
+    } else {
+      var rate = desiredSpeed > wp.currentSpeed ? 9.5 : 13.0;
+      var blend = 1.0 - Math.exp(-rate * dt);
+      wp.currentSpeed += (desiredSpeed - wp.currentSpeed) * blend;
+    }
+
+    var stepSpeed = Math.max(0.85, wp.currentSpeed);
     var moveStep = Math.min(dist, stepSpeed * dt);
 
     if (dist > 1e-5) {
       var prevX = player.x;
       var prevZ = player.z;
-      var nextX = prevX + (dx / dist) * moveStep;
-      var nextZ = prevZ + (dz / dist) * moveStep;
+      var dirX = dx / dist;
+      var dirZ = dz / dist;
+
+      // Softly blend direction into the next leg when rounding an intermediate corner
+      if (!isFinalLeg && dist < 1.15 && wp.queue[wp.idx + 1]) {
+        var nextNode = wp.queue[wp.idx + 1];
+        var ndx = nextNode.x - player.x;
+        var ndz = nextNode.z - player.z;
+        var ndist = Math.hypot(ndx, ndz);
+        if (ndist > 1e-4) {
+          var cornerMix = (1.0 - dist / 1.15) * 0.35;
+          dirX = dirX * (1.0 - cornerMix) + (ndx / ndist) * cornerMix;
+          dirZ = dirZ * (1.0 - cornerMix) + (ndz / ndist) * cornerMix;
+          var renorm = Math.hypot(dirX, dirZ) || 1.0;
+          dirX /= renorm;
+          dirZ /= renorm;
+        }
+      }
+
+      var nextX = prevX + dirX * moveStep;
+      var nextZ = prevZ + dirZ * moveStep;
       var clamped = clampPosition(nextX, nextZ, prevX, prevZ);
       player.x = clamped.x;
       player.z = clamped.z;
+      state.moveVelX = (player.x - prevX) / (dt || 0.016);
+      state.moveVelZ = (player.z - prevZ) / (dt || 0.016);
 
       // Gently align gaze with walking bearing (or arrival scenic vista near end of glide)
       if (!state.pointerDown) {
-        var desiredYaw = (isFinalLeg && remFinalDist < 1.15 && typeof wp.targetYaw === 'number')
+        var desiredYaw = (isFinalLeg && remFinalDist < 1.35 && typeof wp.targetYaw === 'number')
           ? wp.targetYaw
-          : Math.atan2(-dx, -dz);
-        player.yaw += wrapAngle(desiredYaw - player.yaw) * Math.min(1.0, 4.2 * dt);
+          : Math.atan2(-dirX, -dirZ);
+        var yawAlpha = 1.0 - Math.exp(-4.6 * dt);
+        player.yaw += wrapAngle(desiredYaw - player.yaw) * yawAlpha;
 
-        if (isFinalLeg && remFinalDist < 1.6 && typeof wp.targetPitch === 'number') {
-          player.pitch += (wp.targetPitch - player.pitch) * Math.min(1.0, 3.2 * dt);
+        if (isFinalLeg && remFinalDist < 1.8 && typeof wp.targetPitch === 'number') {
+          var pitchAlpha = 1.0 - Math.exp(-3.6 * dt);
+          player.pitch += (wp.targetPitch - player.pitch) * pitchAlpha;
         }
       }
     }
@@ -1418,24 +1702,67 @@
 
   function animateVisualMarkers(dt) {
     var t = state.elapsedSec;
+    var reduced = isReducedMotion();
 
     // Pulse scenic compass medallions on the marble floor
     for (var i = 0; i < state.medallionHalos.length; i++) {
       var halo = state.medallionHalos[i];
       var isTarget = state.waypoint && state.waypoint.scenicNode && state.waypoint.scenicNode.id === SCENIC_NODES[i].id;
       var isHover = state.hoveredNodeIdx === i;
-      var baseOp = isTarget ? 0.72 : (isHover ? 0.56 : 0.24);
-      var pulse = 1.0 + (isTarget || isHover ? 0.08 : 0.03) * Math.sin(t * 3.4 + i * 0.9);
-      halo.scale.set(pulse, pulse, 1.0);
-      halo.material.opacity = baseOp + 0.08 * Math.sin(t * 2.8 + i);
+      var baseOp = isTarget ? 0.74 : (isHover ? 0.58 : 0.24);
+      if (reduced) {
+        halo.scale.set(isTarget || isHover ? 1.04 : 1.0, isTarget || isHover ? 1.04 : 1.0, 1.0);
+        halo.material.opacity = baseOp;
+      } else {
+        var pulse = 1.0 + (isTarget || isHover ? 0.08 : 0.03) * Math.sin(t * 3.4 + i * 0.9);
+        halo.scale.set(pulse, pulse, 1.0);
+        halo.material.opacity = baseOp + 0.08 * Math.sin(t * 2.8 + i);
+      }
     }
 
-    // Animate concentric golden Myst waypoint ripple marker
+    // Animate luminous brass-and-gold ground hover ring
+    if (state.hoverGroup) {
+      var showHover = state.hoverActive && !state.pointerDown;
+      state.hoverFade = showHover
+        ? Math.min(1.0, state.hoverFade + dt * 8.5)
+        : Math.max(0.0, state.hoverFade - dt * 6.5);
+
+      if (state.hoverFade <= 0.01) {
+        state.hoverGroup.visible = false;
+      } else {
+        state.hoverGroup.visible = true;
+        var hSmooth = reduced ? 1.0 : (1.0 - Math.exp(-22.0 * dt));
+        state.hoverX += (state.hoverTargetX - state.hoverX) * hSmooth;
+        state.hoverZ += (state.hoverTargetZ - state.hoverZ) * hSmooth;
+        var hy = getGroundHeight(state.hoverX, state.hoverZ);
+        state.hoverGroup.position.set(state.hoverX, hy + 0.021, state.hoverZ);
+        state.hoverGroup.rotation.x = -getGroundSlopePitch(state.hoverX, state.hoverZ);
+
+        var targetScale = state.hoverIsScenic ? 1.48 : 0.88;
+        var hoverPulse = reduced ? 1.0 : (1.0 + 0.045 * Math.sin(t * 4.4));
+        if (state.hoverOuterRing) {
+          state.hoverOuterRing.scale.set(targetScale * hoverPulse, targetScale * hoverPulse, 1.0);
+          if (!reduced) state.hoverOuterRing.rotation.z = t * 0.45;
+          state.hoverOuterRing.material.opacity = 0.62 * state.hoverFade;
+        }
+        if (state.hoverInnerRing) {
+          var inSc = (state.hoverIsScenic ? 1.32 : 0.92) * (reduced ? 1.0 : (1.0 - 0.04 * Math.sin(t * 4.4)));
+          state.hoverInnerRing.scale.set(inSc, inSc, 1.0);
+          state.hoverInnerRing.material.opacity = 0.72 * state.hoverFade;
+        }
+      }
+    }
+
+    // Animate concentric brass-and-gold Myst waypoint ripple marker & directional chevron pulse
     if (!state.markerGroup) return;
     if (state.waypoint) {
-      state.markerFade = Math.min(1.0, state.markerFade + dt * 5.0);
+      state.markerFade = Math.min(1.0, state.markerFade + dt * 6.0);
     } else {
-      state.markerFade = Math.max(0.0, state.markerFade - dt * 3.5);
+      state.markerFade = Math.max(0.0, state.markerFade - dt * 3.2);
+    }
+
+    if (state.clickPulse > 0.0) {
+      state.clickPulse = Math.max(0.0, state.clickPulse - dt * 1.45);
     }
 
     if (state.markerFade <= 0.005) {
@@ -1446,23 +1773,72 @@
     state.markerGroup.visible = true;
     var fade = state.markerFade;
 
+    if (state.markerBrassRing) {
+      var bSc = reduced ? 1.0 : (0.96 + 0.06 * Math.sin(t * 4.2));
+      state.markerBrassRing.scale.set(bSc, bSc, 1.0);
+      if (!reduced) state.markerBrassRing.rotation.z = -t * 0.55;
+      state.markerBrassRing.material.opacity = 0.76 * fade;
+    }
+
     if (state.markerInnerRing) {
-      var innerSc = 0.92 + 0.1 * Math.sin(t * 5.2);
+      var innerSc = reduced ? 1.0 : (0.94 + 0.09 * Math.sin(t * 5.2));
       state.markerInnerRing.scale.set(innerSc, innerSc, 1.0);
-      state.markerInnerRing.material.opacity = 0.85 * fade;
+      state.markerInnerRing.material.opacity = 0.88 * fade;
     }
 
     for (var r = 0; r < state.markerRipples.length; r++) {
       var rip = state.markerRipples[r];
-      var phase = (t * 0.95 + r * 0.5) % 1.0;
-      var sc = 0.75 + phase * 2.35;
-      rip.scale.set(sc, sc, 1.0);
-      rip.material.opacity = (1.0 - phase) * 0.68 * fade;
+      if (reduced) {
+        var staticSc = 1.15 + r * 0.55;
+        rip.scale.set(staticSc, staticSc, 1.0);
+        rip.material.opacity = (0.52 - r * 0.14) * fade;
+      } else {
+        var phase = (t * 0.88 + r / state.markerRipples.length) % 1.0;
+        var eased = 1.0 - Math.pow(1.0 - phase, 2.0);
+        var sc = 0.82 + eased * 2.55;
+        rip.scale.set(sc, sc, 1.0);
+        rip.material.opacity = (1.0 - phase) * (1.0 - phase * 0.35) * 0.74 * fade;
+      }
+    }
+
+    // Immediate expanding golden click burst shockwave
+    if (state.markerBurstRing) {
+      if (state.clickPulse > 0.005 && !reduced) {
+        var bp = 1.0 - state.clickPulse;
+        var bScale = 0.75 + (1.0 - Math.pow(1.0 - bp, 2.4)) * 3.1;
+        state.markerBurstRing.visible = true;
+        state.markerBurstRing.scale.set(bScale, bScale, 1.0);
+        state.markerBurstRing.material.opacity = state.clickPulse * 0.88 * fade;
+      } else {
+        state.markerBurstRing.visible = false;
+      }
+    }
+
+    // Directional brass-and-gold chevron pulse along destination bearing
+    if (state.markerChevronPivot && state.markerChevrons.length > 0) {
+      var pulseBoost = state.clickPulse;
+      for (var c = 0; c < state.markerChevrons.length; c++) {
+        var chev = state.markerChevrons[c];
+        if (reduced) {
+          chev.position.z = 0.24 - c * 0.20;
+          chev.scale.set(1.0, 1.0, 1.0);
+          chev.material.opacity = (c === 0 ? 0.78 : 0.42) * fade;
+        } else {
+          var cyc = (t * 1.45 - c * 0.32) % 1.0;
+          if (cyc < 0) cyc += 1.0;
+          var surge = (1.0 - pulseBoost) * 0.34 * pulseBoost * 2.2;
+          chev.position.z = 0.14 + cyc * 0.34 + surge - c * 0.18;
+          var chevScale = 0.92 + pulseBoost * 0.26;
+          chev.scale.set(chevScale, 1.0, chevScale);
+          var waveAlpha = Math.sin(cyc * Math.PI);
+          chev.material.opacity = clampNum((0.26 + waveAlpha * 0.62 + pulseBoost * 0.32) * fade, 0.0, 0.95);
+        }
+      }
     }
 
     if (state.markerPip) {
-      state.markerPip.position.y = 0.28 + 0.06 * Math.sin(t * 4.2);
-      state.markerPip.rotation.y += dt * 2.2;
+      state.markerPip.position.y = reduced ? 0.26 : (0.26 + 0.055 * Math.sin(t * 4.2));
+      if (!reduced) state.markerPip.rotation.y += dt * 2.2;
       state.markerPip.material.opacity = 0.88 * fade;
     }
   }
@@ -1470,12 +1846,14 @@
   function update(dt, now, ctx) {
     var activeCtx = ctx || state.ctx;
     var safeDt = clampNum(Number(dt) || 0.016, 0.0005, 0.05);
+    var reduced = isReducedMotion();
     state.elapsedSec += safeDt;
     if (state.stepCooldown > 0) {
       state.stepCooldown = Math.max(0.0, state.stepCooldown - safeDt);
     }
 
     if (!activeCtx || !activeCtx.player || isIntroActive(activeCtx)) {
+      state.hoverActive = false;
       animateVisualMarkers(safeDt);
       return {
         speed: 0.0,
@@ -1492,17 +1870,72 @@
       state.lastPlayerZ = player.z;
     }
 
-    // Detect external teleportation (Digit 1-5 or Linking Book) so waypoints cancel cleanly
-    var externalJumpDist = Math.hypot(player.x - state.lastPlayerX, player.z - state.lastPlayerZ);
-    if (externalJumpDist > 2.6) {
+    var rawDx = player.x - state.lastPlayerX;
+    var rawDz = player.z - state.lastPlayerZ;
+    var externalJumpDist = Math.hypot(rawDx, rawDz);
+
+    // Detect external teleportation (Digit 1-5 or Linking Book) so waypoints & inertia reset cleanly
+    if (externalJumpDist > 1.8) {
       cancelWaypoint();
+      state.moveVelX = 0.0;
+      state.moveVelZ = 0.0;
+      state.wasdInertiaActive = false;
       state.lastPlayerX = player.x;
       state.lastPlayerZ = player.z;
+      rawDx = 0.0;
+      rawDz = 0.0;
+      externalJumpDist = 0.0;
     }
 
-    // Advance active point-and-click Myst waypoint glide
+    var manualInput = hasManualMovementInput(activeCtx.keys);
+
+    // Advance active point-and-click Myst waypoint glide OR silky WASD acceleration/deceleration
     if (state.waypoint) {
       updateWaypointGlide(safeDt, player, activeCtx);
+    } else if (manualInput) {
+      var targetVelX = rawDx / safeDt;
+      var targetVelZ = rawDz / safeDt;
+      if (reduced) {
+        state.moveVelX = targetVelX;
+        state.moveVelZ = targetVelZ;
+        state.wasdInertiaActive = false;
+      } else {
+        var accelAlpha = 1.0 - Math.exp(-11.5 * safeDt);
+        state.moveVelX += (targetVelX - state.moveVelX) * accelAlpha;
+        state.moveVelZ += (targetVelZ - state.moveVelZ) * accelAlpha;
+        var smoothWasd = clampPosition(
+          state.lastPlayerX + state.moveVelX * safeDt,
+          state.lastPlayerZ + state.moveVelZ * safeDt,
+          state.lastPlayerX,
+          state.lastPlayerZ
+        );
+        player.x = smoothWasd.x;
+        player.z = smoothWasd.z;
+        state.wasdInertiaActive = true;
+      }
+    } else if (state.wasdInertiaActive && !reduced && externalJumpDist < 0.002) {
+      var decelFactor = Math.exp(-13.5 * safeDt);
+      state.moveVelX *= decelFactor;
+      state.moveVelZ *= decelFactor;
+      var remSpeed = Math.hypot(state.moveVelX, state.moveVelZ);
+      if (remSpeed < 0.05) {
+        state.moveVelX = 0.0;
+        state.moveVelZ = 0.0;
+        state.wasdInertiaActive = false;
+      } else {
+        var coastClamped = clampPosition(
+          state.lastPlayerX + state.moveVelX * safeDt,
+          state.lastPlayerZ + state.moveVelZ * safeDt,
+          state.lastPlayerX,
+          state.lastPlayerZ
+        );
+        player.x = coastClamped.x;
+        player.z = coastClamped.z;
+      }
+    } else {
+      state.moveVelX = 0.0;
+      state.moveVelZ = 0.0;
+      state.wasdInertiaActive = false;
     }
 
     // Enforce exact island walkability & interior obstacle collision
@@ -1522,6 +1955,7 @@
     var groundH = getGroundHeight(player.x, player.z);
     var groundDelta = groundH - BASE_TERRACE_Y;
     var surfaceType = getSurfaceType(player.x, player.z);
+    var surfProfile = SURFACE_BOB_PROFILES[surfaceType] || SURFACE_BOB_PROFILES.marble;
     var baseEyeTarget = (Number(player.targetEyeHeight) || BASE_EYE_HEIGHT) + groundDelta;
 
     var stepTriggered = false;
@@ -1535,9 +1969,11 @@
       onGroundNow = true;
     }
 
-    // Trigger damped stone landing spring upon touching down from a jump
+    // Trigger damped stone landing spring upon touching down from a jump (visual dip disabled under reduced motion)
     if (onGroundNow && !state.wasOnGround) {
-      state.landingVel = -1.25;
+      if (!reduced) {
+        state.landingVel = -1.15;
+      }
       if (state.stepCooldown <= 0.0) {
         stepTriggered = true;
         state.stepCooldown = 0.24;
@@ -1545,21 +1981,31 @@
     }
     state.wasOnGround = onGroundNow;
 
-    // Integrate damped landing spring
-    var springAccel = -135.0 * state.landingOffset - 17.5 * state.landingVel;
-    state.landingVel += springAccel * safeDt;
-    state.landingOffset = clampNum(state.landingOffset + state.landingVel * safeDt, -0.13, 0.06);
-    if (Math.abs(state.landingOffset) < 0.0005 && Math.abs(state.landingVel) < 0.005) {
+    // Integrate damped surface-tuned landing spring
+    if (reduced) {
       state.landingOffset = 0.0;
       state.landingVel = 0.0;
+    } else {
+      var springAccel = -surfProfile.springStiff * state.landingOffset - surfProfile.springDamp * state.landingVel;
+      state.landingVel += springAccel * safeDt;
+      state.landingOffset = clampNum(state.landingOffset + state.landingVel * safeDt, -0.11, 0.05);
+      if (Math.abs(state.landingOffset) < 0.0005 && Math.abs(state.landingVel) < 0.005) {
+        state.landingOffset = 0.0;
+        state.landingVel = 0.0;
+      }
     }
 
+    // Smoothly blend surface head-bob envelope between marble terrace, arched causeway & headland stone
+    var surfBlend = 1.0 - Math.exp(-7.5 * safeDt);
+    state.curBobAmp += (surfProfile.verticalAmp - state.curBobAmp) * surfBlend;
+    state.curCadenceScale += (surfProfile.cadenceScale - state.curCadenceScale) * surfBlend;
+
     // Subtle grounded Myst stone-stride head-bob & rhythmic footstep cadence
-    var targetBobWeight = (moving && onGroundNow) ? clampNum(horizSpeed / 6.5, 0.25, 1.25) : 0.0;
-    state.bobWeight += (targetBobWeight - state.bobWeight) * Math.min(1.0, 9.0 * safeDt);
+    var targetBobWeight = (moving && onGroundNow) ? clampNum(horizSpeed / 6.5, 0.22, 1.15) : 0.0;
+    state.bobWeight += (targetBobWeight - state.bobWeight) * (1.0 - Math.exp(-9.5 * safeDt));
 
     if (moving && onGroundNow) {
-      var stepOmega = clampNum(horizSpeed * 0.84, 3.6, 8.2);
+      var stepOmega = clampNum(horizSpeed * state.curCadenceScale, 3.5, 8.4);
       state.bobPhase += stepOmega * safeDt;
       var curStepIndex = Math.floor(state.bobPhase / Math.PI);
       if (curStepIndex > state.lastStepIndex && state.stepCooldown <= 0.0) {
@@ -1571,12 +2017,16 @@
       state.lastStepIndex = Math.floor(state.bobPhase / Math.PI);
     }
 
-    var bobOffset = Math.sin(state.bobPhase * 2.0) * 0.032 * state.bobWeight;
+    // Strictly zero vertical head-bob under prefers-reduced-motion: reduce
+    var bobOffset = reduced
+      ? 0.0
+      : (Math.sin(state.bobPhase * 2.0) - 0.12 * Math.cos(state.bobPhase * 4.0)) * state.curBobAmp * state.bobWeight;
 
     // Smoothly ground camera eye height to stepped stone elevation + head-bob + landing spring
     if (onGroundNow) {
       var desiredEyeY = baseEyeTarget + bobOffset + state.landingOffset;
-      player.y += (desiredEyeY - player.y) * Math.min(1.0, 14.0 * safeDt);
+      var eyeLerp = reduced ? 1.0 : (1.0 - Math.exp(-15.0 * safeDt));
+      player.y += (desiredEyeY - player.y) * eyeLerp;
     }
 
     // Keep camera synced if update() runs after the host camera transform step
