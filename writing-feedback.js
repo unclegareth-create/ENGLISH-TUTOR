@@ -16,19 +16,19 @@
       "c1": {
         "title": "Cambridge C1 Advanced (CAE): Part 1 Essay",
         "prompt": "Write an essay discussing two of the methods in your notes (subsidising fares, improving rail links, congestion charges). Explain which is more effective, giving reasons.",
-        "draftBadge": "Student Draft (Solid B2, 172/210)",
+        "draftBadge": "Student Draft (Solid B2, Scale 170)",
         "markupBadge": "Gareth's Line-by-Line Markup",
-        "polishedBadge": "Polished C1 Pass (194/210, Strong C1)",
-        "cefrShift": "CEFR B2 → Strong C1",
-        "splitBeforeBadge": "CEFR B2 (172/210)",
-        "splitAfterBadge": "Strong C1 (194/210)",
+        "polishedBadge": "Polished C1/C2 Pass (Scale 200, Grade A)",
+        "cefrShift": "CEFR B2 (Scale 170) → Grade A / C2 (Scale 200)",
+        "splitBeforeBadge": "CEFR B2 (Scale 170)",
+        "splitAfterBadge": "Grade A / C2 (Scale 200)",
         "scorePills": [
           { "label": "Content", "before": "3/5", "after": "5/5" },
-          { "label": "Communicative Achievement", "before": "2/5", "after": "4/5" },
+          { "label": "Communicative Achievement", "before": "3/5", "after": "4/5" },
           { "label": "Organisation", "before": "2/5", "after": "4/5" },
-          { "label": "Language", "before": "2/5", "after": "5/5" }
+          { "label": "Language", "before": "2/5", "after": "4/5" }
         ],
-        "verdict": "Your argument is clear and logical, which comfortably passes at B2. To reach a strong C1 pass (190+ on the Cambridge scale), we need to replace everyday verbs like 'make tickets cheaper' with natural C1 noun phrases ('subsidising fares') and show confident control of complex structures like negative inversion.",
+        "verdict": "Your argument is clear and logical (10/20 per task, or 20/40 = Scale 170, comfortably passing at B2). To cross 193+ (Grade B) and reach Scale 200 (Grade A / C2 at 17/20 = 34/40), we replace everyday verbs like 'make tickets cheaper' with natural C1 noun phrases ('subsidising fares') and show confident control of complex structures like negative inversion.",
         "segments": [
           { "type": "text", "content": "In many modern cities, traffic congestion is a growing problem. " },
           {
@@ -75,19 +75,19 @@
       "ielts": {
         "title": "IELTS Academic Writing Task 2: Opinion Essay",
         "prompt": "Some people believe universities should only offer places to students with high academic marks, while others think people of all ages and abilities should be admitted. Discuss both views and give your opinion.",
-        "draftBadge": "Student Draft (Stuck at Band 6.5)",
-        "markupBadge": "Gareth's Band 7.5+ Upgrade",
-        "polishedBadge": "Polished Band 7.5+ Paragraph",
-        "cefrShift": "Band 6.5 → Band 7.5+",
-        "splitBeforeBadge": "Band 6.5",
-        "splitAfterBadge": "Band 7.5+",
+        "draftBadge": "Student Draft (Task 2 Avg 6.0)",
+        "markupBadge": "Gareth's Band 8.0 Upgrade",
+        "polishedBadge": "Polished Band 8.0 Paragraph",
+        "cefrShift": "Band 6.0 → Band 8.0",
+        "splitBeforeBadge": "Band 6.0",
+        "splitAfterBadge": "Band 8.0",
         "scorePills": [
-          { "label": "Task Response", "before": "6.5", "after": "7.5" },
-          { "label": "Coherence & Cohesion", "before": "6.0", "after": "7.5" },
-          { "label": "Lexical Resource", "before": "6.0", "after": "8.0" },
-          { "label": "Grammatical Range & Accuracy", "before": "6.5", "after": "7.5" }
+          { "label": "Task Response", "before": "6", "after": "8" },
+          { "label": "Coherence & Cohesion", "before": "6", "after": "8" },
+          { "label": "Lexical Resource", "before": "6", "after": "8" },
+          { "label": "Grammatical Range & Accuracy", "before": "6", "after": "8" }
         ],
-        "verdict": "Many capable professionals get stuck at Band 6.5 in Writing because they rely on memorised 'template' openings and sweeping claims. Here, we introduce academic hedging ('arguably') and precise topic vocabulary so your writing reads naturally at a Band 7.5–8.0 level.",
+        "verdict": "Examiners award whole bands (0 to 9) for each IELTS criterion before averaging to the final .0 or .5 score. Capable writers stall at Band 6.0 to 6.5 when they rely on memorised openings and sweeping claims. Here, we clear May 2023 Task Response Band 7 over-generalisation using cautious hedging ('arguably') and tightly supported topic vocabulary so every criterion moves cleanly to Band 8.",
         "segments": [
           {
             "type": "annotation",
@@ -112,26 +112,26 @@
           {
             "type": "annotation",
             "id": 3,
-            "category": "Academic Hedging",
-            "criterion": "Grammatical Range & Accuracy",
+            "category": "May 2023 TR Band 7 Over-Generalisation",
+            "criterion": "Task Response & GRA",
             "before": "If universities let everyone in, the quality of the degree will definitely go down.",
             "after": "Were institutions to lower entry thresholds indiscriminately, rigorous academic standards could arguably be compromised.",
-            "why": "Band 6.5 essays often make absolute claims ('will definitely go down'). Using an inverted conditional ('Were institutions to lower...') with cautious hedging ('could arguably be compromised') is typical of strong academic writing."
+            "why": "Under the May 2023 IELTS descriptors, sweeping claims ('will definitely go down') reflect Task Response Band 7 over-generalisation. Pairing an inverted conditional ('Were institutions to lower...') with cautious hedging ('could arguably be compromised') moves the argument to Band 8 precision."
           },
           { "type": "text", "content": " However, I firmly believe that " },
           {
             "type": "annotation",
             "id": 4,
-            "category": "Specific Idea Development",
+            "category": "May 2023 TR Band 7 Over-Generalisation",
             "criterion": "Task Response & Coherence",
             "before": "giving older people a second chance to study helps the whole country's economy.",
             "after": "widening participation to mature learners fosters social mobility and a more adaptable workforce.",
-            "why": "Instead of broad statements like 'helps the whole country's economy', specify how ('fosters social mobility and a more adaptable workforce'). This directly addresses the Band 8 requirement for well-developed, supported ideas."
+            "why": "Broad, unexamined claims like 'helps the whole country's economy' are a textbook May 2023 Task Response Band 7 over-generalisation limiter. Naming the exact mechanism ('fosters social mobility and a more adaptable workforce') satisfies Band 8 precision."
           }
         ]
       },
       "business": {
-        "title": "Business English — Stakeholder Delay Email",
+        "title": "Business English: Stakeholder Delay Email",
         "prompt": "Write an email to a senior client explaining that the November software rollout will be delayed by two weeks due to security testing, while maintaining trust.",
         "draftBadge": "Original Draft (Too Direct / Abrupt)",
         "markupBadge": "Gareth's Diplomatic Markup",
@@ -144,7 +144,7 @@
           { "label": "Clarity & Impact", "before": "6/10", "after": "9/10" },
           { "label": "Client Confidence", "before": "Shaky", "after": "High" }
         ],
-        "verdict": "When writing in a second language under time pressure, it is easy to translate directly—which can accidentally sound blunt or defensive ('We have a problem', 'You will have to wait'). Here, we reframe the delay around client security and clear next steps.",
+        "verdict": "When writing in a second language under time pressure, it is easy to translate directly, which can accidentally sound blunt or defensive ('We have a problem', 'You will have to wait'). Here, we reframe the delay around client security and clear next steps.",
         "segments": [
           { "type": "text", "content": "Dear Sarah,<br><br>Following our review of the November rollout, I am writing to share a brief status update.<br><br>" },
           {

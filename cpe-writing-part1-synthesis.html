@@ -1201,6 +1201,51 @@
       border-color: var(--amber-border);
     }
 
+    /* 2026 Examiner Diagnostic Alerts (Wall-of-Text & Mechanical Attribution) */
+    .diag-alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+    }
+
+    .diag-alert {
+      border-radius: var(--radius-sm);
+      padding: 0.72rem 0.9rem;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      border: 1.5px solid var(--amber-border);
+      background: var(--amber-bg);
+      color: #78350F;
+    }
+
+    .diag-alert.is-crit {
+      border-color: var(--crimson-border);
+      background: var(--crimson-bg);
+      color: var(--crimson);
+    }
+
+    .diag-alert strong {
+      display: inline-block;
+      margin-right: 0.3rem;
+    }
+
+    .rubric-policy-note {
+      margin-top: 0.95rem;
+      padding: 0.85rem 1.05rem;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--navy);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .rubric-policy-note strong {
+      color: var(--navy);
+    }
+
     .lift-preview {
       font-size: 0.9rem;
       line-height: 1.72;
@@ -1815,6 +1860,10 @@
           <span>Paraphrase source wording cleanly, control natural C2 syntax, and eliminate false friends and blended idioms.</span>
         </div>
       </div>
+
+      <div class="rubric-policy-note">
+        <strong>Official 2026 Scoring &amp; Digital Exam Rules:</strong> The <strong>240 to 280 word</strong> band is official Cambridge guidance with <strong>no automatic word-count deductions</strong> (staying close simply protects focus and balance). On <strong>Cambridge Digital</strong>, the editor displays a <strong>live word counter with no spellcheck or grammar-checker</strong>, so reserve 3 minutes to proofread manually. Scoring <strong>Band 3 across all four subscales (12 / 20)</strong> already confirms C2 pass standard (Scale 200); Band 4 and Band 5 lift you into Grade B and Grade A (17 / 20 = Scale 220).
+      </div>
     </section>
 
     <!-- ==================== STAGE 1: TWO CONTRASTING SOURCE TEXTS ==================== -->
@@ -1974,9 +2023,9 @@
             <label for="cpe-draft-pad" class="draft-label">Your CPE Part 1 Synthesis Essay</label>
             <span class="save-status" id="save-status">Auto-save ready</span>
           </div>
-          <p id="draft-pad-hint" class="draft-hint">Aim for 4 concise paragraphs: 1-sentence framing opener (~30w), Text 1 summary + evaluation (~85w), Text 2 summary + evaluation (~90w), and a grounded synthesis verdict (~55w).</p>
+          <p id="draft-pad-hint" class="draft-hint">Aim for 4 concise paragraphs: 1-sentence framing opener (~30w), Text 1 summary + evaluation (~85w), Text 2 summary + evaluation (~90w), and a grounded synthesis verdict (~55w). Spellcheck is turned off below to mirror Cambridge Digital.</p>
 
-          <textarea id="cpe-draft-pad" class="draft-textarea" aria-describedby="draft-pad-hint" spellcheck="true" placeholder="Write your 240 to 280 word essay here..."></textarea>
+          <textarea id="cpe-draft-pad" class="draft-textarea" aria-describedby="draft-pad-hint" spellcheck="false" placeholder="Write your 240 to 280 word essay here..."></textarea>
 
           <!-- Real-Time Word Band & Lifted Phrase Bar -->
           <div class="meter-panel">
@@ -1998,6 +2047,9 @@
               </div>
             </div>
           </div>
+
+          <!-- 2026 Examiner Diagnostics (Wall-of-Text & Mechanical Attribution) -->
+          <div id="examiner-diagnostics" class="diag-alerts" role="status" aria-live="polite" hidden></div>
 
           <!-- Live 3-Word Lifted-Phrase Inspector -->
           <div class="lift-inspector" id="lift-inspector">
@@ -2301,7 +2353,7 @@
       <a class="gm-desk-card" href="part4-elimination-workbench.html">
         <span class="gm-desk-tag">USE OF ENGLISH PART 4</span>
         <span class="gm-desk-name">Part 4 Elimination Workbench &rarr;</span>
-        <span class="gm-desk-desc">4-step echo strike, 3-6 word guard, and live 1+1 Cambridge split-mark checks.</span>
+        <span class="gm-desk-desc">4-step echo strike, C1 (3 to 6) / C2 (3 to 8) word guard, and live 1+1 Cambridge split-mark checks.</span>
       </a>
       <a class="gm-desk-card" href="factory.html">
         <span class="gm-desk-tag">USE OF ENGLISH PART 3</span>
@@ -2706,6 +2758,50 @@
         });
         htmlOut += escapeHtml(text.slice(cursor));
         previewEl.innerHTML = htmlOut;
+      }
+
+      /* 2026 Examiner-Comment Diagnostics: Wall-of-Text & Mechanical Attribution Openers */
+      const diagBox = document.getElementById('examiner-diagnostics');
+      if (diagBox) {
+        const diagAlerts = [];
+        const paras = text.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+        if (wc >= 140 && paras.length < 3) {
+          diagAlerts.push({
+            crit: false,
+            title: 'Wall-of-Text Warning (Organisation Band 4 Cap):',
+            body: 'You have ' + wc + ' words across only ' + paras.length + ' paragraph' + (paras.length === 1 ? '' : 's') + '. Official Cambridge Handbook examiner comments cap under-paragraphed scripts at Organisation Band 4 even when Language is strong. Divide your synthesis into 4 clear paragraphs (framing opener, Text 1 + evaluation, Text 2 + evaluation, verdict).'
+          });
+        }
+
+        const mechRx = /\b(?:the\s+)?(?:first|1st)\s+(?:text|passage|extract|article)\s+(?:says|suggests|claims|states|talks\s+about|focuses\s+on|is\s+about)\b|\b(?:the\s+)?(?:second|2nd)\s+(?:text|passage|extract|article)\s*,?\s*(?:on\s+the\s+other\s+hand|however|in\s+contrast|says|suggests|claims|states)\b|\bin\s+the\s+(?:first|second)\s+(?:text|passage)\s*,/gi;
+        const mechMatches = [];
+        const seenMech = new Set();
+        let mm;
+        while ((mm = mechRx.exec(text)) !== null) {
+          const phrase = mm[0].trim();
+          const key = phrase.toLowerCase();
+          if (!seenMech.has(key)) {
+            seenMech.add(key);
+            mechMatches.push('"' + phrase + '"');
+          }
+        }
+        if (mechMatches.length > 0) {
+          diagAlerts.push({
+            crit: true,
+            title: 'Mechanical Attribution Flag (CA 1 / Org 1 Trap):',
+            body: 'Spotted mechanical summary framing (' + mechMatches.join(', ') + '). Cambridge Writing Guide examiner comments flag "first text says / second text on the other hand" framing as a mechanical-summary trap. Weave evaluation directly into paraphrased claims (e.g. "While preserving heritage anchors civic memory, blanket controls risk...").'
+          });
+        }
+
+        if (diagAlerts.length === 0) {
+          diagBox.hidden = true;
+          diagBox.innerHTML = '';
+        } else {
+          diagBox.hidden = false;
+          diagBox.innerHTML = diagAlerts.map((a) =>
+            '<div class="diag-alert' + (a.crit ? ' is-crit' : '') + '"><strong>' + escapeHtml(a.title) + '</strong>' + escapeHtml(a.body) + '</div>'
+          ).join('');
+        }
       }
 
       /* Live C1 / C2 Structure Radar */

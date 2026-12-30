@@ -944,7 +944,7 @@
             The Belfast Desk 15-Item Interactive Red-Pen Fossilised Error &amp; Part 4 Clinic
           </h2>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Put your ear to the test on the fifteen classic C1/C2 traps that land on my desk every week, covering <em>suggest + gerund/subjunctive</em>, <em>despite vs although</em>, <em>hardly... when</em>, <em>no sooner... than</em>, <em>prevent from + -ing</em>, <em>object to + -ing</em>, <em>it is high time + past simple</em>, <em>would rather + past simple</em>, and the uncountable noun blacklist (<em>advice, information, research, evidence</em>). Complete each corrected sentence using between <strong>3 and 6 words</strong>, including the unchanged key word.
+            Put your ear to the test on the fifteen classic C1/C2 traps that land on my desk every week, covering <em>suggest + gerund/subjunctive</em>, <em>despite vs although</em>, <em>hardly... when</em>, <em>no sooner... than</em>, <em>prevent from + -ing</em>, <em>object to + -ing</em>, <em>it is high time + past simple</em>, <em>would rather + past simple</em>, and the uncountable noun blacklist (<em>advice, information, research, evidence</em>). Complete each corrected sentence using between <strong>3 and 6 words</strong> for <strong>C1 Advanced</strong> or <strong>3 and 8 words</strong> for <strong>C2 Proficiency</strong>, including the unchanged key word (the live checker accepts up to 8 words so C2 candidates are never penalised; contractions count as 2 words except <em>can't</em> = <em>cannot</em> = 1).
           </p>
         </div>
 
@@ -1614,7 +1614,12 @@
         cleaned.split(/\s+/).forEach(function(rawTok) {
           var tok = rawTok.toLowerCase().replace(/^[^a-z0-9'-]+|[^a-z0-9'-]+$/g, '');
           if (!tok) return;
-          if (tok === 'cannot') count += 1;
+          if (tok === 'cannot' || tok === "can't") count += 1;
+          else if (
+            /^[a-z]+n't'(?:ve|d|ll)$/i.test(tok) ||
+            /^[a-z]+'(?:d|ll|re|ve|m)'(?:ve|d|ll)$/i.test(tok) ||
+            (/^[a-z]+'s'(?:ve|d)$/i.test(tok) && NON_POSSESSIVE_S[tok.split("'")[0]])
+          ) count += 3;
           else if (/[a-z]n't$/i.test(tok) || /[a-z]'(?:m|re|ve|ll|d)$/i.test(tok)) count += 2;
           else if (/'s$/i.test(tok) && NON_POSSESSIVE_S[tok.slice(0, -2)]) count += 2;
           else count += 1;
@@ -1700,7 +1705,7 @@
                   '<span class="text-xs font-extrabold uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full">' + item.trapName + '</span>' +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-1.5">' +
-                  '<span id="clinic-count-' + item.id + '" class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 border border-slate-300">0 / 3–6 words</span>' +
+                  '<span id="clinic-count-' + item.id + '" class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 border border-slate-300">0 / 3-8 words</span>' +
                   '<span id="clinic-kw-' + item.id + '" class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 border border-slate-300">' + item.keyword + ': waiting</span>' +
                 '</div>' +
               '</div>' +
@@ -1708,10 +1713,10 @@
                 '<strong>Blueprint:</strong> ' + item.formula +
               '</div>' +
               '<p class="text-xs sm:text-sm font-mono text-rose-700 bg-rose-50/80 border border-rose-200 p-3 rounded-xl mb-3">' + item.fossilError + '</p>' +
-              '<p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Red-Pen C1/C2 Correction (3–6 words including ' + item.keyword + '):</p>' +
+              '<p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Red-Pen C1/C2 Correction (C1: 3 to 6 words; C2: 3 to 8 words, including ' + item.keyword + '):</p>' +
               '<div class="flex flex-wrap items-center gap-2 text-sm sm:text-base text-slate-900 font-semibold bg-white p-3.5 rounded-xl border border-slate-300 mb-3.5">' +
                 '<span>' + item.pre + '</span>' +
-                '<input type="text" id="clinic-input-' + item.id + '" data-clinic-id="' + item.id + '" aria-label="Red-pen correction for item ' + item.id + '" placeholder="3–6 words incl. ' + item.keyword + '..." class="flex-1 basis-[180px] min-w-[180px] max-w-full px-3 py-1.5 rounded-lg border border-sky-400 bg-sky-50/40 font-mono text-sm text-slate-900 focus:outline-none focus:border-sky-600" />' +
+                '<input type="text" id="clinic-input-' + item.id + '" data-clinic-id="' + item.id + '" aria-label="Red-pen correction for item ' + item.id + '" placeholder="3-8 words incl. ' + item.keyword + ' (C1: 3-6)..." class="flex-1 basis-[180px] min-w-[180px] max-w-full px-3 py-1.5 rounded-lg border border-sky-400 bg-sky-50/40 font-mono text-sm text-slate-900 focus:outline-none focus:border-sky-600" />' +
                 '<span>' + item.post + '</span>' +
               '</div>' +
               '<div class="flex flex-wrap items-center gap-2">' +
@@ -1769,10 +1774,10 @@
         var count = countExamWords(raw);
         var kwInfo = inspectKeyword(raw, item.keyword);
 
-        badge.textContent = count + ' / 3–6 words';
+        badge.textContent = count + ' / 3-8 words' + (count > 6 && count <= 8 ? ' (C2)' : '');
         if (count === 0) {
           badge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 border border-slate-300';
-        } else if (count >= 3 && count <= 6) {
+        } else if (count >= 3 && count <= 8) {
           badge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
         } else {
           badge.className = 'text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
@@ -1808,7 +1813,7 @@
 
         if (!clean) {
           fb.className = 'mt-3.5 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm leading-relaxed';
-          fb.innerHTML = 'Type 3 to 6 words including <code class="font-mono font-bold">' + item.keyword + '</code> before checking.';
+          fb.innerHTML = 'Type 3 to 8 words (3 to 6 for C1 Advanced) including <code class="font-mono font-bold">' + item.keyword + '</code> before checking.';
           window.gmPlaySfx('err');
           return;
         }
@@ -1818,15 +1823,15 @@
           fb.className = 'mt-3.5 p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm leading-relaxed';
           fb.innerHTML = kwInfo.status === 'mutated'
             ? '<strong>Keyword Guard:</strong> You altered <code class="font-mono font-bold">' + kwInfo.mutated + '</code> instead of <code class="font-mono font-bold">' + item.keyword + '</code>. Keep the keyword unchanged.'
-            : '<strong>Keyword Guard:</strong> Keep <code class="font-mono font-bold">' + item.keyword + '</code> completely unchanged inside your 3–6 word answer.';
+            : '<strong>Keyword Guard:</strong> Keep <code class="font-mono font-bold">' + item.keyword + '</code> completely unchanged inside your 3 to 8 word answer.';
           window.gmPlaySfx('err');
           return;
         }
 
-        if (wc < 3 || wc > 6) {
+        if (wc < 3 || wc > 8) {
           clinicMissed[id] = true;
           fb.className = 'mt-3.5 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm leading-relaxed';
-          fb.innerHTML = '<strong>Word Count Guard:</strong> You wrote <strong>' + wc + ' Cambridge words</strong>. Part 4 requires strictly between <strong>3 and 6 words</strong> (contractions count as 2).';
+          fb.innerHTML = '<strong>Word Count Guard:</strong> You wrote <strong>' + wc + ' Cambridge words</strong>. C1 Advanced requires <strong>3 to 6 words</strong> and C2 Proficiency allows <strong>3 to 8 words</strong> (contractions count as 2 except <em>can\'t</em> = 1).';
           window.gmPlaySfx('err');
           return;
         }

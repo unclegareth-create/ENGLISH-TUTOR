@@ -711,10 +711,12 @@ const LabStudio = (() => {
   const SEARCH_CHIPS = {
     progress: { label: 'My Progress', test: (entry) => Boolean(entry.progress) },
     part4: { label: 'Part 4', terms: ['part 4', 'key word transformation', 'kwt'] },
-    writing: { label: 'Writing', terms: ['writing', 'essay', 'task 1', 'task 2', 'red pen'] },
+    writing: { label: 'Writing', terms: ['writing', 'essay', 'task 1', 'task 2', 'red pen', 'letter'] },
     speaking: { label: 'Speaking', terms: ['speak', 'spoken'] },
     listening: { label: 'Listening', terms: ['listen', 'connected speech', 'pronunciation', 'audio'] },
     reading: { label: 'Reading', terms: ['reading', 'gapped text', 'matching headings', 't/f/ng', 'true/false'] },
+    b2: { label: 'B2 First', terms: ['b2 first', 'fce', 'b2 essay', 'b2 / c1'] },
+    digital: { label: 'Digital & Scale', terms: ['inspera', 'digital exam', 'scale calculator', 'no spellcheck', 'computer-delivered'] },
     games: { label: 'Games', test: (entry) => entry.isGames },
     spectacles: { label: 'Spectacles', terms: ['visual spectacle'] }
   };

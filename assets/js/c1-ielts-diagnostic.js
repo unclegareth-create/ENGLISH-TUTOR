@@ -409,57 +409,94 @@
     },
     {
       id: 'cliche-undeniable',
-      group: 'cliche',
+      group: 'overgen',
       axis: 'register',
-      label: 'Sweeping claim ("it is undeniable that")',
+      label: 'May 2023 TR Band 7 over-generalisation ("it is undeniable that")',
       regex: /\bit is undeniable that\b/gi,
-      fix: 'Hedge calmly: "It is widely argued that..." or "Evidence suggests that...".',
+      fix: 'Hedge calmly to clear Band 7 over-generalisation: "It is widely argued that..." or "Evidence suggests that...".',
       drillKey: 'templates-backfire'
     },
-    /* Bloated thesaurus lexis */
+    /* May 2023 TR Band 7 Over-Generalisation Sweepers */
+    {
+      id: 'overgen-everyone-knows',
+      group: 'overgen',
+      axis: 'register',
+      label: 'May 2023 TR Band 7 over-generalisation ("everyone knows")',
+      regex: /\beveryone knows\b/gi,
+      fix: 'Replace sweeping consensus claims with "It is widely recognised that..." or "In many cases...".',
+      drillKey: 'templates-backfire'
+    },
+    {
+      id: 'overgen-all-people',
+      group: 'overgen',
+      axis: 'register',
+      label: 'May 2023 TR Band 7 over-generalisation ("all people")',
+      regex: /\ball people\b/gi,
+      fix: 'Narrow the claim for Band 8 precision: "many residents", "a large share of commuters", or "in many cases".',
+      drillKey: 'templates-backfire'
+    },
+    {
+      id: 'overgen-nobody',
+      group: 'overgen',
+      axis: 'register',
+      label: 'May 2023 TR Band 7 over-generalisation ("nobody")',
+      regex: /\bnobody\b/gi,
+      fix: 'Avoid blanket absolutes ("nobody"): soften to "few", "rarely", or "seldom".',
+      drillKey: 'templates-backfire'
+    },
+    {
+      id: 'overgen-always-never',
+      group: 'overgen',
+      axis: 'register',
+      label: 'May 2023 TR Band 7 over-generalisation ("always leads to / never works")',
+      regex: /\b(?:always\s+leads?\s+to|never\s+works?|in\s+every\s+country|completely\s+eliminates?|definitely\s+proves?|guarantees?\s+that)\b/gi,
+      fix: 'May 2023 Task Response Band 7 caps over-generalised claims. Hedge with "tend to", "frequently", "in many cases", or "rarely".',
+      drillKey: 'templates-backfire'
+    },
+    /* Bloated thesaurus lexis (May 2023 LR Band 6 "Risk-Taker" Trap) */
     {
       id: 'bloat-plethora',
       group: 'bloat',
       axis: 'register',
-      label: 'Forced "Band 9 list" word ("plethora")',
+      label: 'May 2023 LR Band 6 "risk-taker" trap ("plethora")',
       regex: /\bplethora\b/gi,
-      fix: 'Replace with natural phrasing: "a wide range of" or "numerous".',
+      fix: 'Under May 2023 IELTS rules, forced ambitious words trigger the LR Band 6 "risk-taker" cap. Use "a wide range of" or "numerous".',
       drillKey: 'templates-backfire'
     },
     {
       id: 'bloat-ubiquitous',
       group: 'bloat',
       axis: 'register',
-      label: 'Overworked list adjective ("ubiquitous")',
+      label: 'May 2023 LR Band 6 "risk-taker" trap ("ubiquitous")',
       regex: /\bubiquitous\b/gi,
-      fix: 'Try "widespread", "everyday", or "deeply embedded in daily life".',
+      fix: 'Avoid the LR Band 6 "risk-taker" trap of bolted-on list words: use "widespread", "pervasive", or "deeply embedded in daily life".',
       drillKey: 'templates-backfire'
     },
     {
       id: 'bloat-paramount',
       group: 'bloat',
       axis: 'register',
-      label: 'Overworked list adjective ("paramount")',
+      label: 'May 2023 LR Band 6 "risk-taker" trap ("paramount")',
       regex: /\bparamount\b/gi,
-      fix: 'Use "crucial", "central", or "of primary importance".',
+      fix: 'Avoid forced "risk-taker" register clashes: use "crucial", "central", or "of primary importance".',
       drillKey: 'templates-backfire'
     },
     {
       id: 'bloat-conundrum',
       group: 'bloat',
       axis: 'register',
-      label: 'Stiff thesaurus noun ("conundrum")',
+      label: 'May 2023 LR Band 6 "risk-taker" trap ("conundrum")',
       regex: /\bconundrum\b/gi,
-      fix: 'Use "dilemma", "policy challenge", or name the exact problem.',
+      fix: 'Under May 2023 LR Band 6 descriptors, forced thesaurus swaps hurt collocation. Use "dilemma", "policy challenge", or name the problem plainly.',
       drillKey: 'templates-backfire'
     },
     {
       id: 'bloat-delve',
       group: 'bloat',
       axis: 'register',
-      label: 'Overused verb ("delve into")',
+      label: 'May 2023 LR Band 6 "risk-taker" verb ("delve into")',
       regex: /\bdelv(?:e|es|ing|ed)\s+into\b/gi,
-      fix: 'Use "examine", "look closely at", or "explore".',
+      fix: 'Use plain, accurate academic verbs ("examine", "look closely at", "explore") instead of overused "risk-taker" phrasing.',
       drillKey: 'templates-backfire'
     },
     /* Uncountable plurals */
@@ -652,6 +689,12 @@
       label: 'Balanced Concessive Clause',
       regex: /(?:^|[.!?]\s+)(?:While|Whereas|Although|Even though)\s+[^.!?]{10,},\s+[a-z]/i,
       note: 'Mature concessive framing balancing two ideas in one sentence.'
+    },
+    {
+      id: 'c1-tier2-reference',
+      label: 'Cambridge Tier 2 Anaphoric Referencing',
+      regex: /\b(?:this\s+(?:trend|shift|approach|policy|measure|imbalance)|such\s+(?:measures|policies|shifts|incentives|reforms|approaches)|the\s+(?:former|latter)|these\s+(?:findings|measures|factors|pressures)|doing\s+so)\b/i,
+      note: 'Climbs Cambridge\'s 3-tier cohesion ladder past blunt linkers into natural referencing and substitution.'
     }
   ];
 
@@ -815,13 +858,29 @@
   }
 
   function scanWritingSample(text) {
-    const words = countWords(text);
+    const rawStr = String(text || '');
+    const words = countWords(rawStr);
     const habits = [];
     const seenHabitIds = new Set();
 
+    // Pre-normalisation bullet-point / note-form format warning (May 2023 IELTS Band 4 cap)
+    const bulletMatch = rawStr.match(/(?:^|\n)\s*(?:[-*•]|\d+[.)])\s+[^\n]+/);
+    if (bulletMatch) {
+      seenHabitIds.add('format-bullet-notes');
+      habits.push({
+        id: 'format-bullet-notes',
+        group: 'format',
+        axis: 'structure',
+        label: 'Bullet points / note form (May 2023 IELTS Band 4 format cap risk)',
+        matchText: bulletMatch[0].trim().slice(0, 48),
+        fix: 'Under May 2023 IELTS rules, bulleted lists or note form risk a Band 4 inappropriate-format cap. Write connected prose sentences instead.',
+        drillKey: 'templates-backfire'
+      });
+    }
+
     HABIT_RULES.forEach((rule) => {
       rule.regex.lastIndex = 0;
-      const matches = text.match(rule.regex);
+      const matches = rawStr.match(rule.regex);
       if (matches && matches.length > 0 && !seenHabitIds.has(rule.id)) {
         seenHabitIds.add(rule.id);
         habits.push({
@@ -836,7 +895,7 @@
       }
     });
 
-    const splices = detectCommaSplices(text);
+    const splices = detectCommaSplices(rawStr);
     splices.forEach((sp) => {
       if (!seenHabitIds.has(sp.id)) {
         seenHabitIds.add(sp.id);
@@ -846,7 +905,7 @@
 
     const strengths = [];
     POSITIVE_C1_RULES.forEach((rule) => {
-      const m = text.match(rule.regex);
+      const m = rawStr.match(rule.regex);
       if (m) {
         strengths.push({
           id: rule.id,
@@ -858,7 +917,7 @@
     });
 
     return {
-      text: text.trim(),
+      text: rawStr.trim(),
       words,
       habits,
       strengths
@@ -1773,6 +1832,25 @@
     document.querySelectorAll('input[name="candidate_track"]').forEach((radio) => {
       radio.addEventListener('change', (e) => selectTrackById(e.target.value));
     });
+
+    // Optional Step 1 Digital / Inspera tips checkbox -> Step 4 tip strip
+    const digitalCheckbox = document.getElementById('digital-exam-opt');
+    const digitalStrip = document.getElementById('digital-exam-tips-strip');
+    if (digitalCheckbox && digitalStrip) {
+      const syncDigitalStrip = () => {
+        digitalStrip.hidden = !digitalCheckbox.checked;
+      };
+      syncDigitalStrip();
+      digitalCheckbox.addEventListener('change', () => {
+        SoundEngine.tick();
+        syncDigitalStrip();
+        announce(
+          digitalCheckbox.checked
+            ? 'Computer-delivered and Inspera no-spellcheck tips added to Step 4.'
+            : 'Computer-delivered exam tips hidden from Step 4.'
+        );
+      });
+    }
 
     // Step 2: Clinic delegation
     const clinicList = document.getElementById('clinic-list');

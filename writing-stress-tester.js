@@ -31,10 +31,82 @@
     {
       id: 'cliche-undeniable',
       phrase: 'it is undeniable that',
-      kind: 'cliche',
-      label: 'Overstated Template Claim',
+      kind: 'overgen',
+      label: 'May 2023 TR Band 7 Over-Generalisation',
       replacement: 'It is widely argued that... / Empirical evidence increasingly suggests that...',
-      note: 'In academic writing, very little is truly "undeniable". Sweeping claims sound rehearsed; cautious hedging ("It is widely argued that...") immediately signals C1 composure.'
+      note: 'Under the May 2023 IELTS descriptors, sweeping claims like "it is undeniable that" trigger the Task Response Band 7 over-generalisation limit. Hedging calmly ("It is widely argued that...", "tend to", "in many cases") lifts precision to Band 8.'
+    },
+    {
+      id: 'overgen-everyone-knows',
+      phrase: 'everyone knows',
+      kind: 'overgen',
+      label: 'May 2023 TR Band 7 Over-Generalisation',
+      replacement: 'It is widely recognised that... / In many cases, evidence shows...',
+      note: 'Sweeping claims ("everyone knows") trigger the May 2023 IELTS Task Response Band 7 over-generalisation ceiling. Hedge with "tend to", "frequently", or "in many cases" for Band 8 precision.'
+    },
+    {
+      id: 'overgen-all-people',
+      phrase: 'all people',
+      kind: 'overgen',
+      label: 'May 2023 TR Band 7 Over-Generalisation',
+      replacement: 'a substantial proportion of residents / many citizens / in many cases',
+      note: 'Treating an entire population as uniform ("all people") caps Task Response at Band 7 over-generalisation under May 2023 IELTS criteria. Narrow the group and hedge with "frequently" or "tend to".'
+    },
+    {
+      id: 'overgen-nobody',
+      phrase: 'nobody',
+      kind: 'overgen',
+      label: 'May 2023 TR Band 7 Over-Generalisation',
+      replacement: 'few residents / rarely do commentators / seldom',
+      note: 'Blanket negatives like "nobody" over-generalise complex social issues (May 2023 Task Response Band 7 ceiling). Soften to "few", "rarely", or "in many cases".'
+    },
+    {
+      id: 'overgen-always-leads',
+      phrase: 'always leads to',
+      kind: 'overgen',
+      label: 'May 2023 TR Band 7 Over-Generalisation',
+      replacement: 'frequently results in / tends to contribute to / in many cases triggers',
+      note: 'Absolute causation ("always leads to") marks Band 7 over-generalisation under the May 2023 IELTS descriptors. Swap to "tend to", "frequently", or "in many cases" for Band 8 nuance.'
+    },
+    {
+      id: 'overgen-never-works',
+      phrase: 'never works',
+      kind: 'overgen',
+      label: 'May 2023 TR Band 7 Over-Generalisation',
+      replacement: 'rarely succeeds in isolation / frequently falls short / tends to struggle',
+      note: 'Dismissing a policy with "never works" is a May 2023 Task Response Band 7 over-generalisation. Qualify when and why it tends to fall short.'
+    },
+    {
+      id: 'overgen-every-country',
+      phrase: 'in every country',
+      kind: 'overgen',
+      label: 'May 2023 TR Band 7 Over-Generalisation',
+      replacement: 'across many economies / in numerous urban centres / frequently',
+      note: 'Claiming something holds "in every country" is an unverified universal generalisation (May 2023 TR Band 7 limit). Narrow to "in many cases" or "across numerous economies".'
+    },
+    {
+      id: 'overgen-completely-eliminates',
+      phrase: 'completely eliminates',
+      kind: 'overgen',
+      label: 'May 2023 TR Band 7 Over-Generalisation',
+      replacement: 'markedly reduces / substantially curtails / tends to curb',
+      note: 'Policies rarely "completely eliminate" a problem. Under May 2023 Task Response rules, absolute outcomes keep arguments stuck at Band 7 over-generalisation; hedge with "markedly reduces" or "frequently curbs".'
+    },
+    {
+      id: 'overgen-definitely-proves',
+      phrase: 'definitely proves',
+      kind: 'overgen',
+      label: 'May 2023 TR Band 7 Over-Generalisation',
+      replacement: 'strongly suggests / frequently indicates / lends weight to',
+      note: 'Over-confident phrasing ("definitely proves") signals Band 7 over-generalisation under May 2023 IELTS descriptors. Use cautious academic verbs ("strongly suggests", "tends to show").'
+    },
+    {
+      id: 'overgen-guarantees-that',
+      phrase: 'guarantees that',
+      kind: 'overgen',
+      label: 'May 2023 TR Band 7 Over-Generalisation',
+      replacement: 'increases the likelihood that / tends to ensure that / in many cases helps',
+      note: 'Saying a measure "guarantees that" an outcome will follow is a May 2023 Task Response Band 7 over-generalisation. Soften with "tends to", "frequently", or "in many cases".'
     },
     {
       id: 'cliche-last-least',
@@ -104,33 +176,33 @@
       id: 'cliche-ubiquitous',
       phrase: 'ubiquitous',
       kind: 'cliche',
-      label: 'Forced "Band 9 List" Lexis',
+      label: 'May 2023 LR Band 6 "Risk-Taker" Trap',
       replacement: 'pervasive / deeply embedded in daily life / widespread',
-      note: 'Unless you are writing carefully about digital surveillance, dropping "ubiquitous" into an everyday sentence feels bolted on from a vocabulary list. Try "pervasive" or "deeply embedded in...".'
+      note: 'Under the May 2023 IELTS descriptors, forcing word-list items like "ubiquitous" triggers the LR Band 6 "risk-taker" trap: ambitious vocabulary that clashes with surrounding register or collocation. Try "pervasive" or "widespread".'
     },
     {
       id: 'cliche-paramount',
       phrase: 'paramount',
       kind: 'cliche',
-      label: 'Overworked "Band 9" Adjective',
+      label: 'May 2023 LR Band 6 "Risk-Taker" Trap',
       replacement: 'of central importance / crucial / vital to long-term viability',
-      note: 'Frequently misused in scripts ("is paramount important" is a classic grammar slip). Keep your footing sure with "of central importance" or "crucial".'
+      note: 'Textbook May 2023 LR Band 6 "risk-taker" trap: candidates reach for "paramount" and trigger collocation or grammar errors ("is paramount important"). Keep your footing sure with "of central importance" or "crucial".'
     },
     {
       id: 'cliche-conundrum',
       phrase: 'conundrum',
       kind: 'cliche',
-      label: 'Forced Thesaurus Lexis',
+      label: 'May 2023 LR Band 6 "Risk-Taker" Trap',
       replacement: 'policy dilemma / systemic challenge / structural tension',
-      note: 'Another favourite of memorised Reddit vocabulary lists. A "conundrum" is a parlour riddle; in an academic essay, call it a "policy dilemma" or "systemic challenge".'
+      note: 'Official May 2023 LR Band 6 descriptors explicitly warn against "risk-takers" who force rare words into unnatural contexts. A "conundrum" is a parlour riddle; in an essay, call it a "policy dilemma" or "systemic challenge".'
     },
     {
       id: 'cliche-plethora',
       phrase: 'plethora',
       kind: 'cliche',
-      label: 'Forced "Band 9 List" Lexis',
+      label: 'May 2023 LR Band 6 "Risk-Taker" Trap',
       replacement: 'a wide array of / a multitude of / numerous',
-      note: '"Plethora" originally meant a medical excess of bodily fluid, and examiners spot it a mile away as memorised word-list stuffing. Use "a wide array of" or "numerous".'
+      note: 'A prime May 2023 LR Band 6 "risk-taker" trap: dropping memorised list words like "plethora" causes awkward register clashes and caps Lexical Resource at Band 6. Use "a wide array of" or "numerous".'
     },
     {
       id: 'weak-things',
@@ -286,6 +358,15 @@
         /\ba\s+shift\s+towards\b(?:\s+(?!is\b|are\b|was\b|were\b|has\b|have\b|had\b|can\b|could\b|will\b|would\b|backed\b)[a-zA-Z'-]+){1,3}/gi,
         /\bthe\s+discrepancy\s+between\b(?:\s+(?!is\b|are\b|was\b|were\b|means\b|has\b|have\b)[a-zA-Z'-]+){1,3}/gi,
         /\bthe\s+reliance\s+on\b(?:\s+(?!is\b|are\b|was\b|were\b|has\b|have\b)[a-zA-Z'-]+){1,3}/gi
+      ]
+    },
+    {
+      id: 'cohesion_t2',
+      title: 'Cambridge Tier 2 Referencing & Substitution',
+      formula: 'this shift / such measures / the former... the latter / these findings / doing so',
+      tip: 'Climb Cambridge\'s 3-tier cohesion ladder past blunt linking words ("Moreover") by linking ideas through anaphoric referencing ("this shift", "such measures", "the former", "doing so").',
+      patterns: [
+        /\b(?:this\s+(?:shift|approach|trend|policy|measure|imbalance|tension|strategy|pattern|development)|such\s+(?:measures|tariffs|policies|incentives|initiatives|reforms|approaches|shifts|steps)|the\s+(?:former|latter)|these\s+(?:findings|measures|factors|pressures|reforms|trends|issues|outcomes)|doing\s+so)\b/gi
       ]
     }
   ];
@@ -549,6 +630,13 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
   // Deterministic lexical & syntactic scanner
   function scanEssay(rawText) {
     const text = String(rawText || '');
+
+    // Pre-normalisation bullet-point / note-form format check (May 2023 IELTS Band 4 format risk)
+    const rawLines = text.replace(/\r\n?/g, '\n').split('\n');
+    const bulletLineCount = rawLines.filter((line) => /^\s*(?:[-*•]|\d+[.)])\s+\S/.test(line)).length;
+    const hasBulletFormat = bulletLineCount >= 1;
+    const severeBulletFormat = bulletLineCount >= 2;
+
     const rhythm = analyzeSentenceRhythm(text);
 
     // Collect all candidate spans (Emerald C1/C2 markers + Amber B1/B2 crutches)
@@ -578,13 +666,15 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
             categoryId: cat.id,
             label: cat.title,
             formula: cat.formula,
-            note: `High-scoring C1/C2 syntactic pivot (${cat.title}). Examiners actively reward this structure under Grammatical Range & Accuracy.`
+            note: cat.id === 'cohesion_t2'
+              ? 'Cambridge Tier 2 cohesion marker (referencing / substitution). Climbing past basic linkers into anaphoric referencing lifts Organisation and Coherence & Cohesion.'
+              : `High-scoring C1/C2 syntactic pivot (${cat.title}). Cambridge and IELTS examiners actively reward ambitious complex structures even when minor non-systematic slips occur.`
           });
         }
       });
     });
 
-    // 2. Scan Amber B1/B2 Crutches & Clichés
+    // 2. Scan Amber B1/B2 Crutches, Clichés & Over-Generalisations
     AMBER_RULES.forEach((rule) => {
       const pattern = new RegExp(`\\b${escapeRegex(rule.phrase)}\\b`, 'gi');
       let match;
@@ -604,12 +694,12 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
       }
     });
 
-    // Sort spans by start index ascending; if tied, prefer Amber clichés over generic spans,
+    // Sort spans by start index ascending; if tied, prefer Amber clichés/overgens over generic spans,
     // then prefer specific Introductory 'It' / Passive Reporting over Clefts, then longer spans.
     candidateSpans.sort((a, b) => {
       if (a.start !== b.start) return a.start - b.start;
-      const aPri = a.type === 'amber' && a.kind === 'cliche' ? 3 : (a.categoryId === 'hedging' ? 2 : 1);
-      const bPri = b.type === 'amber' && b.kind === 'cliche' ? 3 : (b.categoryId === 'hedging' ? 2 : 1);
+      const aPri = a.type === 'amber' && (a.kind === 'cliche' || a.kind === 'overgen') ? 3 : (a.categoryId === 'hedging' ? 2 : 1);
+      const bPri = b.type === 'amber' && (b.kind === 'cliche' || b.kind === 'overgen') ? 3 : (b.categoryId === 'hedging' ? 2 : 1);
       if (aPri !== bPri) return bPri - aPri;
       return (b.end - b.start) - (a.end - a.start);
     });
@@ -644,12 +734,43 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
       }
     });
 
+    const totalPillars = EMERALD_CATEGORIES.length;
     const clicheCount = amberMatches.filter((m) => m.kind === 'cliche').length;
+    const overgenCount = amberMatches.filter((m) => m.kind === 'overgen').length;
     const weakWordCount = amberMatches.filter((m) => m.kind === 'weak').length;
     const c1CategoriesHit = Object.values(c1Counts).filter((c) => c.count > 0).length;
     const missingCategories = Object.values(c1Counts)
       .filter((c) => c.count === 0)
       .map((c) => c.title);
+
+    // Format & length alerts (May 2023 IELTS rules)
+    const formatAlerts = [];
+    if (rhythm.wordCount > 0 && rhythm.wordCount <= 20) {
+      formatAlerts.push({
+        severity: 'critical',
+        title: 'May 2023 IELTS Band 1 Hard Cap (<=20 Words)',
+        detail: 'Responses of 20 words or fewer are capped at Band 1 across all 4 IELTS criteria under May 2023 rules; copied prompt words are discounted.'
+      });
+    } else if (rhythm.wordCount >= 21 && rhythm.wordCount <= 149) {
+      formatAlerts.push({
+        severity: 'amber',
+        title: `Under-Length Draft (${rhythm.wordCount} words)`,
+        detail: 'Below the 150-word IELTS Task 1 and 140-word B2 First minimums, and far short of a 220w CAE or 250w IELTS Task 2 essay. Short excerpts cannot sustain a Band 7+ ceiling.'
+      });
+    } else if (rhythm.wordCount >= 150 && rhythm.wordCount <= 219) {
+      formatAlerts.push({
+        severity: 'amber',
+        title: `Length Advisory (${rhythm.wordCount} words)`,
+        detail: 'Within IELTS Task 1 (150w+) and B2 First (140 to 190w) range, but below the 220 to 260w Cambridge C1 Advanced and 250w+ IELTS Task 2 targets.'
+      });
+    }
+    if (hasBulletFormat) {
+      formatAlerts.push({
+        severity: severeBulletFormat ? 'critical' : 'amber',
+        title: `Bullet-Point / Note-Form Format Warning (${bulletLineCount} line${bulletLineCount === 1 ? '' : 's'})`,
+        detail: 'Under May 2023 IELTS rules, essays written in bullet points or note form instead of connected prose risk a Band 4 inappropriate-format cap. Convert all list items into full paragraphs.'
+      });
+    }
 
     // Compute Instant "Structural Ceiling Score"
     let ceilingScore = 'B2.4 (IELTS 6.5)';
@@ -658,24 +779,47 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
     let ceilingBadgeColor = 'from-amber-500 to-amber-600 text-slate-950';
     let ceilingHeadline = 'Capped at the B2 / Band 6.5 Threshold';
 
-    if (rhythm.wordCount < 25) {
+    if (rhythm.wordCount === 0) {
+      ceilingScore = 'Pending (Paste Draft)';
+      cefrCode = 'N/A';
+      ieltsBand = 'N/A';
+      ceilingHeadline = 'Paste a paragraph or full essay to unlock your ceiling score';
+    } else if (rhythm.wordCount <= 20) {
+      ceilingScore = 'Band 1.0 Hard Cap (<=20w)';
+      cefrCode = 'A1';
+      ieltsBand = '1.0';
+      ceilingBadgeColor = 'from-rose-600 to-rose-700 text-white';
+      ceilingHeadline = 'Responses of 20 words or fewer are capped at Band 1 across all 4 IELTS criteria';
+    } else if (severeBulletFormat) {
+      ceilingScore = 'Band 4.0 Format Cap Risk (B1)';
+      cefrCode = 'B1.0';
+      ieltsBand = '4.0';
+      ceilingBadgeColor = 'from-rose-600 to-amber-600 text-white';
+      ceilingHeadline = 'Bullet lists / note form risk an IELTS Band 4 inappropriate-format cap';
+    } else if (rhythm.wordCount < 40) {
       ceilingScore = 'Pending (Need 40+ Words)';
       cefrCode = 'N/A';
       ieltsBand = 'N/A';
-      ceilingHeadline = 'Paste a longer paragraph or full essay to unlock your ceiling score';
+      ceilingHeadline = 'Paste a longer paragraph or full essay (150 to 300w) to unlock your ceiling score';
+    } else if (hasBulletFormat) {
+      ceilingScore = 'B2.0 (IELTS 6.0 Format Risk)';
+      cefrCode = 'B2.0';
+      ieltsBand = '6.0';
+      ceilingBadgeColor = 'from-rose-500 to-amber-500 text-white';
+      ceilingHeadline = 'Bullet or numbered formatting lowers format marks; switch to connected prose';
     } else if (clicheCount >= 3 || amberMatches.length >= 7 || (amberMatches.length >= 4 && emeraldMatches.length === 0)) {
       ceilingScore = 'B1.8 (IELTS 6.0)';
       cefrCode = 'B1.8';
       ieltsBand = '6.0';
       ceilingBadgeColor = 'from-rose-500 to-amber-500 text-white';
-      ceilingHeadline = 'Template Clichés & B1 Crutch Lexis Cap Your Score at 6.0';
-    } else if (c1CategoriesHit >= 4 && clicheCount === 0 && weakWordCount <= 1 && rhythm.cadenceCode === 'balanced') {
+      ceilingHeadline = 'Template Clichés, Risk-Taker Lexis & B1 Crutches Cap Your Score at 6.0';
+    } else if (c1CategoriesHit >= 4 && clicheCount === 0 && overgenCount === 0 && weakWordCount <= 1 && rhythm.cadenceCode === 'balanced' && rhythm.wordCount >= 150) {
       ceilingScore = 'C2.0 (IELTS 8.0+)';
       cefrCode = 'C2.0';
       ieltsBand = '8.0+';
       ceilingBadgeColor = 'from-emerald-400 to-teal-500 text-slate-950';
       ceilingHeadline = 'Authoritative C1/C2 Syntactic Range & Restrained Academic Register';
-    } else if (c1CategoriesHit >= 2 && clicheCount <= 1 && amberMatches.length <= 3) {
+    } else if (c1CategoriesHit >= 2 && clicheCount <= 1 && overgenCount <= 1 && amberMatches.length <= 3 && rhythm.wordCount >= 100) {
       ceilingScore = 'C1.2 (IELTS 7.5)';
       cefrCode = 'C1.2';
       ieltsBand = '7.5';
@@ -691,12 +835,22 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
 
     // Build specific, actionable ceiling reasons
     const ceilingReasons = [];
+    formatAlerts.forEach((alert) => {
+      ceilingReasons.push(`${alert.title}: ${alert.detail}`);
+    });
+
     if (clicheCount > 0) {
       ceilingReasons.push(
-        `Flagged ${clicheCount} memorised template cliché${clicheCount === 1 ? '' : 's'} (${amberMatches.filter((m) => m.kind === 'cliche').slice(0, 3).map((m) => `"${m.matchedText}"`).join(', ')}). Examiners immediately discount memorised openers and "Band 9 word list" nouns.`
+        `Flagged ${clicheCount} template cliché or LR Band 6 "risk-taker" item${clicheCount === 1 ? '' : 's'} (${amberMatches.filter((m) => m.kind === 'cliche').slice(0, 3).map((m) => `"${m.matchedText}"`).join(', ')}). May 2023 examiners discount memorised openers and forced word-list stuffing.`
       );
     } else {
-      ceilingReasons.push('Zero canned template openers or fake "Band 9 vocabulary list" clichés detected.');
+      ceilingReasons.push('Zero canned template openers or May 2023 LR Band 6 "risk-taker" thesaurus clichés detected.');
+    }
+
+    if (overgenCount > 0) {
+      ceilingReasons.push(
+        `Flagged ${overgenCount} May 2023 TR Band 7 over-generalisation${overgenCount === 1 ? '' : 's'} (${amberMatches.filter((m) => m.kind === 'overgen').slice(0, 3).map((m) => `"${m.matchedText}"`).join(', ')}). Soften sweeping claims with "tend to", "frequently", or "in many cases".`
+      );
     }
 
     if (weakWordCount > 0) {
@@ -709,11 +863,11 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
 
     if (c1CategoriesHit < 3) {
       ceilingReasons.push(
-        `Only ${c1CategoriesHit} of 5 C1/C2 structural categories present (${emeraldMatches.length} total marker${emeraldMatches.length === 1 ? '' : 's'}). Missing: ${missingCategories.slice(0, 3).join(', ')}. Without inversions, clefts, or participle clauses, Grammatical Range stays capped at Band 6.5.`
+        `Only ${c1CategoriesHit} of ${totalPillars} C1/C2 structural & cohesion pillars present (${emeraldMatches.length} total marker${emeraldMatches.length === 1 ? '' : 's'}). Missing: ${missingCategories.slice(0, 3).join(', ')}. Without inversions, clefts, participle clauses, or Tier 2 referencing, GRA stays capped at Band 6.`
       );
     } else {
       ceilingReasons.push(
-        `Strong syntactic variety: ${emeraldMatches.length} C1/C2 structural marker${emeraldMatches.length === 1 ? '' : 's'} across ${c1CategoriesHit}/5 rubric categories.`
+        `Strong syntactic & cohesion variety: ${emeraldMatches.length} C1/C2 marker${emeraldMatches.length === 1 ? '' : 's'} across ${c1CategoriesHit}/${totalPillars} rubric pillars. Cambridge Marking Note: examiners separate systematic errors from isolated slips and explicitly credit ambitious complex structures when meaning stays clear.`
       );
     }
 
@@ -736,13 +890,18 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
       cadenceLabel: rhythm.cadenceLabel,
       cadenceBadgeClass: rhythm.cadenceBadgeClass,
       cadenceAdvice: rhythm.cadenceAdvice,
+      hasBulletFormat,
+      bulletLineCount,
+      formatAlerts,
       acceptedSpans,
       amberMatches,
       emeraldMatches,
       clicheCount,
+      overgenCount,
       weakWordCount,
       c1Counts,
       c1CategoriesHit,
+      totalPillars,
       missingCategories,
       ceilingScore,
       cefrCode,
@@ -847,7 +1006,7 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
           window.CandidateDossier.recordGameCompletion({
             gameName: 'Essay Syntax Stress-Tester',
             score: result.c1CategoriesHit,
-            maxScore: 5,
+            maxScore: result.totalPillars || EMERALD_CATEGORIES.length,
             weakArea: (result.missingCategories && result.missingCategories[0]) || 'C1 Writing Syntax & Register',
             category: 'C1 Writing Syntax & Register'
           });
@@ -1212,14 +1371,14 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
               </div>
             </div>
 
-            <!-- C1/C2 5-Pillar Structural Marker Checklist -->
+            <!-- C1/C2 6-Pillar Structural & Cohesion Audit -->
             <div class="pt-4 border-t border-slate-200">
               <div class="flex items-center justify-between mb-2.5">
                 <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  5-Pillar C1/C2 Syntactic Marker Audit
+                  6-Pillar C1/C2 Syntax &amp; Cohesion Audit
                 </h4>
                 <span id="gm-c1-pillar-score" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                  0 / 5 Pillars Hit
+                  0 / 6 Pillars Hit
                 </span>
               </div>
               <div id="gm-c1-checklist" class="space-y-2">
@@ -1545,7 +1704,7 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
           `cefr=${currentResult.cefrCode}`,
           `amber=${currentResult.amberMatches.length}`,
           `emerald=${currentResult.emeraldMatches.length}`,
-          `c1_pillars=${currentResult.c1CategoriesHit}/5`,
+          `c1_pillars=${currentResult.c1CategoriesHit}/${currentResult.totalPillars || EMERALD_CATEGORIES.length}`,
           `mean=${currentResult.meanLength}`,
           `openers=${currentResult.uniqueOpenerTypes}types(${currentResult.openerVarietyPct}%)`
         ].join(' | ');
@@ -1612,8 +1771,16 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
         )
         .join('');
 
-      // Annotated essay HTML
-      annotatedBox.innerHTML = buildAnnotatedHtml(
+      // Annotated essay HTML (prepend format/length warnings if active)
+      const formatAlertHtml = (currentResult.formatAlerts && currentResult.formatAlerts.length > 0)
+        ? currentResult.formatAlerts.map((a) => {
+            const cls = a.severity === 'critical'
+              ? 'bg-rose-50 border-rose-300 text-rose-900'
+              : 'bg-amber-50 border-amber-300 text-amber-950';
+            return `<div class="mb-3 p-3 rounded-xl border ${cls} text-xs leading-relaxed"><strong>${escapeHtml(a.title)}:</strong> ${escapeHtml(a.detail)}</div>`;
+          }).join('')
+        : '';
+      annotatedBox.innerHTML = formatAlertHtml + buildAnnotatedHtml(
         currentResult.rawText,
         currentResult.acceptedSpans,
         activeSpanIndex
@@ -1622,8 +1789,9 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
       // Red-Pen Inspector
       renderInspector();
 
-      // C1 5-Pillar Checklist
-      c1PillarScore.textContent = `${currentResult.c1CategoriesHit} / 5 Pillars Hit`;
+      // C1 6-Pillar Checklist
+      const pillarTotal = currentResult.totalPillars || EMERALD_CATEGORIES.length;
+      c1PillarScore.textContent = `${currentResult.c1CategoriesHit} / ${pillarTotal} Pillars Hit`;
       c1Checklist.innerHTML = Object.values(currentResult.c1Counts)
         .map((cat) => {
           const hit = cat.count > 0;
@@ -1786,7 +1954,7 @@ Ultimately, infrastructural investment must precede taxation. When rapid transit
           `Word Count: ${currentResult.wordCount} words (${currentResult.sentenceCount} sentences)`,
           `Sentence-Opener Variety: ${currentResult.openerSummary} | Mean ${currentResult.meanLength}w (${currentResult.cadenceLabel})`,
           `Amber Flags (Clichés / B1 Crutches): ${currentResult.amberMatches.length}`,
-          `Emerald C1/C2 Structural Pivots: ${currentResult.emeraldMatches.length} (${currentResult.c1CategoriesHit}/5 pillars)`,
+          `Emerald C1/C2 Structural Pivots: ${currentResult.emeraldMatches.length} (${currentResult.c1CategoriesHit}/${currentResult.totalPillars || EMERALD_CATEGORIES.length} pillars)`,
           '',
           '--- STUDENT DRAFT ---',
           currentResult.rawText.trim()

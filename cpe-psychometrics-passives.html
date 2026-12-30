@@ -1148,7 +1148,7 @@
       <a class="gm-desk-card is-featured" href="part4-elimination-workbench.html">
         <span class="gm-desk-tag">RECOMMENDED NEXT · USE OF ENGLISH PART 4</span>
         <span class="gm-desk-name">Part 4 Elimination Workbench &rarr;</span>
-        <span class="gm-desk-desc">4-step echo strike, 3-6 word guard, and live 1+1 Cambridge split-mark checks.</span>
+        <span class="gm-desk-desc">4-step echo strike, C1 (3 to 6) / C2 (3 to 8) word guard, and live 1+1 Cambridge split-mark checks.</span>
       </a>
       <a class="gm-desk-card" href="belfast-sub-editor.html">
         <span class="gm-desk-tag">RED-PEN WRITING CLINIC</span>
@@ -1376,7 +1376,7 @@
     fb.style.display = 'block';
   }
 
-  // Part 4: 10 Interactive 4-Step Passive Reporting Workouts (3-6 words)
+  // Part 4: 10 Interactive 4-Step Passive Reporting Workouts (3-8 words at CPE)
   const PASSIVE_WORKOUTS = [
     {
       num: 8,
@@ -1520,16 +1520,24 @@
     }
   ];
 
-  const NON_POSSESSIVE_S = new Set(['it', 'that', 'there', 'what', 'who', 'where', 'how', 'he', 'she', 'let', 'here', 'this', 'when', 'why']);
+  const NON_POSSESSIVE_S = new Set(['it', 'that', 'there', 'what', 'who', 'where', 'how', 'he', 'she', 'let', 'here', 'this', 'when', 'why', 'someone', 'somebody', 'everyone', 'everybody', 'nobody', 'everything']);
 
   function countWords(str) {
-    const cleaned = (str || '').replace(/[\u2018\u2019\u02BC]/g, "'").trim();
+    const cleaned = (str || '').replace(/[\u2018\u2019\u02BC`]/g, "'").trim();
     if (!cleaned) return 0;
     const tokens = cleaned.split(/\s+/).map(t => t.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '')).filter(Boolean);
     let count = 0;
     tokens.forEach(tok => {
       const w = tok.toLowerCase();
-      if (/[a-z]n't$/.test(w) || /[a-z]'(m|re|ve|ll|d)$/.test(w)) {
+      if (w === 'cannot' || w === "can't") {
+        count += 1;
+      } else if (
+        /^[a-z]+n't'(?:ve|d|ll)$/.test(w) ||
+        /^[a-z]+'(?:d|ll|re|ve|m)'(?:ve|d|ll)$/.test(w) ||
+        (/^[a-z]+'s'(?:ve|d)$/.test(w) && NON_POSSESSIVE_S.has(w.split("'")[0]))
+      ) {
+        count += 3;
+      } else if (/[a-z]n't$/.test(w) || /[a-z]'(m|re|ve|ll|d)$/.test(w)) {
         count += 2;
       } else if (/'s$/.test(w) && NON_POSSESSIVE_S.has(w.slice(0, -2))) {
         count += 2;
@@ -1569,11 +1577,11 @@
         <div class="s1-line" style="font-size:0.95rem; margin-bottom:0.4rem;"><strong>Sentence 1:</strong> ${item.s1Html}</div>
         <div class="step-hint" id="cpe-hint-${item.num}"><strong>Isolated Semantic Deficit:</strong> ${item.deficitNote}</div>
         <div style="font-size:0.93rem; color:#d1d5db; margin-top:0.5rem;">
-          <strong>Sentence 2:</strong> ${item.pre ? item.pre + ' ' : ''}<span style="color:#60a5fa; font-family:ui-monospace,monospace; font-weight:700;">[ 3-6 words ]</span> ${item.post}
+          <strong>Sentence 2:</strong> ${item.pre ? item.pre + ' ' : ''}<span style="color:#60a5fa; font-family:ui-monospace,monospace; font-weight:700;">[ 3-8 words ]</span> ${item.post}
         </div>
         <div class="kwt-row">
-          <input type="text" class="kwt-input" placeholder="Type 3 to 6 words including ${item.kw}..." aria-label="Question ${item.num} answer">
-          <span class="status-pill wc-pill">0 / 3-6 words</span>
+          <input type="text" class="kwt-input" placeholder="Type 3 to 8 words including ${item.kw}..." aria-label="Question ${item.num} answer">
+          <span class="status-pill wc-pill">0 / 3-8 words</span>
           <span class="status-pill kw-pill">${item.kw}: waiting</span>
           <button type="button" class="btn-main check-btn">Check Answer</button>
         </div>
@@ -1612,8 +1620,8 @@
       input.addEventListener('input', () => {
         const val = input.value;
         const wc = countWords(val);
-        wcPill.textContent = `${wc} / 3-6 words`;
-        wcPill.className = 'status-pill wc-pill ' + (wc === 0 ? '' : (wc >= 3 && wc <= 6 ? 'ok' : 'err'));
+        wcPill.textContent = `${wc} / 3-8 words`;
+        wcPill.className = 'status-pill wc-pill ' + (wc === 0 ? '' : (wc >= 3 && wc <= 8 ? 'ok' : 'err'));
 
         const kwOk = hasUnchangedKeyword(val, item.kw);
         if (!val.trim()) {
@@ -1640,7 +1648,7 @@
         if (!val) {
           fb.style.background = 'rgba(220, 38, 38, 0.2)';
           fb.style.color = '#fca5a5';
-          fb.textContent = `Please enter between 3 and 6 words including ${item.kw}.`;
+          fb.textContent = `Please enter between 3 and 8 words including ${item.kw}.`;
           playCpeSfx('wrong');
           return;
         }
@@ -1654,13 +1662,13 @@
           playCpeSfx('wrong');
           return;
         }
-        if (wc < 3 || wc > 6) {
+        if (wc < 3 || wc > 8) {
           kwtMarks[item.num] = 0;
           updateScore();
           input.style.borderColor = '#dc2626';
           fb.style.background = 'rgba(220, 38, 38, 0.2)';
           fb.style.color = '#fca5a5';
-          fb.textContent = `✗ 0 / 2 Marks · Word Count Violation: You wrote ${wc} words (strictly 3 to 6 words allowed).`;
+          fb.textContent = `✗ 0 / 2 Marks · Word Count Violation: You wrote ${wc} words (strictly 3 to 8 words allowed at CPE; contractions count as 2 except can't = 1).`;
           playCpeSfx('wrong');
           return;
         }

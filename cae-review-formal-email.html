@@ -2001,6 +2001,48 @@
       color: var(--ink-muted);
     }
 
+    .digital-mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem 1rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-linen);
+      border: 1px solid var(--rule-strong);
+      font-size: 0.8rem;
+      color: var(--ink-primary);
+    }
+
+    .digital-switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-block-size: 36px;
+    }
+
+    .digital-switch-label input[type="checkbox"][switch] {
+      accent-color: var(--navy);
+      width: 1.15rem;
+      height: 1.15rem;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .digital-switch-label input[type="checkbox"][switch]:focus-visible {
+      outline: 3px solid var(--teal);
+      outline-offset: 3px;
+    }
+
+    .digital-mode-note {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
     .pad-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
@@ -2970,10 +3012,11 @@
                   </div>
 
                   <div class="signoff-rule-box">
-                    <strong>Cambridge Sign-Off Golden Rule</strong>
+                    <strong>Cambridge Sign-Off &amp; Layout Golden Rule</strong>
                     <ul>
                       <li><strong>Dear Sir or Madam,</strong> (name unknown) &rarr; <strong>Yours faithfully,</strong></li>
                       <li><strong>Dear Ms Reid / Dear Mr Hughes,</strong> (name known) &rarr; <strong>Yours sincerely,</strong></li>
+                      <li><strong>Skip postal addresses:</strong> Official Cambridge instructions confirm you do not need to write postal addresses on letters, so save those seconds for planning and proofreading.</li>
                     </ul>
                   </div>
                 </aside>
@@ -3030,12 +3073,20 @@
               </div>
             </div>
 
+            <div class="digital-mode-bar">
+              <label class="digital-switch-label" for="digital-spellcheck-switch">
+                <input id="digital-spellcheck-switch" type="checkbox" switch role="switch" checked />
+                <span id="digital-spellcheck-label">Digital Exam Mode: Spellcheck OFF</span>
+              </label>
+              <p class="digital-mode-note">Matches Cambridge Digital (Inspera): live word count on, browser spell-checker off. Skip postal addresses on letters.</p>
+            </div>
+
             <label for="draft-textarea" class="sr-only">Write your Cambridge C1 Advanced Part 2 draft</label>
             <textarea
               id="draft-textarea"
               class="draft-textarea"
               placeholder="Start with an engaging magazine title and a vivid opening hook..."
-              spellcheck="true"
+              spellcheck="false"
             ></textarea>
 
             <div class="pad-actions-row">
@@ -3080,7 +3131,7 @@
                   <span class="c1-radar-pill">0</span>
                 </li>
                 <li class="c1-radar-item" data-c1-key="inversion">
-                  <div><strong>Negative / Formal Inversion</strong><span>e.g. Few landmarks... / Seldom... / Not only...</span></div>
+                  <div><strong>Negative / Formal Inversion</strong><span>e.g. Seldom do... / Rarely have... / Not only does...</span></div>
                   <span class="c1-radar-pill">0</span>
                 </li>
                 <li class="c1-radar-item" data-c1-key="participle">
@@ -4266,7 +4317,7 @@
           storageKey: 'ge_cae_p2_formal_draft_v1',
           checkKey: 'ge_cae_p2_formal_checks_v1',
           label: 'Practice Brief · C1 Formal Letter / Email (220 to 260 Words)',
-          prompt: 'You recently attended a community event or visited a newly renovated public facility in your town. Although you admired much of the organisation, two practical issues caused inconvenience. Write a formal email or letter to the Director praising what worked well, outlining your concerns diplomatically, and proposing realistic improvements.',
+          prompt: 'You recently attended a community event or visited a newly renovated public facility in your town. Although you admired much of the organisation, two practical issues caused inconvenience. Write a formal email or letter to the Director praising what worked well, outlining your concerns diplomatically, and proposing realistic improvements. (Official Cambridge rule: do not waste time writing postal addresses.)',
           placeholder: 'Dear Sir or Madam,\n\nI am writing to share my impressions following my recent visit to...',
           starterFrame: 'Dear Sir or Madam,\n\nI am writing to share my impressions following my visit on [date], and to draw your attention to two practical matters.\n\nFirst and foremost, [specific praise] is wholly commendable...\n\nWhile the overall standard was impressive, two issues detracted from the experience...\n\nAccordingly, I would urge the committee to... [practical improvement].\n\nThank you for your time and consideration. I look forward to your reply.\n\nYours faithfully,\n[Your Name]',
           checks: [
@@ -4292,6 +4343,8 @@
       const checklistCountEl = document.getElementById('checklist-count');
       const insertFrameBtn = document.getElementById('insert-frame-btn');
       const clearDraftBtn = document.getElementById('clear-draft-btn');
+      const digitalSpellcheckSwitch = document.getElementById('digital-spellcheck-switch');
+      const digitalSpellcheckLabel = document.getElementById('digital-spellcheck-label');
 
       let padMode = 'review';
       let clearArmed = false;
@@ -4395,7 +4448,7 @@
         prepIt: /\bit\s+(?:is|remains|seems|appears)\s+(?:widely\s+)?(?:worth\s+noting|clear|evident|commendable|hard\s+to\s+deny|striking|essential|crucial|vital|undeniable|unfortunate)\b/gi,
         passive: /\b(?:is|are|was|were|have\s+been|has\s+been)\s+(?:widely\s+|also\s+|often\s+|wholly\s+)?(?:believed|thought|argued|regarded|expected|considered|seen|addressed|commendable)\b/gi,
         cleft: /\bwhat\s+(?:truly\s+)?(?:sets|makes|strikes|matters|stands\s+out|impresses|distinguishes)\b|\bit\s+(?:is|was)\s+[^.!?\n]{3,42}\s+(?:that|who)\b/gi,
-        inversion: /\b(?:few\s+[a-z]+|not\s+only|seldom|rarely|never\s+before|little\s+did|nowhere\s+(?:is|are)|should\s+the\s+[a-z]+|were\s+the\s+[a-z]+)\b/gi,
+        inversion: /\b(?:not\s+only\s+(?:do|does|did|is|are|was|were|have|has|had|can|could|will|would|should)|seldom\s+(?:do|does|did|have|has|had|is|are|was|were|can|will|would)|rarely\s+(?:do|does|did|have|has|had|is|are|was|were|can|will|would)|never\s+(?:before\s+)?(?:have|has|had|did|do|does|was|were|will|would)|little\s+(?:did|do|does)|nowhere\s+(?:is|are|was|were|can|do|does|did)|should\s+(?:the|you|your|any|this|further)\s+[a-z]+|were\s+(?:the|you|your|any|this|management)\s+[a-z]+)\b/gi,
         participle: /,\s*(?:thereby\s+)?(?:rendering|leaving|creating|allowing|forcing|making|turning|ensuring|causing|offering)\b|\b(?:that\s+said|while|whereas|although|despite|nevertheless|accordingly|furthermore)\b/gi
       };
 
@@ -4608,6 +4661,30 @@
 
       const savedMode = safeReadStorage('ge_cae_p2_active_mode_v1', 'review');
       switchPadMode(savedMode);
+
+      function syncDigitalSpellcheckMode(digitalOn) {
+        const isOff = Boolean(digitalOn);
+        draftTextarea.spellcheck = !isOff;
+        draftTextarea.setAttribute('spellcheck', isOff ? 'false' : 'true');
+        if (digitalSpellcheckSwitch) digitalSpellcheckSwitch.checked = isOff;
+        if (digitalSpellcheckLabel) {
+          digitalSpellcheckLabel.textContent = isOff
+            ? 'Digital Exam Mode: Spellcheck OFF'
+            : 'Practice Mode: Spellcheck ON';
+        }
+      }
+
+      if (digitalSpellcheckSwitch) {
+        const savedDigitalMode = safeReadStorage('ge_cae_p2_digital_spellcheck_off_v1', '1') !== '0';
+        syncDigitalSpellcheckMode(savedDigitalMode);
+        digitalSpellcheckSwitch.addEventListener('change', function () {
+          playClick();
+          const isOff = digitalSpellcheckSwitch.checked;
+          syncDigitalSpellcheckMode(isOff);
+          safeWriteStorage('ge_cae_p2_digital_spellcheck_off_v1', isOff ? '1' : '0');
+        });
+      }
+
       updateMasteryBar();
 
       /* ================= GUARDED KEYBOARD ERGONOMICS (1-4, ENTER, M) ================= */
