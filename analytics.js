@@ -76,7 +76,7 @@
         document.head.appendChild(gaScript);
     }
 
-    // Detect & Persist LLM / AI Search Engine Referrals (ChatGPT, Perplexity, Claude, Gemini, Copilot, etc.)
+    // Detect & Persist LLM / AI Search Engine Referrals (ChatGPT, Perplexity, Claude, Gemini, Copilot, Chinese AI, Brave Search)
     const detectAiSource = () => {
         try {
             const params = new URLSearchParams(window.location.search);
@@ -97,10 +97,17 @@
                 { id: 'you_ai', re: /you\.com/ },
                 { id: 'phind', re: /phind\.com/ },
                 { id: 'mistral', re: /chat\.mistral\.ai/ },
-                { id: 'deepseek', re: /chat\.deepseek\.com/ },
+                { id: 'deepseek', re: /(?:^|\/\/|\.)deepseek\.com(?=$|[/?#:])|^deepseek$/ },
                 { id: 'grok', re: /grok\.com|x\.ai/ },
                 { id: 'duck_ai', re: /duck\.ai/ },
-                { id: 'qwen', re: /chat\.qwen\.ai|\bqwen\b/ },
+                { id: 'qwen', re: /chat\.qwen\.ai|(?:^|\/\/|\.)(?:tongyi|qianwen)\.aliyun\.com(?=$|[/?#:])|(?:^|\/\/|\.)quark\.cn(?=$|[/?#:])|\bqwen\b/ },
+                { id: 'kimi', re: /(?:^|\/\/|\.)kimi\.(?:moonshot\.cn|ai|com)(?=$|[/?#:])|^kimi$/ },
+                { id: 'doubao', re: /(?:^|\/\/|\.)doubao\.com(?=$|[/?#:])|^doubao$/ },
+                { id: 'ernie', re: /(?:^|\/\/|\.)(?:yiyan|chat)\.baidu\.com(?=$|[/?#:])|^ernie$/ },
+                { id: 'yuanbao', re: /(?:^|\/\/|\.)yuanbao\.tencent\.com(?=$|[/?#:])|^yuanbao$/ },
+                { id: 'zhipu', re: /(?:^|\/\/|\.)(?:chatglm\.cn|z\.ai)(?=$|[/?#:])|^zhipu$/ },
+                { id: 'minimax', re: /(?:^|\/\/|\.)(?:hailuoai|minimaxi)\.com(?=$|[/?#:])|^minimax$/ },
+                { id: 'brave_search', re: /(?:^|\/\/|\.)search\.brave\.com(?=$|[/?#:])|^brave_search$/ },
                 { id: 'manus', re: /manus\.im/ }
             ];
 
