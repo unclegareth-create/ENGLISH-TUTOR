@@ -781,6 +781,123 @@
       .presenter-rail { display: none !important; }
       html[data-view="slides"] .slide { display: flex !important; break-after: page; min-height: auto; box-shadow: none; }
     }
+    /* Slide-Over Live Scratchpad Drawer (Hidden by Default) */
+    body { transition: padding-right 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+    @media (min-width: 1280px) {
+      body.gm-pad-open { padding-right: 360px; }
+    }
+    .gm-pad-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(360px, 92vw);
+      z-index: 185;
+      background: #faf8f4;
+      border-left: 1px solid #d5ccbc;
+      box-shadow: -14px 0 38px -18px rgba(20, 31, 46, 0.28);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 220ms;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, sans-serif);
+      color: #161614;
+    }
+    .gm-pad-drawer.is-open {
+      transform: translateX(0);
+      visibility: visible;
+      pointer-events: auto;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+    }
+    .gm-pad-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.9rem 1.05rem;
+      border-bottom: 1px solid #e4ddd0;
+      background: #ffffff;
+    }
+    .gm-pad-title-wrap { display: flex; align-items: baseline; gap: 0.55rem; }
+    .gm-pad-title { font-family: var(--serif, Georgia, serif); font-size: 1.12rem; font-weight: 700; margin: 0; color: #161614; }
+    .gm-pad-status { font-family: var(--mono, monospace); font-size: 0.7rem; color: #68645d; }
+    .gm-pad-close {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid #ccc3b2;
+      background: #faf8f4;
+      color: #161614;
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .gm-pad-close:hover { background: #161614; color: #faf8f4; border-color: #161614; }
+    .gm-pad-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.55rem 1.05rem;
+      border-bottom: 1px solid #e4ddd0;
+      background: #f5f1e8;
+      flex-wrap: wrap;
+    }
+    .gm-pad-tool-group { display: flex; gap: 0.35rem; align-items: center; }
+    .gm-pad-chip {
+      min-height: 30px;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid #ccc3b2;
+      background: #ffffff;
+      color: #2b2925;
+      font-family: var(--mono, monospace);
+      font-size: 0.71rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .gm-pad-chip:hover { border-color: #161614; color: #161614; }
+    .gm-pad-body { flex: 1; padding: 0.85rem 1.05rem; display: flex; }
+    .gm-pad-textarea {
+      width: 100%;
+      height: 100%;
+      resize: none;
+      border: 1px solid #ddd5c7;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #161614;
+      padding: 0.85rem 0.95rem;
+      font-family: var(--sans, -apple-system, BlinkMacSystemFont, sans-serif);
+      font-size: 16.5px;
+      line-height: 1.62;
+    }
+    .gm-pad-textarea:focus { outline: 2px solid #1b6b62; border-color: #1b6b62; }
+    .gm-pad-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.75rem 1.05rem;
+      border-top: 1px solid #e4ddd0;
+      background: #ffffff;
+    }
+    .gm-pad-btn {
+      min-height: 36px;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid #ccc3b2;
+      background: #faf8f4;
+      color: #161614;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .gm-pad-btn:hover { border-color: #161614; }
+    .gm-pad-btn--primary { background: #161614; border-color: #161614; color: #faf8f4; }
+    .gm-pad-btn--primary:hover { background: #1b6b62; border-color: #1b6b62; }
+    @media print { .gm-pad-drawer { display: none !important; } body.gm-pad-open { padding-right: 0 !important; } }
   </style>
 </head>
 <body>
@@ -1334,6 +1451,7 @@
         </div>
 
         <div class="rail-tools">
+          <button type="button" class="rail-btn" id="gm-pad-toggle" aria-expanded="false" aria-controls="gm-live-pad" title="Toggle Live Notes (N)">Notes (N)</button>
           <button type="button" class="rail-btn" id="sound-toggle-btn" aria-pressed="false" title="Toggle subtle UI click sound">Sound: Off</button>
           <button type="button" class="rail-btn" id="view-toggle-btn" aria-pressed="false">Handout View</button>
           <button type="button" class="rail-btn slides-only" id="fullscreen-btn" aria-pressed="false">Fullscreen</button>
@@ -1730,6 +1848,115 @@
       // Initialise from URL hash if present (#slide-3)
       const hashMatch = (window.location.hash || '').match(/slide-(\d+)/);
       applySlide(hashMatch ? Number(hashMatch[1]) - 1 : 0);
+    })();
+  </script>
+  <!-- Slide-Over Live Scratchpad Drawer -->
+  <aside id="gm-live-pad" class="gm-pad-drawer" aria-label="Live lesson notes" aria-hidden="true">
+    <div class="gm-pad-head">
+      <div class="gm-pad-title-wrap">
+        <h2 class="gm-pad-title">Live Notes</h2>
+        <span id="gm-pad-status" class="gm-pad-status" role="status" aria-live="polite">Saved</span>
+      </div>
+      <button type="button" id="gm-pad-close" class="gm-pad-close" aria-label="Close live notes">&times;</button>
+    </div>
+    <div class="gm-pad-tools">
+      <div class="gm-pad-tool-group">
+        <button type="button" id="gm-pad-add-vocab" class="gm-pad-chip">+ Vocab</button>
+        <button type="button" id="gm-pad-add-upgrade" class="gm-pad-chip">+ Upgrade</button>
+      </div>
+      <div class="gm-pad-tool-group">
+        <button type="button" id="gm-pad-font-dec" class="gm-pad-chip" aria-label="Smaller note text">A-</button>
+        <button type="button" id="gm-pad-font-inc" class="gm-pad-chip" aria-label="Larger note text">A+</button>
+      </div>
+    </div>
+    <div class="gm-pad-body">
+      <textarea id="gm-pad-text" class="gm-pad-textarea" placeholder="Type live vocabulary, natural phrasing, or sentence upgrades here..."></textarea>
+    </div>
+    <div class="gm-pad-foot">
+      <button type="button" id="gm-pad-clear" class="gm-pad-btn">Clear</button>
+      <button type="button" id="gm-pad-copy" class="gm-pad-btn gm-pad-btn--primary">Copy All</button>
+    </div>
+  </aside>
+  <script>
+    (function () {
+      var KEY = 'gm_live_pad_sandro_colony_2074';
+      var drawer = document.getElementById('gm-live-pad');
+      var toggle = document.getElementById('gm-pad-toggle');
+      var closeBtn = document.getElementById('gm-pad-close');
+      var ta = document.getElementById('gm-pad-text');
+      var status = document.getElementById('gm-pad-status');
+      var copyBtn = document.getElementById('gm-pad-copy');
+      var clearBtn = document.getElementById('gm-pad-clear');
+      if (!drawer || !toggle || !ta) return;
+      var fontSize = 16.5;
+      var clearArmed = false;
+      try {
+        var saved = localStorage.getItem(KEY);
+        if (saved) ta.value = saved;
+      } catch (_) {}
+      function setOpen(open) {
+        drawer.classList.toggle('is-open', open);
+        document.body.classList.toggle('gm-pad-open', open);
+        drawer.setAttribute('aria-hidden', String(!open));
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-pressed', String(open));
+        if (open) setTimeout(function () { ta.focus(); }, 40);
+      }
+      toggle.addEventListener('click', function () { setOpen(!drawer.classList.contains('is-open')); });
+      closeBtn.addEventListener('click', function () { setOpen(false); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+          e.preventDefault();
+          setOpen(false);
+          toggle.focus();
+          return;
+        }
+        var openDlg = document.querySelector('dialog[open]');
+        if (openDlg) return;
+        var tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          setOpen(!drawer.classList.contains('is-open'));
+        }
+      });
+      function persist() {
+        try { localStorage.setItem(KEY, ta.value); } catch (_) {}
+        status.textContent = 'Saved';
+      }
+      function insertTpl(tpl, back) {
+        var cur = ta.value;
+        var pre = cur && !cur.endsWith('\n') ? '\n' : '';
+        ta.value = cur + pre + tpl;
+        persist();
+        ta.focus();
+        var pos = ta.value.length - (back || 0);
+        ta.setSelectionRange(pos, pos);
+      }
+      document.getElementById('gm-pad-add-vocab').addEventListener('click', function () { insertTpl('\u2022 ', 0); });
+      document.getElementById('gm-pad-add-upgrade').addEventListener('click', function () { insertTpl('Upgrade: "" -> ""', 7); });
+      document.getElementById('gm-pad-font-inc').addEventListener('click', function () { fontSize = Math.min(24, fontSize + 1.5); ta.style.fontSize = fontSize + 'px'; });
+      document.getElementById('gm-pad-font-dec').addEventListener('click', function () { fontSize = Math.max(13.5, fontSize - 1.5); ta.style.fontSize = fontSize + 'px'; });
+      ta.addEventListener('input', persist);
+      copyBtn.addEventListener('click', function () {
+        var text = ta.value.trim() || '(No notes yet)';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { status.textContent = 'Copied'; }).catch(function () { status.textContent = 'Copy unavailable'; });
+        }
+      });
+      clearBtn.addEventListener('click', function () {
+        if (!clearArmed) {
+          clearArmed = true;
+          clearBtn.textContent = 'Confirm clear?';
+          setTimeout(function () { clearArmed = false; clearBtn.textContent = 'Clear'; }, 3000);
+          return;
+        }
+        clearArmed = false;
+        clearBtn.textContent = 'Clear';
+        ta.value = '';
+        try { localStorage.removeItem(KEY); } catch (_) {}
+        status.textContent = 'Cleared';
+      });
     })();
   </script>
   <!-- Cookieless Student Engagement Telemetry (GoatCounter) -->
