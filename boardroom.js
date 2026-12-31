@@ -645,7 +645,7 @@
                 keyword: currentScenario.device,
                 targetAnswer: perfectOpt ? perfectOpt.text : '',
                 userAttempt: opt.text,
-                explanation: `${currentScenario.device} — ${currentScenario.formula}`
+                explanation: `${currentScenario.device}: ${currentScenario.formula}`
             });
         }
 
@@ -775,7 +775,7 @@
             if (gotcha && gotcha.value.trim()) {
                 if (statusEl) {
                     statusEl.className = 'desk-form-status is-success';
-                    statusEl.textContent = 'Sent to my desk — thank you.';
+                    statusEl.textContent = 'Sent to my desk. Thank you.';
                 }
                 return;
             }

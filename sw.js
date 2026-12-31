@@ -5,7 +5,7 @@
    ========================================================== */
 'use strict';
 
-const CACHE_NAME = 'grammar-crypt-v19';
+const CACHE_NAME = 'grammar-crypt-v20';
 const PRECACHE_ASSETS = [
     './grammar-crypt.html',
     './crypt.min.css',
@@ -18,6 +18,7 @@ const PRECACHE_ASSETS = [
     './analytics.min.js',
     './dossier.min.js',
     './teacher-white-label.js',
+    './teacher-white-label.min.js',
     './manifest.json',
     './icon-192.png',
     './icon-512.png',
@@ -34,8 +35,8 @@ const PRECACHE_ASSETS = [
     './assets/fonts/cormorant-garamond-italic-latin.woff2'
 ];
 
-const NETWORK_FIRST_PATTERN = /\/(grammar-crypt\.html|crypt(\.min)?\.(css|js)|crypt-levels(\.min)?\.js|wasm-webgl-engine\.js|audio\.js|course-bridge\.js|teacher-white-label\.js)$/;
-const SWR_STATIC_PATTERN = /(\/(style\.min\.css|site\.min\.js|analytics\.min\.js|dossier\.min\.js|arcade_physics\.wasm|manifest\.json|icon-(192|512)(-maskable)?\.png|confetti\.browser\.min\.js)|\/assets\/fonts\/(fonts\.css|.*\.woff2)|\/assets\/audio\/crypt\/.*\.mp3|\/assets\/arcade\/grammar_crypt(_3d)?\.svg)$/;
+const NETWORK_FIRST_PATTERN = /\/(grammar-crypt\.html|crypt(\.min)?\.(css|js)|crypt-levels(\.min)?\.js|wasm-webgl-engine\.js|audio\.js|course-bridge\.js|teacher-white-label(\.min)?\.js)$/;
+const SWR_STATIC_PATTERN = /(\/(style\.min\.css|site\.min\.js|analytics\.min\.js|dossier\.min\.js|arcade_physics\.wasm|manifest\.json|icon-(192|512)(-maskable)?\.png|confetti\.browser\.min\.js)|\/assets\/fonts\/(fonts\.css|.*\.woff2)|\/assets\/audio\/crypt\/.*\.mp3|\/assets\/arcade\/grammar_crypt\.svg)$/;
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -73,7 +74,7 @@ self.addEventListener('fetch', (event) => {
 
     // Keep exact query-versioned keys for non-precached site-wide CSS/JS so ?v= bumps bust cache immediately,
     // while normalizing precached assets (?v=15 / ?v=16 / ?v=17) to avoid duplicate entries and precache misses.
-    const isVersionedBundle = /\/(style\.min\.css|site\.min\.js)$/.test(url.pathname) && Boolean(url.search);
+    const isVersionedBundle = /\/(style\.min\.css|site\.min\.js|dossier\.min\.js)$/.test(url.pathname) && Boolean(url.search);
     const normalizedKey = isVersionedBundle ? (url.origin + url.pathname + url.search) : (url.origin + url.pathname);
 
     // Network-first for Grammar Crypt HTML and app logic so deployments never suffer version skew.

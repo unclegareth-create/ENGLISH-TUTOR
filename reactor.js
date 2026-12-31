@@ -716,7 +716,7 @@
             if (gotcha && gotcha.value.trim()) {
                 if (statusEl) {
                     statusEl.className = 'desk-form-status is-success';
-                    statusEl.textContent = 'Sent to my desk — thank you.';
+                    statusEl.textContent = 'Sent to my desk. Thank you.';
                 }
                 return;
             }

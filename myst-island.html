@@ -5769,10 +5769,37 @@
       return 46;
     }
 
+    let threeReady = false;
+
+    function show3DFallbackNotice() {
+      if (document.getElementById('phraxos-3d-fallback')) return;
+      const notice = document.createElement('div');
+      notice.id = 'phraxos-3d-fallback';
+      notice.setAttribute('role', 'status');
+      notice.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9500;max-width:560px;width:calc(100% - 32px);padding:12px 16px;border-radius:12px;background:#0a1728;color:#fbfaf6;border:1px solid rgba(217,155,67,0.65);font-size:0.88rem;line-height:1.45;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,0.45);';
+      notice.innerHTML = '<span><strong>3D island view unavailable</strong> (WebGL or Three.js script blocked). You can still practise the 2D Bourani Dossier, Daily Trial, and Part 4 KWT Duels.</span><button type="button" style="background:#d99b43;color:#07192e;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;white-space:nowrap;">Open Dossier</button>';
+      const btn = notice.querySelector('button');
+      if (btn) btn.addEventListener('click', () => { toggleJournal(true); });
+      document.body.appendChild(notice);
+    }
+
     function init3D() {
       const canvas = document.getElementById('webgl-canvas');
       canvasEl = canvas;
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      if (!window.THREE || !canvas) {
+        threeReady = false;
+        show3DFallbackNotice();
+        return false;
+      }
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      } catch (err) {
+        console.warn('[Phraxos] WebGLRenderer init failed:', err);
+        threeReady = false;
+        show3DFallbackNotice();
+        return false;
+      }
+      threeReady = true;
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputEncoding = THREE.sRGBEncoding;
@@ -10558,7 +10585,7 @@
     }
 
     function startAnimationLoop() {
-      if (rafId !== null || document.hidden) return;
+      if (!threeReady || rafId !== null || document.hidden) return;
       isLoopPaused = false;
       lastTime = performance.now();
       rafId = requestAnimationFrame(animate);
@@ -11087,34 +11114,38 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       drawIntroHeroCanvas(0);
-      init3D();
+      const has3D = init3D() !== false && threeReady;
       const savedMode = loadProgress();
       loadDailyState();
       loadKwtProgress();
-      if (window.PhraxosWonders) {
-        window.PhraxosWonders.init(phraxosCtx);
-      }
-      if (window.PhraxosNav) {
-        window.PhraxosNav.init(phraxosCtx);
-      }
-      if (window.PhraxosMachinery) {
-        window.PhraxosMachinery.init(phraxosCtx);
-      }
-      if (window.PhraxosAtmosphere) {
-        window.PhraxosAtmosphere.init(phraxosCtx);
-      }
-      if (window.PhraxosNarrative) {
-        window.PhraxosNarrative.init(phraxosCtx);
-      }
-      if (window.PhraxosGraphics) {
-        window.PhraxosGraphics.init(phraxosCtx);
-        window.PhraxosGraphics.onLightingChange(lightingMode, phraxosCtx);
-      }
-      if (savedMode === 'a1') {
-        setLevelMode('a1');
-      } else {
-        refreshAll3DRackTextures();
-        applyWorldWonders();
+      if (has3D) {
+        if (window.PhraxosWonders) {
+          window.PhraxosWonders.init(phraxosCtx);
+        }
+        if (window.PhraxosNav) {
+          window.PhraxosNav.init(phraxosCtx);
+        }
+        if (window.PhraxosMachinery) {
+          window.PhraxosMachinery.init(phraxosCtx);
+        }
+        if (window.PhraxosAtmosphere) {
+          window.PhraxosAtmosphere.init(phraxosCtx);
+        }
+        if (window.PhraxosNarrative) {
+          window.PhraxosNarrative.init(phraxosCtx);
+        }
+        if (window.PhraxosGraphics) {
+          window.PhraxosGraphics.init(phraxosCtx);
+          window.PhraxosGraphics.onLightingChange(lightingMode, phraxosCtx);
+        }
+        if (savedMode === 'a1') {
+          setLevelMode('a1');
+        } else {
+          refreshAll3DRackTextures();
+          applyWorldWonders();
+        }
+      } else if (savedMode === 'a1') {
+        try { setLevelMode('a1'); } catch (_) {}
       }
       setActiveAltarUI(0);
       updateProgressHUD();
@@ -11125,7 +11156,9 @@
       if (new URLSearchParams(window.location.search).get('daily') === '1') {
         startDailyTrial({ silent: true });
       }
-      startAnimationLoop();
+      if (has3D) {
+        startAnimationLoop();
+      }
     });
 
     return {

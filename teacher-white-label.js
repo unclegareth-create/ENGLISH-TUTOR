@@ -253,7 +253,7 @@
       cefr: 'CEFR B2–C2 • Use of English Parts 1, 2 & 4',
       timing: '15–20 mins Warm-Up or Assigned Homework',
       notes: [
-        'Particle Semantics: Group particles by metaphor—UP (completion/increase), DOWN (suppression/recording), OUT (exhaustion/resolution), OFF (detachment/triggering).',
+        'Particle Semantics: Group particles by metaphor: UP (completion/increase), DOWN (suppression/recording), OUT (exhaustion/resolution), OFF (detachment/triggering).',
         'Classroom Mode Idea: Have the student justify WHY the distractor particles fail before clicking the core injection button.'
       ]
     },
@@ -280,7 +280,7 @@
       cefr: 'CEFR B2–C2 • Key Word Transformations (Part 4)',
       timing: '20–30 mins Live or Homework Sprint',
       notes: [
-        'Scoring Strategy: Every Cambridge Part 4 item is worth 2 marks (1 mark for each half of the transformation). Teach students never to leave a blank—partial structure still scores 1/2.',
+        'Scoring Strategy: Every Cambridge Part 4 item is worth 2 marks (1 mark for each half of the transformation). Teach students never to leave a blank; partial structure still scores 1/2.',
         'Use the 2-Try Forgiving Hint system in class to elicit the grammar rule before revealing the second half.'
       ]
     },
@@ -390,7 +390,7 @@
       ],
       speakingPrompts: [
         'Part 3 Collaborative Task: "To what extent is it better for business partners to be like-minded rather than having opposite personalities?" (Target: level-headed, strong-willed, provided that)',
-        'Part 4 Follow-Up Prompt: "If social media had never been invented, how different would our friendships be today?" (Target: Mixed conditional — If + Past Perfect, would + infinitive)',
+        'Part 4 Follow-Up Prompt: "If social media had never been invented, how different would our friendships be today?" (Target: Mixed conditional: If + Past Perfect, would + infinitive)',
         'Error-Correction Drill: Have the student explain why *"Unless you don\'t call me, I\'ll leave"* is ungrammatical and reformulate it aloud.'
       ],
       lessonPlan: [
@@ -480,7 +480,7 @@
           keyWord: 'ADVOCATE',
           prompt: 'Blunt: "Here is why your expansion forecast might fail."',
           stemBefore: 'Diplomatic: "If I could just',
-          stemAfter: 'for a moment—what happens if enterprise churn rises in Q2?"',
+          stemAfter: 'for a moment: what happens if enterprise churn rises in Q2?"',
           valid: "play devil's advocate|play devils advocate",
           model: "play devil's advocate"
         },
@@ -1586,7 +1586,7 @@
             ${this.escapeHtml(ext.title)}
           </h2>
           <p style="font-size:14px;color:#cbd5e1;margin:0 0 20px 0;line-height:1.55;">
-            Stages 1–3 above are free for independent student practice. Try <strong>Set B Item 1</strong> free below—or unlock the complete <strong>Set B Exam Bank, Mark-Scheme Speaking Cards, 1-Click Answer Key Reveal &amp; 60-Min CELTA Lesson Plan</strong>.
+            Stages 1-3 above are free for independent student practice. Try <strong>Set B Item 1</strong> free below, or unlock the complete <strong>Set B Exam Bank, Mark-Scheme Speaking Cards, 1-Click Answer Key Reveal &amp; 60-Min CELTA Lesson Plan</strong>.
           </p>
 
           <!-- Free Preview Set B Item 1 -->

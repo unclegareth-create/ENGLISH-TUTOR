@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Gareth English — Acoustic Shadowing & Prosody Lab (prosody-lab.js)
+   Gareth English: Acoustic Shadowing & Prosody Lab (prosody-lab.js)
    Zero-dependency Web Audio API + Web Speech API C1/C2 Reformulation Simulator
    ========================================================================== */
 (function () {
@@ -569,12 +569,12 @@
                 <button type="button" id="prosody-desk-toggle-btn" class="prosody-desk-toggle-btn" aria-expanded="false">
                   Send this sentence to my desk (free 24h note) &darr;
                 </button>
-                <span class="text-xs text-slate-400">Read personally in Northern Ireland &mdash; no booking needed</span>
+                <span class="text-xs text-slate-400">Read personally in Northern Ireland (no booking needed)</span>
               </div>
 
               <div id="prosody-desk-drawer" class="prosody-desk-drawer hidden">
                 <p style="font-size:0.8rem; color:#334155; margin-bottom:0.65rem; line-height:1.45;">
-                  An automated browser check cannot judge natural intonation, word choice, or tone. Send your sentence below and I will reply from my desk in Northern Ireland within 24 hours &mdash; free, with no obligation.
+                  An automated browser check cannot judge natural intonation, word choice, or tone. Send your sentence below and I will reply from my desk in Northern Ireland within 24 hours, free and with no obligation.
                 </p>
                 <form id="prosody-desk-form" action="https://formspree.io/f/mvkgrwvj" method="POST">
                   <input type="hidden" name="_subject" value="Free 24h Desk Note (Speaking Prosody Lab)" />
@@ -753,7 +753,7 @@
 
     playSynthClick(440 + chunkIdx * 55);
     drawCanvasFrame(normPos);
-    updateStatus(`Tapped stress chunk ${chunkIdx + 1}/${totalChunks} — now speak or type your own sentence below`, 'sky');
+    updateStatus(`Tapped stress chunk ${chunkIdx + 1}/${totalChunks}: now speak or type your own sentence below`, 'sky');
   }
 
   function playSynthClick(freq) {
@@ -1124,7 +1124,7 @@
     const inputEl = document.getElementById('prosody-transcript-input');
     drawCanvasFrame(0);
     if (!inputEl || !inputEl.value.trim()) {
-      updateStatus('No spoken or typed sentence detected — type your own reformulation below and click Check my sentence', 'amber');
+      updateStatus('No spoken or typed sentence detected. Type your own reformulation below and click Check my sentence', 'amber');
       return;
     }
     evaluateCurrentAttempt(elapsedSec);
@@ -1234,7 +1234,7 @@
     setTimeout(() => playSynthClick(660), 90);
 
     drawCanvasFrame(0);
-    updateStatus('Target rhythm preview (not scored or logged) — now speak or type your own sentence below', 'amber');
+    updateStatus('Target rhythm preview (not scored or logged): now speak or type your own sentence below', 'amber');
   }
 
   function simulateC2Attempt() {
@@ -1244,7 +1244,7 @@
   function checkDrillSyntaxOrder(drill, rawText, normText) {
     const words = normText.split(/\s+/).filter(Boolean);
     if (words.length < 6) {
-      return { ok: false, reason: 'short', message: `Write a full sentence (at least 6 words — currently ${words.length}) rather than just an isolated phrase.` };
+      return { ok: false, reason: 'short', message: `Write a full sentence (at least 6 words, currently ${words.length}) rather than just an isolated phrase.` };
     }
     if (drill.id === 'boardroom-inversion') {
       if (/\bunder\s+no\s+circumstances\b/i.test(normText)) {
@@ -1376,7 +1376,7 @@
       bandLabel = `${modePrefix} · Frame Verified`;
       scorePct = isLiveMicRun ? 90 : 86;
       feedbackHtml = isLiveMicRun
-        ? `<strong class="text-emerald-300">Frame and inversion verified!</strong> Your live mic captured ${Math.round((activeBuckets / ENVELOPE_BUCKETS) * 100)}% active vocal trace across ${durationSec.toFixed(1)}s. Compare your phrasing with the model: <em>“${drill.modelC2}”</em> — send it to my desk below if you want human feedback on rhythm and word choice.`
+        ? `<strong class="text-emerald-300">Frame and inversion verified!</strong> Your live mic captured ${Math.round((activeBuckets / ENVELOPE_BUCKETS) * 100)}% active vocal trace across ${durationSec.toFixed(1)}s. Compare your phrasing with the model: <em>“${drill.modelC2}”</em>. Send it to my desk below if you want human feedback on rhythm and word choice.`
         : `<strong class="text-emerald-300">Written Stress &amp; Syntax Check passed!</strong> Your clause order and key structure (${drill.targetKeys.join(' + ')}) are intact across ${words.length} words. Because no live mic audio was captured here, speak it aloud or send your sentence to my desk below for a 24h human check.`;
     } else {
       bandNumeric = 7.5;

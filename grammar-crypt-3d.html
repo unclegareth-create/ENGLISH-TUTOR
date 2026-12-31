@@ -2351,7 +2351,6 @@
     const L = window.CRYPT_LEVELS;
     const SELFTEST = /[?&]selftest=1\b/.test(location.search);
     const $ = (id) => document.getElementById(id);
-    const LAST = L.floors.length - 1;
 
     function showOverlay(msg) { $('glOverlayMsg').textContent = msg; $('glOverlay').classList.add('open'); }
     function hideOverlay() { $('glOverlay').classList.remove('open'); }
@@ -2362,11 +2361,13 @@
       pre.setAttribute('data-pass', pass ? 'true' : 'false');
     }
 
-    if (!window.THREE || !L) {
+    if (!window.THREE || !L || !Array.isArray(L.floors)) {
       if (SELFTEST) writeSelftest(['FAIL: three.js or crypt-levels.js missing'], false);
       else showOverlay('The 3D graphics engine could not load (WebGL or Three.js unavailable). Switch to the classic 2D Grammar Crypt below.');
       return;
     }
+
+    const LAST = L.floors.length - 1;
 
     const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
     let prefersReducedMotion = !!reducedMotionQuery.matches;
