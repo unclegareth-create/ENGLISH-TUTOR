@@ -284,6 +284,56 @@
         'Use the 2-Try Forgiving Hint system in class to elicit the grammar rule before revealing the second half.'
       ]
     },
+    'practical-philosophy-1': {
+      title: 'Practical Philosophy 01: Results, Rules, or Character?',
+      cefr: 'CEFR C1/C2 • Spoken Argumentation & Everyday Ethics',
+      timing: '45–50 mins Daylight Slide Studio',
+      notes: [
+        'Sparse Screen-Share Tip: Keep Focus: On enabled in Slide View so students discuss one dilemma or lens at a time instead of reading ahead.',
+        'Live Scratchpad: Press N at any point to open the right-hand Live Notes drawer for live vocabulary and C1 sentence upgrades.',
+        'Homework Flow: Use Copy Student Link to send a branded white-label copy where students can finish the Pocket Map and Click-to-Snap clinic.'
+      ]
+    },
+    'practical-philosophy-2': {
+      title: 'Practical Philosophy 02: Safety or Freedom?',
+      cefr: 'CEFR C1/C2 • Plato, Hobbes, Mill & Digital Nudges',
+      timing: '45–50 mins Daylight Slide Studio',
+      notes: [
+        'Warm-Up First: Let the student stamp all three everyday scenarios on Slide 02 before introducing Plato, Hobbes, and Mill.',
+        'Interactive Board: Slide 12 lets you drag/click eight everyday and AI scenarios onto the 5-column Support-to-Control scale live in class.',
+        'Live Scratchpad: Press N to log collocations (paternalism, informed consent, hold to account) as they emerge in discussion.'
+      ]
+    },
+    'practical-philosophy-3': {
+      title: 'Practical Philosophy 03: Mind, Machine & Blame',
+      cefr: 'CEFR C1/C2 • Plato’s Cave, Descartes & Many Hands',
+      timing: '45–50 mins Daylight Slide Studio',
+      notes: [
+        'Precision Contrast: Highlight the distinction between engineering analogies and literal moral agency when debating AI systems.',
+        'Interactive Accountability Chain: On the Problem of Many Hands slide, ask the student to assign responsibility percentages before clicking each actor.',
+        'Live Scratchpad: Press N to open Live Notes and capture C1 phrasing upgrades without leaving the slide deck.'
+      ]
+    },
+    'practical-philosophy-4': {
+      title: 'Practical Philosophy 04: How Philosophers Argue',
+      cefr: 'CEFR C1/C2 • Socrates, Steelmanning & Seminar Craft',
+      timing: '45–50 mins Daylight Slide Studio',
+      notes: [
+        'Steelmanning Drill: Ask the student to state the strongest version of the opposing argument aloud before introducing any rebuttal.',
+        'Capstone Table: Use the final seminar table prompts to recycle target phrases from Sessions 01 to 04 under realistic meeting or interview pressure.',
+        'Live Scratchpad: Press N to keep a clean takeaway list for the student to copy at the end of the session.'
+      ]
+    },
+    'first-colony-charter': {
+      title: 'The First Colony Charter (Acidalia Base, 2074)',
+      cefr: 'CEFR B2/C1 • Original Sci-Fi Speaking, Conditionals & Modals',
+      timing: '45–50 mins Daylight Slide Studio',
+      notes: [
+        'Word-Drop Tracker: On Slide 04, click target B2 phrases (cross the line, pull the plug, point of no return) live as the student uses them.',
+        'Grammar Checkpoints: Slide 06 contrasts 2nd vs Mixed Conditionals; Slide 07 drills past speculation modals (must/might/can’t have + V3).',
+        'Live Scratchpad: Press N to open Live Notes, and toggle Focus: On/Off to switch between 1-item-at-a-time presentation and full-grid review.'
+      ]
+    },
     'default': {
       title: 'Interactive Classroom Module',
       cefr: 'CEFR B2–C2 & IELTS 7.0–8.5',
@@ -562,6 +612,56 @@
         '45–60m Live 4-Criterion Band Descriptor Audit (TR, CC, LR, GRA) & Speaking Part 3 extension.'
       ]
     },
+    'practical-philosophy-1': {
+      title: 'Practical Philosophy 01: Results, Rules, or Character?',
+      cefr: 'CEFR C1/C2 • Spoken Argumentation & Everyday Ethics',
+      timing: '45–50 mins Daylight Slide Studio',
+      notes: [
+        'Sparse Screen-Share Tip: Keep Focus: On enabled in Slide View so students discuss one dilemma or lens at a time instead of reading ahead.',
+        'Live Scratchpad: Press N at any point to open the right-hand Live Notes drawer for live vocabulary and C1 sentence upgrades.',
+        'Homework Flow: Use Copy Student Link to send a branded white-label copy where students can finish the Pocket Map and Click-to-Snap clinic.'
+      ]
+    },
+    'practical-philosophy-2': {
+      title: 'Practical Philosophy 02: Safety or Freedom?',
+      cefr: 'CEFR C1/C2 • Plato, Hobbes, Mill & Digital Nudges',
+      timing: '45–50 mins Daylight Slide Studio',
+      notes: [
+        'Warm-Up First: Let the student stamp all three everyday scenarios on Slide 02 before introducing Plato, Hobbes, and Mill.',
+        'Interactive Board: Slide 12 lets you drag/click eight everyday and AI scenarios onto the 5-column Support-to-Control scale live in class.',
+        'Live Scratchpad: Press N to log collocations (paternalism, informed consent, hold to account) as they emerge in discussion.'
+      ]
+    },
+    'practical-philosophy-3': {
+      title: 'Practical Philosophy 03: Mind, Machine & Blame',
+      cefr: 'CEFR C1/C2 • Plato’s Cave, Descartes & Many Hands',
+      timing: '45–50 mins Daylight Slide Studio',
+      notes: [
+        'Precision Contrast: Highlight the distinction between engineering analogies and literal moral agency when debating AI systems.',
+        'Interactive Accountability Chain: On the Problem of Many Hands slide, ask the student to assign responsibility percentages before clicking each actor.',
+        'Live Scratchpad: Press N to open Live Notes and capture C1 phrasing upgrades without leaving the slide deck.'
+      ]
+    },
+    'practical-philosophy-4': {
+      title: 'Practical Philosophy 04: How Philosophers Argue',
+      cefr: 'CEFR C1/C2 • Socrates, Steelmanning & Seminar Craft',
+      timing: '45–50 mins Daylight Slide Studio',
+      notes: [
+        'Steelmanning Drill: Ask the student to state the strongest version of the opposing argument aloud before introducing any rebuttal.',
+        'Capstone Table: Use the final seminar table prompts to recycle target phrases from Sessions 01 to 04 under realistic meeting or interview pressure.',
+        'Live Scratchpad: Press N to keep a clean takeaway list for the student to copy at the end of the session.'
+      ]
+    },
+    'first-colony-charter': {
+      title: 'The First Colony Charter (Acidalia Base, 2074)',
+      cefr: 'CEFR B2/C1 • Original Sci-Fi Speaking, Conditionals & Modals',
+      timing: '45–50 mins Daylight Slide Studio',
+      notes: [
+        'Word-Drop Tracker: On Slide 04, click target B2 phrases (cross the line, pull the plug, point of no return) live as the student uses them.',
+        'Grammar Checkpoints: Slide 06 contrasts 2nd vs Mixed Conditionals; Slide 07 drills past speculation modals (must/might/can’t have + V3).',
+        'Live Scratchpad: Press N to open Live Notes, and toggle Focus: On/Off to switch between 1-item-at-a-time presentation and full-grid review.'
+      ]
+    },
     'default': {
       badge: 'CEFR C1/C2 • Pro Exam Extension (Set B)',
       title: 'Stages 4 & 5: Advanced Set B Exam Bank & Teacher Classroom Pack',
@@ -666,6 +766,11 @@
 
   function detectModuleKey() {
     const p = (window.location.pathname || '').toLowerCase();
+    if (p.includes('practical-philosophy-c1-studio')) return 'practical-philosophy-1';
+    if (p.includes('practical-philosophy-2')) return 'practical-philosophy-2';
+    if (p.includes('practical-philosophy-3')) return 'practical-philosophy-3';
+    if (p.includes('practical-philosophy-4')) return 'practical-philosophy-4';
+    if (p.includes('first-colony-charter')) return 'first-colony-charter';
     if (p.includes('chronicle') || p.includes('88')) return 'chronicle';
     if (p.includes('professor-west') || p.includes('study')) return 'professor-west';
     if (p.includes('dracula')) return 'dracula';
@@ -760,6 +865,294 @@
       return { active: false, tier: null, hash: null };
     },
 
+    isTeacherDeckUnlocked() {
+      const lic = this.getLicenseState();
+      if (lic.active) return true;
+      if (window.__GM_SIGNED_HOMEWORK_PAGE_UNLOCK === true) return true;
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('wl') === '1') {
+        const sig = params.get('sig') || '';
+        const tutor = params.get('tutor') || 'Licensed Tutor';
+        const studio = params.get('studio') || 'English Coaching Studio';
+        const cta = params.get('cta') || '';
+        if (verifyHomeworkSig(sig, tutor, studio, cta, window.location.pathname)) return true;
+      }
+      return false;
+    },
+
+    enforceVaultDeckLock() {
+      if (!document.body || document.body.getAttribute('data-gm-vault-locked') !== 'true') {
+        return;
+      }
+      const unlocked = this.isTeacherDeckUnlocked();
+      const existingDialog = document.getElementById('gm-vault-lock-dialog');
+
+      if (unlocked) {
+        document.body.classList.remove('gm-vault-locked');
+        if (existingDialog) {
+          if (existingDialog.open && typeof existingDialog.close === 'function') {
+            existingDialog.close();
+          }
+          existingDialog.remove();
+        }
+        return;
+      }
+
+      document.body.classList.add('gm-vault-locked');
+
+      let styleEl = document.getElementById('gm-vault-lock-styles');
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'gm-vault-lock-styles';
+        styleEl.textContent = `
+          body.gm-vault-locked .slide:not([data-slide="1"]),
+          body.gm-vault-locked .presenter-rail,
+          body.gm-vault-locked .gm-pad-drawer {
+            display: none !important;
+          }
+          body.gm-vault-locked .slide[data-slide="1"] {
+            display: flex !important;
+            filter: blur(3px);
+            opacity: 0.72;
+          }
+          #gm-vault-lock-dialog {
+            margin: auto;
+            padding: 0;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 22px;
+            background: linear-gradient(160deg, #0b1120 0%, #0f172a 100%);
+            color: #f8fafc;
+            width: min(540px, calc(100vw - 2rem));
+            max-height: calc(100dvh - 2rem);
+            box-shadow: 0 28px 70px rgba(2, 6, 23, 0.75);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+          }
+          #gm-vault-lock-dialog:modal {
+            overscroll-behavior: contain;
+          }
+          #gm-vault-lock-dialog::backdrop {
+            background: rgba(9, 14, 26, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            overflow: hidden;
+            overscroll-behavior: contain;
+          }
+          .gm-vl-inner {
+            padding: 26px 26px 24px;
+            display: grid;
+            gap: 15px;
+          }
+          .gm-vl-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #6ee7b7;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+          }
+          .gm-vl-title {
+            margin: 0;
+            font-size: 1.38rem;
+            line-height: 1.25;
+            font-weight: 800;
+            color: #ffffff;
+          }
+          .gm-vl-copy {
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: #cbd5e1;
+          }
+          .gm-vl-points {
+            margin: 0;
+            padding: 12px 14px;
+            list-style: none;
+            background: rgba(2, 6, 23, 0.7);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            border-radius: 14px;
+            display: grid;
+            gap: 6px;
+            font-size: 0.82rem;
+            color: #e2e8f0;
+          }
+          .gm-vl-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+          }
+          @media (max-width: 520px) {
+            .gm-vl-actions { grid-template-columns: 1fr; }
+          }
+          .gm-vl-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: #10b981;
+            color: #022c22;
+            font-size: 0.84rem;
+            font-weight: 800;
+            text-decoration: none;
+            text-align: center;
+          }
+          .gm-vl-btn-primary:hover { background: #34d399; }
+          .gm-vl-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #f8fafc;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+            text-align: center;
+          }
+          .gm-vl-btn-secondary:hover { background: #334155; }
+          .gm-vl-form {
+            background: rgba(2, 6, 23, 0.78);
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 13px;
+            display: grid;
+            gap: 8px;
+          }
+          .gm-vl-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #94a3b8;
+          }
+          .gm-vl-row {
+            display: flex;
+            gap: 8px;
+          }
+          .gm-vl-input {
+            flex: 1;
+            min-width: 0;
+            min-height: 42px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #ffffff;
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: 0.85rem;
+          }
+          .gm-vl-input:focus-visible {
+            outline: 3px solid #38bdf8;
+            outline-offset: 2px;
+          }
+          .gm-vl-submit {
+            min-height: 42px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: none;
+            background: #38bdf8;
+            color: #082f49;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+          }
+          .gm-vl-submit:hover { background: #7dd3fc; }
+          .gm-vl-feedback {
+            min-height: 1.15rem;
+            margin: 0;
+            font-size: 0.78rem;
+            font-weight: 700;
+          }
+        `;
+        document.head.appendChild(styleEl);
+      }
+
+      if (existingDialog) {
+        if (!existingDialog.open && typeof existingDialog.showModal === 'function') {
+          existingDialog.showModal();
+        }
+        return;
+      }
+
+      const deckTitle = document.body.getAttribute('data-gm-vault-title') || document.title || 'Teacher Vault Slide Deck';
+      const sampleUrl = document.body.getAttribute('data-gm-vault-sample') || 'practical-philosophy-c1-studio.html';
+
+      const dialog = document.createElement('dialog');
+      dialog.id = 'gm-vault-lock-dialog';
+      dialog.setAttribute('closedby', 'none');
+      dialog.setAttribute('aria-labelledby', 'gm-vault-lock-title');
+      dialog.innerHTML = `
+        <div class="gm-vl-inner">
+          <span class="gm-vl-badge">Teacher Vault Exclusive &bull; Solo (£49) or Studio (£149)</span>
+          <h1 id="gm-vault-lock-title" class="gm-vl-title">${this.escapeHtml(deckTitle)}</h1>
+          <p class="gm-vl-copy">
+            This anonymised, copyright-clean classroom deck is included inside your one-off Teacher Vault license (no monthly fee). Unlocking gives you the full slide deck, Handout View, live Notes (N) scratchpad, Clean Screen-Share Mode, and Teacher Presenter HUD.
+          </p>
+          <ul class="gm-vl-points">
+            <li>&#10003; 100% original text &amp; verified clean artwork for commercial teaching</li>
+            <li>&#10003; Focus: On (1 item at a time) + printable Handout View + live Notes (N)</li>
+            <li>&#10003; Included free in both £49 Solo and £149 White-Label Studio licenses</li>
+          </ul>
+          <div class="gm-vl-actions">
+            <a class="gm-vl-btn-primary" href="teacher-vault.html#pricing">Unlock Vault (£49 / £149) &rarr;</a>
+            <a class="gm-vl-btn-secondary" href="${this.escapeHtml(sampleUrl)}">Try Free Full Sample</a>
+          </div>
+          <form class="gm-vl-form" id="gm-vault-lock-form">
+            <label for="gm-vault-lock-input" class="gm-vl-label">Already licensed? Enter your Solo or Studio Teacher Key:</label>
+            <div class="gm-vl-row">
+              <input id="gm-vault-lock-input" class="gm-vl-input" type="text" placeholder="e.g. GM-SOLO-XXXX-XXX" autocomplete="off" autofocus />
+              <button type="submit" class="gm-vl-submit">Unlock</button>
+            </div>
+            <p id="gm-vault-lock-feedback" class="gm-vl-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      `;
+
+      document.body.appendChild(dialog);
+
+      // Guard Esc / cancel so unlicensed visitors navigate via the explicit links or enter a key
+      dialog.addEventListener('cancel', (e) => {
+        e.preventDefault();
+      });
+
+      const form = dialog.querySelector('#gm-vault-lock-form');
+      const input = dialog.querySelector('#gm-vault-lock-input');
+      const fb = dialog.querySelector('#gm-vault-lock-feedback');
+      if (form && input) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const res = this.activateLicense(input.value);
+          if (res.ok && (res.tier === 'solo' || res.tier === 'studio')) {
+            if (fb) {
+              fb.style.color = '#6ee7b7';
+              fb.textContent = 'Key verified. Unlocking full classroom deck...';
+            }
+          } else {
+            if (fb) {
+              fb.style.color = '#fca5a5';
+              fb.textContent = 'Enter a valid Solo (£49) or Studio (£149) Teacher Vault key.';
+            }
+          }
+        });
+      }
+
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+    },
+
     isProContentUnlocked() {
       const lic = this.getLicenseState();
       if (lic.active) return true;
@@ -813,6 +1206,7 @@
       }
       this.initPageRuntime();
       this.syncProExtensionVaultUI();
+      this.enforceVaultDeckLock();
       return { ok: true, tier, hash: digest };
     },
 
@@ -828,6 +1222,7 @@
       if (banner) banner.remove();
       document.body.classList.remove('gm-clean-screenshare');
       this.syncProExtensionVaultUI();
+      this.enforceVaultDeckLock();
     },
 
     getStudioConfig() {
@@ -908,7 +1303,11 @@
           body.gm-clean-screenshare a[href*="cal.com/gareth-montgomery"],
           body.gm-clean-screenshare .da-btn-stripe,
           body.gm-clean-screenshare #da-hub-access-code-btn,
-          body.gm-clean-screenshare [data-prefill-package] {
+          body.gm-clean-screenshare [data-prefill-package],
+          body.gm-clean-screenshare .sprint-card,
+          body.gm-clean-screenshare a[href*="index.html#cal-booking-box"],
+          body.gm-clean-screenshare a[href*="lab.html"],
+          body.gm-clean-screenshare [data-gm-gareth-cta] {
             display: none !important;
           }
         `;
@@ -994,6 +1393,19 @@
         }
       });
 
+      // 5. Daylight Studio Reveal Boxes (<details class="reveal"> / <details class="reveal-box">)
+      document.querySelectorAll('details.reveal, details.reveal-box').forEach((det) => {
+        if (!det.open) {
+          det.open = true;
+          revealedCount++;
+        }
+      });
+      const revealSnapBtn = document.getElementById('btn-reveal-snap');
+      if (revealSnapBtn) {
+        revealSnapBtn.click();
+        revealedCount++;
+      }
+
       if (window.ClassroomSync && window.ClassroomSync.role === 'host') {
         window.ClassroomSync.broadcastCommand('reveal_all');
       }
@@ -1063,6 +1475,13 @@
         }
       });
 
+      // Reset Daylight Studio reveal boxes & snap banks
+      document.querySelectorAll('details.reveal, details.reveal-box').forEach((det) => {
+        det.open = false;
+      });
+      const resetSnapBtn = document.getElementById('btn-snap-reset') || document.getElementById('btn-reset-snap');
+      if (resetSnapBtn) resetSnapBtn.click();
+
       // Reset global score variable if present
       try {
         if (typeof window.score === 'number') window.score = 0;
@@ -1072,6 +1491,19 @@
           scoreEl.textContent = `0 / ${total}`;
         }
       } catch (e) {}
+
+      // 5. Daylight Studio Reveal Boxes (<details class="reveal"> / <details class="reveal-box">)
+      document.querySelectorAll('details.reveal, details.reveal-box').forEach((det) => {
+        if (!det.open) {
+          det.open = true;
+          revealedCount++;
+        }
+      });
+      const revealSnapBtn = document.getElementById('btn-reveal-snap');
+      if (revealSnapBtn) {
+        revealSnapBtn.click();
+        revealedCount++;
+      }
 
       if (window.ClassroomSync && window.ClassroomSync.role === 'host') {
         window.ClassroomSync.broadcastCommand('reset_all');
@@ -2006,9 +2438,14 @@
             window.DarkAcademiaGate.syncUI();
           }
           this.syncProExtensionVaultUI();
+          this.enforceVaultDeckLock();
           this.injectWhiteLabelBanner({ tutor, studio, cta, ctaLabel, color }, false);
           return;
         } else if (isPreview) {
+          this.enforceVaultDeckLock();
+          if (document.body && document.body.classList.contains('gm-vault-locked')) {
+            return;
+          }
           this.injectWhiteLabelBanner({ tutor, studio, cta, ctaLabel, color }, true);
           const previewLicense = this.getLicenseState();
           let isVerifiedVaultPreview = false;
@@ -2027,7 +2464,10 @@
         }
       }
 
-      // 4. Check if the browser holds an active Teacher License (Solo or Studio)
+      // 4. Enforce Teacher Vault Deck Lock on gated Daylight Studio lessons
+      this.enforceVaultDeckLock();
+
+      // 5. Check if the browser holds an active Teacher License (Solo or Studio)
       const license = this.getLicenseState();
       if (license.active) {
         this.mountTeacherPresenterHUD(license.tier);
