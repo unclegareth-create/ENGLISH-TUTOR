@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-view="slides">
+<html lang="en-GB" data-view="slides" data-focus="on">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1192,6 +1192,56 @@
     .gm-pad-btn--primary { background: #161614; border-color: #161614; color: #faf8f4; }
     .gm-pad-btn--primary:hover { background: #175943; border-color: #175943; }
     @media print { .gm-pad-drawer { display: none !important; } body.gm-pad-open { padding-right: 0 !important; } }
+
+    /* Sparse Screen-Share Focus Mode (1 Item at a Time in Slide View; Full Grid in Handout View) */
+    html[data-view="slides"][data-focus="on"] .slide .rubric { display: none !important; }
+    html[data-view="slides"][data-focus="on"] .gm-focus-hidden { display: none !important; }
+    html[data-view="slides"][data-focus="on"] .gm-focus-single {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      max-width: 780px;
+      width: 100%;
+    }
+    .gm-focus-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+      max-width: 780px;
+      width: 100%;
+    }
+    html[data-view="slides"][data-focus="on"] .gm-focus-bar { display: flex; }
+    .gm-focus-pills { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .gm-focus-pill {
+      min-width: 34px;
+      min-height: 32px;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid #cfc5b4;
+      background: #f8f5ef;
+      color: #435066;
+      font-family: var(--mono, monospace);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gm-focus-pill:hover { border-color: #141f2e; color: #141f2e; }
+    .gm-focus-pill[aria-selected="true"] { background: #141f2e; border-color: #141f2e; color: #ffffff; }
+    .gm-focus-next {
+      min-height: 32px;
+      padding: 0.22rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid #141f2e;
+      background: #141f2e;
+      color: #ffffff;
+      font-family: var(--mono, monospace);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gm-focus-next:hover { background: #175943; border-color: #175943; }
   </style>
 </head>
 <body>
@@ -1826,6 +1876,7 @@
         </div>
 
         <div class="rail-tools">
+          <button type="button" class="rail-btn slides-only" id="gm-focus-toggle" aria-pressed="true" title="Toggle 1-item-at-a-time Focus Mode">Focus: On</button>
           <button type="button" class="rail-btn" id="gm-pad-toggle" aria-expanded="false" aria-controls="gm-live-pad" title="Toggle Live Notes (N)">Notes (N)</button>
           <button type="button" class="rail-btn" id="view-toggle-btn" aria-pressed="false">Handout View</button>
           <button type="button" class="rail-btn slides-only" id="fullscreen-btn" aria-pressed="false">Fullscreen</button>
@@ -2330,6 +2381,58 @@
         ta.value = '';
         try { localStorage.removeItem(KEY); } catch (_) {}
         status.textContent = 'Cleared';
+      });
+
+      // Sparse Focus Mode: 1-Item-at-a-Time Stepper for Multi-Card Grids & Drills
+      var focusBtn = document.getElementById('gm-focus-toggle');
+      if (focusBtn) {
+        focusBtn.addEventListener('click', function () {
+          var nextOn = document.documentElement.dataset.focus !== 'on';
+          document.documentElement.dataset.focus = nextOn ? 'on' : 'off';
+          focusBtn.setAttribute('aria-pressed', String(nextOn));
+          focusBtn.textContent = nextOn ? 'Focus: On' : 'Focus: Off';
+        });
+      }
+      function attachStepper(items, anchorEl, parentGrid) {
+        if (!items || items.length < 3 || !anchorEl || !anchorEl.parentNode) return;
+        if (parentGrid) parentGrid.classList.add('gm-focus-single');
+        var bar = document.createElement('div');
+        bar.className = 'gm-focus-bar';
+        var pillsWrap = document.createElement('div');
+        pillsWrap.className = 'gm-focus-pills';
+        var activeIdx = 0;
+        var pills = items.map(function (_, idx) {
+          var p = document.createElement('button');
+          p.type = 'button';
+          p.className = 'gm-focus-pill';
+          p.textContent = String(idx + 1).padStart(2, '0');
+          p.addEventListener('click', function () { show(idx); });
+          pillsWrap.appendChild(p);
+          return p;
+        });
+        var nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'gm-focus-next';
+        nextBtn.innerHTML = 'Next Item &rarr;';
+        nextBtn.addEventListener('click', function () { show((activeIdx + 1) % items.length); });
+        bar.appendChild(pillsWrap);
+        bar.appendChild(nextBtn);
+        anchorEl.parentNode.insertBefore(bar, anchorEl);
+        function show(idx) {
+          activeIdx = idx;
+          items.forEach(function (el, i) { el.classList.toggle('gm-focus-hidden', i !== activeIdx); });
+          pills.forEach(function (p, i) { p.setAttribute('aria-selected', String(i === activeIdx)); });
+        }
+        show(0);
+      }
+      document.querySelectorAll('.phrase-grid, .grid-3, .grid-2').forEach(function (grid) {
+        if (grid.closest('.cover-grid')) return;
+        var kids = Array.from(grid.children).filter(function (el) { return el.tagName !== 'SCRIPT'; });
+        if (kids.length >= 3) attachStepper(kids, grid, grid);
+      });
+      document.querySelectorAll('.slide').forEach(function (slide) {
+        var drills = Array.from(slide.querySelectorAll(':scope .drill-card')).filter(function (d) { return !d.closest('.gm-focus-single'); });
+        if (drills.length >= 3) attachStepper(drills, drills[0], null);
       });
     })();
   </script>
